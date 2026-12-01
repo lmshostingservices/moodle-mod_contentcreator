@@ -1,5 +1,10 @@
 # Changelog
 
+## [15.8.1] - 2026-12-01
+
+### Fixed
+- AI Course Builder: if the LMS Labs service lost a Content Creator job (job not found or expired), the activity stayed "Creating" until the builder gave up. It now fails straight away and is started again, with nothing charged.
+
 ## [15.8.0] - 2026-11-26
 
 ### Added

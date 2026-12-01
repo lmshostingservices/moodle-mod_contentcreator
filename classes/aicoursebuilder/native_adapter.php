@@ -83,7 +83,8 @@ class native_adapter {
         $source = \core_text::substr($source, 0, 20000);
         $language = trim(clean_param((string)($program['language'] ?? ''), PARAM_TEXT)) ?: 'English';
         $spelling = trim(clean_param((string)($program['spelling'] ?? ''), PARAM_TEXT));
-        $locale = ['australian' => 'en-AU', 'british' => 'en-GB', 'american' => 'en-US'][\core_text::strtolower($spelling)] ?? 'en-AU';
+        $locales = ['australian' => 'en-AU', 'british' => 'en-GB', 'american' => 'en-US'];
+        $locale = $locales[\core_text::strtolower($spelling)] ?? 'en-AU';
         $level = is_scalar($program['level'] ?? null)
             ? clean_param((string)$program['level'], PARAM_TEXT) : '';
         $country = is_scalar($program['country'] ?? null)
@@ -93,7 +94,8 @@ class native_adapter {
         $audience = trim(implode(', ', array_filter([$country, $sector, $level, \core_text::substr($profile, 0, 400)])));
         $systemprompt = implode("\n", [
             'You create accurate, age-appropriate educational lesson content using only the supplied curriculum source.',
-            'Generate ALL content in ' . $language . ($spelling !== '' ? ' with ' . $spelling . ' spelling' : '') . '. This is NON-NEGOTIABLE.',
+            'Generate ALL content in ' . $language . ($spelling !== '' ? ' with ' . $spelling . ' spelling' : '')
+                . '. This is NON-NEGOTIABLE.',
             'Follow the server-provided card schema exactly. Do not invent standards, citations, or facts absent from the source.',
             'Use clear language for the stated learner level and make every card teach the stated lesson outcomes.',
         ]);
@@ -149,6 +151,13 @@ class native_adapter {
                 20
             );
         } catch (\Throwable $e) {
+            // A busy or unreachable service: ask again later. A job the service no longer has will never finish,
+            // so it fails and the builder starts it again (nothing was charged for it).
+            $detail = $e instanceof \moodle_exception ? (string)$e->debuginfo : '';
+            if (preg_match('/not found|expired|HTTP 404|HTTP 410/i', $detail)) {
+                return ['status' => 'failed', 'retryable' => true,
+                    'error' => 'Content Creator job was lost by the service: ' . clean_param($detail, PARAM_TEXT)];
+            }
             return ['status' => 'running'];
         }
         $status = (string)($poll['status'] ?? '');
@@ -177,7 +186,8 @@ class native_adapter {
         }
         foreach ($cards as $card) {
             if (!is_array($card) || empty($card['cardType']) || !is_string($card['cardType'])) {
-                return ['status' => 'failed', 'retryable' => false, 'error' => 'Content Creator returned a card with an invalid type.'];
+                return ['status' => 'failed', 'retryable' => false,
+                    'error' => 'Content Creator returned a card with an invalid type.'];
             }
         }
         $manifest = self::manifest_for($cmid, self::complete_cards($cards));
