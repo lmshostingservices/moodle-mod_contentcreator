@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Return whether the module supports a given feature.
  *
@@ -60,7 +58,7 @@ function contentcreator_supports($feature) {
  * Add a new contentcreator instance.
  *
  * @param stdClass $contentcreator Data from the activity form.
- * @param mod_contentcreator_mod_form|null $mform The form instance.
+ * @param object|null $mform The form instance (mod_contentcreator_mod_form).
  * @return int The id of the newly created instance.
  */
 function contentcreator_add_instance($contentcreator, ?object $mform = null) {
@@ -81,7 +79,7 @@ function contentcreator_add_instance($contentcreator, ?object $mform = null) {
  * Update an existing contentcreator instance.
  *
  * @param stdClass $contentcreator Data from the activity form.
- * @param mod_contentcreator_mod_form|null $mform The form instance.
+ * @param object|null $mform The form instance (mod_contentcreator_mod_form).
  * @return bool True on success.
  */
 function contentcreator_update_instance($contentcreator, ?object $mform = null) {

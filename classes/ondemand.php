@@ -24,8 +24,6 @@
 
 namespace mod_contentcreator;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * The single gate in front of every credit-spending call the player can originate.
  *

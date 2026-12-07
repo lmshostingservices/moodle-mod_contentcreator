@@ -100,7 +100,8 @@ class engine {
         'specific fields listed; keep every other field exactly as it is, including its language.';
 
     /** @var string */
-    const BUDGET_TOPICS = "\n\n⚠️ OUTPUT SIZE CONSTRAINT (CRITICAL): Your full response must be a \"cards\" array containing 7-11 " .
+    const BUDGET_TOPICS = "\n\n⚠️ OUTPUT SIZE CONSTRAINT (CRITICAL): " .
+        "Your full response must be a \"cards\" array containing 7-11 " .
         'objects (6-10 prose subtopics plus one decision-point) matching the Topics and Text schema and must ' .
         'total UNDER 10,000 tokens. Every prose/subtopic card must contain exactly two paragraphs of 55-70 ' .
         'words. A decision-point is required and must be the final card. Its questions must use per-option ' .
@@ -109,7 +110,8 @@ class engine {
         '10,000 tokens will truncate the JSON and cause a schema failure.';
 
     /** @var string */
-    const BUDGET_FIXED = "\n\n⚠️ OUTPUT SIZE CONSTRAINT (CRITICAL): Your full response must be a \"cards\" array of exactly %%count%% " .
+    const BUDGET_FIXED = "\n\n⚠️ OUTPUT SIZE CONSTRAINT (CRITICAL): " .
+        "Your full response must be a \"cards\" array of exactly %%count%% " .
         'objects in this exact cardType order: %%types%%. This server contract takes precedence over any older ' .
         'count stated above. The response must total UNDER 10,000 tokens. For every schema field that does NOT ' .
         'belong to the current card type\'s specific content requirements, you MUST output exactly null — never ' .
@@ -250,13 +252,29 @@ class engine {
             }
         };
         // The service's callTrackedOpenAI(): the call, timed and recorded in the meta.
-        $call = function (string $stage, string $sys, string $usr, int $maxtokens, bool $json, float $temperature,
-                string $model, ?array $format = null, bool $fallback = false, ?string $reason = null) use ($record): string {
+        $call = function (
+            string $stage,
+            string $sys,
+            string $usr,
+            int $maxtokens,
+            bool $json,
+            float $temperature,
+            string $model,
+            ?array $format = null,
+            bool $fallback = false,
+            ?string $reason = null
+        ) use ($record): string {
             $started = microtime(true);
             try {
-                $out = (self::$aicall)($sys, $usr, $maxtokens, $json || $format !== null, $temperature,
+                $out = (self::$aicall)(
+                    $sys,
+                    $usr,
+                    $maxtokens,
+                    $json || $format !== null,
+                    $temperature,
                     $format === null ? null
-                        : ['name' => $format['json_schema']['name'], 'schema' => $format['json_schema']['schema']]);
+                        : ['name' => $format['json_schema']['name'], 'schema' => $format['json_schema']['schema']]
+                );
             } catch (\Throwable $e) {
                 $entry = ['stage' => $stage, 'provider' => 'openai', 'model' => $model,
                     'durationMs' => self::elapsed($started), 'success' => false, 'fallback' => $fallback,
@@ -315,8 +333,18 @@ class engine {
         if (!self::usable($cards, $route)) {
             try {
                 $meta['retryCount']++;
-                $cards = self::unwrap($call('pass1-retry', $primary, $user, 12000, false, 0.5, 'gpt-4o', $schema, true,
-                    'pass1_unusable_or_failed'));
+                $cards = self::unwrap($call(
+                    'pass1-retry',
+                    $primary,
+                    $user,
+                    12000,
+                    false,
+                    0.5,
+                    'gpt-4o',
+                    $schema,
+                    true,
+                    'pass1_unusable_or_failed'
+                ));
             } catch (\Throwable $e) {
                 // Keep what the first attempt gave.
                 unset($e);
@@ -325,8 +353,18 @@ class engine {
         if (!self::usable($cards, $route)) {
             try {
                 $meta['retryCount']++;
-                $mini = self::unwrap($call('pass1-mini-fallback', $primary, $user, 12000, false, 0.35, 'gpt-4o-mini', $schema,
-                    true, 'primary_model_unusable_or_failed'));
+                $mini = self::unwrap($call(
+                    'pass1-mini-fallback',
+                    $primary,
+                    $user,
+                    12000,
+                    false,
+                    0.35,
+                    'gpt-4o-mini',
+                    $schema,
+                    true,
+                    'primary_model_unusable_or_failed'
+                ));
                 if (self::usable($mini, $route)) {
                     $cards = $mini;
                     $pass1model = 'gpt-4o-mini';
@@ -389,8 +427,10 @@ class engine {
                     $instruction = 'rewrite to at least ' . $target . ' words (hard minimum ' . $f['min']
                         . (isset($f['max']) ? ', declared maximum ' . $f['max'] : '') . ')';
                     $line = '- ' . $f['label'] . ': currently ' . $f['current'] . 'w, ' . $instruction;
-                    if (strpos($f['label'], '[') !== false
-                            && preg_match('/cards\[(\d+)\]\.(\w+)\[(\d+)\](?:\.(\w+))?/', $f['label'], $m)) {
+                    if (
+                        strpos($f['label'], '[') !== false
+                        && preg_match('/cards\[(\d+)\]\.(\w+)\[(\d+)\](?:\.(\w+))?/', $f['label'], $m)
+                    ) {
                         $card = $cards[(int) $m[1]] ?? null;
                         $list = self::prop($card, $m[2]);
                         $item = self::prop($list, (int) $m[3]);
@@ -637,8 +677,10 @@ class engine {
         if (strpos($message, 'OPENAI_TIMEOUT') === 0) {
             return 'timeout';
         }
-        if (strpos($message, 'OPENAI_TOKEN_LIMIT') === 0
-                || preg_match('/context length|maximum context|too many tokens|token limit/i', $message)) {
+        if (
+            strpos($message, 'OPENAI_TOKEN_LIMIT') === 0
+            || preg_match('/context length|maximum context|too many tokens|token limit/i', $message)
+        ) {
             return 'token_limit';
         }
         if (strpos($message, '429') !== false || preg_match('/rate.?limit|quota|RESOURCE_EXHAUSTED/i', $message)) {
@@ -806,8 +848,10 @@ class engine {
                 }
             }
             foreach ($read as $o) {
-                if (!is_string($o['text']) || self::trim($o['text']) === '' || !is_string($o['feedback'])
-                        || self::trim($o['feedback']) === '') {
+                if (
+                    !is_string($o['text']) || self::trim($o['text']) === '' || !is_string($o['feedback'])
+                    || self::trim($o['feedback']) === ''
+                ) {
                     $errors[] = $label . '.options must include non-empty text and feedback for every option';
                     return false;
                 }
@@ -938,8 +982,10 @@ class engine {
                     return false;
                 }
                 foreach ($card->questions as $q) {
-                    if (!is_string(self::prop($q, 'question')) || !self::options_ok(self::prop($q, 'options'))
-                            || !is_string($q->feedback ?? null)) {
+                    if (
+                        !is_string(self::prop($q, 'question')) || !self::options_ok(self::prop($q, 'options'))
+                        || !is_string($q->feedback ?? null)
+                    ) {
                         return false;
                     }
                 }
@@ -969,8 +1015,10 @@ class engine {
         }
         $correct = 0;
         foreach ($options as $o) {
-            if (!is_object($o) || !is_string($o->text ?? null) || self::trim($o->text) === '' || !is_bool($o->correct ?? null)
-                    || !is_string($o->feedback ?? null) || self::trim($o->feedback) === '') {
+            if (
+                !is_object($o) || !is_string($o->text ?? null) || self::trim($o->text) === '' || !is_bool($o->correct ?? null)
+                || !is_string($o->feedback ?? null) || self::trim($o->feedback) === ''
+            ) {
                 return false;
             }
             $correct += $o->correct === true ? 1 : 0;
@@ -1017,8 +1065,10 @@ class engine {
             foreach ($final->questions as $q) {
                 $text = self::prop($q, 'question');
                 $feedback = self::prop($q, 'feedback');
-                if (!is_string($text) || self::trim($text) === '' || !self::options_ok(self::prop($q, 'options'))
-                        || !is_string($feedback) || self::trim($feedback) === '') {
+                if (
+                    !is_string($text) || self::trim($text) === '' || !self::options_ok(self::prop($q, 'options'))
+                    || !is_string($feedback) || self::trim($feedback) === ''
+                ) {
                     return false;
                 }
             }
@@ -1038,8 +1088,10 @@ class engine {
         foreach ($options as $o) {
             $text = self::prop($o, 'text');
             $feedback = self::prop($o, 'feedback');
-            if (!is_string($text) || self::trim($text) === '' || !is_bool(self::prop($o, 'correct'))
-                    || !is_string($feedback) || self::trim($feedback) === '') {
+            if (
+                !is_string($text) || self::trim($text) === '' || !is_bool(self::prop($o, 'correct'))
+                || !is_string($feedback) || self::trim($feedback) === ''
+            ) {
                 return false;
             }
         }
@@ -1084,8 +1136,10 @@ class engine {
             case 'integer':
                 return self::is_integer($value);
             case 'array':
-                if (!is_array($value) || (isset($schema['minItems']) && count($value) < $schema['minItems'])
-                        || (isset($schema['maxItems']) && count($value) > $schema['maxItems'])) {
+                if (
+                    !is_array($value) || (isset($schema['minItems']) && count($value) < $schema['minItems'])
+                    || (isset($schema['maxItems']) && count($value) > $schema['maxItems'])
+                ) {
                     return false;
                 }
                 foreach ($value as $item) {
@@ -1168,8 +1222,11 @@ class engine {
                     $add($at . 'voiceoverText', $count, 60);
                 }
             }
-            foreach (['context' => 70, 'bodyText' => 50, 'description' => 50, 'consequence' => 30, 'conceptDefinition' => 30,
-                    'significance' => 30, 'skillStatement' => 30, 'relevance' => 30, 'turningPoint' => 25] as $key => $min) {
+            $minimums = [
+                'context' => 70, 'bodyText' => 50, 'description' => 50, 'consequence' => 30, 'conceptDefinition' => 30,
+                'significance' => 30, 'skillStatement' => 30, 'relevance' => 30, 'turningPoint' => 25,
+            ];
+            foreach ($minimums as $key => $min) {
                 $value = self::prop($card, $key);
                 if (self::truthy($value)) {
                     $count = self::words($value);
@@ -1185,8 +1242,11 @@ class engine {
                     $add($at . 'reflection', $count, 20);
                 }
             }
-            foreach (['keyPrinciple' => 15, 'impactStatement' => 30, 'keyInsight' => 15, 'criticalReflection' => 25,
-                    'summaryLine' => 15] as $key => $min) {
+            $minimums = [
+                'keyPrinciple' => 15, 'impactStatement' => 30, 'keyInsight' => 15, 'criticalReflection' => 25,
+                'summaryLine' => 15,
+            ];
+            foreach ($minimums as $key => $min) {
                 $value = self::prop($card, $key);
                 if (self::truthy($value)) {
                     $count = self::words($value);
@@ -1306,8 +1366,8 @@ class engine {
             foreach ($subchecks as [$field, $subs]) {
                 self::sub_floors($add, $card, $ci, $field, $subs);
             }
-            foreach (['consequences' => 10, 'cognitiveConsiderations' => 10, 'analysisPrompts' => 10, 'keyIndicators' => 8]
-                    as $field => $min) {
+            $minimums = ['consequences' => 10, 'cognitiveConsiderations' => 10, 'analysisPrompts' => 10, 'keyIndicators' => 8];
+            foreach ($minimums as $field => $min) {
                 foreach (self::items(self::or_empty(self::prop($card, $field))) as $i => $item) {
                     if (is_string($item)) {
                         $count = self::words($item);
@@ -1357,8 +1417,10 @@ class engine {
                             continue;
                         }
                         foreach ($options as $oi => $option) {
-                            $feedback(self::prop($option, 'feedback'),
-                                $at . 'questions[' . $qi . '].options[' . $oi . '].feedback');
+                            $feedback(
+                                self::prop($option, 'feedback'),
+                                $at . 'questions[' . $qi . '].options[' . $oi . '].feedback'
+                            );
                         }
                     }
                 }
@@ -1476,9 +1538,11 @@ class engine {
         foreach ($fields as $f) {
             $words = self::words(self::get_text($candidate, $f['label']));
             $max = $f['max'] ?? null;
-            if ($words >= self::target($f) && $words >= self::words(self::get_text($cards, $f['label']))
-                    && ($max === null || $words <= $max)
-                    && self::set_text($cards, $f['label'], self::get_text($candidate, $f['label']))) {
+            if (
+                $words >= self::target($f) && $words >= self::words(self::get_text($cards, $f['label']))
+                && ($max === null || $words <= $max)
+                && self::set_text($cards, $f['label'], self::get_text($candidate, $f['label']))
+            ) {
                 $applied++;
             }
         }
@@ -1797,8 +1861,11 @@ class engine {
             if ($index === null || $index >= self::len($value)) {
                 return null;
             }
-            return mb_convert_encoding(substr(mb_convert_encoding($value, 'UTF-16LE', 'UTF-8'), $index * 2, 2), 'UTF-8',
-                'UTF-16LE');
+            return mb_convert_encoding(
+                substr(mb_convert_encoding($value, 'UTF-16LE', 'UTF-8'), $index * 2, 2),
+                'UTF-8',
+                'UTF-16LE'
+            );
         }
         return null;
     }

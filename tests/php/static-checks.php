@@ -38,7 +38,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$root = dirname(__DIR__, 2);
+$root = dirname(__DIR__, 2); // phpcs:ignore moodle.Files.MoodleInternal.MoodleInternalGlobalState
 chdir($root);
 
 $failures = 0;
@@ -99,31 +99,36 @@ check(count($phpfiles) . ' PHP files parse', empty($syntaxbad), implode("\n     
 
 echo "\n2. Version agreement - Moodle upgrades on the number, so these cannot drift\n";
 define('MOODLE_INTERNAL', true);
-foreach (['MATURITY_ALPHA' => 50, 'MATURITY_BETA' => 100, 'MATURITY_RC' => 150, 'MATURITY_STABLE' => 200,
+foreach (
+    ['MATURITY_ALPHA' => 50, 'MATURITY_BETA' => 100, 'MATURITY_RC' => 150, 'MATURITY_STABLE' => 200,
           'CONTEXT_SYSTEM' => 10, 'CONTEXT_USER' => 30, 'CONTEXT_COURSECAT' => 40, 'CONTEXT_COURSE' => 50,
           'CONTEXT_MODULE' => 70, 'CONTEXT_BLOCK' => 80, 'CAP_ALLOW' => 1, 'CAP_PREVENT' => -1,
           'CAP_PROHIBIT' => -1000, 'RISK_XSS' => 1, 'RISK_SPAM' => 2, 'RISK_PERSONAL' => 4,
-          'RISK_DATALOSS' => 8, 'RISK_CONFIG' => 16, 'RISK_MANAGETRUST' => 32] as $k => $v) {
+          'RISK_DATALOSS' => 8, 'RISK_CONFIG' => 16, 'RISK_MANAGETRUST' => 32] as $k => $v
+) {
     if (!defined($k)) {
         define($k, $v);
     }
 }
 $plugin = new stdClass();
-include 'version.php';
+require('version.php');
 $pkg = json_decode(file_get_contents('package.json'), true);
 preg_match('/^## ([0-9.]+)/m', file_get_contents('CHANGELOG.md'), $logm);
 check(
     'version.php, package.json and the CHANGELOG all say the same release',
     $plugin->release === $pkg['version'] && $plugin->release === ($logm[1] ?? ''),
-    "version.php={$plugin->release} package.json={$pkg['version']} changelog=" . ($logm[1] ?? '?'));
+    "version.php={$plugin->release} package.json={$pkg['version']} changelog=" . ($logm[1] ?? '?')
+);
 check(
     '$plugin->version is a 10-digit YYYYMMDDXX integer',
-    (bool)preg_match('/^20\d{8}$/', (string)$plugin->version), (string)$plugin->version);
+    (bool)preg_match('/^20\d{8}$/', (string)$plugin->version),
+    (string)$plugin->version
+);
 check('component is mod_contentcreator', $plugin->component === 'mod_contentcreator');
 
 echo "\n3. Language strings\n";
 $string = [];
-include 'lang/en/contentcreator.php';
+require('lang/en/contentcreator.php');
 $usedstrings = [];
 foreach ($phpfiles as $f) {
     $getstringpattern = '/get_string\(\s*[\'"]([a-zA-Z0-9_]+)[\'"]\s*,\s*[\'"]mod_contentcreator[\'"]/';
@@ -136,11 +141,13 @@ foreach ($phpfiles as $f) {
 $missingstrings = array_diff(array_keys($usedstrings), array_keys($string));
 check(
     count($usedstrings) . ' get_string() keys all exist in lang/en (a missing one renders as [[key]])',
-    empty($missingstrings), implode(', ', $missingstrings));
+    empty($missingstrings),
+    implode(', ', $missingstrings)
+);
 
 echo "\n4. Capabilities\n";
 $capabilities = [];
-include 'db/access.php';
+require('db/access.php');
 $defined = [];
 foreach (array_keys($capabilities) as $full) {
     $defined[] = substr($full, strlen('mod/contentcreator:'));
@@ -156,7 +163,8 @@ foreach ($phpfiles as $f) {
 check(
     'every capability checked in code is defined in db/access.php',
     empty(array_diff(array_keys($capsused), $defined)),
-    implode(', ', array_diff(array_keys($capsused), $defined)));
+    implode(', ', array_diff(array_keys($capsused), $defined))
+);
 $nostring = [];
 foreach ($defined as $c) {
     if (!isset($string["contentcreator:$c"])) {
@@ -182,8 +190,10 @@ foreach ($markers as $mod => $needles) {
     $built = file_get_contents("amd/build/$mod.min.js");
     foreach ($needles as $needle) {
         check(
-    "amd/build/$mod.min.js contains \"$needle\"",
-            strpos($built, $needle) !== false, 'Rebuild with: npx grunt amd');
+            "amd/build/$mod.min.js contains \"$needle\"",
+            strpos($built, $needle) !== false,
+            'Rebuild with: npx grunt amd'
+        );
     }
 }
 $srcfiles = glob('amd/src/*.js');
@@ -196,14 +206,17 @@ foreach ($srcfiles as $src) {
 }
 check(
     'no built module is older than its source',
-    empty($stale), 'stale: ' . implode(', ', $stale) . ' - run: npx grunt amd');
+    empty($stale),
+    'stale: ' . implode(', ', $stale) . ' - run: npx grunt amd'
+);
 
 echo "\n6. Release-pipeline rules - the ones that BLOCK a promotion\n";
 
 // V15.5.2. Three pipeline findings in one release, all of them mechanical, all of them
 // caught after the zip was built rather than before. They are cheap to check here.
 
-// --- 6a. No unfiltered parameter types without an on-the-same-line justification ------
+// --------------------------------------------------------------------------------------
+// 6a. No unfiltered parameter types without an on-the-same-line justification.
 //
 // Moodle's two unfiltered parameter types are approval blockers unless the line carries a
 // justification. check_answer.php shipped a section id as one of them with the reason in a
@@ -232,9 +245,11 @@ foreach (plugin_php_files() as $f) {
 check(
     'every unfiltered parameter type carries a same-line pipeline-ignore justification',
     empty($rawoffenders),
-    'unjustified: ' . implode(', ', $rawoffenders));
+    'unjustified: ' . implode(', ', $rawoffenders)
+);
 
-// --- 6b. Comment blocks start with a capital -----------------------------------------
+// --------------------------------------------------------------------------------------
+// 6b. Comment blocks start with a capital.
 // V15.5.5: this now also sees TRAILING comments - a // after code on the same line - and
 // it no longer exempts this file.
 //
@@ -251,7 +266,7 @@ foreach (plugin_php_files() as $f) {
         if ($ownline) {
             if (!$prevwasownline) {
                 $body = trim(substr($trimmed, 2));
-                if ($body !== '' && preg_match('/^[a-z]/', $body)) {
+                if ($body !== '' && preg_match('/^[a-z]/', $body) && strpos($body, 'phpcs:') !== 0) {
                     $lowercomments[] = $f . ':' . ($n + 1) . ' (block)';
                 }
             }
@@ -263,7 +278,8 @@ foreach (plugin_php_files() as $f) {
         // sufficient here: a URL is the only realistic false positive and it is preceded
         // by a colon, not whitespace.
         if (preg_match('~\S\s+//\s*(.+)$~', $line, $tm) && strpos($line, '://') === false) {
-            if (preg_match('/^[a-z]/', trim($tm[1]))) {
+            // A phpcs: directive is an instruction to the code checker, not prose.
+            if (preg_match('/^[a-z]/', trim($tm[1])) && strpos(trim($tm[1]), 'phpcs:') !== 0) {
                 $lowercomments[] = $f . ':' . ($n + 1) . ' (trailing)';
             }
         }
@@ -272,7 +288,8 @@ foreach (plugin_php_files() as $f) {
 check(
     'no comment block or trailing comment begins with a lowercase letter',
     empty($lowercomments),
-    'lowercase openings: ' . implode(', ', $lowercomments));
+    'lowercase openings: ' . implode(', ', $lowercomments)
+);
 
 // V15.5.5: two more of the pipeline's coding-style rules, both of which it found in this
 // very file after the sweeps above had been told to skip it.
@@ -293,7 +310,8 @@ foreach (plugin_php_files() as $f) {
 check(
     'no PHP file writes the function keyword with no space before its parenthesis',
     empty($fnspacing),
-    implode(', ', $fnspacing));
+    implode(', ', $fnspacing)
+);
 
 // NOT IMPLEMENTED, deliberately: "multi-line calls, opening paren last on line".
 //
@@ -305,14 +323,15 @@ check(
 // The two shapes could not be told apart from the evidence available. Both have code after
 // an unclosed opening parenthesis, and only the first was reported:
 //
-//     if (preg_match_all(            <- reported
-//     if (has_capability($a, $b)     <- not reported, and perfectly good code
-//         || has_capability($c, $d)) {
+// if (preg_match_all(            <- reported
+// if (has_capability($a, $b)     <- not reported, and perfectly good code
+// || has_capability($c, $d)) {
 //
 // A first draft flagged four lines, three of them correct. It was removed rather than
 // tuned on guesswork. If the rule is ever published, implement it here.
 
-// --- 6c. Language strings are one line each -------------------------------------------
+// --------------------------------------------------------------------------------------
+// 6c. Language strings are one line each.
 //
 // A literal newline inside a $string value is valid PHP and works at runtime, but AMOS
 // and every lang-file parser expect one string per line. Use "\n" in a double-quoted
@@ -328,9 +347,11 @@ foreach ($singles[0] as $decl) {
 check(
     'no language string spans more than one physical line',
     $multiline === 0,
-    $multiline . ' multi-line string(s) - use "\\n" in a double-quoted string instead');
+    $multiline . ' multi-line string(s) - use "\\n" in a double-quoted string instead'
+);
 
-// --- 6d. The section id character set agrees on both sides ----------------------------
+// --------------------------------------------------------------------------------------
+// 6d. The section id character set agrees on both sides.
 //
 // cc-state.js constrains ids at creation; evidence.php normalises them on the way back
 // in. If the two character sets drift, a legitimate id stops resolving and the learner's
@@ -338,11 +359,11 @@ check(
 // The two helpers share a CHARACTER CLASS but deliberately differ in what they do with a
 // disallowed character, and conflating them is the bug this release fixed.
 //
-//   cc-state.js safeSectionId()      SUBSTITUTES an underscore. It mints a readable id at
-//                                    creation time: "pc 1.1" becomes "pc_1_1".
-//   evidence.php normalise_section_id() REMOVES it, because it has to mangle a string
-//                                    exactly as clean_param(PARAM_ALPHANUMEXT) does in
-//                                    order to match a legacy id back: "pc 1.1" -> "pc11".
+// cc-state.js safeSectionId()      SUBSTITUTES an underscore. It mints a readable id at
+// creation time: "pc 1.1" becomes "pc_1_1".
+// evidence.php normalise_section_id() REMOVES it, because it has to mangle a string
+// exactly as clean_param(PARAM_ALPHANUMEXT) does in
+// order to match a legacy id back: "pc 1.1" -> "pc11".
 //
 // Section 7 below proves the behaviour. These two only guard the character class, which
 // must stay identical in both or an id that is safe to mint becomes one that cannot be
@@ -352,11 +373,13 @@ $evidence = file_get_contents('classes/evidence.php');
 check(
     'cc-state.js mints section ids from [A-Za-z0-9_-] by substitution',
     strpos($state, "replace(/[^A-Za-z0-9_-]+/g, '_')") !== false,
-    'safeSectionId() has changed its character set or its substitution');
+    'safeSectionId() has changed its character set or its substitution'
+);
 check(
     'evidence.php matches on the same class by removal, as the transport does',
     preg_match("/preg_replace\\('\\/\\[\\^A-Za-z0-9_-\\]\\/', *''/", $evidence) === 1,
-    'normalise_section_id() no longer mirrors clean_param(PARAM_ALPHANUMEXT)');
+    'normalise_section_id() no longer mirrors clean_param(PARAM_ALPHANUMEXT)'
+);
 // Anchored on the DECLARATION, not on the token appearing anywhere in the file. The
 // first version of this check passed a mutation that changed the real parameter type,
 // because the token it looked for was still sitting in a comment three lines above.
@@ -366,7 +389,8 @@ check(
         "/'sectionid'\s*=>\s*new external_value\(\s*PARAM_ALPHANUMEXT\s*,/",
         file_get_contents('classes/external/check_answer.php')
     ) === 1,
-    'the section id parameter type no longer matches the character set ids are constrained to');
+    'the section id parameter type no longer matches the character set ids are constrained to'
+);
 
 echo "\n7. Section id resolution - behaviour, against the real class\n";
 
@@ -434,14 +458,16 @@ foreach ($cases as $c) {
 check(
     count($cases) . ' section id round-trips resolve correctly',
     empty($rtbad),
-    implode("\n         ", $rtbad));
+    implode("\n         ", $rtbad)
+);
 
 // The mangling must match the transport, not the client-side minting helper.
 check(
     'normalise_section_id() removes disallowed characters rather than substituting',
     \mod_contentcreator\evidence::normalise_section_id('pc 1.1') === 'pc11',
     "got '" . \mod_contentcreator\evidence::normalise_section_id('pc 1.1')
-        . "', expected 'pc11' - it must mirror clean_param(PARAM_ALPHANUMEXT)");
+    . "', expected 'pc11' - it must mirror clean_param(PARAM_ALPHANUMEXT)"
+);
 
 echo "\n8. The answer-key scrub is gone and must stay gone\n";
 
@@ -463,21 +489,26 @@ $mssrc = file_get_contents('classes/manifest_storage.php');
 
 check(
     'get_manifest does not strip the answer key',
-    strpos($gmsrc, 'strip_answer_key') === false);
+    strpos($gmsrc, 'strip_answer_key') === false
+);
 check(
     'get_manifest does not vary its payload by capability',
     strpos($gmsrc, '$isstaff') === false
-    && strpos($gmsrc, ":manage'") === false);
+    && strpos($gmsrc, ":manage'") === false
+);
 check(
     'get_manifest returns the decompressed manifest unchanged',
-    preg_match("/'manifest' => \\\$rawmanifest,/", $gmsrc) === 1);
+    preg_match("/'manifest' => \\\$rawmanifest,/", $gmsrc) === 1
+);
 check(
     'manifest_storage no longer defines the scrub helpers',
     !method_exists('\mod_contentcreator\manifest_storage', 'strip_answer_key')
-    && strpos($mssrc, 'strip_question_answer_key') === false);
+    && strpos($mssrc, 'strip_question_answer_key') === false
+);
 check(
     'manifest_storage still compresses and decompresses',
-    method_exists('\mod_contentcreator\manifest_storage', 'decompress'));
+    method_exists('\mod_contentcreator\manifest_storage', 'decompress')
+);
 
 // Completion did not move. The server still re-reads the stored manifest and decides for
 // itself, so the evidence row stays unforgeable whatever the browser believes.
@@ -485,7 +516,8 @@ $casrc = file_get_contents('classes/external/check_answer.php');
 check(
     'check_answer still resolves the correct option from the stored manifest',
     strpos($casrc, 'evidence::correct_index') !== false
-    && strpos($casrc, 'evidence::record_answer') !== false);
+    && strpos($casrc, 'evidence::record_answer') !== false
+);
 
 echo "\n9. Server-side grading - every answer-key shape that exists in the wild\n";
 
@@ -522,23 +554,28 @@ foreach ($shapes as $name => $pair) {
 check(
     count($shapes) . ' answer-key shapes all resolve to the right option',
     empty($shapebad),
-    implode("\n         ", $shapebad));
+    implode("\n         ", $shapebad)
+);
 
 $nonemarked = cc_sec('s1', [['cardType' => 'decision-point', 'questions' => [
     ['question' => 'q', 'options' => [['text' => 'a'], ['text' => 'b']]]]]]);
 $nq = \mod_contentcreator\evidence::question_at($nonemarked, 's1', 0);
 check(
     'a question with nothing marked correct resolves to null, not option 0',
-    \mod_contentcreator\evidence::correct_index($nq['options'], $nq) === null);
+    \mod_contentcreator\evidence::correct_index($nq['options'], $nq) === null
+);
 check(
     'a correctIndex past the end of the options is ignored',
-    \mod_contentcreator\evidence::correct_index([['text' => 'a']], ['correctIndex' => 7]) === null);
+    \mod_contentcreator\evidence::correct_index([['text' => 'a']], ['correctIndex' => 7]) === null
+);
 check(
     'a question index past the end returns null',
-    \mod_contentcreator\evidence::question_at($nonemarked, 's1', 9) === null);
+    \mod_contentcreator\evidence::question_at($nonemarked, 's1', 9) === null
+);
 check(
     'an unknown section returns null',
-    \mod_contentcreator\evidence::question_at($nonemarked, 'nope', 0) === null);
+    \mod_contentcreator\evidence::question_at($nonemarked, 'nope', 0) === null
+);
 
 // THE DEADLOCK. The player renders each decision-point card as its own challenge and
 // numbers its questions from zero inside it. The first version of challenge_sections()
@@ -559,20 +596,24 @@ check(
     'two challenge cards require 3 answers, not 6 - the completion deadlock',
     (\mod_contentcreator\evidence::challenge_sections($twocards)['s1'] ?? 0) === 3,
     'required ' . (\mod_contentcreator\evidence::challenge_sections($twocards)['s1'] ?? 0)
-        . ' answers, which a learner could never supply');
+    . ' answers, which a learner could never supply'
+);
 check(
     'question 0 is the first card\'s, matching what the player rendered',
-    (\mod_contentcreator\evidence::question_at($twocards, 's1', 0)['question'] ?? '') === 'A1');
+    (\mod_contentcreator\evidence::question_at($twocards, 's1', 0)['question'] ?? '') === 'A1'
+);
 check(
     'an index past the first card is out of range rather than the second card\'s',
-    \mod_contentcreator\evidence::question_at($twocards, 's1', 3) === null);
+    \mod_contentcreator\evidence::question_at($twocards, 's1', 3) === null
+);
 
 $disabled = cc_sec('s1', [['cardType' => 'decision-point', 'questions' => [
     ['question' => 'q', 'options' => [['text' => 'a', 'correct' => true]]]]]]);
 $disabled['activitySettings'] = ['enabled' => false];
 check(
     'challenges switched off require no answers at all',
-    \mod_contentcreator\evidence::challenge_sections($disabled) === []);
+    \mod_contentcreator\evidence::challenge_sections($disabled) === []
+);
 
 echo "\n10. The answer tally - the arithmetic completion depends on\n";
 
@@ -613,7 +654,8 @@ cc_tally('and can downgrade the same question again', $b, 3, 2);
 check(
     'the tally is correct across a full challenge, including re-answers',
     empty($tallybad),
-    implode("\n         ", $tallybad));
+    implode("\n         ", $tallybad)
+);
 
 // The invariant completion rests on.
 $spam = null;
@@ -624,7 +666,8 @@ $spamfinal = \mod_contentcreator\evidence::apply_answer($spam, 0, true, 3);
 check(
     'questionsanswered can never exceed questiontotal, however many answers arrive',
     $spamfinal['answered'] === 3,
-    'twenty answers to a three-question challenge tallied ' . $spamfinal['answered']);
+    'twenty answers to a three-question challenge tallied ' . $spamfinal['answered']
+);
 
 // An author edits a five-question challenge down to three. Answers to the questions that
 // no longer exist must not hold the learner at 5-of-3 forever.
@@ -636,7 +679,8 @@ $shrunk = \mod_contentcreator\evidence::apply_answer($five, 0, true, 3);
 check(
     'answers to questions an author has since deleted are dropped, not carried',
     $shrunk['answered'] === 3 && count((array)json_decode($shrunk['mask'], true)) === 3,
-    'tallied ' . $shrunk['answered'] . ' against a total of 3 - the learner would be stuck');
+    'tallied ' . $shrunk['answered'] . ' against a total of 3 - the learner would be stuck'
+);
 
 $defensive = [
     'a corrupt mask' => \mod_contentcreator\evidence::apply_answer('not json', 0, true, 3)['answered'] === 1,
@@ -652,7 +696,8 @@ $defbad = array_keys(array_filter($defensive, function ($v) {
 check(
     count($defensive) . ' malformed inputs are handled rather than fatal',
     empty($defbad),
-    'mishandled: ' . implode(', ', $defbad));
+    'mishandled: ' . implode(', ', $defbad)
+);
 
 // The mask must survive json_decode(..., true) as an array with its keys intact.
 $sparse = \mod_contentcreator\evidence::apply_answer(null, 2, true, 3);
@@ -661,7 +706,8 @@ $decoded = json_decode($sparse['mask'], true);
 check(
     'a sparse mask round-trips with its keys, rather than collapsing to a list',
     is_array($decoded) && ($decoded['0'] ?? null) === 0 && ($decoded['2'] ?? null) === 1,
-    $sparse['mask']);
+    $sparse['mask']
+);
 
 echo "\n11. Nothing anywhere still calls the removed scrub\n";
 
@@ -692,15 +738,18 @@ foreach ($sweep as $f) {
 check(
     'no file references strip_answer_key() or strip_question_answer_key()',
     empty($scrubcallers),
-    implode(', ', $scrubcallers));
+    implode(', ', $scrubcallers)
+);
 
 echo "\n12. Backup covers every evidence column\n";
 
 // A column missing from the backup element is dropped silently on a course copy, and
 // nobody finds out until a restored learner's completion is recomputed from rows that are
 // short a field.
-$evstart = strpos($xmlsrc ?? ($xmlsrc = file_get_contents('db/install.xml')),
-    '<TABLE NAME="contentcreator_evidence"');
+$evstart = strpos(
+    $xmlsrc ?? ($xmlsrc = file_get_contents('db/install.xml')),
+    '<TABLE NAME="contentcreator_evidence"'
+);
 $evblock = substr($xmlsrc, $evstart, strpos($xmlsrc, '</TABLE>', $evstart) - $evstart);
 preg_match_all('/<FIELD NAME="([^"]+)"/', $evblock, $evm);
 $evcolumns = array_values(array_diff($evm[1], ['id']));
@@ -714,11 +763,13 @@ $bkfields = array_values(array_diff($bkm[1], ['evidence', 'id']));
 check(
     'every evidence column appears in the backup element',
     empty(array_diff($evcolumns, $bkfields)),
-    'missing: ' . implode(', ', array_diff($evcolumns, $bkfields)));
+    'missing: ' . implode(', ', array_diff($evcolumns, $bkfields))
+);
 check(
     'the backup element declares no field that is not a column',
     empty(array_diff($bkfields, $evcolumns)),
-    'phantom: ' . implode(', ', array_diff($bkfields, $evcolumns)));
+    'phantom: ' . implode(', ', array_diff($bkfields, $evcolumns))
+);
 
 $rssrc = file_get_contents('backup/moodle2/restore_contentcreator_stepslib.php');
 $rshandler = strpos($rssrc, 'function process_contentcreator_evidence') === false ? ''
@@ -729,10 +780,12 @@ check(
     && strpos($rshandler, '$data->cmid = $this->task->get_moduleid();') !== false
     && strpos($rshandler, "get_mappingid('user', \$data->userid)") !== false
     && strpos($rshandler, 'unset($data->id);') !== false,
-    'a restored row would carry the SOURCE course module id or the source user id');
+    'a restored row would carry the SOURCE course module id or the source user id'
+);
 check(
     'userid is annotated, so the users are included in the backup file',
-    strpos($bksrc, "\$evidence->annotate_ids('user', 'userid');") !== false);
+    strpos($bksrc, "\$evidence->annotate_ids('user', 'userid');") !== false
+);
 
 echo "\n13. The on-demand gate - learners may not spend site credits, at all\n";
 
@@ -740,10 +793,10 @@ echo "\n13. The on-demand gate - learners may not spend site credits, at all\n";
 // same direction - each made it EASIER to turn off something that should never have been
 // on, while leaving it on by default:
 //
-//   before v13.85  gated on :view alone; every enrolled learner could spend
-//   v13.85         added the capability, granted to student so nothing changed
-//   v15.5.0        added a site switch in front of it, defaulting to on
-//   v15.6.0        staff only, structurally, with no setting to get wrong
+// before v13.85  gated on :view alone; every enrolled learner could spend
+// v13.85         added the capability, granted to student so nothing changed
+// v15.5.0        added a site switch in front of it, defaulting to on
+// v15.6.0        staff only, structurally, with no setting to get wrong
 //
 // The stubs are guarded so this file stays inert if it is ever loaded where Moodle's own
 // functions already exist.
@@ -780,7 +833,7 @@ if (!class_exists('context')) {
     /**
      * Stand in for Moodle's context base class.
      */
-    class context {
+    class context { // phpcs:ignore PSR1.Classes.ClassDeclaration.MultipleClasses
     }
 }
 
@@ -828,7 +881,8 @@ foreach ($gatecases as $why => $pair) {
 check(
     count($gatecases) . ' on-demand gate outcomes are correct',
     empty($gatebad),
-    implode("\n         ", $gatebad));
+    implode("\n         ", $gatebad)
+);
 
 // The point of v15.6.0: being staff is required structurally, not by configuration. If
 // can_generate() ever stops consulting :manage/:review, granting the capability to the
@@ -837,7 +891,8 @@ check(
     'the gate requires staff, not merely the capability',
     strpos(file_get_contents(__DIR__ . '/../../classes/ondemand.php'), 'mod/contentcreator:manage') !== false
     && strpos(file_get_contents(__DIR__ . '/../../classes/ondemand.php'), 'mod/contentcreator:review') !== false,
-    'can_generate() no longer checks for staff');
+    'can_generate() no longer checks for staff'
+);
 
 // The setting is gone and must not come back by accident.
 $noswitch = strpos(file_get_contents(__DIR__ . '/../../settings.php'), 'learnerondemand') === false
@@ -845,7 +900,8 @@ $noswitch = strpos(file_get_contents(__DIR__ . '/../../settings.php'), 'learnero
 check(
     'no site setting can re-enable learner generation',
     $noswitch,
-    'learnerondemand is referenced again - it was removed in v15.6.0 on purpose');
+    'learnerondemand is referenced again - it was removed in v15.6.0 on purpose'
+);
 
 // The student archetype must not appear on the capability, or a FRESH install would grant
 // it again - and the Define Roles screen would imply learners can do something they cannot.
@@ -858,7 +914,8 @@ $capblock = substr(
 check(
     'student is not among the generateondemand archetypes',
     strpos($capblock, "'student'") === false,
-    'a fresh install would grant learners a capability they cannot use');
+    'a fresh install would grant learners a capability they cannot use'
+);
 
 // And an EXISTING site must have it taken away, because an archetype default is only
 // applied when the capability is first installed.
@@ -867,10 +924,12 @@ check(
     'the upgrade revokes the capability from the student role on existing sites',
     strpos($upsrc, "unassign_capability('mod/contentcreator:generateondemand'") !== false
     && strpos($upsrc, "'archetype' => 'student'") !== false,
-    'sites upgrading from v15.5.x would keep the stale grant on the Define Roles screen');
+    'sites upgrading from v15.5.x would keep the stale grant on the Define Roles screen'
+);
 check(
     'the upgrade also clears the removed setting out of the config table',
-    strpos($upsrc, "unset_config('learnerondemand', 'mod_contentcreator')") !== false);
+    strpos($upsrc, "unset_config('learnerondemand', 'mod_contentcreator')") !== false
+);
 
 echo "\n14. Whole-plugin integrity - not just the code this release touched\n";
 
@@ -879,7 +938,8 @@ echo "\n14. Whole-plugin integrity - not just the code this release touched\n";
 // errorsectionnotfound, the later silently overriding the earlier, so a learner hitting a
 // missing section got a message written for a teacher editing a slide.
 
-// --- 14a. Duplicate language keys -----------------------------------------------------
+// --------------------------------------------------------------------------------------
+// 14a. Duplicate language keys.
 $langall = file_get_contents('lang/en/contentcreator.php');
 preg_match_all("/^\\\$string\\['([A-Za-z0-9_:]+)'\\]/m", $langall, $keym);
 $keycounts = array_count_values($keym[1]);
@@ -892,9 +952,11 @@ foreach ($keycounts as $k => $c) {
 check(
     count($keym[1]) . ' language keys, none declared twice',
     empty($dupekeys),
-    'a later declaration silently overrides the earlier one: ' . implode(', ', $dupekeys));
+    'a later declaration silently overrides the earlier one: ' . implode(', ', $dupekeys)
+);
 
-// --- 14b. Web service classes exist and are complete -----------------------------------
+// --------------------------------------------------------------------------------------
+// 14b. Web service classes exist and are complete.
 $svsrc = file_get_contents('db/services.php');
 preg_match_all("/'classname' => '([^']+)'/", $svsrc, $clsm);
 $wsbad = [];
@@ -914,9 +976,11 @@ foreach ($clsm[1] as $cls) {
 check(
     count($clsm[1]) . ' web service classes exist and declare all three required methods',
     empty($wsbad),
-    implode("\n         ", $wsbad));
+    implode("\n         ", $wsbad)
+);
 
-// --- 14c. Every table touched in PHP is declared ---------------------------------------
+// --------------------------------------------------------------------------------------
+// 14c. Every table touched in PHP is declared.
 preg_match_all('/<TABLE NAME="([^"]+)"/', file_get_contents('db/install.xml'), $tabm);
 $phpblob = '';
 foreach (plugin_php_files() as $f) {
@@ -932,9 +996,11 @@ $undeclaredtables = array_diff(array_unique($usem[1]), $tabm[1]);
 check(
     count(array_unique($usem[1])) . ' tables are read or written in PHP, all declared in install.xml',
     empty($undeclaredtables),
-    'not in install.xml: ' . implode(', ', $undeclaredtables));
+    'not in install.xml: ' . implode(', ', $undeclaredtables)
+);
 
-// --- 14d. Every AMD module referenced by name exists ------------------------------------
+// --------------------------------------------------------------------------------------
+// 14d. Every AMD module referenced by name exists.
 $jsblob = '';
 foreach (glob('amd/src/*.js') as $f) {
     $jsblob .= file_get_contents($f) . "\n";
@@ -957,9 +1023,11 @@ foreach (array_unique($amdm[1]) as $mod) {
 check(
     count(array_unique($amdm[1])) . ' AMD module references all resolve to a source file',
     empty($missingmods),
-    'referenced but absent: ' . implode(', ', $missingmods));
+    'referenced but absent: ' . implode(', ', $missingmods)
+);
 
-// --- 14e. Source and build are in step --------------------------------------------------
+// --------------------------------------------------------------------------------------
+// 14e. Source and build are in step.
 $srcnames = array_map(function ($p2) {
     return basename($p2, '.js');
 }, glob('amd/src/*.js'));
@@ -970,9 +1038,11 @@ check(
     count($srcnames) . ' modules have both a source and a build, with nothing orphaned either way',
     empty(array_diff($buildnames, $srcnames)) && empty(array_diff($srcnames, $buildnames)),
     'built with no source: ' . implode(', ', array_diff($buildnames, $srcnames))
-        . '; source with no build: ' . implode(', ', array_diff($srcnames, $buildnames)));
+    . '; source with no build: ' . implode(', ', array_diff($srcnames, $buildnames))
+);
 
-// --- 14f. Capabilities have language strings --------------------------------------------
+// --------------------------------------------------------------------------------------
+// 14f. Capabilities have language strings.
 preg_match_all("/'(mod\\/contentcreator:[a-z]+)'\\s*=>/", file_get_contents('db/access.php'), $capdecl);
 $capnostring = [];
 foreach (array_unique($capdecl[1]) as $c) {
@@ -984,7 +1054,8 @@ foreach (array_unique($capdecl[1]) as $c) {
 check(
     count(array_unique($capdecl[1])) . ' capabilities all have a language string',
     empty($capnostring),
-    'a missing one shows the raw key in Define Roles: ' . implode(', ', $capnostring));
+    'a missing one shows the raw key in Define Roles: ' . implode(', ', $capnostring)
+);
 
 echo "\n" . ($failures ? "FAILED $failures of $checks" : "PASSED all $checks static checks") . "\n";
 exit($failures ? 1 : 0);

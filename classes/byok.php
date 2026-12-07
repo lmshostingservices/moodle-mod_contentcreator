@@ -407,8 +407,10 @@ class byok {
         if (!is_array($answer)) {
             $answer = [];
         }
-        if (empty($answer['success']) && self::$lasterror !== null && is_string($answer['error'] ?? null)
-                && strpos($answer['error'], self::$lasterror) === false) {
+        if (
+            empty($answer['success']) && self::$lasterror !== null && is_string($answer['error'] ?? null)
+                && strpos($answer['error'], self::$lasterror) === false
+        ) {
             $answer['error'] .= ' ' . get_string('byok_said', 'mod_contentcreator', self::$lasterror);
         }
         $answer['ownai'] = true;
@@ -423,8 +425,14 @@ class byok {
     protected static function hooks(?\context $context = null): void {
         self::$lasterror = null;
         $text = self::uses('text');
-        engine::$aicall = function (string $system, string $user, int $maxtokens, bool $json, float $temperature,
-                ?array $schema) use ($text): string {
+        engine::$aicall = function (
+            string $system,
+            string $user,
+            int $maxtokens,
+            bool $json,
+            float $temperature,
+            ?array $schema
+        ) use ($text): string {
             if (!$text) {
                 // Only the picture brief asks for writing while writing stays on LMS Labs: the brief falls back.
                 return '';
@@ -483,7 +491,10 @@ class byok {
         } else {
             $name = '';
         }
-        return \local_aiconfig\byok\ai::speech(self::COMPONENT, $text,
-            ['language' => $language, 'voice' => $name, 'format' => $format, 'rate' => 1.0]);
+        return \local_aiconfig\byok\ai::speech(
+            self::COMPONENT,
+            $text,
+            ['language' => $language, 'voice' => $name, 'format' => $format, 'rate' => 1.0]
+        );
     }
 }

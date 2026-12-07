@@ -24,8 +24,6 @@
 
 namespace mod_contentcreator;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Thrown when a caller has exhausted a rate-limit bucket.
  *

@@ -121,6 +121,13 @@ function mod_contentcreator_report_usage($context, $reply, $fallback, $descripti
     }
 }
 
+/**
+ * Require the plugin's authoring capability for an AJAX action.
+ *
+ * @param context $context The activity context.
+ * @param stdClass|cm_info $cm The course module (kept for callers; the check is on the context).
+ * @return void
+ */
 function mod_contentcreator_require_manage($context, $cm) {
     // V13.86: This used to accept moodle/course:manageactivities in the COURSE context
     // as an alternative. That made the plugin's own capability advisory: prohibiting

@@ -338,8 +338,11 @@ class documents extends media {
      * @return string
      */
     protected static function clean(string $content): string {
-        $content = self::trim(preg_replace(['/```html\n?/u', '/```\n?/u'], '', $content));
-        return self::trim(preg_replace(['/<\/?html[^>]*>/iu', '/<\/?body[^>]*>/iu', '/<\/?head[^>]*>[\s\S]*?<\/head>/iu'], '',
-            $content));
+        $content = self::trim(preg_replace(['/\x60{3}html\n?/u', '/\x60{3}\n?/u'], '', $content));
+        return self::trim(preg_replace(
+            ['/<\/?html[^>]*>/iu', '/<\/?body[^>]*>/iu', '/<\/?head[^>]*>[\s\S]*?<\/head>/iu'],
+            '',
+            $content
+        ));
     }
 }

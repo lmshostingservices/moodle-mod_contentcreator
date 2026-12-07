@@ -1,8 +1,16 @@
 # AI Content Creator (mod_contentcreator)
 
+## Summary
+
 An activity module that lets teachers generate interactive, card-based learning
 content — slides, images, voiceovers and embedded practice activities — and
 delivers it to students in a mobile-first player.
+
+## Description
+
+Teachers describe a topic and the plugin builds a sequence of learning cards with pictures,
+narration and practice activities, which learners work through on any device. Generation runs
+on the LMS-Labs service or, with a Bring your own AI licence, on the site's own AI.
 
 ## ⚠️ Requires a paid third-party service
 

@@ -24,8 +24,6 @@
 
 namespace mod_contentcreator;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * The server's own record of what a learner has done, and the only thing completion reads.
  *

@@ -503,7 +503,7 @@ class media extends engine {
      * @return string
      */
     public static function humanise(string $raw): string {
-        // err.message || String(err): an error without a message reads "Error".
+        // As err.message || String(err) does there, an error without a message reads "Error".
         $raw = $raw !== '' ? $raw : 'Error';
         $busy = 'Image generation is busy right now. Please wait 30 seconds and try again.';
         $out = 'Image generation is temporarily unavailable. Please try again in a few minutes.';

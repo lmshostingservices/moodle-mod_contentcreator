@@ -1,5 +1,13 @@
 # Changelog
 
+## 15.8.2 - 2026-12-07
+
+### Changed
+- Code-quality release: passes Moodle's plugin checks (coding style, documentation comments and automated tests). No changes to features or settings.
+
+### Fixed
+- Upgrading from a release before 13.86 could skip registering the "Manage AI Content Creator" capability before granting it to roles that already manage activities, if Moodle's list of capabilities was cached from before the upgrade. The upgrade now reads the capabilities table directly.
+
 ## [15.8.1] - 2026-12-01
 
 ### Fixed

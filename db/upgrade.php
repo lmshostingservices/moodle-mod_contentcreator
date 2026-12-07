@@ -28,8 +28,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Upgrade the mod_contentcreator plugin.
  *
@@ -191,9 +189,12 @@ function xmldb_contentcreator_upgrade($oldversion) {
             ]
         );
 
-        if (!empty($manageroles) && !get_capability_info('mod/contentcreator:manage', false)) {
+        $registered = $DB->record_exists('capabilities', ['name' => 'mod/contentcreator:manage']);
+        if (!empty($manageroles) && !$registered) {
             // This migration needs the new definition before Moodle's normal
             // post-upgrade capability registration, including for custom roles.
+            // The table is read rather than get_capability_info(), whose cached
+            // list can still describe the site as it was before this upgrade.
             update_capabilities('mod_contentcreator');
         }
 

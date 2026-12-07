@@ -20,6 +20,11 @@ use mod_contentcreator\local\byok\documents;
 use mod_contentcreator\local\byok\engine;
 use mod_contentcreator\local\byok\media;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(media::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(documents::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(task\byok_generate::class)]
 /**
  * Tests for writing cards, pictures, narration and example documents on the site's own AI.
  *
@@ -36,11 +41,6 @@ use mod_contentcreator\local\byok\media;
  * @covers     \mod_contentcreator\local\byok\documents
  * @covers     \mod_contentcreator\task\byok_generate
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(media::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(documents::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(task\byok_generate::class)]
 final class byok_test extends \advanced_testcase {
     /** @var array Requests the mocked providers received: [url, decoded body]. */
     protected $requests = [];
@@ -204,8 +204,10 @@ final class byok_test extends \advanced_testcase {
 
         // The same submit again gets the same job; a different request with the same key is refused.
         $again = byok::start($case['request'], $context, 'key-1');
-        $this->assertSame([true, $started['jobId'], true, false],
-            [$again['ok'], $again['jobId'], $again['idempotency'], $again['new']]);
+        $this->assertSame(
+            [true, $started['jobId'], true, false],
+            [$again['ok'], $again['jobId'], $again['idempotency'], $again['new']]
+        );
         $clash = byok::start(['userPrompt' => 'something else'] + $case['request'], $context, 'key-1');
         $this->assertFalse($clash['ok']);
 
@@ -258,8 +260,14 @@ final class byok_test extends \advanced_testcase {
         $this->assertSame('1536x1024', $this->requests[1][1]['size']);
         $this->assertSame($brief, $this->requests[1][1]['prompt']);
 
-        $files = get_file_storage()->get_area_files($context->id, 'mod_contentcreator', byok::FILEAREA, false,
-            'filename', false);
+        $files = get_file_storage()->get_area_files(
+            $context->id,
+            'mod_contentcreator',
+            byok::FILEAREA,
+            false,
+            'filename',
+            false
+        );
         $this->assertCount(1, $files);
         $file = reset($files);
         $this->assertTrue(byok::is_picture($file->get_filename()));
@@ -280,8 +288,10 @@ final class byok_test extends \advanced_testcase {
         $answer = byok::image(['slideTitle' => 'Manual handling', 'aspectRatio' => '1:1'], $this->activity());
         $this->assertTrue($answer['success']);
         $this->assertStringStartsWith('Professional documentary photograph', $answer['images'][0]['prompt']);
-        $this->assertStringContainsString('Australia vocational workplace scene showing: Manual handling',
-            $answer['images'][0]['prompt']);
+        $this->assertStringContainsString(
+            'Australia vocational workplace scene showing: Manual handling',
+            $answer['images'][0]['prompt']
+        );
         $this->assertCount(1, $this->requests);
         $this->assertSame('1024x1024', $this->requests[0][1]['size']);
     }
@@ -298,8 +308,14 @@ final class byok_test extends \advanced_testcase {
         $this->assertCount(3, $answer['imageUrls']);
         $this->assertSame($answer['imageUrls'][0], $answer['imageUrl']);
         $this->assertSame('unlimited', $answer['creditsRemaining']);
-        $this->assertCount(3, get_file_storage()->get_area_files($context->id, 'mod_contentcreator', byok::FILEAREA,
-            false, 'filename', false));
+        $this->assertCount(3, get_file_storage()->get_area_files(
+            $context->id,
+            'mod_contentcreator',
+            byok::FILEAREA,
+            false,
+            'filename',
+            false
+        ));
 
         // A request the service's checker refuses.
         $bad = byok::slide_image((object) ['slideTitle' => 5], $context);
@@ -318,8 +334,14 @@ final class byok_test extends \advanced_testcase {
         $this->assertTrue($answer['success']);
         $this->assertSame('image/jpeg', $answer['mimeType']);
         $this->assertSame('photo.png', $answer['fileName']);
-        $files = get_file_storage()->get_area_files($context->id, 'mod_contentcreator', byok::FILEAREA, false,
-            'filename', false);
+        $files = get_file_storage()->get_area_files(
+            $context->id,
+            'mod_contentcreator',
+            byok::FILEAREA,
+            false,
+            'filename',
+            false
+        );
         $size = getimagesizefromstring(reset($files)->get_content());
         $this->assertSame([1200, 675], [$size[0], $size[1]]);
     }
@@ -344,7 +366,7 @@ final class byok_test extends \advanced_testcase {
      * Example workplace documents, one and several, cleaned as the service cleans them.
      */
     public function test_documents(): void {
-        $this->answers = ["```html\n<html><body><h1>Safe work method statement</h1></body></html>\n```"];
+        $this->answers = ["\x60\x60\x60html\n<html><body><h1>Safe work method statement</h1></body></html>\n\x60\x60\x60"];
         $answer = byok::example(['docId' => 'swms', 'docName' => 'SWMS', 'industry' => 'Construction']);
         $this->assertSame(['success' => true, 'content' => '<h1>Safe work method statement</h1>', 'docId' => 'swms',
             'docName' => 'SWMS', 'domain' => 'Safety & Risk', 'renderProfile' => 'stepsTable', 'ownai' => true], $answer);
