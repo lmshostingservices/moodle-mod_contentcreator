@@ -30,6 +30,8 @@ class native_adapter {
     private const START_ROUTE = '/api/moodle/content-creator/prompt/start';
     /** Job status route. */
     private const JOB_ROUTE = '/api/jobs/';
+    /** Narration locale for each Course Builder spelling. */
+    private const LOCALES = ['australian' => 'en-AU', 'british' => 'en-GB', 'american' => 'en-US'];
 
     /**
      * Credits for one lesson.
@@ -83,8 +85,7 @@ class native_adapter {
         $source = \core_text::substr($source, 0, 20000);
         $language = trim(clean_param((string)($program['language'] ?? ''), PARAM_TEXT)) ?: 'English';
         $spelling = trim(clean_param((string)($program['spelling'] ?? ''), PARAM_TEXT));
-        $locales = ['australian' => 'en-AU', 'british' => 'en-GB', 'american' => 'en-US'];
-        $locale = $locales[\core_text::strtolower($spelling)] ?? 'en-AU';
+        $locale = self::LOCALES[\core_text::strtolower($spelling)] ?? 'en-AU';
         $level = is_scalar($program['level'] ?? null)
             ? clean_param((string)$program['level'], PARAM_TEXT) : '';
         $country = is_scalar($program['country'] ?? null)
@@ -287,9 +288,42 @@ class native_adapter {
             'totalSections' => 1,
             'totalCards' => count($cards),
             'estimatedMinutes' => 10,
-            'voiceSettings' => ['enabled' => false, 'language' => 'en-AU'],
+            'voiceSettings' => self::voice_settings($cmid),
             'imageSettings' => ['enabled' => false],
             'activitySettings' => ['enabled' => false],
         ];
+    }
+
+    /**
+     * Voiceover for a Course Builder lesson.
+     *
+     * When the teacher chose "Pictures and voiceover" for the course, the lesson is narrated like a lesson made in
+     * the editor: the narration is made and stored when staff first open the lesson, and learners only play stored
+     * clips. Otherwise the lesson stays silent, as before. The accent follows the course's spelling.
+     *
+     * @param int $cmid
+     * @return array
+     */
+    public static function voice_settings(int $cmid): array {
+        global $DB;
+        $off = ['enabled' => false, 'language' => 'en-AU'];
+        $dbman = $DB->get_manager();
+        if (!$dbman->table_exists('local_aicoursebuilder_job') || !$dbman->table_exists('local_aicoursebuilder_program')) {
+            return $off;
+        }
+        $programid = $DB->get_field('local_aicoursebuilder_job', 'programid', ['cmid' => $cmid], IGNORE_MULTIPLE);
+        if (!$programid) {
+            return $off;
+        }
+        $deliveryjson = (string)$DB->get_field('local_aicoursebuilder_program', 'deliveryjson', ['id' => $programid]);
+        $delivery = json_decode($deliveryjson, true);
+        $delivery = is_array($delivery) ? $delivery : [];
+        if (array_key_exists('media', $delivery) && empty($delivery['media'])) {
+            return $off;
+        }
+        $spelling = $dbman->table_exists('local_aicoursebuilder_framework')
+            ? (string)$DB->get_field('local_aicoursebuilder_framework', 'spelling', ['programid' => $programid], IGNORE_MULTIPLE)
+            : '';
+        return ['enabled' => true, 'language' => self::LOCALES[\core_text::strtolower($spelling)] ?? 'en-AU'];
     }
 }

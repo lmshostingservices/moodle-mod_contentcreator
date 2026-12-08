@@ -1,5 +1,10 @@
 # Changelog
 
+## 15.8.3 - 2026-12-08
+
+### Changed
+- AI Course Builder: a lesson built for a course with "Pictures and voiceover" is now narrated, like a lesson made in the editor. The narration is made and stored when staff first open the lesson, in the course's accent; learners only play stored clips. Courses built without "Pictures and voiceover" stay silent, as before.
+
 ## 15.8.2 - 2026-12-07
 
 ### Changed
