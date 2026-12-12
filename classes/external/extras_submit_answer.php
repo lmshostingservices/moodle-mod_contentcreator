@@ -39,7 +39,10 @@ class extras_submit_answer extends external_api {
         return new external_function_parameters([
             'cmid' => new external_value(PARAM_INT, 'Course module id'),
             'questionid' => new external_value(PARAM_INT, 'Question id'),
-            'response' => new external_value(PARAM_RAW, 'Answer as JSON'),
+            'response' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Answer as JSON'
+            ),
         ]);
     }
 
@@ -76,7 +79,10 @@ class extras_submit_answer extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
-            'json' => new external_value(PARAM_RAW, 'Result as JSON'),
+            'json' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Result as JSON'
+            ),
         ]);
     }
 }

@@ -38,9 +38,24 @@ class extras_teacher_save extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'cmid' => new external_value(PARAM_INT, 'Course module id'),
-            'config' => new external_value(PARAM_RAW, 'Settings as JSON, or empty', VALUE_DEFAULT, ''),
-            'questions' => new external_value(PARAM_RAW, 'Questions as JSON, or empty', VALUE_DEFAULT, ''),
-            'glossary' => new external_value(PARAM_RAW, 'Glossary terms as JSON, or empty', VALUE_DEFAULT, ''),
+            'config' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Settings as JSON, or empty',
+                VALUE_DEFAULT,
+                ''
+            ),
+            'questions' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Questions as JSON, or empty',
+                VALUE_DEFAULT,
+                ''
+            ),
+            'glossary' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Glossary terms as JSON, or empty',
+                VALUE_DEFAULT,
+                ''
+            ),
             'replaceall' => new external_value(PARAM_BOOL, 'Delete questions not in the list', VALUE_DEFAULT, false),
         ]);
     }
@@ -94,7 +109,10 @@ class extras_teacher_save extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
-            'json' => new external_value(PARAM_RAW, 'Result as JSON'),
+            'json' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Result as JSON'
+            ),
         ]);
     }
 }

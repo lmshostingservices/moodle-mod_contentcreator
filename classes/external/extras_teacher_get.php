@@ -84,7 +84,10 @@ class extras_teacher_get extends external_api {
      */
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
-            'json' => new external_value(PARAM_RAW, 'Result as JSON'),
+            'json' => new external_value(
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and validated in the plugin before use.
+                'Result as JSON'
+            ),
         ]);
     }
 }
