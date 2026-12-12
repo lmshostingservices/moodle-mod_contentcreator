@@ -214,10 +214,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         /** Bring the whole player into view, just under Moodle's header. */
-        scrollIntoPlace: function() {
+        scrollIntoPlace: function(instant) {
             var r = this.root.getBoundingClientRect();
             if (Math.abs(r.top - this.navh - 12) > 8) {
-                window.scrollTo({top: window.scrollY + r.top - this.navh - 12, behavior: this.opts.calm ? 'auto' : 'smooth'});
+                window.scrollTo({top: window.scrollY + r.top - this.navh - 12,
+                    behavior: instant || this.opts.calm ? 'auto' : 'smooth'});
             }
         },
 
@@ -276,7 +277,19 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 Element.prototype.scrollIntoView = function() {
                     var box = this.closest ? this.closest('.cc16-screen-in, .cc16-scroll, .cc16-dbody') : null;
                     if (box && box !== this) {
-                        var top = this.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 16;
+                        var er = this.getBoundingClientRect();
+                        var br = box.getBoundingClientRect();
+                        var opt = arguments[0];
+                        if (opt && typeof opt === 'object' && opt.block === 'nearest') {
+                            // Only as far as needed, so a question's prompt stays in view above its feedback.
+                            if (er.bottom > br.bottom - 8) {
+                                box.scrollTop += Math.min(er.bottom - br.bottom + 16, er.top - br.top - 8);
+                            } else if (er.top < br.top) {
+                                box.scrollTop -= br.top - er.top + 16;
+                            }
+                            return;
+                        }
+                        var top = er.top - br.top + box.scrollTop - 16;
                         box.scrollTop = this.classList && this.classList.contains('cc5-slide-topbar') ? 0 : Math.max(0, top);
                         return;
                     }
@@ -325,6 +338,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 self.tickAudio();
             }, 250);
             this.onRender();
+            // The player is the page: bring it fully into view under Moodle's header from the
+            // first screen, so the menu and bottom bar are never below the fold.
+            window.setTimeout(function() {
+                self.scrollIntoPlace(true);
+            }, 60);
         },
 
         onRender: function() {
@@ -692,7 +710,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var lr = list.getBoundingClientRect();
                 var rr = row.getBoundingClientRect();
                 if (rr.top < lr.top + 40 || rr.bottom > lr.bottom - 8) {
-                    list.scrollTop += rr.top - lr.top - 96;
+                    // Bring the current row in with its topic heading, as the lesson-menu spec asks.
+                    var grp = row.closest('.cc16-m-group');
+                    var gr = grp ? grp.getBoundingClientRect() : null;
+                    list.scrollTop += gr && rr.bottom - gr.top < lr.height - 16 ? gr.top - lr.top - 4 : rr.top - lr.top - 96;
                 }
             }
             // The strip: a mini ring and a dot per screen.
@@ -1198,7 +1219,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 }
             });
             this.layer.innerHTML = '<div class="cc16-pad"><div class="cc16-pad-head"><div class="cc16-eyebrow">' +
-                esc(this.state.layerTopic === '__final__' ? S.finalCheck : S.knowledgeCheck) + ' · ' +
+                '<span class="cc16-hide-phone">' + esc(this.state.layerTopic === '__final__' ? S.finalCheck : S.knowledgeCheck) +
+                ' · </span>' +
                 esc(S.questionNofM.replace('{$a->n}', this.state.qi + 1).replace('{$a->m}', qs.length)) +
                 ' <span class="cc16-badge cc16-badge--outline cc16-k-check">' + fa(Q.icon(q.type)) + ' ' + esc(typeName) + '</span>' +
                 pcs.map(function(c) {
@@ -1245,10 +1267,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var S = this.S;
             var full = res.correct;
             var cls = full ? 'success' : res.fraction > 0 ? 'warning' : 'danger';
+            var head = full ? S.correct : res.fraction > 0 ? S.partlyRight : S.notQuite;
+            // Feedback written as "Correct. ..." would repeat the heading straight above it.
+            var said = String(res.feedback || '');
+            if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
+                said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
+            }
             this.layer.querySelector('.cc16-q-fb').innerHTML = '<div class="cc16-alert cc16-alert--' + cls + '">' +
-                fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(full ? S.correct : res.fraction > 0 ?
-                S.partlyRight : S.notQuite) + (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' +
-                esc(res.feedback || '') + '</div></div>';
+                fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(head) +
+                (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + esc(said) + '</div></div>';
             this.layer.querySelector('[data-q="check"]').hidden = true;
             this.layer.querySelector('[data-q="retry"]').hidden = full || !(this.extras.config || {}).retry;
             this.layer.querySelector('.cc16-q-hint').innerHTML = '';

@@ -1070,6 +1070,7 @@
     overflow: auto;
     padding: 8px 8px 16px;
     scrollbar-width: thin;
+    mask-image: linear-gradient(180deg, transparent 0, #000 8px, #000 calc(100% - 20px), transparent 100%);
 }
 
 .cc16-m-group {
@@ -1077,9 +1078,6 @@
 }
 
 .cc16-m-ghead {
-    position: sticky;
-    top: -8px;
-    z-index: 2;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 8px;
@@ -4086,4 +4084,177 @@
 
 .cc16.mds-dark .cc5-prose-icon {
     background: var(--cc16-strong-bg) !important;
+}
+
+/* Formatting pass (16.0.0). */
+.cc16-dot.is-done.is-cur {
+    border-color: var(--cc16-green);
+    color: #fff;
+}
+
+/* Long questions scroll under the question header: fade the edges so cut lines never show. */
+.cc16 .cc16-scroll {
+    mask-image: linear-gradient(180deg, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+}
+
+.cc16-qdots {
+    flex-wrap: nowrap;
+    max-width: none;
+}
+
+@media (pointer: fine) {
+    .cc16-q-rm-c {
+        min-height: 36px;
+    }
+}
+
+/* Risk matrix on narrow screens: compact cells, wrapping column heads. */
+.cc16--phone .cc16-q-rm {
+    grid-template-columns: 56px repeat(5, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.cc16--phone .cc16-q-rm-h {
+    font-size: 10px;
+    line-height: 12px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+.cc16--phone .cc16-q-rm-c {
+    min-width: 0;
+    padding: 0;
+    font-size: 10px;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+}
+
+/* Teacher pages: formatting pass. */
+.cc16-plan-actions {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.cc16-plan-actions .cc16-btn {
+    justify-content: center;
+    width: 100%;
+}
+
+.cc16-ins-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 0 0 20px;
+}
+
+.cc16-ins-head .cc16-lead {
+    flex: 1;
+    max-width: 720px;
+    margin: 0;
+}
+
+.cc16-ins-head .cc16-btn {
+    flex: none;
+}
+
+.cc16-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.cc16-th-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.cc16-th-sort i {
+    font-size: 10px;
+    opacity: .6;
+}
+
+.cc16-th-sort:hover,
+.cc16-th-sort[aria-sort] {
+    color: var(--cc16-text);
+}
+
+.cc16-th-sort:focus-visible {
+    outline: 2px solid var(--cc16-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.cc16-tools .cc16-seg {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.cc16-tools .cc16-seg button {
+    white-space: nowrap;
+}
+
+.cc16-count {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: var(--cc16-strong-bg);
+    font-size: 12px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.cc16-funnel-x span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .cc16-ins-head {
+        flex-direction: column;
+    }
+}
+
+.cc16-th-sort {
+    min-height: 32px;
+}
+
+.cc16-q-rm-short {
+    display: none;
+}
+
+.cc16--phone .cc16-q-rm-short {
+    display: inline;
+}
+
+.cc16--phone .cc16-q-rm-full,
+.cc16--phone .cc16-hide-phone {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.cc16--phone .cc16-q-rm-h {
+    overflow-wrap: normal;
 }

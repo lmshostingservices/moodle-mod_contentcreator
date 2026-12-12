@@ -4308,7 +4308,7 @@ define([
                     html += '</div>';
 
                     html += '<div class="cc5-topic-meta">';
-                    html += '<span class="cc5-section-count">' + totalSlides + ' slides</span>';
+                    html += '<span class="cc5-section-count">' + totalSlides + (totalSlides === 1 ? ' slide' : ' slides') + '</span>';
                     html += '<span class="cc5-topic-status cc5-status-' + statusClass + '">';
                     if (statusClass === 'complete') {
                         html += '<svg class="cc5-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';

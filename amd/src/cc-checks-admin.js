@@ -313,7 +313,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                     return '<div><code>' + esc(perPc ? 'PC ' + s.code : S.topicN.replace('{$a}', s.code)) + '</code>' +
                         (s.type ? esc(self.PS['type_' + s.type]) : '<em>' + esc(S.noTypeSelected) + '</em>') + '</div>';
                 }).join('') + (slots.length > 40 ? '<div class="cc16-small">' + esc(S.andNMore.replace('{$a}', slots.length - 40)) +
-                '</div>' : '') + '</div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
+                '</div>' : '') + '</div><div class="cc16-row cc16-plan-actions"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
                 'data-act="saveConfig">' + esc(S.saveSettings) + '</button><button type="button" class="cc16-btn cc16-btn--primary" ' +
                 'data-act="generate"' + (slots.length && sel.length && !this.busy ? '' : ' disabled') + '>' +
                 fa('wand-magic-sparkles') + ' ' + esc(S.generate.replace('{$a}', slots.length)) + '</button></div>' +

@@ -78,7 +78,7 @@ echo $OUTPUT->heading($str('title'));
 groups_print_activity_menu($cm, $url);
 
 $o = '<div class="cc16-admin" id="cc16-insights-' . $cm->id . '">';
-$o .= '<div class="cc16-row" style="margin:0 0 20px"><p class="cc16-lead" style="margin:0;flex:1">' . s($str('lead')) . '</p>' .
+$o .= '<div class="cc16-ins-head"><p class="cc16-lead">' . s($str('lead')) . '</p>' .
     html_writer::link(
         new moodle_url($url, ['download' => 'csv']),
         $fa('file-csv') . ' ' . s($str('downloadcsv')),
@@ -110,7 +110,8 @@ foreach ($kpis as $k) {
 $o .= '</div>';
 
 // Criteria and hardest questions.
-$o .= '<div class="cc16-ins2"><section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('criteria')) . '</h2><p>' .
+$o .= '<div class="cc16-ins2"><div class="cc16-stack"><section class="cc16-card"><header><div class="cc16-grow"><h2>' .
+    s($str('criteria')) . '</h2><p>' .
     s($str('criteriahelp')) . '</p></div></header><div class="cc16-pcbars">';
 $nomap = 0;
 foreach ($data['criteria'] as $c) {
@@ -132,23 +133,25 @@ if ($nomap) {
     $o .= '<div class="cc16-alert cc16-alert--warning" style="margin-top:12px">' . $fa('triangle-exclamation') . '<div><b>' .
         s($str('unmapped', $nomap)) . '</b>' . s($str('unmappedhelp')) . '</div></div>';
 }
-$o .= '</section><div><section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('hardest')) . '</h2><p>' .
+$o .= '</section>';
+$hardo = '<section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('hardest')) . '</h2><p>' .
     s($str('hardesthelp')) . '</p></div></header>';
 if ($data['hard']) {
-    $o .= '<div class="cc16-hq">';
+    $hardo .= '<div class="cc16-hq">';
     foreach ($data['hard'] as $h) {
-        $o .= '<div class="cc16-hq-item"><div class="cc16-hq-top"><b>' . s($h['prompt']) . '</b><span class="cc16-badge">' .
+        $hardo .= '<div class="cc16-hq-item"><div class="cc16-hq-top"><b>' . s($h['prompt']) . '</b><span class="cc16-badge">' .
             s(get_string('p16_type_' . $h['type'], 'mod_contentcreator')) . '</span><span class="cc16-hq-pct">' . $h['score'] .
             '%</span></div><p>' . ($h['pc'] ? 'PC ' . s(str_replace(',', ', ', $h['pc'])) . ' &middot; ' : '') .
             s($str('nanswers', $h['n'])) .
             ($h['common'] !== '' ? '<br>' . s($str('commonwrong')) . ' <b>' . s($h['common']) . '</b>' : '') .
             '</p></div>';
     }
-    $o .= '</div>';
+    $hardo .= '</div>';
 } else {
-    $o .= '<div class="cc16-empty">' . $fa('clipboard-question') . s($str('noanswers')) . '</div>';
+    $hardo .= '<div class="cc16-empty">' . $fa('clipboard-question') . s($str('noanswers')) . '</div>';
 }
-$o .= '</section><section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('lookedup')) . '</h2><p>' .
+$hardo .= '</section>';
+$o .= '<section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('lookedup')) . '</h2><p>' .
     s($str('lookeduphelp')) . '</p></div></header>';
 if ($data['terms']) {
     $o .= '<div class="cc16-taglist">';
@@ -161,7 +164,7 @@ if ($data['terms']) {
 }
 $o .= '<div class="cc16-sum-row" style="margin-top:12px"><span>' . s($str('noteswritten')) . '</span><span>' . (int)$data['notes'] .
     '</span></div><div class="cc16-sum-row" style="border:0"><span>' . s($str('mostbookmarked')) . '</span><span>' .
-    s($data['bookmark'] ?: '-') . '</span></div></section></div></div>';
+    s($data['bookmark'] ?: '-') . '</span></div></section></div>' . $hardo . '</div>';
 
 // Where learners stop.
 if ($data['funnel']) {
@@ -175,7 +178,8 @@ if ($data['funnel']) {
     }
     $o .= '</div><div class="cc16-funnel-x">';
     foreach ($data['funnel'] as $i => $f) {
-        $o .= '<span>' . ($i + 1) . '</span>';
+        $o .= count($data['funnel']) <= 12 ? '<span title="' . s($f['title']) . '">' . s(shorten_text($f['title'], 28)) . '</span>'
+            : '<span>' . ($i + 1) . '</span>';
     }
     $o .= '</div>';
     if ($data['drop']['index'] >= 0 && $data['drop']['size'] > 0) {
@@ -196,7 +200,7 @@ $o .= '<section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str(
     '</p></div></header><div class="cc16-tools"><div class="cc16-seg" role="group" aria-label="' . s($str('show')) . '">';
 foreach ($filters as $k => $v) {
     $o .= '<button type="button" data-filter="' . $k . '" aria-pressed="' . ($k === 'all' ? 'true' : 'false') . '">' .
-        s($str('filter_' . $k)) . ' ' . (int)$v . '</button>';
+        s($str('filter_' . $k)) . ' <span class="cc16-count">' . (int)$v . '</span></button>';
 }
 $o .= '</div><div class="cc16-search">' . $fa('magnifying-glass') . '<input type="search" class="cc16-field" data-search="1" ' .
     'placeholder="' . s($str('search')) . '" aria-label="' . s($str('search')) . '"></div></div><div class="cc16-scroll-x">' .
@@ -205,8 +209,8 @@ foreach (
     [['name', 'learner'], ['progress', 'progress'], ['score', 'firsttry'], ['days', 'lastactive'], ['', 'notmet'],
         ['', 'status']] as $h
 ) {
-    $o .= '<th>' . ($h[0] ? '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--sm" data-sort="' . $h[0] . '">' .
-        s($str($h[1])) . '</button>' : s($str($h[1]))) . '</th>';
+    $o .= '<th>' . ($h[0] ? '<button type="button" class="cc16-th-sort" data-sort="' . $h[0] . '">' .
+        s($str($h[1])) . ' ' . $fa('sort') . '</button>' : s($str($h[1]))) . '</th>';
 }
 $o .= '</tr></thead><tbody>';
 foreach ($data['learners'] as $l) {

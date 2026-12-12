@@ -565,6 +565,10 @@ define([], function() {
                 var picked = {};
                 var draw = function(res) {
                     root.innerHTML = '<p class="cc16-q-sw">' + q.tokens.map(function(t, i) {
+                        // Punctuation is part of the sentence, not a word to pick: it sits on the word before.
+                        if (/^[^\w\u00C0-\uFFFF]+$/.test(t)) {
+                            return '<span class="cc16-q-sw-p">' + esc(t) + '</span>';
+                        }
                         var cls = 'cc16-q-sw-w';
                         if (res) {
                             if (i in res.parts) {
@@ -573,7 +577,9 @@ define([], function() {
                         }
                         return '<button type="button" class="' + cls + '" data-t="' + i + '" aria-pressed="' + (!!picked[i]) + '"' +
                             (res ? ' disabled' : '') + '>' + esc(t) + '</button>';
-                    }).join(' ') + '</p>';
+                    }).reduce(function(all, html, i) {
+                        return all + (i && html.indexOf('cc16-q-sw-p') < 0 ? ' ' : '') + html;
+                    }, '') + '</p>';
                     root.querySelectorAll('[data-t]').forEach(function(b) {
                         b.addEventListener('click', function() {
                             if (locked) {
@@ -791,7 +797,10 @@ define([], function() {
                 var draw = function(res) {
                     var h = (q.hazard ? '<p class="cc16-q-statement">' + fa('triangle-exclamation') + ' ' + esc(q.hazard) + '</p>' : '') +
                         '<div class="cc16-q-rm" role="grid" aria-label="' + esc(S.rmTitle) + '"><div></div>' + con.map(function(c) {
-                            return '<div class="cc16-q-rm-h">' + esc(c) + '</div>';
+                            // Long column heads get a short form for phones; the full word stays for screen readers.
+                            var short = c.length > 9 ? c.slice(0, 6).replace(/\s+$/, '') + '.' : c;
+                            return '<div class="cc16-q-rm-h" title="' + esc(c) + '"><span class="cc16-q-rm-full">' + esc(c) +
+                                '</span><span class="cc16-q-rm-short" aria-hidden="true">' + esc(short) + '</span></div>';
                         }).join('');
                     for (var l = 5; l >= 1; l--) {
                         h += '<div class="cc16-q-rm-h cc16-q-rm-y">' + esc(lik[l - 1]) + '</div>';
