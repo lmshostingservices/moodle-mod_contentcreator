@@ -13,6 +13,11 @@
 
 ### Changed
 - Privacy provider, backup/restore and course reset cover the new answers, notes and glossary lookups; knowledge check questions are backed up with the activity.
+- On Moodle 5.x the player sits above Moodle's Previous / Next footer and keeps its Back button clear of Moodle's floating course-index button on phones.
+
+### Upgrading
+- Nothing to do. Existing activities open in the new player with their content, progress and completion unchanged. Knowledge checks start switched on but empty: add or write questions from the activity's new "Knowledge checks and glossary" page. To keep the old long-scroll layout for now, turn on "Use the previous long-scroll player" in the plugin settings.
+- Tested on Moodle 4.5, 5.2 and 5.3 (upgrade from 15.8.3), and by the plugin CI on Moodle 4.4 to 5.3 and main.
 
 ## 15.8.3 - 2026-12-08
 

@@ -158,6 +158,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             }
             window.addEventListener('resize', function() {
                 self.fit();
+                self.avoidToggle();
             });
             this.fit();
             this.mode();
@@ -187,10 +188,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 if (self.opts.captions === null) {
                     self.opts.captions = !!self.extras.config.captions;
                 }
+                // Start counting milestones from what is already done, so a learner coming back
+                // to a finished topic is not congratulated again.
+                self.prevDone = null;
+                self.extrasReady = true;
                 self.sync();
                 return null;
             }).catch(function() {
                 // Learning works without the extras; they are additions.
+                self.extrasReady = true;
                 return null;
             });
         },
@@ -207,10 +213,42 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         fit: function() {
             var nav = document.querySelector('.navbar.fixed-top, nav.navbar');
             var navh = nav && getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().height : 0;
+            // Moodle 5.x pins activity navigation (Previous / Next) in a sticky footer; keep the
+            // player's own bottom bar above it.
+            var foot = 0;
+            document.querySelectorAll('#sticky-footer, .stickyfooter, [data-region="sticky-footer"]').forEach(function(e) {
+                var st = getComputedStyle(e);
+                var r = e.getBoundingClientRect();
+                if ((st.position === 'fixed' || st.position === 'sticky') && st.display !== 'none' && r.height > 0 &&
+                        r.top < window.innerHeight - 1) {
+                    foot = Math.max(foot, r.height);
+                }
+            });
             var h = document.fullscreenElement === this.root ? window.innerHeight :
-                Math.max(520, window.innerHeight - navh - 24);
+                Math.max(520, window.innerHeight - navh - 24 - foot);
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
             this.navh = navh;
+        },
+
+        /**
+         * Moodle's floating course-index button can sit over the player's bottom bar on phones
+         * (Moodle 5.3). Move the bar's controls clear of it rather than leave Back underneath.
+         */
+        avoidToggle: function() {
+            var bar = this.root.querySelector('.cc16-bar');
+            var tg = document.querySelector('.drawer-toggles .drawer-left-toggle, .drawer-left-toggle');
+            if (!bar) {
+                return;
+            }
+            bar.style.paddingLeft = '';
+            if (!tg) {
+                return;
+            }
+            var a = tg.getBoundingClientRect();
+            var b = bar.getBoundingClientRect();
+            if (a.width && a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom) {
+                bar.style.paddingLeft = Math.round(a.right - b.left + 8) + 'px';
+            }
         },
 
         /** Bring the whole player into view, just under Moodle's header. */
@@ -341,8 +379,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             // The player is the page: bring it fully into view under Moodle's header from the
             // first screen, so the menu and bottom bar are never below the fold.
             window.setTimeout(function() {
+                self.fit();
                 self.scrollIntoPlace(true);
+                self.avoidToggle();
             }, 60);
+            // Moodle places its own floating buttons after page load and moves them on scroll.
+            window.setTimeout(function() {
+                self.avoidToggle();
+            }, 800);
+            window.addEventListener('scroll', function() {
+                self.avoidToggle();
+            }, {passive: true});
         },
 
         onRender: function() {
@@ -1003,6 +1050,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         next: function() {
+            this.armed = true;
             var f = this.fwd || this.forward();
             var p = this.player;
             var self = this;
@@ -1118,6 +1166,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         go: function(i, force) {
+            this.armed = true;
             var items = this.model ? this.model.items : this.items();
             var it = items[i];
             if (!it || (!force && !this.reachable(i, items, this.model.cur))) {
@@ -1739,6 +1788,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
 
         celebrateIfNeeded: function(items) {
             var self = this;
+            if (!this.extrasReady) {
+                return;
+            }
             var doneTopics = {};
             this.topics().forEach(function(t) {
                 var mine = items.filter(function(it) {
@@ -1748,7 +1800,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     return self.isDone(it, items);
                 });
             });
-            if (this.prevDone) {
+            // Celebrate only what the learner finishes in this visit, never what loads as already done.
+            if (this.prevDone && this.armed) {
                 Object.keys(doneTopics).forEach(function(id) {
                     if (doneTopics[id] && !self.prevDone[id]) {
                         var ti = 0;

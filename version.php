@@ -31,3 +31,5 @@ $plugin->requires  = 2023042400;
 $plugin->component = 'mod_contentcreator';
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = '16.0.0';
+$plugin->release_prev = '15.8.3';
+$plugin->supported = [404, 503];
