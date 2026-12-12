@@ -53,8 +53,10 @@ define([
     'mod_contentcreator/cc-activities',
     'mod_contentcreator/cc-card-slots',
     'mod_contentcreator/cc-voiceover',
-    'mod_contentcreator/cc-language-switcher'
-], function($, Str, Ajax, Notification, Config, UI_LABELS, CcState, CcIcons, CcActivities, CcCardSlots, CcVoiceover, CcLangSwitcher) {
+    'mod_contentcreator/cc-language-switcher',
+    'mod_contentcreator/cc-player-shell'
+], function($, Str, Ajax, Notification, Config, UI_LABELS, CcState, CcIcons, CcActivities, CcCardSlots, CcVoiceover, CcLangSwitcher,
+        CcShell) {
     'use strict';
 
     // v9.83 Phase-1: Version + logger from shared cc-state module (eliminates duplication with builder.js).
@@ -20443,6 +20445,20 @@ define([
             applyThemeClasses();
             $(document).ready(function() {
                 var container = $('#contentcreator-app');
+                // v16.0.0: the traditional player. The shell is built around the container
+                // before anything renders into it, so the first paint is already above the fold.
+                // view.php leaves the config out when the site has switched back to the classic
+                // scrolling player.
+                var shell = null;
+                var shellCfgEl = document.getElementById('cc16-config-' + config.cmid);
+                if (shellCfgEl) {
+                    try {
+                        shell = CcShell.mount(container, JSON.parse(shellCfgEl.textContent));
+                    } catch (shellErr) {
+                        ccError('[CC] player shell could not start; using the classic layout', shellErr);
+                        shell = null;
+                    }
+                }
 
                 Ajax.call([{
                     methodname: 'mod_contentcreator_get_manifest',
@@ -20593,6 +20609,9 @@ define([
                             requireFullScore: config.requireFullScore || false,
                             ownAi: config.ownAi || {}
                         });
+                        if (shell) {
+                            shell.attach(window.CC5Player);
+                        }
                     } else {
                         // v9.72 FIX: manifest.topics.length crashed with TypeError when manifest.topics
                         // is undefined (e.g. manifest = {locked:true} with no topics array).

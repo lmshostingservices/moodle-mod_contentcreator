@@ -41,12 +41,16 @@ class restore_contentcreator_activity_structure_step extends restore_activity_st
         $userinfo = $this->get_setting_value('userinfo');
 
         $paths[] = new restore_path_element('contentcreator', '/activity/contentcreator');
+        $paths[] = new restore_path_element('contentcreator_kcq', '/activity/contentcreator/kcquestions/kcquestion');
 
         if ($userinfo) {
             $paths[] = new restore_path_element('contentcreator_attempt', '/activity/contentcreator/attempts/attempt');
             $paths[] = new restore_path_element('contentcreator_progress', '/activity/contentcreator/progresses/progress');
             $paths[] = new restore_path_element('contentcreator_checklist', '/activity/contentcreator/checklists/checklist');
             $paths[] = new restore_path_element('contentcreator_evidence', '/activity/contentcreator/evidences/evidence');
+            $paths[] = new restore_path_element('contentcreator_kcattempt', '/activity/contentcreator/kcattempts/kcattempt');
+            $paths[] = new restore_path_element('contentcreator_note', '/activity/contentcreator/notes/note');
+            $paths[] = new restore_path_element('contentcreator_glossview', '/activity/contentcreator/glossviews/glossview');
         }
 
         return $this->prepare_activity_structure($paths);
@@ -142,6 +146,74 @@ class restore_contentcreator_activity_structure_step extends restore_activity_st
         $data->userid = $this->get_mappingid('user', $data->userid);
 
         $DB->insert_record('contentcreator_checklist', $data);
+    }
+
+    /**
+     * Restore one knowledge check question (v16).
+     *
+     * @param array $data Parsed element data.
+     * @return void
+     */
+    protected function process_contentcreator_kcq($data) {
+        global $DB;
+        $data = (object)$data;
+        $oldid = $data->id;
+        unset($data->id);
+        $data->contentcreatorid = $this->get_new_parentid('contentcreator');
+        $newid = $DB->insert_record('contentcreator_kcq', $data);
+        $this->set_mapping('contentcreator_kcq', $oldid, $newid);
+    }
+
+    /**
+     * Restore one knowledge check answer (v16).
+     *
+     * @param array $data Parsed element data.
+     * @return void
+     */
+    protected function process_contentcreator_kcattempt($data) {
+        global $DB;
+        $data = (object)$data;
+        unset($data->id);
+        $data->contentcreatorid = $this->get_new_parentid('contentcreator');
+        $data->userid = $this->get_mappingid('user', $data->userid);
+        $data->questionid = $this->get_mappingid('contentcreator_kcq', $data->questionid);
+        if ($data->userid && $data->questionid) {
+            $DB->insert_record('contentcreator_kcattempt', $data);
+        }
+    }
+
+    /**
+     * Restore one learner note (v16).
+     *
+     * @param array $data Parsed element data.
+     * @return void
+     */
+    protected function process_contentcreator_note($data) {
+        global $DB;
+        $data = (object)$data;
+        unset($data->id);
+        $data->contentcreatorid = $this->get_new_parentid('contentcreator');
+        $data->userid = $this->get_mappingid('user', $data->userid);
+        if ($data->userid) {
+            $DB->insert_record('contentcreator_notes', $data);
+        }
+    }
+
+    /**
+     * Restore one glossary lookup (v16).
+     *
+     * @param array $data Parsed element data.
+     * @return void
+     */
+    protected function process_contentcreator_glossview($data) {
+        global $DB;
+        $data = (object)$data;
+        unset($data->id);
+        $data->contentcreatorid = $this->get_new_parentid('contentcreator');
+        $data->userid = $this->get_mappingid('user', $data->userid);
+        if ($data->userid) {
+            $DB->insert_record('contentcreator_glossview', $data);
+        }
     }
 
     /**

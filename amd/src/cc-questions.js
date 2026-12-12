@@ -1,0 +1,951 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Knowledge check question renderers: the 20 question types shared with scormquiz.app.
+ *
+ * A renderer draws a question WITHOUT its answer key (the server strips it), collects the
+ * learner's answer, and after the server has marked it, shows what was right using the key the
+ * server sends back. Nothing here decides a score.
+ *
+ * @module     mod_contentcreator/cc-questions
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+define([], function() {
+    'use strict';
+
+    var esc = function(t) {
+        return String(t === null || t === undefined ? '' : t).replace(/[&<>"']/g, function(c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+        });
+    };
+
+    /** Font Awesome icon markup. */
+    var fa = function(name, extra) {
+        return '<i class="fa-solid fa-' + name + (extra ? ' ' + extra : '') + '" aria-hidden="true"></i>';
+    };
+
+    var TYPE_ICON = {
+        single: 'circle-dot', multiple: 'square-check', 'image_cards': 'table-cells-large', 'true_false': 'toggle-on',
+        'multi_true_false': 'list-check', 'odd_one_out': 'shapes', matching: 'right-left', 'category_sort': 'layer-group',
+        ordering: 'arrow-down-1-9', swipe: 'hand-pointer', 'fill_gap': 'i-cursor', 'drag_words': 'arrows-up-down-left-right',
+        'select_words': 'highlighter', 'dropdown_gaps': 'square-caret-down', hotspot: 'crosshairs', 'label_diagram': 'tags',
+        slider: 'sliders', 'risk_matrix': 'table-cells', scenario: 'code-branch', 'spot_mistake': 'magnifying-glass'
+    };
+
+    /**
+     * Split a gap passage into text and gap numbers.
+     *
+     * @param {String} passage
+     * @return {Array} Strings and numbers (gap index, 0-based).
+     */
+    var splitGaps = function(passage) {
+        var out = [];
+        var re = /\[\[(\d+)\]\]/g;
+        var last = 0;
+        var m;
+        var n = 0;
+        while ((m = re.exec(passage))) {
+            out.push(passage.slice(last, m.index));
+            out.push(n++);
+            last = m.index + m[0].length;
+        }
+        out.push(passage.slice(last));
+        return out;
+    };
+
+    /**
+     * Render one question.
+     *
+     * @param {Object} q The question as the learner may see it.
+     * @param {HTMLElement} root Where to draw it.
+     * @param {Object} ctx {S: strings, onChange: function}.
+     * @return {Object} {ok, response, mark, lock, instruction}
+     */
+    var render = function(q, root, ctx) {
+        var S = ctx.S;
+        var changed = function() {
+            if (ctx.onChange) {
+                ctx.onChange();
+            }
+        };
+        var locked = false;
+        var r;
+
+        /* ---------- Choice family ---------- */
+        var choice = function(multi, opts, label) {
+            var sel = {};
+            root.innerHTML = '<div class="cc16-q-opts" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="' +
+                esc(label || S.answers) + '">' + opts.map(function(o) {
+                    return '<button type="button" class="cc16-q-opt' + (multi ? ' cc16-q-opt--sq' : '') + '" role="' +
+                        (multi ? 'checkbox' : 'radio') + '" aria-checked="false" data-id="' + esc(o.id) + '">' +
+                        '<span class="cc16-q-mk">' + fa('check') + '</span><span class="cc16-q-txt">' + esc(o.text) +
+                        '<span class="cc16-q-outcome" hidden></span></span></button>';
+                }).join('') + '</div>';
+            var btns = root.querySelectorAll('.cc16-q-opt');
+            btns.forEach(function(b) {
+                b.addEventListener('click', function() {
+                    if (locked) {
+                        return;
+                    }
+                    var id = b.getAttribute('data-id');
+                    if (multi) {
+                        sel[id] = !sel[id];
+                        b.setAttribute('aria-checked', sel[id] ? 'true' : 'false');
+                    } else {
+                        sel = {};
+                        sel[id] = true;
+                        btns.forEach(function(x) {
+                            x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+                        });
+                    }
+                    changed();
+                });
+            });
+            var ids = function() {
+                return Object.keys(sel).filter(function(k) {
+                    return sel[k];
+                });
+            };
+            return {
+                ok: function() {
+                    return ids().length > 0;
+                },
+                response: function() {
+                    return {ids: ids()};
+                },
+                mark: function(res) {
+                    var key = res.reveal || {};
+                    btns.forEach(function(b) {
+                        var id = b.getAttribute('data-id');
+                        var o = (key.options || []).filter(function(x) {
+                            return x.id === id;
+                        })[0] || {};
+                        var right = q.type === 'scenario' ? o.score === 1 : !!o.correct;
+                        if (right) {
+                            b.classList.add('is-right');
+                        } else if (sel[id]) {
+                            b.classList.add('is-wrong');
+                        }
+                        if (q.type === 'scenario' && sel[id] && o.outcome) {
+                            var oc = b.querySelector('.cc16-q-outcome');
+                            oc.hidden = false;
+                            oc.textContent = o.outcome;
+                        }
+                    });
+                }
+            };
+        };
+
+        switch (q.type) {
+            case 'single':
+            case 'odd_one_out':
+            case 'scenario':
+                r = choice(false, q.options);
+                r.instruction = q.type === 'odd_one_out' ? S.qOddOneOut : S.qChooseOne;
+                break;
+            case 'spot_mistake':
+                r = choice(false, q.options.map(function(o, i) {
+                    return {id: o.id, text: (i + 1) + '. ' + o.text};
+                }));
+                r.instruction = S.qSpotMistake;
+                break;
+            case 'multiple':
+                r = choice(true, q.options);
+                r.instruction = q.selectCount ? S.qSelectN.replace('{$a}', q.selectCount) : S.qSelectAll;
+                break;
+            case 'image_cards': (function() {
+                var sel = '';
+                root.innerHTML = '<div class="cc16-q-imgs" role="radiogroup" aria-label="' + esc(S.answers) + '">' +
+                    q.options.map(function(o) {
+                        return '<button type="button" class="cc16-q-img" role="radio" aria-checked="false" data-id="' +
+                            esc(o.id) + '">' + (o.image ? '<img src="' + esc(o.image) + '" alt="' + esc(o.alt || o.caption) +
+                            '">' : '<span class="cc16-q-img-ph" aria-hidden="true">' + fa('image') + '</span>') +
+                            '<span class="cc16-q-img-cap">' + esc(o.caption) + '</span></button>';
+                    }).join('') + '</div>';
+                var btns = root.querySelectorAll('.cc16-q-img');
+                btns.forEach(function(b) {
+                    b.addEventListener('click', function() {
+                        if (locked) {
+                            return;
+                        }
+                        sel = b.getAttribute('data-id');
+                        btns.forEach(function(x) {
+                            x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+                        });
+                        changed();
+                    });
+                });
+                r = {
+                    instruction: S.qChoosePicture,
+                    ok: function() {
+                        return !!sel;
+                    },
+                    response: function() {
+                        return {ids: sel ? [sel] : []};
+                    },
+                    mark: function(res) {
+                        btns.forEach(function(b) {
+                            var o = (res.reveal.options || []).filter(function(x) {
+                                return x.id === b.getAttribute('data-id');
+                            })[0] || {};
+                            if (o.correct) {
+                                b.classList.add('is-right');
+                            } else if (b.getAttribute('data-id') === sel) {
+                                b.classList.add('is-wrong');
+                            }
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'true_false': (function() {
+                var val = null;
+                root.innerHTML = '<p class="cc16-q-statement">' + esc(q.statement) + '</p><div class="cc16-q-opts cc16-q-opts--two"' +
+                    ' role="radiogroup" aria-label="' + esc(S.answers) + '">' +
+                    '<button type="button" class="cc16-q-opt cc16-q-opt--big" role="radio" aria-checked="false" data-v="1">' +
+                    fa('check') + esc(S.qTrue) + '</button>' +
+                    '<button type="button" class="cc16-q-opt cc16-q-opt--big" role="radio" aria-checked="false" data-v="0">' +
+                    fa('xmark') + esc(S.qFalse) + '</button></div>';
+                var btns = root.querySelectorAll('.cc16-q-opt');
+                btns.forEach(function(b) {
+                    b.addEventListener('click', function() {
+                        if (locked) {
+                            return;
+                        }
+                        val = b.getAttribute('data-v') === '1';
+                        btns.forEach(function(x) {
+                            x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+                        });
+                        changed();
+                    });
+                });
+                r = {
+                    instruction: S.qTrueOrFalse,
+                    ok: function() {
+                        return val !== null;
+                    },
+                    response: function() {
+                        return {value: val};
+                    },
+                    mark: function(res) {
+                        btns.forEach(function(b) {
+                            var v = b.getAttribute('data-v') === '1';
+                            if (v === res.reveal.answer) {
+                                b.classList.add('is-right');
+                            } else if (v === val) {
+                                b.classList.add('is-wrong');
+                            }
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'multi_true_false': (function() {
+                var map = {};
+                root.innerHTML = '<div class="cc16-q-rows">' + q.statements.map(function(s) {
+                    return '<div class="cc16-q-row" data-id="' + esc(s.id) + '"><span class="cc16-q-row-txt">' + esc(s.text) +
+                        '</span><span class="cc16-q-seg" role="radiogroup" aria-label="' + esc(s.text) + '">' +
+                        '<button type="button" role="radio" aria-checked="false" data-v="true">' + esc(S.qTrue) + '</button>' +
+                        '<button type="button" role="radio" aria-checked="false" data-v="false">' + esc(S.qFalse) +
+                        '</button></span></div>';
+                }).join('') + '</div>';
+                root.querySelectorAll('.cc16-q-row').forEach(function(row) {
+                    row.querySelectorAll('button').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            if (locked) {
+                                return;
+                            }
+                            map[row.getAttribute('data-id')] = b.getAttribute('data-v');
+                            row.querySelectorAll('button').forEach(function(x) {
+                                x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+                            });
+                            changed();
+                        });
+                    });
+                });
+                r = {
+                    instruction: S.qEachTrueFalse,
+                    ok: function() {
+                        return Object.keys(map).length === q.statements.length;
+                    },
+                    response: function() {
+                        return {map: map};
+                    },
+                    mark: function(res) {
+                        root.querySelectorAll('.cc16-q-row').forEach(function(row) {
+                            row.classList.add(res.parts[row.getAttribute('data-id')] ? 'is-right' : 'is-wrong');
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'matching': (function() {
+                root.innerHTML = '<div class="cc16-q-match">' + q.lefts.map(function(l) {
+                    return '<div class="cc16-q-match-row" data-id="' + esc(l.id) + '"><div class="cc16-q-match-l">' + esc(l.text) +
+                        '</div>' + fa('arrow-right-long', 'cc16-q-match-arrow') + '<div class="cc16-select"><select aria-label="' +
+                        esc(S.qMatchFor.replace('{$a}', l.text)) + '"><option value="">' + esc(S.qChooseMatch) + '</option>' +
+                        q.rights.map(function(x) {
+                            return '<option value="' + esc(x.id) + '">' + esc(x.text) + '</option>';
+                        }).join('') + '</select></div></div>';
+                }).join('') + '</div>';
+                root.querySelectorAll('select').forEach(function(s) {
+                    s.addEventListener('change', changed);
+                });
+                var map = function() {
+                    var m = {};
+                    root.querySelectorAll('.cc16-q-match-row').forEach(function(row) {
+                        var v = row.querySelector('select').value;
+                        if (v) {
+                            m[row.getAttribute('data-id')] = v;
+                        }
+                    });
+                    return m;
+                };
+                r = {
+                    instruction: S.qMatchEach,
+                    ok: function() {
+                        return Object.keys(map()).length === q.lefts.length;
+                    },
+                    response: function() {
+                        return {map: map()};
+                    },
+                    mark: function(res) {
+                        root.querySelectorAll('.cc16-q-match-row').forEach(function(row) {
+                            var ok = res.parts[row.getAttribute('data-id')];
+                            row.querySelector('.cc16-select').classList.add(ok ? 'is-right' : 'is-wrong');
+                            row.querySelector('select').disabled = true;
+                            if (!ok) {
+                                var p = (res.reveal.pairs || []).filter(function(x) {
+                                    return x.id === row.getAttribute('data-id');
+                                })[0];
+                                if (p) {
+                                    row.insertAdjacentHTML('beforeend', '<div class="cc16-q-answer">' + fa('check') + ' ' +
+                                        esc(p.right) + '</div>');
+                                }
+                            }
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'category_sort': (function() {
+                var map = {};
+                root.innerHTML = '<div class="cc16-q-rows">' + q.items.map(function(it) {
+                    return '<div class="cc16-q-row" data-id="' + esc(it.id) + '"><span class="cc16-q-row-txt">' + esc(it.text) +
+                        '</span><span class="cc16-q-seg" role="radiogroup" aria-label="' + esc(it.text) + '">' +
+                        q.categories.map(function(c) {
+                            return '<button type="button" role="radio" aria-checked="false" data-c="' + esc(c.id) + '">' +
+                                esc(c.name) + '</button>';
+                        }).join('') + '</span></div>';
+                }).join('') + '</div>';
+                root.querySelectorAll('.cc16-q-row').forEach(function(row) {
+                    row.querySelectorAll('button').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            if (locked) {
+                                return;
+                            }
+                            map[row.getAttribute('data-id')] = b.getAttribute('data-c');
+                            row.querySelectorAll('button').forEach(function(x) {
+                                x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+                            });
+                            changed();
+                        });
+                    });
+                });
+                r = {
+                    instruction: S.qSortEach,
+                    ok: function() {
+                        return Object.keys(map).length === q.items.length;
+                    },
+                    response: function() {
+                        return {map: map};
+                    },
+                    mark: function(res) {
+                        root.querySelectorAll('.cc16-q-row').forEach(function(row) {
+                            row.classList.add(res.parts[row.getAttribute('data-id')] ? 'is-right' : 'is-wrong');
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'ordering': (function() {
+                var order = q.steps.map(function(s) {
+                    return s.id;
+                });
+                var text = {};
+                q.steps.forEach(function(s) {
+                    text[s.id] = s.text;
+                });
+                var draw = function(marked, parts) {
+                    root.innerHTML = '<ol class="cc16-q-ord">' + order.map(function(id, pos) {
+                        var cls = marked ? (parts[id] ? ' is-right' : ' is-wrong') : '';
+                        return '<li class="cc16-q-ord-item' + cls + '"><span class="cc16-q-ord-n">' + (pos + 1) + '</span>' +
+                            '<span class="cc16-q-ord-txt">' + esc(text[id]) + '</span>' +
+                            '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-btn--sm" data-mv="' + pos +
+                            ',-1" aria-label="' + esc(S.qMoveUp) + '"' + (pos === 0 || marked ? ' disabled' : '') + '>' +
+                            fa('arrow-up') + '</button><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon ' +
+                            'cc16-btn--sm" data-mv="' + pos + ',1" aria-label="' + esc(S.qMoveDown) + '"' +
+                            (pos === order.length - 1 || marked ? ' disabled' : '') + '>' + fa('arrow-down') + '</button></li>';
+                    }).join('') + '</ol>';
+                    root.querySelectorAll('[data-mv]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            var p = b.getAttribute('data-mv').split(',').map(Number);
+                            var a = p[0];
+                            var c = a + p[1];
+                            var t = order[a];
+                            order[a] = order[c];
+                            order[c] = t;
+                            draw();
+                            var nb = root.querySelector('[data-mv="' + c + ',' + p[1] + '"]');
+                            if (nb && !nb.disabled) {
+                                nb.focus();
+                            }
+                            changed();
+                        });
+                    });
+                };
+                draw();
+                r = {
+                    instruction: S.qOrder,
+                    ok: function() {
+                        return true;
+                    },
+                    response: function() {
+                        return {ids: order.slice()};
+                    },
+                    mark: function(res) {
+                        draw(true, res.parts);
+                        if (!res.correct) {
+                            root.insertAdjacentHTML('beforeend', '<div class="cc16-q-answer">' + fa('check') + ' ' +
+                                esc(S.qRightOrder) + ' ' + (res.reveal.steps || []).map(function(s, i) {
+                                    return (i + 1) + '. ' + esc(s.text);
+                                }).join(' &middot; ') + '</div>');
+                        }
+                    }
+                };
+            })();
+                break;
+            case 'fill_gap':
+            case 'dropdown_gaps': (function() {
+                var bits = splitGaps(q.passage);
+                root.innerHTML = '<div class="cc16-q-passage">' + bits.map(function(b) {
+                    if (typeof b === 'string') {
+                        return esc(b);
+                    }
+                    if (q.type === 'fill_gap') {
+                        return '<input type="text" class="cc16-q-gapin" data-g="' + b + '" aria-label="' +
+                            esc(S.qGapN.replace('{$a}', b + 1)) + '" autocomplete="off" spellcheck="false">';
+                    }
+                    return '<span class="cc16-select cc16-select--inline"><select data-g="' + b + '" aria-label="' +
+                        esc(S.qGapN.replace('{$a}', b + 1)) + '"><option value="">&nbsp;</option>' +
+                        (q.choices[b] || []).map(function(c) {
+                            return '<option>' + esc(c) + '</option>';
+                        }).join('') + '</select></span>';
+                }).join('') + '</div>';
+                var fields = root.querySelectorAll('[data-g]');
+                fields.forEach(function(f) {
+                    f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', changed);
+                });
+                var texts = function() {
+                    var t = [];
+                    fields.forEach(function(f) {
+                        t[+f.getAttribute('data-g')] = f.value;
+                    });
+                    return t;
+                };
+                r = {
+                    instruction: q.type === 'fill_gap' ? S.qTypeGaps : S.qChooseGaps,
+                    ok: function() {
+                        return texts().every(function(t) {
+                            return String(t || '').trim() !== '';
+                        });
+                    },
+                    response: function() {
+                        return {texts: texts()};
+                    },
+                    mark: function(res) {
+                        fields.forEach(function(f) {
+                            var i = f.getAttribute('data-g');
+                            var ok = res.parts[i];
+                            (f.tagName === 'SELECT' ? f.parentNode : f).classList.add(ok ? 'is-right' : 'is-wrong');
+                            f.disabled = true;
+                            if (!ok && res.reveal.gaps && res.reveal.gaps[i]) {
+                                var host = f.tagName === 'SELECT' ? f.parentNode : f;
+                                host.insertAdjacentHTML('afterend', '<span class="cc16-q-fix">' + esc(res.reveal.gaps[i].answer) +
+                                    '</span>');
+                            }
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'drag_words': (function() {
+                var bits = splitGaps(q.passage);
+                var fill = [];
+                for (var i = 0; i < q.gapCount; i++) {
+                    fill.push(null);
+                }
+                var draw = function(res) {
+                    var next = fill.indexOf(null);
+                    root.innerHTML = '<div class="cc16-q-passage">' + bits.map(function(b) {
+                        if (typeof b === 'string') {
+                            return esc(b);
+                        }
+                        var v = fill[b];
+                        var cls = 'cc16-q-gap' + (v !== null ? ' is-filled' : '') + (b === next && !res ? ' is-next' : '') +
+                            (res ? (res.parts[String(b)] ? ' is-right' : ' is-wrong') : '');
+                        return '<button type="button" class="' + cls + '" data-g="' + b + '" aria-label="' +
+                            esc(S.qGapN.replace('{$a}', b + 1)) + (v !== null ? ': ' + esc(q.bank[v]) : '') + '"' +
+                            (res ? ' disabled' : '') + '>' + (v !== null ? esc(q.bank[v]) : '&nbsp;') + '</button>' +
+                            (res && !res.parts[String(b)] && res.reveal.gaps[b] ? '<span class="cc16-q-fix">' +
+                            esc(res.reveal.gaps[b].answer) + '</span>' : '');
+                    }).join('') + '</div><div class="cc16-q-bank"><span class="cc16-eyebrow">' + esc(S.qWordBank) + '</span>' +
+                        q.bank.map(function(w, k) {
+                            return '<button type="button" class="cc16-q-chip' + (fill.indexOf(k) > -1 ? ' is-used' : '') +
+                                '" data-w="' + k + '"' + (res || fill.indexOf(k) > -1 ? ' disabled' : '') + '>' + esc(w) + '</button>';
+                        }).join('') + '</div>';
+                    root.querySelectorAll('[data-w]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            var n = fill.indexOf(null);
+                            if (n < 0 || locked) {
+                                return;
+                            }
+                            fill[n] = +b.getAttribute('data-w');
+                            draw();
+                            changed();
+                            var nb = root.querySelector('[data-w]:not([disabled])');
+                            if (nb) {
+                                nb.focus();
+                            }
+                        });
+                    });
+                    root.querySelectorAll('[data-g]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            if (locked) {
+                                return;
+                            }
+                            fill[+b.getAttribute('data-g')] = null;
+                            draw();
+                            changed();
+                        });
+                    });
+                };
+                draw();
+                r = {
+                    instruction: S.qDragWords,
+                    ok: function() {
+                        return fill.indexOf(null) < 0;
+                    },
+                    response: function() {
+                        return {texts: fill.map(function(k) {
+                            return k === null ? '' : q.bank[k];
+                        })};
+                    },
+                    mark: function(res) {
+                        draw(res);
+                    }
+                };
+            })();
+                break;
+            case 'select_words': (function() {
+                var picked = {};
+                var draw = function(res) {
+                    root.innerHTML = '<p class="cc16-q-sw">' + q.tokens.map(function(t, i) {
+                        var cls = 'cc16-q-sw-w';
+                        if (res) {
+                            if (i in res.parts) {
+                                cls += res.parts[i] ? ' is-right' : (picked[i] ? ' is-wrong' : ' is-missed');
+                            }
+                        }
+                        return '<button type="button" class="' + cls + '" data-t="' + i + '" aria-pressed="' + (!!picked[i]) + '"' +
+                            (res ? ' disabled' : '') + '>' + esc(t) + '</button>';
+                    }).join(' ') + '</p>';
+                    root.querySelectorAll('[data-t]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            if (locked) {
+                                return;
+                            }
+                            var i = +b.getAttribute('data-t');
+                            picked[i] = !picked[i];
+                            b.setAttribute('aria-pressed', picked[i] ? 'true' : 'false');
+                            changed();
+                        });
+                    });
+                };
+                draw();
+                r = {
+                    instruction: S.qSelectWords,
+                    ok: function() {
+                        return Object.keys(picked).some(function(k) {
+                            return picked[k];
+                        });
+                    },
+                    response: function() {
+                        return {indexes: Object.keys(picked).filter(function(k) {
+                            return picked[k];
+                        }).map(Number)};
+                    },
+                    mark: function(res) {
+                        draw(res);
+                    }
+                };
+            })();
+                break;
+            case 'hotspot':
+            case 'label_diagram': (function() {
+                var sel = '';
+                var map = {};
+                var labels = q.labels || [];
+                var pending = '';
+                root.innerHTML = '<div class="cc16-q-diagram"><div class="cc16-q-diagram-svg">' + q.diagram.svg + '</div>' +
+                    q.diagram.targets.map(function(t, i) {
+                        return '<button type="button" class="cc16-q-pin" data-id="' + esc(t.id) + '" style="left:' + (+t.x) +
+                            '%;top:' + (+t.y) + '%" aria-label="' + esc(S.qSpotN.replace('{$a}', i + 1)) + '"><span>' + (i + 1) +
+                            '</span></button>';
+                    }).join('') + '</div>' + (q.type === 'label_diagram' ? '<div class="cc16-q-bank"><span class="cc16-eyebrow">' +
+                    esc(S.qLabels) + '</span>' + labels.map(function(l) {
+                        return '<button type="button" class="cc16-q-chip" data-l="' + esc(l.id) + '" aria-pressed="false">' +
+                            esc(l.text) + '</button>';
+                    }).join('') + '</div>' : '');
+                var pins = root.querySelectorAll('.cc16-q-pin');
+                var chips = root.querySelectorAll('[data-l]');
+                var labelText = {};
+                labels.forEach(function(l) {
+                    labelText[l.id] = l.text;
+                });
+                var paint = function() {
+                    pins.forEach(function(p) {
+                        var id = p.getAttribute('data-id');
+                        p.classList.toggle('is-selected', q.type === 'hotspot' ? id === sel : !!map[id]);
+                        var tag = p.querySelector('.cc16-q-pin-label');
+                        if (q.type === 'label_diagram') {
+                            if (map[id]) {
+                                if (!tag) {
+                                    p.insertAdjacentHTML('beforeend', '<span class="cc16-q-pin-label"></span>');
+                                    tag = p.querySelector('.cc16-q-pin-label');
+                                }
+                                tag.textContent = labelText[map[id]];
+                            } else if (tag) {
+                                tag.remove();
+                            }
+                        }
+                    });
+                    var used = {};
+                    Object.keys(map).forEach(function(k) {
+                        used[map[k]] = true;
+                    });
+                    chips.forEach(function(c) {
+                        var id = c.getAttribute('data-l');
+                        c.classList.toggle('is-used', !!used[id]);
+                        c.setAttribute('aria-pressed', id === pending ? 'true' : 'false');
+                    });
+                };
+                chips.forEach(function(c) {
+                    c.addEventListener('click', function() {
+                        if (locked) {
+                            return;
+                        }
+                        pending = c.getAttribute('data-l');
+                        paint();
+                    });
+                });
+                pins.forEach(function(p) {
+                    p.addEventListener('click', function() {
+                        if (locked) {
+                            return;
+                        }
+                        var id = p.getAttribute('data-id');
+                        if (q.type === 'hotspot') {
+                            sel = id;
+                        } else if (pending) {
+                            Object.keys(map).forEach(function(k) {
+                                if (map[k] === pending) {
+                                    delete map[k];
+                                }
+                            });
+                            map[id] = pending;
+                            pending = '';
+                        } else {
+                            delete map[id];
+                        }
+                        paint();
+                        changed();
+                    });
+                });
+                r = {
+                    instruction: q.type === 'hotspot' ? S.qHotspot : S.qLabelDiagram,
+                    ok: function() {
+                        return q.type === 'hotspot' ? !!sel : Object.keys(map).length === q.diagram.targets.length;
+                    },
+                    response: function() {
+                        return q.type === 'hotspot' ? {ids: sel ? [sel] : []} : {map: map};
+                    },
+                    mark: function(res) {
+                        pins.forEach(function(p) {
+                            var id = p.getAttribute('data-id');
+                            var t = (res.reveal.diagram.targets || []).filter(function(x) {
+                                return x.id === id;
+                            })[0] || {};
+                            if (q.type === 'hotspot') {
+                                if (id === res.reveal.correctTargetId) {
+                                    p.classList.add('is-right');
+                                } else if (id === sel) {
+                                    p.classList.add('is-wrong');
+                                }
+                            } else {
+                                p.classList.add(res.parts[id] ? 'is-right' : 'is-wrong');
+                            }
+                            var tag = p.querySelector('.cc16-q-pin-label');
+                            if (!tag) {
+                                p.insertAdjacentHTML('beforeend', '<span class="cc16-q-pin-label"></span>');
+                                tag = p.querySelector('.cc16-q-pin-label');
+                            }
+                            tag.textContent = t.label || '';
+                            p.disabled = true;
+                        });
+                        chips.forEach(function(c) {
+                            c.disabled = true;
+                        });
+                    }
+                };
+            })();
+                break;
+            case 'slider': (function() {
+                var val = null;
+                var mid = q.min + Math.round((q.max - q.min) / 2 / q.step) * q.step;
+                root.innerHTML = '<div class="cc16-q-slider"><output class="cc16-q-slider-val">&ndash;</output>' +
+                    '<div class="cc16-q-slider-track"><input type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.step +
+                    '" value="' + mid + '" aria-label="' + esc(S.qYourEstimate) + '"><span class="cc16-q-slider-ans" hidden></span>' +
+                    '</div><div class="cc16-q-slider-scale"><span>' + q.min + '</span><label>' + esc(S.qOrType) +
+                    ' <input type="number" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" class="cc16-field ' +
+                    'cc16-field--num"> ' + esc(q.unit || '') + '</label><span>' + q.max + '</span></div></div>';
+                var range = root.querySelector('input[type=range]');
+                var num = root.querySelector('input[type=number]');
+                var out = root.querySelector('output');
+                var set = function(v, from) {
+                    val = v;
+                    out.textContent = v + (q.unit ? ' ' + q.unit : '');
+                    if (from === 'range') {
+                        num.value = v;
+                    } else {
+                        range.value = v;
+                    }
+                    changed();
+                };
+                range.addEventListener('input', function() {
+                    set(Number(range.value), 'range');
+                });
+                num.addEventListener('input', function() {
+                    if (num.value !== '') {
+                        set(Number(num.value), 'num');
+                    }
+                });
+                r = {
+                    instruction: S.qSlider,
+                    ok: function() {
+                        return val !== null;
+                    },
+                    response: function() {
+                        return {value: val};
+                    },
+                    mark: function(res) {
+                        out.classList.add(res.correct ? 'is-right' : 'is-wrong');
+                        range.disabled = true;
+                        num.disabled = true;
+                        var k = res.reveal;
+                        var lo = Math.max(0, (k.answer - k.tolerance - k.min) / (k.max - k.min) * 100);
+                        var hi = Math.min(100, (k.answer + k.tolerance - k.min) / (k.max - k.min) * 100);
+                        var m = root.querySelector('.cc16-q-slider-ans');
+                        m.hidden = false;
+                        m.style.left = lo + '%';
+                        m.style.width = Math.max(1.5, hi - lo) + '%';
+                        m.textContent = k.answer + (k.unit ? ' ' + k.unit : '');
+                    }
+                };
+            })();
+                break;
+            case 'risk_matrix': (function() {
+                var L = 0;
+                var C = 0;
+                var lik = [S.rmRare, S.rmUnlikely, S.rmPossible, S.rmLikely, S.rmAlmostCertain];
+                var con = [S.rmInsignificant, S.rmMinor, S.rmModerate, S.rmMajor, S.rmCatastrophic];
+                var rate = function(l, c) {
+                    var s = l * c;
+                    return s >= 15 ? ['extreme', S.rmExtreme] : s >= 8 ? ['high', S.rmHigh] : s >= 4 ? ['medium', S.rmMedium] :
+                        ['low', S.rmLow];
+                };
+                var draw = function(res) {
+                    var h = (q.hazard ? '<p class="cc16-q-statement">' + fa('triangle-exclamation') + ' ' + esc(q.hazard) + '</p>' : '') +
+                        '<div class="cc16-q-rm" role="grid" aria-label="' + esc(S.rmTitle) + '"><div></div>' + con.map(function(c) {
+                            return '<div class="cc16-q-rm-h">' + esc(c) + '</div>';
+                        }).join('');
+                    for (var l = 5; l >= 1; l--) {
+                        h += '<div class="cc16-q-rm-h cc16-q-rm-y">' + esc(lik[l - 1]) + '</div>';
+                        for (var c = 1; c <= 5; c++) {
+                            var rt = rate(l, c);
+                            var ans = res && l === res.reveal.likelihood && c === res.reveal.consequence;
+                            h += '<button type="button" class="cc16-q-rm-c cc16-q-rm--' + rt[0] + (ans ? ' is-answer' : '') + '"' +
+                                ' data-l="' + l + '" data-c="' + c + '" aria-pressed="' + (L === l && C === c) + '" aria-label="' +
+                                esc(lik[l - 1] + ', ' + con[c - 1]) + '"' + (res ? ' disabled' : '') + '>' + esc(rt[1]) + '</button>';
+                        }
+                    }
+                    h += '<div></div><div class="cc16-q-rm-axis">' + esc(S.rmConsequence) + ' ' + fa('arrow-right') + '</div></div>';
+                    root.innerHTML = h;
+                    root.querySelectorAll('[data-l]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            if (locked) {
+                                return;
+                            }
+                            L = +b.getAttribute('data-l');
+                            C = +b.getAttribute('data-c');
+                            draw();
+                            changed();
+                            var f = root.querySelector('[data-l="' + L + '"][data-c="' + C + '"]');
+                            if (f) {
+                                f.focus();
+                            }
+                        });
+                    });
+                };
+                draw();
+                r = {
+                    instruction: S.qRiskMatrix,
+                    ok: function() {
+                        return L > 0;
+                    },
+                    response: function() {
+                        return {likelihood: L, consequence: C};
+                    },
+                    mark: function(res) {
+                        draw(res);
+                    }
+                };
+            })();
+                break;
+            case 'swipe': (function() {
+                var map = {};
+                var idx = 0;
+                var draw = function(res) {
+                    var h = '<div class="cc16-q-swipe">';
+                    if (idx < q.cards.length && !res) {
+                        var c = q.cards[idx];
+                        h += '<div class="cc16-q-deck">' + (idx + 1 < q.cards.length ? '<div class="cc16-q-card is-under">' +
+                            esc(q.cards[idx + 1].text) + '</div>' : '') + '<div class="cc16-q-card" aria-live="polite">' + esc(c.text) +
+                            '</div></div><div class="cc16-q-swipe-btns"><button type="button" class="cc16-btn cc16-btn--secondary"' +
+                            ' data-s="left">' + fa('arrow-left') + ' ' + esc(q.leftLabel) + '</button><button type="button" ' +
+                            'class="cc16-btn cc16-btn--secondary" data-s="right">' + esc(q.rightLabel) + ' ' + fa('arrow-right') +
+                            '</button></div><span class="cc16-q-hint">' + esc(S.qCardNofM.replace('{$a->n}', idx + 1)
+                            .replace('{$a->m}', q.cards.length)) + '</span>';
+                    }
+                    h += '<div class="cc16-q-tally">' + q.cards.filter(function(c) {
+                        return map[c.id];
+                    }).map(function(c) {
+                        var st = res ? (res.parts[c.id] ? ' is-right' : ' is-wrong') : '';
+                        return '<span class="cc16-q-tag' + st + '">' + (res ? fa(res.parts[c.id] ? 'check' : 'xmark') + ' ' : '') +
+                            esc(c.text) + ' &rarr; ' + esc(map[c.id] === 'left' ? q.leftLabel : q.rightLabel) +
+                            (res && !res.parts[c.id] ? '' : '') + '</span>';
+                    }).join('') + '</div></div>';
+                    root.innerHTML = h;
+                    root.querySelectorAll('[data-s]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            go(b.getAttribute('data-s'));
+                        });
+                    });
+                    var card = root.querySelector('.cc16-q-card:not(.is-under)');
+                    if (card && !res) {
+                        var x0 = null;
+                        card.addEventListener('pointerdown', function(e) {
+                            x0 = e.clientX;
+                            card.setPointerCapture(e.pointerId);
+                        });
+                        card.addEventListener('pointermove', function(e) {
+                            if (x0 !== null) {
+                                var dx = e.clientX - x0;
+                                card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)';
+                            }
+                        });
+                        card.addEventListener('pointerup', function(e) {
+                            var dx = e.clientX - (x0 || e.clientX);
+                            x0 = null;
+                            if (Math.abs(dx) > 80) {
+                                go(dx > 0 ? 'right' : 'left');
+                            } else {
+                                card.style.transform = '';
+                            }
+                        });
+                    }
+                };
+                var go = function(side) {
+                    if (locked || idx >= q.cards.length) {
+                        return;
+                    }
+                    map[q.cards[idx].id] = side;
+                    idx++;
+                    draw();
+                    changed();
+                    var b = root.querySelector('[data-s="' + side + '"]');
+                    if (b) {
+                        b.focus();
+                    }
+                };
+                draw();
+                r = {
+                    instruction: S.qSwipe,
+                    ok: function() {
+                        return Object.keys(map).length === q.cards.length;
+                    },
+                    response: function() {
+                        return {map: map};
+                    },
+                    mark: function(res) {
+                        draw(res);
+                    }
+                };
+            })();
+                break;
+            default:
+                root.innerHTML = '<p>' + esc(S.qUnsupported) + '</p>';
+                r = {
+                    ok: function() {
+                        return false;
+                    },
+                    response: function() {
+                        return {};
+                    },
+                    mark: function() {
+                        return;
+                    }
+                };
+        }
+        r.lock = function() {
+            locked = true;
+            root.querySelectorAll('button, select, input').forEach(function(el) {
+                el.disabled = true;
+            });
+        };
+        return r;
+    };
+
+    return {
+        render: render,
+        icon: function(type) {
+            return TYPE_ICON[type] || 'circle-question';
+        },
+        types: Object.keys(TYPE_ICON),
+        esc: esc
+    };
+});

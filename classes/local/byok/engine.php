@@ -308,6 +308,18 @@ class engine {
             return [200, $finish(['success' => true, 'content' => $raw, 'credits' => -1])];
         }
 
+        // V16.0.0: knowledge check questions and the glossary. Their prompts carry their own JSON
+        // contract, so they skip the card schema exactly as translation does.
+        if (strpos($contenttype, 'cc_extras_') === 0) {
+            try {
+                $raw = $call('extras', $system, $user, 16000, true, 0.4, 'gpt-4o');
+                $meta['modelUsed'] = 'gpt-4o';
+            } catch (\Throwable $e) {
+                return [500, ['success' => false, 'error' => 'Writing failed: ' . $e->getMessage()]];
+            }
+            return [200, $finish(['success' => true, 'content' => $raw, 'credits' => -1])];
+        }
+
         if ($route === 'topicstext') {
             $budget = self::BUDGET_TOPICS;
             $quality = '';

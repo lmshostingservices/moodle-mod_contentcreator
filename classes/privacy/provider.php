@@ -124,6 +124,27 @@ class provider implements
             'privacy:metadata:lmslabs'
         );
 
+        // V16.0.0: knowledge check answers, notes and bookmarks, glossary lookups.
+        $collection->add_database_table('contentcreator_kcattempt', [
+            'userid' => 'privacy:metadata:contentcreator_kcattempt:userid',
+            'attempt' => 'privacy:metadata:contentcreator_kcattempt:attempt',
+            'fraction' => 'privacy:metadata:contentcreator_kcattempt:fraction',
+            'response' => 'privacy:metadata:contentcreator_kcattempt:response',
+            'timecreated' => 'privacy:metadata:contentcreator_kcattempt:timecreated',
+        ], 'privacy:metadata:contentcreator_kcattempt');
+        $collection->add_database_table('contentcreator_notes', [
+            'userid' => 'privacy:metadata:contentcreator_notes:userid',
+            'screentitle' => 'privacy:metadata:contentcreator_notes:screentitle',
+            'note' => 'privacy:metadata:contentcreator_notes:note',
+            'bookmarked' => 'privacy:metadata:contentcreator_notes:bookmarked',
+            'timemodified' => 'privacy:metadata:contentcreator_notes:timemodified',
+        ], 'privacy:metadata:contentcreator_notes');
+        $collection->add_database_table('contentcreator_glossview', [
+            'userid' => 'privacy:metadata:contentcreator_glossview:userid',
+            'term' => 'privacy:metadata:contentcreator_glossview:term',
+            'timecreated' => 'privacy:metadata:contentcreator_glossview:timecreated',
+        ], 'privacy:metadata:contentcreator_glossview');
+
         return $collection;
     }
 
@@ -201,6 +222,36 @@ class provider implements
             ]
         );
 
+        $contextlist->add_from_sql(
+            "SELECT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :contextlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {contentcreator_kcattempt} x ON x.contentcreatorid = cm.instance
+                 WHERE x.userid = :userid",
+            ['contextlevel' => CONTEXT_MODULE, 'modname' => 'contentcreator', 'userid' => $userid]
+        );
+
+        $contextlist->add_from_sql(
+            "SELECT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :contextlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {contentcreator_notes} x ON x.contentcreatorid = cm.instance
+                 WHERE x.userid = :userid",
+            ['contextlevel' => CONTEXT_MODULE, 'modname' => 'contentcreator', 'userid' => $userid]
+        );
+
+        $contextlist->add_from_sql(
+            "SELECT ctx.id
+                  FROM {context} ctx
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :contextlevel
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                  JOIN {contentcreator_glossview} x ON x.contentcreatorid = cm.instance
+                 WHERE x.userid = :userid",
+            ['contextlevel' => CONTEXT_MODULE, 'modname' => 'contentcreator', 'userid' => $userid]
+        );
+
         return $contextlist;
     }
 
@@ -268,6 +319,21 @@ class provider implements
                 'cmid' => $context->instanceid,
             ]
         );
+        $userlist->add_from_sql('userid', "SELECT x.userid
+                  FROM {contentcreator_kcattempt} x
+                  JOIN {course_modules} cm ON cm.instance = x.contentcreatorid
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                 WHERE cm.id = :cmid", ['modname' => 'contentcreator', 'cmid' => $context->instanceid]);
+        $userlist->add_from_sql('userid', "SELECT x.userid
+                  FROM {contentcreator_notes} x
+                  JOIN {course_modules} cm ON cm.instance = x.contentcreatorid
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                 WHERE cm.id = :cmid", ['modname' => 'contentcreator', 'cmid' => $context->instanceid]);
+        $userlist->add_from_sql('userid', "SELECT x.userid
+                  FROM {contentcreator_glossview} x
+                  JOIN {course_modules} cm ON cm.instance = x.contentcreatorid
+                  JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+                 WHERE cm.id = :cmid", ['modname' => 'contentcreator', 'cmid' => $context->instanceid]);
     }
 
     /**
@@ -369,6 +435,39 @@ class provider implements
                 );
             }
 
+            // V16.0.0.
+            $answers = $DB->get_records('contentcreator_kcattempt', ['contentcreatorid' => $cm->instance,
+                'userid' => $user->id], 'timecreated ASC');
+            if ($answers) {
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:metadata:contentcreator_kcattempt', 'mod_contentcreator')],
+                    (object)['answers' => array_values(array_map(function ($a) {
+                        return (object)['question' => $a->questionid, 'attempt' => $a->attempt, 'mark' => $a->fraction,
+                            'response' => $a->response, 'timecreated' => transform::datetime($a->timecreated)];
+                    }, $answers))]
+                );
+            }
+            $notes = $DB->get_records('contentcreator_notes', ['contentcreatorid' => $cm->instance, 'userid' => $user->id]);
+            if ($notes) {
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:metadata:contentcreator_notes', 'mod_contentcreator')],
+                    (object)['notes' => array_values(array_map(function ($n) {
+                        return (object)['screen' => $n->screentitle, 'note' => $n->note,
+                            'bookmarked' => transform::yesno($n->bookmarked),
+                            'timemodified' => transform::datetime($n->timemodified)];
+                    }, $notes))]
+                );
+            }
+            $terms = $DB->get_records('contentcreator_glossview', ['contentcreatorid' => $cm->instance, 'userid' => $user->id]);
+            if ($terms) {
+                writer::with_context($context)->export_data(
+                    [get_string('privacy:metadata:contentcreator_glossview', 'mod_contentcreator')],
+                    (object)['terms' => array_values(array_map(function ($t) {
+                        return (object)['term' => $t->term, 'timecreated' => transform::datetime($t->timecreated)];
+                    }, $terms))]
+                );
+            }
+
             $checklist = $DB->get_records(
                 'contentcreator_checklist',
                 [
@@ -417,6 +516,9 @@ class provider implements
         $DB->delete_records('contentcreator_progress', ['cmid' => $cm->id]);
         $DB->delete_records('contentcreator_checklist', ['cmid' => $cm->id]);
         $DB->delete_records('contentcreator_evidence', ['cmid' => $cm->id]);
+        foreach (['contentcreator_kcattempt', 'contentcreator_notes', 'contentcreator_glossview'] as $table) {
+            $DB->delete_records($table, ['contentcreatorid' => $cm->instance]);
+        }
     }
 
     /**
@@ -472,6 +574,9 @@ class provider implements
                     'userid' => $userid,
                 ]
             );
+            foreach (['contentcreator_kcattempt', 'contentcreator_notes', 'contentcreator_glossview'] as $table) {
+                $DB->delete_records($table, ['contentcreatorid' => $cm->instance, 'userid' => $userid]);
+            }
         }
     }
 
@@ -529,5 +634,9 @@ class provider implements
             "cmid = :cmid AND userid $insql",
             $params
         );
+        $params = array_merge(['ccid' => $cm->instance], $inparams);
+        foreach (['contentcreator_kcattempt', 'contentcreator_notes', 'contentcreator_glossview'] as $table) {
+            $DB->delete_records_select($table, "contentcreatorid = :ccid AND userid $insql", $params);
+        }
     }
 }

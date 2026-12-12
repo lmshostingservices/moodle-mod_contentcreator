@@ -11,6 +11,8 @@
         <FIELD NAME="manifestjson" TYPE="text" NOTNULL="false"/>
         <FIELD NAME="manifestversion" TYPE="char" LENGTH="20" NOTNULL="false"/>
         <FIELD NAME="completionviewallslides" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="kcconfig" TYPE="text" NOTNULL="false" COMMENT="v16: knowledge check settings as JSON (types, counts per PC or topic, placement, pass mark)"/>
+        <FIELD NAME="glossaryjson" TYPE="text" NOTNULL="false" COMMENT="v16: teacher-edited glossary as JSON. Empty means build it from the cards' key terms"/>
         <FIELD NAME="completionallactivities" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Require all decision challenge activities completed at 100%"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
@@ -101,6 +103,86 @@
       <INDEXES>
         <INDEX NAME="cmid_userid_sectionkey" UNIQUE="true" FIELDS="cmid,userid,sectionkey"/>
         <INDEX NAME="cmid_userid" UNIQUE="false" FIELDS="cmid,userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="contentcreator_kcq" COMMENT="v16: knowledge check questions, one row per question, answers included (never sent to learners)">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contentcreatorid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="topicid" TYPE="char" LENGTH="255" NOTNULL="false" COMMENT="Manifest topic id, or empty for the final check"/>
+        <FIELD NAME="pccodes" TYPE="char" LENGTH="255" NOTNULL="false" COMMENT="Comma separated performance criteria codes this question assesses"/>
+        <FIELD NAME="qtype" TYPE="char" LENGTH="30" NOTNULL="true"/>
+        <FIELD NAME="questionjson" TYPE="text" NOTNULL="true"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="approved" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" COMMENT="0 hides it from learners until a teacher approves it"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contentcreatorid" TYPE="foreign" FIELDS="contentcreatorid" REFTABLE="contentcreator" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cc_topic" UNIQUE="false" FIELDS="contentcreatorid,topicid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="contentcreator_kcattempt" COMMENT="v16: a learner's answer to one knowledge check question, marked on the server">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contentcreatorid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="attempt" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" COMMENT="1 is the first try, which is what reports score"/>
+        <FIELD NAME="fraction" TYPE="number" LENGTH="10" DECIMALS="5" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="response" TYPE="text" NOTNULL="false" COMMENT="The learner's answer as JSON"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contentcreatorid" TYPE="foreign" FIELDS="contentcreatorid" REFTABLE="contentcreator" REFFIELDS="id"/>
+        <KEY NAME="questionid" TYPE="foreign" FIELDS="questionid" REFTABLE="contentcreator_kcq" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cc_user" UNIQUE="false" FIELDS="contentcreatorid,userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="contentcreator_notes" COMMENT="v16: a learner's private note and bookmark for one screen">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contentcreatorid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="screenkey" TYPE="char" LENGTH="255" NOTNULL="true" COMMENT="Topic id and slide id the note belongs to"/>
+        <FIELD NAME="screentitle" TYPE="char" LENGTH="255" NOTNULL="false"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false"/>
+        <FIELD NAME="bookmarked" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contentcreatorid" TYPE="foreign" FIELDS="contentcreatorid" REFTABLE="contentcreator" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cc_user_screen" UNIQUE="true" FIELDS="contentcreatorid,userid,screenkey"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="contentcreator_glossview" COMMENT="v16: glossary terms a learner opened, for the class insights report">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="contentcreatorid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+        <FIELD NAME="term" TYPE="char" LENGTH="255" NOTNULL="true"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="contentcreatorid" TYPE="foreign" FIELDS="contentcreatorid" REFTABLE="contentcreator" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cc_user_term" UNIQUE="true" FIELDS="contentcreatorid,userid,term"/>
       </INDEXES>
     </TABLE>
   </TABLES>

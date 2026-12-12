@@ -1,0 +1,851 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Teacher page: knowledge checks (types, counts per criterion or topic, placement), question
+ * review, the glossary and player settings.
+ *
+ * @module     mod_contentcreator/cc-checks-admin
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+define(['core/ajax', 'core/notification', 'core/config', 'mod_contentcreator/cc-questions', 'mod_contentcreator/cc-state'],
+function(Ajax, Notification, Config, Q, CcState) {
+    'use strict';
+
+    var esc = Q.esc;
+    var fa = function(n, style) {
+        return '<i class="fa-' + (style || 'solid') + ' fa-' + n + '" aria-hidden="true"></i>';
+    };
+    var FAMILY = {
+        single: 'Choice', multiple: 'Choice', 'image_cards': 'Choice', 'true_false': 'Choice', 'multi_true_false': 'Choice',
+        'odd_one_out': 'Choice', matching: 'Interactive', 'category_sort': 'Interactive', ordering: 'Interactive',
+        swipe: 'Interactive', 'fill_gap': 'Text', 'drag_words': 'Text', 'select_words': 'Text', 'dropdown_gaps': 'Text',
+        hotspot: 'Visual', 'label_diagram': 'Visual', slider: 'Visual', 'risk_matrix': 'Workplace', scenario: 'Workplace',
+        'spot_mistake': 'Workplace'
+    };
+    var FAMILY_COLOUR = {Choice: '#0f6cbf', Interactive: '#6f42c1', Text: '#008196', Visual: '#c4581b', Workplace: '#357a32'};
+
+    /** The JSON each type must follow, given to the AI word for word. */
+    var SPEC = {
+        single: '{"type":"single","options":[{"id":"a","text":"...","correct":true},...3 to 5, exactly one correct]}',
+        multiple: '{"type":"multiple","options":[{"id":"a","text":"...","correct":true},...4 to 6, two or more correct]}',
+        'image_cards': '{"type":"image_cards","options":[{"id":"a","caption":"...","alt":"...","correct":true},...exactly 4, one correct]}',
+        'true_false': '{"type":"true_false","statement":"...","answer":true}',
+        'multi_true_false': '{"type":"multi_true_false","statements":[{"id":"a","text":"...","answer":true},...3 to 5]}',
+        'odd_one_out': '{"type":"odd_one_out","options":[{"id":"a","text":"...","correct":false},...exactly 4, ' +
+            'the odd one is correct:true]}',
+        matching: '{"type":"matching","pairs":[{"id":"a","left":"...","right":"..."},...3 to 5, every right side different]}',
+        'category_sort': '{"type":"category_sort","categories":[{"id":"c1","name":"..."},...2 to 4],"items":[{"id":"a",' +
+            '"text":"...","categoryId":"c1"},...4 to 8]}',
+        ordering: '{"type":"ordering","steps":[{"id":"a","text":"..."},...3 to 6 in the CORRECT order]}',
+        swipe: '{"type":"swipe","leftLabel":"Unsafe","rightLabel":"Safe","cards":[{"id":"a","text":"...","side":"left|right"},' +
+            '...4 to 6]}',
+        'fill_gap': '{"type":"fill_gap","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"...","alternatives":["..."]}]}',
+        'drag_words': '{"type":"drag_words","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"..."}],' +
+            '"distractors":["2 to 3 wrong words"]}',
+        'select_words': '{"type":"select_words","passage":"a sentence or two with each correct word or phrase in **double asterisks**"}',
+        'dropdown_gaps': '{"type":"dropdown_gaps","passage":"text with [[1]]","gaps":[{"answer":"...","distractors":["...","..."]}]}',
+        hotspot: '{"type":"hotspot","diagram":{"svg":"<svg viewBox=\\"0 0 400 300\\">flat shapes, no text, no scripts</svg>",' +
+            '"targets":[{"id":"t1","label":"...","x":0-100,"y":0-100},...3 to 5]},"correctTargetId":"t1"}',
+        'label_diagram': '{"type":"label_diagram","diagram":{"svg":"<svg viewBox=\\"0 0 400 300\\">...</svg>","targets":' +
+            '[{"id":"t1","label":"...","x":0-100,"y":0-100},...3 to 5]}}',
+        slider: '{"type":"slider","min":0,"max":100,"step":1,"answer":50,"tolerance":5,"unit":"..."}',
+        'risk_matrix': '{"type":"risk_matrix","hazard":"...","likelihood":1-5,"consequence":1-5}',
+        scenario: '{"type":"scenario","options":[{"id":"a","text":"...","outcome":"what happens next","score":1},' +
+            '...3 or 4, exactly one scores 1, others 0 or 0.5]}',
+        'spot_mistake': '{"type":"spot_mistake","options":[{"id":"a","text":"step","correct":false},...4 to 6 steps in order, ' +
+            'the one wrong step has correct:true]}'
+    };
+
+    var SYSTEM = 'You are an assessment designer for workplace and vocational training. You write excellent, ' +
+        'self-marking knowledge check questions from the training content you are given.\n\nRules:\n' +
+        '- Every question must be answerable from the content alone. Never invent facts, figures, laws or rules.\n' +
+        '- Plain, friendly language at the learner\'s level. Keep options and cards under 12 words so they fit on a phone.\n' +
+        '- Wrong options are plausible: real misconceptions, never jokes.\n' +
+        '- feedbackCorrect says why it is right. feedbackIncorrect kindly teaches the right answer.\n' +
+        '- hint nudges without giving the answer away.\n' +
+        '- Scenario questions are realistic situations a worker in this job would face.\n' +
+        '- Map every question to the criteria codes it assesses in "mapping" (for example "1.2").\n' +
+        '- For diagrams: a simple, flat SVG with viewBox="0 0 400 300", no text, no scripts, no images, with target ' +
+        'points given as percentages that sit on the shapes they describe.\n' +
+        '- For gap types: mark gaps [[1]], [[2]] in order and give exactly one gap entry per marker.\n' +
+        '- Return ONLY a JSON object: {"questions":[...]} with no markdown and no commentary.\n\n' +
+        'Every question has these fields: "type", "prompt", "hint", "feedbackCorrect", "feedbackIncorrect", "mapping" ' +
+        '(array of criteria codes), plus the fields of its type.';
+
+    var call = function(method, args) {
+        return Ajax.call([{methodname: 'mod_contentcreator_' + method, args: args}])[0];
+    };
+
+    var App = function(cmid) {
+        this.cmid = cmid;
+        this.cfgPage = JSON.parse(document.getElementById('cc16-admin-config-' + cmid).textContent);
+        this.S = this.cfgPage.strings;
+        this.PS = this.cfgPage.playerStrings;
+        this.el = document.getElementById('cc16-admin-' + cmid);
+        this.tab = 'checks';
+        this.open = {};
+        this.busy = '';
+        this.dirtyGlossary = false;
+        var self = this;
+        this.el.addEventListener('click', function(e) {
+            self.onClick(e);
+        });
+        this.el.addEventListener('input', function(e) {
+            self.onInput(e);
+        });
+        this.el.addEventListener('change', function(e) {
+            self.onInput(e, true);
+        });
+        this.load();
+    };
+
+    App.prototype = {
+        load: function() {
+            var self = this;
+            return call('extras_teacher_get', {cmid: this.cmid}).then(function(r) {
+                var d = JSON.parse(r.json);
+                self.cfg = d.config;
+                self.questions = d.questions;
+                self.glossary = d.glossary;
+                self.glossarycustom = d.glossarycustom;
+                self.criteria = d.criteria;
+                self.topics = d.topics;
+                self.language = d.language;
+                self.title = d.title;
+                self.render();
+                return null;
+            }).catch(Notification.exception);
+        },
+
+        /** Rows in the counts table: criteria per topic, or topics. */
+        rows: function() {
+            var self = this;
+            if (this.cfg.per === 'topic' || !this.criteria.some(function(c) {
+                return c.kind === 'pc';
+            })) {
+                return this.topics.map(function(t, i) {
+                    return {key: 'T:' + t.id, code: String(i + 1), text: t.title, topicid: t.id};
+                });
+            }
+            return this.criteria.map(function(c) {
+                return {key: c.code, code: c.code, text: c.text, topicid: c.topicid};
+            }).sort(function(a, b) {
+                return self.topicIndex(a.topicid) - self.topicIndex(b.topicid) || a.code.localeCompare(b.code, undefined,
+                    {numeric: true});
+            });
+        },
+
+        topicIndex: function(id) {
+            for (var i = 0; i < this.topics.length; i++) {
+                if (String(this.topics[i].id) === String(id)) {
+                    return i;
+                }
+            }
+            return 999;
+        },
+
+        count: function(key) {
+            var c = this.cfg.counts || {};
+            return c[key] !== undefined ? c[key] : this.cfg.defaultcount;
+        },
+
+        /** Every planned question: which criterion or topic, and which type. */
+        plan: function() {
+            var self = this;
+            var types = this.cfg.types.slice();
+            var slots = [];
+            this.rows().forEach(function(r) {
+                for (var k = 0; k < self.count(r.key); k++) {
+                    slots.push({key: r.key, code: r.code, text: r.text, topicid: r.topicid});
+                }
+            });
+            slots.forEach(function(s, i) {
+                s.type = types.length ? types[(i * 7 + Math.floor(i / types.length)) % types.length] : null;
+            });
+            return slots;
+        },
+
+        render: function() {
+            var S = this.S;
+            var nq = this.questions.length;
+            var pending = this.questions.filter(function(q) {
+                return !q.approved;
+            }).length;
+            var h = '<p class="cc16-lead">' + esc(S.lead) + '</p><div class="cc16-tabs" role="tablist">' +
+                [['checks', S.tabChecks, ''], ['questions', S.tabQuestions, nq + (pending ? ' · ' + pending + ' ' +
+                    S.notApproved.toLowerCase() : '')], ['glossary', S.tabGlossary, this.glossary.length], ['player', S.tabPlayer, '']]
+                .map(function(t) {
+                    return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (this.tab === t[0]) + '">' +
+                        esc(t[1]) + (t[2] !== '' ? ' <span class="cc16-badge">' + esc(t[2]) + '</span>' : '') + '</button>';
+                }, this).join('') + '</div><div class="cc16-tabpanel" role="tabpanel">';
+            if (this.tab === 'checks') {
+                h += this.renderChecks();
+            } else if (this.tab === 'questions') {
+                h += this.renderQuestions();
+            } else if (this.tab === 'glossary') {
+                h += this.renderGlossary();
+            } else {
+                h += this.renderPlayer();
+            }
+            h += '</div>';
+            var sc = window.scrollY;
+            this.el.innerHTML = h;
+            window.scrollTo(0, sc);
+        },
+
+        sw: function(key, label, help) {
+            return '<div class="cc16-sw-row"><span><b>' + esc(label) + '</b><small>' + esc(help) + '</small></span>' +
+                '<button type="button" class="cc16-switch" role="switch" aria-checked="' + !!this.cfg[key] + '" data-sw="' + key +
+                '" aria-label="' + esc(label) + '"></button></div>';
+        },
+
+        renderChecks: function() {
+            var self = this;
+            var S = this.S;
+            var types = this.cfgPage.types;
+            var sel = this.cfg.types;
+            var slots = this.plan();
+            var rows = this.rows();
+            var perPc = this.cfg.per !== 'topic' && this.criteria.some(function(c) {
+                return c.kind === 'pc';
+            });
+            var h = '<div class="cc16-grid2"><div>';
+            h += '<section class="cc16-card"><header><span class="cc16-step">1</span><div class="cc16-grow"><h2>' + esc(S.step1) +
+                '</h2><p>' + esc(S.step1Help) + '</p></div><span class="cc16-badge">' + esc(S.nSelected.replace('{$a}', sel.length)) +
+                '</span></header><div class="cc16-quick">' + [['rec', S.quickRecommended], ['all', S.quickAll],
+                    ['choice', S.quickChoice], ['inter', S.quickInteractive]].map(function(b) {
+                    return '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-quick="' + b[0] + '">' +
+                        esc(b[1]) + '</button>';
+                }).join('') + '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--sm" data-quick="none">' +
+                esc(S.quickClear) + '</button></div><div class="cc16-qt-grid" role="group" aria-label="' + esc(S.step1) + '">' +
+                types.map(function(t) {
+                    var fam = FAMILY[t.id];
+                    return '<button type="button" class="cc16-qt" role="checkbox" aria-checked="' + (sel.indexOf(t.id) > -1) +
+                        '" data-qt="' + t.id + '" style="--kc:' + FAMILY_COLOUR[fam] + '"><span class="cc16-qt-ic">' + fa(Q.icon(t.id)) +
+                        '</span><span><b>' + esc(t.name) + '</b><small>' + esc(t.blurb) + '</small><span class="cc16-qt-fam">' +
+                        esc(S['family_' + fam]) + '</span></span><span class="cc16-qt-ck">' + fa('check') + '</span></button>';
+                }).join('') + '</div>' + (sel.length ? '' : '<div class="cc16-alert cc16-alert--warning" style="margin-top:12px">' +
+                fa('triangle-exclamation') + '<div>' + esc(S.selectOneType) + '</div></div>') + '</section>';
+            h += '<section class="cc16-card"><header><span class="cc16-step">2</span><div class="cc16-grow"><h2>' + esc(S.step2) +
+                '</h2><p>' + esc(S.step2Help) + '</p></div></header>';
+            if (this.criteria.some(function(c) {
+                return c.kind === 'pc';
+            })) {
+                h += '<div class="cc16-choices" role="radiogroup" aria-label="' + esc(S.step2) + '">' + [['pc', S.perPc, S.perPcHelp],
+                    ['topic', S.perTopic, S.perTopicHelp]].map(function(c) {
+                    return '<button type="button" class="cc16-choice" role="radio" aria-checked="' + (self.cfg.per === c[0]) +
+                        '" data-per="' + c[0] + '"><span class="cc16-choice-rd"></span><span><b>' + esc(c[1]) + '</b><small>' +
+                        esc(c[2]) + '</small></span></button>';
+                }).join('') + '</div>';
+            }
+            h += '<div class="cc16-row"><span class="cc16-small">' + esc(S.setEveryRow) + '</span>' + [0, 1, 2, 3].map(function(v) {
+                return '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-all="' + v + '">' + v + '</button>';
+            }).join('') + '</div><table class="cc16-ctab"><thead><tr><th>' + esc(perPc ? S.colCode : S.colTopic) + '</th><th>' +
+                esc(perPc ? S.colCriterion : S.colTopic) + '</th><th>' + esc(S.colQuestions) + '</th></tr></thead><tbody>';
+            var lastTopic = null;
+            rows.forEach(function(r) {
+                if (perPc && r.topicid !== lastTopic) {
+                    lastTopic = r.topicid;
+                    var ti = self.topicIndex(r.topicid);
+                    h += '<tr class="is-el"><td colspan="3">' + esc(ti < 999 ? S.topicN.replace('{$a}', ti + 1) + ' · ' +
+                        self.topics[ti].title : S.final) + '</td></tr>';
+                }
+                h += '<tr><td class="cc16-code">' + esc(perPc ? 'PC ' + r.code : r.code) + '</td><td class="cc16-txt">' + esc(r.text) +
+                    '</td><td><span class="cc16-stepper"><button type="button" data-dec="' + esc(r.key) + '" aria-label="-">' +
+                    fa('minus') + '</button><output>' + self.count(r.key) + '</output><button type="button" data-inc="' + esc(r.key) +
+                    '" aria-label="+">' + fa('plus') + '</button></span></td></tr>';
+            });
+            h += '</tbody></table></section>';
+            h += '<section class="cc16-card"><header><span class="cc16-step">3</span><div class="cc16-grow"><h2>' + esc(S.step3) +
+                '</h2><p>' + esc(S.step3Help) + '</p></div></header><div class="cc16-choices" role="radiogroup" aria-label="' +
+                esc(S.placement) + '">' + [['topic', S.placeTopic, S.placeTopicHelp], ['final', S.placeFinal, S.placeFinalHelp],
+                    ['both', S.placeBoth, S.placeBothHelp]].map(function(c) {
+                    return '<button type="button" class="cc16-choice" role="radio" aria-checked="' + (self.cfg.place === c[0]) +
+                        '" data-place="' + c[0] + '"><span class="cc16-choice-rd"></span><span><b>' + esc(c[1]) + '</b><small>' +
+                        esc(c[2]) + '</small></span></button>';
+                }).join('') + '</div><div class="cc16-range"><b>' + esc(S.passMark) + '</b><output>' + this.cfg.passmark +
+                '%</output><input type="range" min="50" max="100" step="5" value="' + this.cfg.passmark + '" data-pass="1" ' +
+                'aria-label="' + esc(S.passMark) + '"></div>' + this.sw('enabled', S.enabled, S.enabledHelp) +
+                this.sw('shuffle', S.shuffle, S.shuffleHelp) + this.sw('retry', S.retry, S.retryHelp) +
+                this.sw('hints', S.hints, S.hintsHelp) + '</section></div>';
+            // Summary.
+            var covered = 0;
+            var total = 0;
+            if (perPc) {
+                rows.forEach(function(r) {
+                    total++;
+                    if (self.count(r.key) > 0) {
+                        covered++;
+                    }
+                });
+            }
+            var place = {topic: S.placeTopic, final: S.placeFinal, both: S.placeBoth}[this.cfg.place];
+            h += '<aside class="cc16-summary"><section class="cc16-card"><div class="cc16-lx-eyebrow">' + esc(S.planPreview) +
+                '</div><div class="cc16-stat" style="margin:6px 0 2px">' + esc(S.nQuestionsPlanned.replace('{$a}', slots.length)) +
+                '</div><div class="cc16-small">' + esc(S.aboutMinutes.replace('{$a}', Math.max(1, Math.round(slots.length * 0.75)))) +
+                '</div>';
+            if (perPc) {
+                h += '<div class="cc16-sum-row" style="margin-top:12px"><span>' + esc(S.pcsCovered) + '</span><span>' + covered +
+                    ' / ' + total + '</span></div><div class="cc16-meter"><i style="width:' + (total ? covered / total * 100 : 0) +
+                    '%;' + (covered < total ? 'background:#f0ad4e' : '') + '"></i></div>' + (covered < total ?
+                    '<div class="cc16-alert cc16-alert--warning" style="margin-top:8px;font-size:13px;line-height:18px">' +
+                    fa('triangle-exclamation') + '<div>' + esc(S.pcsUncovered.replace('{$a}', total - covered)) + '</div></div>' : '');
+            }
+            h += '<div class="cc16-sum-row"><span>' + esc(S.typesInUse) + '</span><span>' + Math.min(sel.length, slots.length) +
+                '</span></div><div class="cc16-sum-row"><span>' + esc(S.placement) + '</span><span>' + esc(place) + '</span></div>' +
+                '<div class="cc16-sum-row"><span>' + esc(S.passMark) + '</span><span>' + this.cfg.passmark + '%</span></div>' +
+                '<div class="cc16-lx-eyebrow" style="margin-top:16px">' + esc(S.firstQuestions) + '</div><div class="cc16-plan">' +
+                slots.slice(0, 40).map(function(s) {
+                    return '<div><code>' + esc(perPc ? 'PC ' + s.code : S.topicN.replace('{$a}', s.code)) + '</code>' +
+                        (s.type ? esc(self.PS['type_' + s.type]) : '<em>' + esc(S.noTypeSelected) + '</em>') + '</div>';
+                }).join('') + (slots.length > 40 ? '<div class="cc16-small">' + esc(S.andNMore.replace('{$a}', slots.length - 40)) +
+                '</div>' : '') + '</div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
+                'data-act="saveConfig">' + esc(S.saveSettings) + '</button><button type="button" class="cc16-btn cc16-btn--primary" ' +
+                'data-act="generate"' + (slots.length && sel.length && !this.busy ? '' : ' disabled') + '>' +
+                fa('wand-magic-sparkles') + ' ' + esc(S.generate.replace('{$a}', slots.length)) + '</button></div>' +
+                (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) +
+                '</p>' : '<p class="cc16-small" style="margin-top:8px">' + esc(S.generateHelp) + '</p>') +
+                '<div id="cc16-admin-msg" aria-live="polite"></div></section></aside></div>';
+            return h;
+        },
+
+        /** A short, human summary of the answer key. */
+        keyText: function(q) {
+            var PS = this.PS;
+            var list = function(a) {
+                return a.join(' · ');
+            };
+            switch (q.type) {
+                case 'single': case 'multiple': case 'odd_one_out': case 'spot_mistake':
+                    return list(q.options.filter(function(o) {
+                        return o.correct;
+                    }).map(function(o) {
+                        return o.text;
+                    }));
+                case 'image_cards':
+                    return list(q.options.filter(function(o) {
+                        return o.correct;
+                    }).map(function(o) {
+                        return o.caption;
+                    }));
+                case 'true_false':
+                    return q.answer ? PS.qTrue : PS.qFalse;
+                case 'multi_true_false':
+                    return list(q.statements.map(function(s) {
+                        return s.text + ': ' + (s.answer ? PS.qTrue : PS.qFalse);
+                    }));
+                case 'matching':
+                    return list(q.pairs.map(function(p) {
+                        return p.left + ' → ' + p.right;
+                    }));
+                case 'category_sort':
+                    var cat = {};
+                    q.categories.forEach(function(c) {
+                        cat[c.id] = c.name;
+                    });
+                    return list(q.items.map(function(i) {
+                        return i.text + ' → ' + cat[i.categoryId];
+                    }));
+                case 'ordering':
+                    return list(q.steps.map(function(s, i) {
+                        return (i + 1) + '. ' + s.text;
+                    }));
+                case 'fill_gap': case 'drag_words': case 'dropdown_gaps':
+                    return list(q.gaps.map(function(g, i) {
+                        return (i + 1) + ': ' + g.answer;
+                    }));
+                case 'select_words':
+                    return list((q.passage.match(/\*\*(.+?)\*\*/g) || []).map(function(m) {
+                        return m.replace(/\*/g, '');
+                    }));
+                case 'hotspot':
+                    return list(q.diagram.targets.filter(function(t) {
+                        return t.id === q.correctTargetId;
+                    }).map(function(t) {
+                        return t.label;
+                    }));
+                case 'label_diagram':
+                    return list(q.diagram.targets.map(function(t) {
+                        return t.label;
+                    }));
+                case 'slider':
+                    return q.answer + ' ' + (q.unit || '') + ' ± ' + q.tolerance;
+                case 'risk_matrix':
+                    return PS.rmLikely + ' ' + q.likelihood + ' × ' + PS.rmConsequence + ' ' + q.consequence;
+                case 'scenario':
+                    return list(q.options.filter(function(o) {
+                        return o.score === 1;
+                    }).map(function(o) {
+                        return o.text;
+                    }));
+                case 'swipe':
+                    return list(q.cards.map(function(c) {
+                        return c.text + ' → ' + (c.side === 'left' ? q.leftLabel : q.rightLabel);
+                    }));
+            }
+            return '';
+        },
+
+        renderQuestions: function() {
+            var self = this;
+            var S = this.S;
+            if (!this.questions.length) {
+                return '<section class="cc16-card"><div class="cc16-empty">' + fa('clipboard-question') + esc(S.noQuestions) +
+                    '</div></section>';
+            }
+            var pending = this.questions.filter(function(q) {
+                return !q.approved;
+            }).length;
+            var h = '<section class="cc16-card"><header><div class="cc16-grow"><h2>' + esc(S.questionsTitle) + '</h2><p>' +
+                esc(S.questionsHelp) + '</p></div>' + (pending ? '<button type="button" class="cc16-btn cc16-btn--primary" ' +
+                'data-act="approveAll">' + fa('check-double') + ' ' + esc(S.approveAll) + ' (' + pending + ')</button>' : '') +
+                '</header><div class="cc16-qlist">';
+            var groups = {};
+            this.questions.forEach(function(q, i) {
+                var g = q.topicid || '';
+                (groups[g] = groups[g] || []).push([q, i]);
+            });
+            Object.keys(groups).sort(function(a, b) {
+                return self.topicIndex(a) - self.topicIndex(b);
+            }).forEach(function(g) {
+                var ti = self.topicIndex(g);
+                h += '<div class="cc16-sec-h"><span>' + esc(ti < 999 ? S.topicN.replace('{$a}', ti + 1) + ' · ' +
+                    self.topics[ti].title : S.final) + '</span><span>' + groups[g].length + '</span></div>';
+                groups[g].forEach(function(pair) {
+                    var q = pair[0];
+                    var i = pair[1];
+                    var open = self.open[i];
+                    var qq = q.question;
+                    h += '<article class="cc16-qitem"><header data-toggle="' + i + '" role="button" tabindex="0" aria-expanded="' + !!open +
+                        '"><span class="cc16-badge cc16-badge--outline cc16-k-check">' + fa(Q.icon(qq.type)) + ' ' +
+                        esc(self.PS['type_' + qq.type]) + '</span><b>' + esc(qq.prompt) + '</b>' + String(q.pc || '').split(',')
+                        .filter(Boolean).map(function(c) {
+                            return '<span class="cc16-pc">PC ' + esc(c) + '</span>';
+                        }).join('') + '<span class="cc16-badge" style="' + (q.approved ? 'background:var(--cc16-ok-bg);color:' +
+                        'var(--cc16-ok-text)' : 'background:var(--cc16-warn-bg);color:var(--cc16-warn-text)') + '">' +
+                        esc(q.approved ? S.approved : S.notApproved) + '</span></header>';
+                    if (open) {
+                        h += '<div class="cc16-qitem-body"><div class="cc16-key"><b>' + esc(S.answerKey) + ':</b> ' +
+                            esc(self.keyText(qq)) + '</div><div style="display:grid;gap:8px;margin-top:12px">' +
+                            [['prompt', self.PS.questions], ['hint', S.hints], ['feedbackCorrect', self.PS.correct],
+                                ['feedbackIncorrect', self.PS.notQuite]].map(function(f) {
+                                return '<label class="cc16-small"><span>' + esc(f[1]) + '</span><textarea class="cc16-field" rows="2" ' +
+                                    'data-qf="' + i + ':' + f[0] + '" style="min-height:60px;padding:8px 12px">' + esc(qq[f[0]] || '') +
+                                    '</textarea></label>';
+                            }).join('') + '<details><summary class="cc16-small">JSON</summary><textarea class="cc16-field" rows="8" ' +
+                            'data-qjson="' + i + '" style="font-family:monospace;font-size:13px;padding:8px 12px">' +
+                            esc(JSON.stringify(qq, null, 2)) + '</textarea></details></div><div class="cc16-row">' +
+                            '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-approve="' + i + '">' +
+                            fa(q.approved ? 'eye-slash' : 'check') + ' ' + esc(q.approved ? S.notApproved : S.approve) + '</button>' +
+                            '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-saveq="' + i + '">' +
+                            esc(S.save) + '</button><span class="cc16-grow"></span><button type="button" class="cc16-btn ' +
+                            'cc16-btn--danger cc16-btn--sm" data-delete="' + i + '">' + fa('trash-can', 'regular') + ' ' + esc(S.delete) +
+                            '</button></div></div>';
+                    }
+                    h += '</article>';
+                });
+            });
+            return h + '</div><div id="cc16-admin-msg" aria-live="polite"></div></section>';
+        },
+
+        renderGlossary: function() {
+            var S = this.S;
+            var h = '<section class="cc16-card"><header><div class="cc16-grow"><h2>' + esc(S.glossaryTitle) + '</h2><p>' +
+                esc(S.glossaryHelp) + '</p></div><span class="cc16-badge">' + esc(this.glossarycustom ? S.glossaryCustom :
+                S.glossaryFromCards) + '</span></header><div class="cc16-scroll-x"><table class="cc16-gtab"><thead><tr><th>' +
+                esc(S.term) + '</th><th>' + esc(S.expansion) + '</th><th>' + esc(S.definition) + '</th><th>' + esc(S.example) +
+                '</th><th></th></tr></thead><tbody>' + this.glossary.map(function(t, i) {
+                    return '<tr><td><input class="cc16-field" data-g="' + i + ':term" value="' + esc(t.term) + '" aria-label="' +
+                        esc(S.term) + '"></td><td><input class="cc16-field" data-g="' + i + ':expansion" value="' + esc(t.expansion) +
+                        '" aria-label="' + esc(S.expansion) + '"></td><td><textarea class="cc16-field" data-g="' + i + ':definition" ' +
+                        'aria-label="' + esc(S.definition) + '">' + esc(t.definition) + '</textarea></td><td><textarea class="cc16-field" ' +
+                        'data-g="' + i + ':example" aria-label="' + esc(S.example) + '">' + esc(t.example) + '</textarea></td><td>' +
+                        '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-btn--sm" data-gdel="' + i +
+                        '" aria-label="' + esc(S.delete) + '">' + fa('trash-can', 'regular') + '</button></td></tr>';
+                }).join('') + '</tbody></table></div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
+                'data-act="addTerm">' + fa('plus') + ' ' + esc(S.addTerm) + '</button><button type="button" class="cc16-btn ' +
+                'cc16-btn--secondary" data-act="writeGlossary"' + (this.busy ? ' disabled' : '') + '>' + fa('wand-magic-sparkles') +
+                ' ' + esc(S.writeGlossary) + '</button>' + (this.glossarycustom ? '<button type="button" class="cc16-btn cc16-btn--ghost" ' +
+                'data-act="resetGlossary">' + esc(S.resetGlossary) + '</button>' : '') + '<span class="cc16-grow"></span>' +
+                '<button type="button" class="cc16-btn cc16-btn--primary" data-act="saveGlossary">' + esc(S.save) + '</button></div>' +
+                (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) + '</p>' : '') +
+                '<div id="cc16-admin-msg" aria-live="polite"></div></section>';
+            return h;
+        },
+
+        renderPlayer: function() {
+            var S = this.S;
+            return '<section class="cc16-card" style="max-width:820px"><header><div class="cc16-grow"><h2>' + esc(S.playerTitle) +
+                '</h2><p>' + esc(S.playerHelp) + '</p></div></header>' + this.sw('linear', S.linear, S.linearHelp) +
+                this.sw('gatenarration', S.gatenarration, S.gatenarrationHelp) + this.sw('celebrate', S.celebrate, S.celebrateHelp) +
+                this.sw('quote', S.quote, S.quoteHelp) + this.sw('captions', S.captions, S.captionsHelp) +
+                this.sw('glossary', S.glossary, S.glossaryOnHelp) + this.sw('notes', S.notes, S.notesHelp) +
+                '<div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--primary" data-act="saveConfig">' +
+                esc(S.saveSettings) + '</button><a class="cc16-btn cc16-btn--secondary" href="' + esc(this.cfgPage.viewUrl) + '">' +
+                fa('eye', 'regular') + ' ' + esc(S.viewAsLearner) + '</a></div><div id="cc16-admin-msg" aria-live="polite"></div></section>';
+        },
+
+        msg: function(kind, text) {
+            var m = this.el.querySelector('#cc16-admin-msg');
+            if (m) {
+                m.innerHTML = '<div class="cc16-alert cc16-alert--' + kind + '" style="margin-top:12px">' +
+                    fa(kind === 'success' ? 'circle-check' : 'circle-exclamation') + '<div>' + esc(text) + '</div></div>';
+            }
+        },
+
+        saveConfig: function(silent) {
+            var self = this;
+            return call('extras_teacher_save', {cmid: this.cmid, config: JSON.stringify(this.cfg)}).then(function(r) {
+                self.cfg = JSON.parse(r.json).config || self.cfg;
+                if (!silent) {
+                    self.msg('success', self.S.saved);
+                }
+                return null;
+            }).catch(Notification.exception);
+        },
+
+        saveQuestions: function(list, replaceall) {
+            var self = this;
+            return call('extras_teacher_save', {cmid: this.cmid, questions: JSON.stringify(list.map(function(q) {
+                return {id: q.id || 0, topicid: q.topicid || '', pc: q.pc || '', approved: q.approved ? 1 : 0, question: q.question};
+            })), replaceall: !!replaceall}).then(function() {
+                return self.load();
+            });
+        },
+
+        /** Ask the AI for one topic's questions through the plugin's own proxy (credits or Bring your own AI). */
+        writeFor: function(topic, slots) {
+            var S = this.S;
+            var perPc = this.cfg.per !== 'topic';
+            var counts = {};
+            slots.forEach(function(s) {
+                counts[s.code] = (counts[s.code] || 0) + 1;
+            });
+            var types = [];
+            slots.forEach(function(s) {
+                if (s.type && types.indexOf(s.type) < 0) {
+                    types.push(s.type);
+                }
+            });
+            var user = 'Write exactly ' + slots.length + ' questions in ' + this.language + ' for the topic "' +
+                (topic ? topic.title : this.title) + '".\n\n' + (perPc ? 'Questions needed per performance criterion:\n' +
+                Object.keys(counts).map(function(c) {
+                    var s = slots.filter(function(x) {
+                        return x.code === c;
+                    })[0];
+                    return '- ' + c + ' (' + s.text + '): ' + counts[c];
+                }).join('\n') : 'Cover the whole topic evenly.') + '\n\nUse these question types, in roughly this order, ' +
+                'one question each: ' + slots.map(function(s) {
+                    return s.type;
+                }).join(', ') + '.\n\nThe JSON for each type:\n' + types.map(function(t) {
+                    return t + ': ' + SPEC[t];
+                }).join('\n') + '\n\n<content>\n' + ((topic && topic.text) || this.topics.map(function(t) {
+                    return t.text;
+                }).join('\n')) + '\n</content>';
+            var fd = new FormData();
+            fd.append('action', 'generate_slide');
+            fd.append('sesskey', Config.sesskey);
+            fd.append('cmid', this.cmid);
+            fd.append('slidetype', 'cc_extras_questions');
+            fd.append('route', 'general');
+            fd.append('language', this.language || 'en-AU');
+            fd.append('systemprompt', SYSTEM);
+            fd.append('userprompt', user);
+            return fetch(this.cfgPage.ajaxUrl, {method: 'POST', body: fd, credentials: 'same-origin'}).then(function(res) {
+                return CcState.readJson(res, 'knowledge check questions');
+            }).then(function(out) {
+                if (!out || !out.success) {
+                    throw new Error((out && out.error) || S.genFailed.replace('{$a}', topic ? topic.title : ''));
+                }
+                var txt = String(out.content || '').replace(/^```(json)?/i, '').replace(/```\s*$/, '').trim();
+                var data = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+                return (data.questions || []).map(function(q) {
+                    var codes = (q.mapping || []).map(function(c) {
+                        return String(c).replace(/^PC\s*/i, '');
+                    });
+                    return {id: 0, topicid: topic ? topic.id : '', pc: codes.join(','), approved: 0, question: q};
+                });
+            });
+        },
+
+        generate: function(mode) {
+            var self = this;
+            var S = this.S;
+            var slots = this.plan();
+            var byTopic = {};
+            slots.forEach(function(s) {
+                (byTopic[s.topicid || ''] = byTopic[s.topicid || ''] || []).push(s);
+            });
+            var keys = Object.keys(byTopic);
+            var made = [];
+            var i = 0;
+            var step = function() {
+                if (i >= keys.length) {
+                    var keep = mode === 'add' ? self.questions : [];
+                    return self.saveQuestions(keep.concat(made), true).then(function() {
+                        self.busy = '';
+                        self.tab = 'questions';
+                        self.render();
+                        self.msg('success', S.genDone.replace('{$a}', made.length));
+                        return null;
+                    });
+                }
+                var key = keys[i++];
+                var topic = self.topics[self.topicIndex(key)] || null;
+                self.busy = S.generating.replace('{$a}', topic ? topic.title : S.final);
+                self.render();
+                return self.writeFor(topic, byTopic[key]).then(function(qs) {
+                    made = made.concat(qs);
+                    return step();
+                }).catch(function(e) {
+                    self.msg('danger', S.error.replace('{$a}', e.message || e));
+                    return step();
+                });
+            };
+            this.saveConfig(true).then(step).catch(function(e) {
+                self.busy = '';
+                self.render();
+                Notification.exception(e);
+            });
+        },
+
+        writeGlossary: function() {
+            var self = this;
+            var S = this.S;
+            this.busy = S.writeGlossary;
+            this.render();
+            var fd = new FormData();
+            fd.append('action', 'generate_slide');
+            fd.append('sesskey', Config.sesskey);
+            fd.append('cmid', this.cmid);
+            fd.append('slidetype', 'cc_extras_glossary');
+            fd.append('route', 'general');
+            fd.append('language', this.language || 'en-AU');
+            fd.append('systemprompt', 'You write clear glossaries for workplace training. Pick the 15 to 40 terms a new ' +
+                'learner most needs from the content: jargon, acronyms, legal and technical words. Define each in one or two ' +
+                'plain sentences using only what the content says, and give a short workplace example. Return ONLY JSON: ' +
+                '{"terms":[{"term":"...","expansion":"full form for an acronym, else empty","definition":"...","example":"..."}]}');
+            fd.append('userprompt', 'Language: ' + this.language + '\n\n<content>\n' + this.topics.map(function(t) {
+                return t.text;
+            }).join('\n').slice(0, 30000) + '\n</content>');
+            fetch(this.cfgPage.ajaxUrl, {method: 'POST', body: fd, credentials: 'same-origin'}).then(function(r) {
+                return CcState.readJson(r, 'glossary terms');
+            }).then(function(out) {
+                if (!out || !out.success) {
+                    throw new Error((out && out.error) || 'failed');
+                }
+                var txt = String(out.content || '');
+                var data = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+                var have = {};
+                self.glossary.forEach(function(t) {
+                    have[t.term.toLowerCase()] = true;
+                });
+                (data.terms || []).forEach(function(t) {
+                    if (t && t.term && !have[String(t.term).toLowerCase()]) {
+                        self.glossary.push({term: t.term, expansion: t.expansion || '', definition: t.definition || '',
+                            example: t.example || ''});
+                    }
+                });
+                self.busy = '';
+                self.dirtyGlossary = true;
+                self.render();
+                self.msg('success', S.nTerms.replace('{$a}', self.glossary.length));
+                return null;
+            }).catch(function(e) {
+                self.busy = '';
+                self.render();
+                self.msg('danger', S.error.replace('{$a}', e.message || e));
+            });
+        },
+
+        onInput: function(e, committed) {
+            var t = e.target;
+            if (t.hasAttribute('data-pass')) {
+                this.cfg.passmark = +t.value;
+                t.previousElementSibling.textContent = t.value + '%';
+                if (committed) {
+                    this.render();
+                }
+            } else if (t.hasAttribute('data-g')) {
+                var p = t.getAttribute('data-g').split(':');
+                this.glossary[+p[0]][p[1]] = t.value;
+                this.dirtyGlossary = true;
+            } else if (t.hasAttribute('data-qf')) {
+                var f = t.getAttribute('data-qf').split(':');
+                this.questions[+f[0]].question[f[1]] = t.value;
+            } else if (t.hasAttribute('data-qjson') && committed) {
+                try {
+                    this.questions[+t.getAttribute('data-qjson')].question = JSON.parse(t.value);
+                    t.style.borderColor = '';
+                } catch (err) {
+                    t.style.borderColor = 'var(--cc16-red)';
+                }
+            }
+        },
+
+        onClick: function(e) {
+            var self = this;
+            var b = e.target.closest('button, [data-toggle]');
+            if (!b || !this.el.contains(b)) {
+                return;
+            }
+            var S = this.S;
+            var d = function(k) {
+                return b.getAttribute('data-' + k);
+            };
+            if (d('tab')) {
+                this.tab = d('tab');
+                this.render();
+            } else if (d('qt')) {
+                var i = this.cfg.types.indexOf(d('qt'));
+                if (i > -1) {
+                    this.cfg.types.splice(i, 1);
+                } else {
+                    this.cfg.types.push(d('qt'));
+                }
+                this.rerender(b);
+            } else if (d('quick')) {
+                var all = this.cfgPage.types.map(function(t) {
+                    return t.id;
+                });
+                var m = {rec: this.cfgPage.recommended, all: all, none: [],
+                    choice: all.filter(function(t) {
+                        return FAMILY[t] === 'Choice';
+                    }), inter: all.filter(function(t) {
+                        return FAMILY[t] === 'Interactive' || FAMILY[t] === 'Workplace';
+                    })}[d('quick')];
+                this.cfg.types = m.slice();
+                this.render();
+            } else if (d('per')) {
+                this.cfg.per = d('per');
+                this.render();
+            } else if (d('place')) {
+                this.cfg.place = d('place');
+                this.render();
+            } else if (d('inc') || d('dec')) {
+                var key = d('inc') || d('dec');
+                var counts = this.cfg.counts || (this.cfg.counts = {});
+                counts[key] = Math.max(0, Math.min(5, this.count(key) + (d('inc') ? 1 : -1)));
+                this.rerender(b);
+            } else if (d('all') !== null) {
+                var c2 = this.cfg.counts = this.cfg.counts || {};
+                this.rows().forEach(function(r) {
+                    c2[r.key] = +d('all');
+                });
+                this.cfg.defaultcount = +d('all');
+                this.render();
+            } else if (d('sw')) {
+                this.cfg[d('sw')] = !this.cfg[d('sw')];
+                this.rerender(b);
+            } else if (d('toggle') !== null) {
+                this.open[d('toggle')] = !this.open[d('toggle')];
+                this.render();
+            } else if (d('approve') !== null) {
+                var q = this.questions[+d('approve')];
+                q.approved = q.approved ? 0 : 1;
+                this.saveQuestions(this.questions, true);
+            } else if (d('saveq') !== null) {
+                this.saveQuestions(this.questions, true).then(function() {
+                    self.msg('success', S.saved);
+                    return null;
+                }).catch(Notification.exception);
+            } else if (d('delete') !== null) {
+                this.questions.splice(+d('delete'), 1);
+                this.open = {};
+                this.saveQuestions(this.questions, true);
+            } else if (d('gdel') !== null) {
+                this.glossary.splice(+d('gdel'), 1);
+                this.dirtyGlossary = true;
+                this.render();
+            } else if (d('act')) {
+                switch (d('act')) {
+                    case 'saveConfig':
+                        this.saveConfig();
+                        break;
+                    case 'generate':
+                        if (this.questions.length) {
+                            Notification.confirm(S.tabQuestions, S.replaceOrAdd, S.replace, S.add, function() {
+                                self.generate('replace');
+                            }, function() {
+                                self.generate('add');
+                            });
+                        } else {
+                            this.generate('replace');
+                        }
+                        break;
+                    case 'approveAll':
+                        this.questions.forEach(function(x) {
+                            x.approved = 1;
+                        });
+                        this.saveQuestions(this.questions, true);
+                        break;
+                    case 'addTerm':
+                        this.glossary.push({term: '', expansion: '', definition: '', example: ''});
+                        this.render();
+                        var inputs = this.el.querySelectorAll('[data-g$=":term"]');
+                        if (inputs.length) {
+                            inputs[inputs.length - 1].focus();
+                        }
+                        break;
+                    case 'writeGlossary':
+                        this.writeGlossary();
+                        break;
+                    case 'resetGlossary':
+                        call('extras_teacher_save', {cmid: this.cmid, glossary: '[]'}).then(function() {
+                            return self.load();
+                        }).catch(Notification.exception);
+                        break;
+                    case 'saveGlossary':
+                        call('extras_teacher_save', {cmid: this.cmid, glossary: JSON.stringify(this.glossary.filter(function(t) {
+                            return t.term && t.definition;
+                        }))}).then(function() {
+                            self.dirtyGlossary = false;
+                            return self.load();
+                        }).then(function() {
+                            self.msg('success', S.saved);
+                            return null;
+                        }).catch(Notification.exception);
+                        break;
+                }
+            }
+        },
+
+        /** Redraw and put focus back on the control the teacher used. */
+        rerender: function(b) {
+            var attrs = ['data-qt', 'data-inc', 'data-dec', 'data-sw'];
+            var sel = null;
+            attrs.forEach(function(a) {
+                if (b.hasAttribute(a)) {
+                    sel = '[' + a + '="' + b.getAttribute(a) + '"]';
+                }
+            });
+            this.render();
+            if (sel) {
+                var f = this.el.querySelector(sel);
+                if (f) {
+                    f.focus({preventScroll: true});
+                }
+            }
+        }
+    };
+
+    return {
+        init: function(cmid) {
+            return new App(cmid);
+        }
+    };
+});

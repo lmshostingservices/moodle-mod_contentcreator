@@ -72,6 +72,8 @@ $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/tokens.css', ['v
 $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/builder.css', ['ver' => $cssver]));
 $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/cards.css', ['ver' => $cssver]));
 $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/player5.css', ['ver' => $cssver]));
+// V16.0.0: the traditional player and its learning extras. Loaded last so it wins every tie.
+$PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/player16.css', ['ver' => $cssver]));
 
 $canmanage = has_capability('mod/contentcreator:manage', $context);
 
@@ -197,6 +199,39 @@ echo $OUTPUT->header();
 \core\session\manager::write_close();
 $completion = new completion_info($course);
 $completion->update_state($cm, COMPLETION_VIEWED);
+
+// V16.0.0: the traditional player's page config. Left out (and the classic scrolling layout used)
+// when the site has switched back, or when the builder rather than the player is on this page.
+$showplayer = !($canmanage && (!$islocked || $editmode));
+if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
+    $logo = $OUTPUT->get_compact_logo_url(300, 96) ?: $OUTPUT->get_logo_url(300, 96);
+    $brand = (string)get_config('theme_' . $PAGE->theme->name, 'brandcolor');
+    $shellcfg = [
+        'cmid' => (int)$cm->id,
+        'strings' => \mod_contentcreator\local\kc\strings::resolve(\mod_contentcreator\local\kc\strings::player_ids()),
+        'logo' => $logo ? $logo->out(false) : '',
+        'siteName' => format_string($SITE->shortname),
+        'activityName' => format_string($contentcreator->name, true, ['context' => $context]),
+        'slogan' => format_string($course->fullname, true, ['context' => context_course::instance($course->id)]),
+        'courseUrl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+        'brandcolour' => preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '',
+        'isStaff' => (bool)$isstaff,
+        'canManage' => (bool)$canmanage,
+        'canReview' => (bool)$canreview,
+        'defaults' => \mod_contentcreator\local\kc\store::defaults(),
+        'urls' => [
+            'checks' => $canmanage ? (new moodle_url('/mod/contentcreator/checks.php', ['id' => $cm->id]))->out(false) : '',
+            'insights' => $canreview ? (new moodle_url('/mod/contentcreator/insights.php', ['id' => $cm->id]))->out(false) : '',
+            'builder' => $canmanage
+                ? (new moodle_url('/mod/contentcreator/view.php', ['id' => $cm->id, 'edit' => 1]))->out(false) : '',
+        ],
+    ];
+    echo html_writer::tag(
+        'script',
+        json_encode($shellcfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+        ['type' => 'application/json', 'id' => 'cc16-config-' . $cm->id]
+    );
+}
 
 echo html_writer::div('', 'contentcreator-container', ['id' => 'contentcreator-app', 'data-cmid' => $cm->id]);
 

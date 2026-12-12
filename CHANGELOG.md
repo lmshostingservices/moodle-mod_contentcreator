@@ -1,5 +1,19 @@
 # Changelog
 
+## 16.0.0 - 2026-12-12
+
+### Added
+- New learner player. The long scroll is replaced by a traditional e-learning player that always fits on the screen above the fold: one card at a time, a fixed top bar and bottom bar, and the LMS Labs lesson menu on the left (logo, course name, progress ring, contents with type badges, learning quote). The menu is a side panel on wide screens, a strip with an overlay in Moodle's usual frame width, and a bottom sheet on phones. All existing gating, narration, activities and progress rules carry over unchanged.
+- Knowledge checks: choose any of the 20 scormquiz question types and how many questions each performance criterion (or each topic) gets; run them at the end of each topic, once at the end, or both (a final round of the questions each learner got wrong). Questions are written by AI from the activity's own content, reviewed and approved by staff before learners see them, and marked on the server. Answer keys are never sent to the browser before a learner answers. Pass mark, shuffle, another try and hints are settings. Reports use the first try.
+- Glossary: key terms are underlined the first time they appear on each card and open a short definition; a searchable glossary panel lists every term. Staff can edit the terms or have AI write them.
+- Learner notes and bookmarks per screen, saved as the learner types, with a "Copy all".
+- Class insights (staff): progress, first-try scores, criteria that need more teaching, the hardest questions with the most common wrong answer, where learners stop, glossary lookups, and a learners table with status, filters and CSV download.
+- Learner options: text size, light/dark/match Moodle, narration speed, captions, easier reading, reduce motion, and keyboard shortcuts.
+- Site setting "Use the previous long-scroll player" (off by default) for sites that need the old layout while they move over.
+
+### Changed
+- Privacy provider, backup/restore and course reset cover the new answers, notes and glossary lookups; knowledge check questions are backed up with the activity.
+
 ## 15.8.3 - 2026-12-08
 
 ### Changed

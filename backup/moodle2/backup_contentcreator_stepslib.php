@@ -49,6 +49,8 @@ class backup_contentcreator_activity_structure_step extends backup_activity_stru
                 'manifestjson',
                 'manifestversion',
                 'completionviewallslides',
+                'kcconfig',
+                'glossaryjson',
                 'completionallactivities',
                 'timecreated',
                 'timemodified',
@@ -120,6 +122,37 @@ class backup_contentcreator_activity_structure_step extends backup_activity_stru
                 'timemodified',
             ]
         );
+
+        // V16.0.0: knowledge check questions belong to the activity (always backed up); answers,
+        // notes and glossary lookups are user data.
+        $kcqs = new backup_nested_element('kcquestions');
+        $kcq = new backup_nested_element('kcquestion', ['id'], ['topicid', 'pccodes', 'qtype', 'questionjson', 'sortorder',
+            'approved', 'timecreated', 'timemodified']);
+        $kcattempts = new backup_nested_element('kcattempts');
+        $kcattempt = new backup_nested_element('kcattempt', ['id'], ['questionid', 'userid', 'attempt', 'fraction', 'response',
+            'timecreated']);
+        $notes = new backup_nested_element('notes');
+        $note = new backup_nested_element('note', ['id'], ['userid', 'screenkey', 'screentitle', 'note', 'bookmarked',
+            'timecreated', 'timemodified']);
+        $glossviews = new backup_nested_element('glossviews');
+        $glossview = new backup_nested_element('glossview', ['id'], ['userid', 'term', 'timecreated']);
+        $contentcreator->add_child($kcqs);
+        $kcqs->add_child($kcq);
+        $contentcreator->add_child($kcattempts);
+        $kcattempts->add_child($kcattempt);
+        $contentcreator->add_child($notes);
+        $notes->add_child($note);
+        $contentcreator->add_child($glossviews);
+        $glossviews->add_child($glossview);
+        $kcq->set_source_table('contentcreator_kcq', ['contentcreatorid' => backup::VAR_PARENTID], 'id ASC');
+        if ($userinfo) {
+            $kcattempt->set_source_table('contentcreator_kcattempt', ['contentcreatorid' => backup::VAR_ACTIVITYID]);
+            $note->set_source_table('contentcreator_notes', ['contentcreatorid' => backup::VAR_ACTIVITYID]);
+            $glossview->set_source_table('contentcreator_glossview', ['contentcreatorid' => backup::VAR_ACTIVITYID]);
+        }
+        $kcattempt->annotate_ids('user', 'userid');
+        $note->annotate_ids('user', 'userid');
+        $glossview->annotate_ids('user', 'userid');
 
         $contentcreator->add_child($attempts);
         $attempts->add_child($attempt);

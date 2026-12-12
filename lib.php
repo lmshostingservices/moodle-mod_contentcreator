@@ -107,6 +107,8 @@ function contentcreator_delete_instance($id) {
     }
 
     $DB->delete_records('contentcreator_attempts', ['contentcreatorid' => $id]);
+    // V16.0.0: knowledge checks, answers, notes and glossary lookups.
+    \mod_contentcreator\local\kc\store::delete_activity((int)$id);
 
     $moduleid = $DB->get_field('modules', 'id', ['name' => 'contentcreator']);
     $cms = $DB->get_records('course_modules', ['instance' => $id, 'module' => $moduleid]);
@@ -336,6 +338,10 @@ function contentcreator_reset_userdata($data) {
     if (!empty($instanceids)) {
         [$insql, $inparams] = $DB->get_in_or_equal($instanceids);
         $DB->delete_records_select('contentcreator_attempts', "contentcreatorid $insql", $inparams);
+        // V16.0.0: learner answers, notes and glossary lookups are user data; the questions are not.
+        $DB->delete_records_select('contentcreator_kcattempt', "contentcreatorid $insql", $inparams);
+        $DB->delete_records_select('contentcreator_notes', "contentcreatorid $insql", $inparams);
+        $DB->delete_records_select('contentcreator_glossview', "contentcreatorid $insql", $inparams);
     }
 
     $moduleid = $DB->get_field('modules', 'id', ['name' => 'contentcreator']);
@@ -364,4 +370,38 @@ function contentcreator_reset_userdata($data) {
     ];
 
     return $status;
+}
+
+/**
+ * Add the v16 teacher pages to the activity's navigation.
+ *
+ * @param settings_navigation $settingsnav
+ * @param navigation_node $node The activity's node.
+ */
+function contentcreator_extend_settings_navigation(settings_navigation $settingsnav, navigation_node $node) {
+    $cm = $settingsnav->get_page()->cm;
+    if (!$cm) {
+        return;
+    }
+    $context = context_module::instance($cm->id);
+    if (has_capability('mod/contentcreator:manage', $context)) {
+        $node->add(
+            get_string('p16t_pagetitle', 'mod_contentcreator'),
+            new moodle_url('/mod/contentcreator/checks.php', ['id' => $cm->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'contentcreatorchecks',
+            new pix_icon('i/checked', '')
+        );
+    }
+    if (has_capability('mod/contentcreator:review', $context)) {
+        $node->add(
+            get_string('p16_classinsights', 'mod_contentcreator'),
+            new moodle_url('/mod/contentcreator/insights.php', ['id' => $cm->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'contentcreatorinsights',
+            new pix_icon('i/report', '')
+        );
+    }
 }
