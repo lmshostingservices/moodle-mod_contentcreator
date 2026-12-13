@@ -48,7 +48,8 @@ final class kc_mastery_test extends \advanced_testcase {
         $DB->update_record('contentcreator', $record);
         store::save_config($record, array_merge(store::defaults(), ['mastery' => $mastery, 'retry' => false]));
         $question = ['type' => 'true_false', 'prompt' => 'Check it', 'statement' => 'A photo of an ID is proof of age.',
-            'answer' => false];
+            'answer' => false, 'feedbackCorrect' => 'Right: a photo alone is not proof of age.',
+            'feedbackIncorrect' => 'Look again: proof of age needs an approved document.'];
         store::save_questions($record, [['topicid' => 't1', 'pc' => '1.2', 'approved' => 1, 'question' => $question]], true);
         $qid = (int)$DB->get_field('contentcreator_kcq', 'id', ['contentcreatorid' => $record->id]);
         return [$record, $cm, $learner, $qid];
