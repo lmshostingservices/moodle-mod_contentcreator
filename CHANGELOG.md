@@ -1,5 +1,18 @@
 # Changelog
 
+## 16.0.2 - 2026-12-13
+
+### Changed
+- Every card uses the same icon size: a 40px tinted circle holding a 20px icon, so scene, concept, mistakes, challenge and text cards match.
+- Glossary words show in the brand colour at medium weight, like an MDS inline link, and underline on hover and keyboard focus, instead of a permanent underline.
+- The "What good looks like" and "What to avoid" headings are 16px semibold, so they lead their lists.
+
+### Fixed
+- The ticks beside finished cards in the lesson menu no longer sit on a grey dot.
+
+### Upgrading
+- Nothing to do.
+
 ## 16.0.1 - 2026-12-13
 
 ### Changed
@@ -11,9 +24,7 @@
 - Confetti fires once per topic, when everything in it is finished (screens, challenge activities and the topic's knowledge check), and not for single activities.
 
 ### Added
-- Finishing touches, all switched off with reduced motion or Calm mode: the progress ring fills and counts up, a newly earned tick pops in, new cards and their tiles rise into place, Next glows once when the narration has finished, a right answer's tick pops with a small burst and a wrong one gives a gentle shake, a "Halfway there" note at 50%, and a soft loading outline instead of a spinner.
-- Glossary words show in the brand colour at medium weight, like an MDS inline link, and underline on hover and keyboard focus.
-- Every card uses the same icon size: a 40px tinted circle holding a 20px icon.
+- Finishing touches, all switched off with reduced motion or Calm mode: the progress ring fills and counts up, a newly earned tick pops in, new cards and their tiles rise into place, Next glows once when the narration has finished, a right answer's tick pops with a small burst and a wrong one gives a gentle shake, a "Halfway there" note at 50%, a soft loading outline instead of a spinner, and glossary underlines that grow on hover.
 - The results screen shows three stat tiles whose numbers count up, and no empty placeholder when there are no knowledge checks.
 
 ### Fixed
