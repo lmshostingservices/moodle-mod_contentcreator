@@ -870,7 +870,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var open = k <= ai;
                 h += '<button type="button" class="cc16-m-card' + (here ? ' is-cur' : '') + (done ? ' is-done' : '') + '"' +
                     ' data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true"') + '>' +
-                    '<span class="cc16-m-cst" aria-hidden="true">' + (here ? '<i class="is-here"></i>' : done ? fa('check') : '<i></i>') +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (here ? '<span class="cc16-cdot is-here"></span>' : done ? fa('check') : '<span class="cc16-cdot"></span>') +
                     '</span>' +
                     '<span class="cc16-m-ct">' + esc(title) + '</span>' +
                     '<span class="sr-only">' + esc(done ? S.done : here ? S.youAreHere : open ? '' : S.locked) + '</span></button>';
@@ -878,8 +878,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             if (acts) {
                 h += '<button type="button" class="cc16-m-card cc16-m-card--act' + (view === -1 ? ' is-cur' : '') + '" data-card="acts"' +
                     (view === -1 ? ' aria-current="true"' : '') + (actsShown || screenDone ? '' : ' aria-disabled="true"') + '>' +
-                    '<span class="cc16-m-cst" aria-hidden="true">' + (view === -1 ? '<i class="is-here"></i>' : screenDone ? fa('check') :
-                    '<i></i>') + '</span>' +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (view === -1 ? '<span class="cc16-cdot is-here"></span>' : screenDone ? fa('check') :
+                    '<span class="cc16-cdot"></span>') + '</span>' +
                     '<span class="cc16-m-ct">' + esc(S.kindActivity) + '</span></button>';
             }
             return h + '</div>';
@@ -906,7 +906,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var open = rc && (done || k === 0);
                 h += '<button type="button" class="cc16-m-card' + (done ? ' is-done' : '') + '" data-gocard="' + i + ':' + k + '"' +
                     (open ? '' : ' aria-disabled="true"') + '>' +
-                    '<span class="cc16-m-cst" aria-hidden="true">' + (done ? fa('check') : '<i></i>') + '</span>' +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (done ? fa('check') : '<span class="cc16-cdot"></span>') + '</span>' +
                     '<span class="cc16-m-ct">' + esc(title) + '</span>' +
                     '<span class="sr-only">' + esc(done ? S.done : open ? '' : S.locked) + '</span></button>';
             });
