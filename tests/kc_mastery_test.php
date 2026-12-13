@@ -47,8 +47,9 @@ final class kc_mastery_test extends \advanced_testcase {
         $record->manifestjson = manifest_storage::compress(json_encode($manifest));
         $DB->update_record('contentcreator', $record);
         store::save_config($record, array_merge(store::defaults(), ['mastery' => $mastery, 'retry' => false]));
-        store::save_questions($record, [['topicid' => 't1', 'pc' => '1.2', 'approved' => 1, 'question' => [
-            'type' => 'true_false', 'prompt' => 'Check it', 'statement' => 'A photo of an ID is proof of age.', 'answer' => false]]], true);
+        $question = ['type' => 'true_false', 'prompt' => 'Check it', 'statement' => 'A photo of an ID is proof of age.',
+            'answer' => false];
+        store::save_questions($record, [['topicid' => 't1', 'pc' => '1.2', 'approved' => 1, 'question' => $question]], true);
         $qid = (int)$DB->get_field('contentcreator_kcq', 'id', ['contentcreatorid' => $record->id]);
         return [$record, $cm, $learner, $qid];
     }
