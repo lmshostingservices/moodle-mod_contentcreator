@@ -5986,3 +5986,9 @@ body.cc16-page .activity-navigation {
     flex: none !important;
     min-width: 40px !important;
 }
+
+/* The good / avoid column headings lead their lists: 16px semibold, above the 15px items. */
+.cc16 .cc5-slide-body .cc5-column-header.cc5-column-header strong {
+    font-size: 16px !important;
+    line-height: 24px !important;
+}
