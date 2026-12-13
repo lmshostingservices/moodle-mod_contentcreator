@@ -11,6 +11,8 @@
 ### Fixed
 - The ticks beside finished cards in the lesson menu no longer sit on a grey dot.
 - The player no longer keeps redrawing itself in the background: tidying a card's labels was itself seen as a change, which drew the player again.
+- Dark mode now darkens the new card layout too (Moodle 5's design tokens are light-only, so the player uses its own dark surfaces).
+- "Topic complete" no longer appears for a topic the learner finished on an earlier visit: saved progress can arrive after the first check, so a celebration now also needs the learner to have just acted in that topic.
 
 ### Upgrading
 - Nothing to do.

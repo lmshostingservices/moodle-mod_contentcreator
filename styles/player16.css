@@ -4329,7 +4329,7 @@
     gap: var(--mds-spacing-md, 16px);
     margin: 0 0 var(--mds-spacing-lg, 20px);
     padding-top: var(--mds-spacing-lg, 20px);
-    border-top: 1px solid var(--mds-border-subtle, #eceef1);
+    border-top: 1px solid var(--cc16-line-subtle);
 }
 
 .cc16--phone .cc16-ds-tiles {
@@ -4341,9 +4341,9 @@
     flex-direction: column;
     gap: var(--mds-spacing-sm, 12px);
     padding: var(--mds-spacing-md, 16px);
-    border: 1px solid var(--mds-border-default, #e1e4e8);
+    border: 1px solid var(--cc16-line);
     border-radius: var(--mds-border-radius-lg, 12px);
-    background: var(--mds-bg-surface-default, #fff);
+    background: var(--cc16-surface);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
     transition: border-color 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms cubic-bezier(.2, 0, 0, 1);
 }
@@ -4402,8 +4402,8 @@
 }
 
 .cc16[data-theme="dark"] .cc16-ds-tile {
-    background: var(--mds-bg-surface-default, #161a1f);
-    border-color: var(--mds-border-default, #2c333a);
+    background: var(--cc16-surface);
+    border-color: var(--cc16-line);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4419,7 +4419,7 @@
     gap: 2px;
     margin: 2px 0 8px 27px;
     padding-left: 17px;
-    border-left: 2px solid var(--mds-border-interactive-secondary-default, #d5d9de);
+    border-left: 2px solid var(--cc16-ctl);
 }
 
 .cc16-m-card {
@@ -4448,7 +4448,7 @@
 
 .cc16-m-card.is-cur {
     border-color: var(--cc16-strong);
-    background: var(--mds-bg-surface-default, #fff);
+    background: var(--cc16-surface);
     color: var(--cc16-strong);
     font-weight: 600;
 }
@@ -4469,7 +4469,7 @@
     content: "";
     width: 10px;
     height: 10px;
-    border: 2px solid var(--mds-border-interactive-secondary-default, #d5d9de);
+    border: 2px solid var(--cc16-ctl);
     border-radius: 50%;
     box-sizing: border-box;
 }
@@ -4547,13 +4547,13 @@
 /* v16.0.1: thin grey lines between screens and between topics, so the list reads in
    clear blocks rather than one run of rows. */
 .cc16-m-item + .cc16-m-item {
-    border-top: 1px solid var(--mds-border-subtle, #eceef1);
+    border-top: 1px solid var(--cc16-line-subtle);
 }
 
 .cc16-m-group + .cc16-m-group {
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 1px solid var(--mds-border-default, #e1e4e8);
+    border-top: 1px solid var(--cc16-line);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4595,7 +4595,7 @@ body.cc16-page .activity-navigation {
     --cc16-font: var(--mds-font-family-base, "Noto Sans"), "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --cc5-font-sans: var(--cc16-font);
     --cc-font-sans: var(--cc16-font);
-    --cc16-tile-line: var(--mds-border-default, #e1e4e8);
+    --cc16-tile-line: var(--cc16-line);
     --cc16-tile-sh: 0 1px 2px rgba(16, 24, 40, .06);
     --cc16-primary-l: color-mix(in srgb, var(--cc16-strong) 10%, #fff);
     --cc16-good: var(--mds-color-green-500, #357a32);
@@ -4615,7 +4615,7 @@ body.cc16-page .activity-navigation {
 /* One surface: the stage is the page, the screen's content is a single white card. */
 .cc16 .cc16-stage {
     padding: 24px 32px;
-    background: var(--mds-bg-surface-subtle, #f7f8fa);
+    background: var(--cc16-page);
 }
 
 .cc16 .cc16-screen {
@@ -4637,7 +4637,7 @@ body.cc16-page .activity-navigation {
     overflow: hidden;
     border: 1px solid var(--cc16-tile-line);
     border-radius: 12px;
-    background: var(--mds-bg-surface-default, #fff);
+    background: var(--cc16-surface);
     box-shadow: var(--cc16-tile-sh);
 }
 
@@ -4651,7 +4651,7 @@ body.cc16-page .activity-navigation {
 
 .cc16--phone .cc16-stage {
     padding: 0;
-    background: var(--mds-bg-surface-default, #fff);
+    background: var(--cc16-surface);
 }
 
 .cc16--phone .cc5-slide-content {
@@ -4780,7 +4780,7 @@ body.cc16-page .activity-navigation {
     padding: 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: var(--mds-bg-surface-default, #fff) !important;
+    background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
     text-align: left !important;
     transform: none;
@@ -4854,7 +4854,7 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental .cc5-scene-part {
     padding: 14px 0 !important;
     border: 0 !important;
-    border-top: 1px solid var(--mds-border-subtle, #eceef1) !important;
+    border-top: 1px solid var(--cc16-line-subtle) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
 }
@@ -4872,7 +4872,7 @@ body.cc16-page .activity-navigation {
     padding: 14px 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: var(--mds-bg-surface-default, #fff) !important;
+    background: var(--cc16-surface) !important;
     box-shadow: none !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 15px !important;
@@ -4962,7 +4962,7 @@ body.cc16-page .activity-navigation {
     padding: 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: var(--mds-bg-surface-default, #fff) !important;
+    background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
 
@@ -5025,7 +5025,7 @@ body.cc16-page .activity-navigation {
     padding: 16px 16px 6px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: var(--mds-bg-surface-default, #fff) !important;
+    background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
 
@@ -5075,7 +5075,7 @@ body.cc16-page .activity-navigation {
     margin: 0 !important;
     padding: 10px 0 !important;
     border: 0 !important;
-    border-top: 1px solid var(--mds-border-subtle, #eceef1) !important;
+    border-top: 1px solid var(--cc16-line-subtle) !important;
     border-radius: 0 !important;
     background: none !important;
     font-size: 15px !important;
@@ -5177,7 +5177,7 @@ body.cc16-page .activity-navigation {
     padding: 12px 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: var(--mds-bg-surface-default, #fff) !important;
+    background: var(--cc16-surface) !important;
     box-shadow: none !important;
 }
 
@@ -5217,9 +5217,9 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-challenge-review-btn.cc5-challenge-review-btn {
     min-height: 42px !important;
     padding: 0 16px !important;
-    border: 1px solid var(--mds-border-interactive-secondary-default, #d5d9de) !important;
+    border: 1px solid var(--cc16-ctl) !important;
     border-radius: 8px !important;
-    background: #fff !important;
+    background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 15px !important;
     font-weight: 500 !important;
@@ -5230,7 +5230,7 @@ body.cc16-page .activity-navigation {
     min-height: 48px !important;
     border: 1px solid var(--cc16-tile-line) !important;
     border-radius: 8px !important;
-    background: #fff !important;
+    background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
 
@@ -5249,7 +5249,7 @@ body.cc16-page .activity-navigation {
     padding: 2px 8px !important;
     border: 0 !important;
     border-radius: 6px !important;
-    background: var(--mds-bg-surface-strong, #eef0f3) !important;
+    background: var(--cc16-strong-bg) !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 12px !important;
     font-weight: 600 !important;
@@ -5282,7 +5282,7 @@ body.cc16-page .activity-navigation {
     margin: 0;
     padding: 0 20px 20px;
     border: 0;
-    border-bottom: 1px solid var(--mds-border-subtle, #eceef1);
+    border-bottom: 1px solid var(--cc16-line-subtle);
     border-radius: 0;
     background: none;
 }
@@ -5418,10 +5418,10 @@ body.cc16-page .activity-navigation {
     justify-content: center;
     width: 20px;
     height: 20px;
-    border: 2px solid var(--mds-border-interactive-secondary-default, #ced4da);
+    border: 2px solid var(--cc16-ctl);
     border-radius: 50%;
     box-sizing: border-box;
-    background: #fff;
+    background: var(--cc16-surface);
     color: var(--cc16-text-muted);
     font-size: 10px;
     box-shadow: none;
@@ -5487,7 +5487,7 @@ body.cc16-page .activity-navigation {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--mds-border-interactive-secondary-default, #ced4da);
+    background: var(--cc16-ctl);
 }
 
 .cc16-m-cst .cc16-cdot.is-here {
@@ -5521,7 +5521,7 @@ body.cc16-page .activity-navigation {
 .cc16-bar {
     gap: 12px;
     padding: 0 24px;
-    background: var(--mds-bg-surface-default, #fff);
+    background: var(--cc16-surface);
 }
 
 .cc16 .cc16-cap {
@@ -5536,7 +5536,7 @@ body.cc16-page .activity-navigation {
     padding: 32px 40px;
     border: 1px solid var(--cc16-tile-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cc16-surface);
     box-shadow: var(--cc16-tile-sh);
 }
 
@@ -5561,7 +5561,7 @@ body.cc16-page .activity-navigation {
     padding: 16px;
     border: 1px solid var(--cc16-tile-line);
     border-radius: 8px;
-    background: #fff;
+    background: var(--cc16-surface);
 }
 
 .cc16-stat b {
@@ -5604,7 +5604,7 @@ body.cc16-page .activity-navigation {
 /* ---- Toast: white, light border, from the corner ---- */
 .cc16 .cc16-toast {
     border: 1px solid var(--cc16-tile-line);
-    background: #fff;
+    background: var(--cc16-surface);
     color: var(--cc16-text);
     box-shadow: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06);
 }
@@ -5631,7 +5631,7 @@ body.cc16-page .activity-navigation {
     padding: 32px 40px;
     border: 1px solid var(--cc16-tile-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--cc16-surface);
 }
 
 .cc16-skel i {
@@ -6021,9 +6021,9 @@ body.cc16-page .activity-navigation {
 .cc16-m-prog {
     margin: 0 16px 8px;
     padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
-    border: 1px solid var(--mds-border-subtle, #eceef1);
+    border: 1px solid var(--cc16-line-subtle);
     border-radius: var(--mds-border-radius-lg, 12px);
-    background: var(--mds-bg-surface-subtle, #f7f8fa);
+    background: var(--cc16-page);
 }
 
 .cc16-m-prog .cc16-ring,
@@ -6053,7 +6053,7 @@ body.cc16-page .activity-navigation {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--mds-bg-surface-strong, #eef0f3);
+    background: var(--cc16-strong-bg);
     color: var(--cc16-text-subtle);
     font-size: 12px;
     font-weight: 600;
@@ -6083,7 +6083,7 @@ body.cc16-page .activity-navigation {
 }
 
 .cc16-m-row:hover:not([aria-disabled="true"]):not([aria-current="step"]) {
-    background: var(--mds-bg-surface-subtle, #f7f8fa);
+    background: var(--cc16-page);
 }
 
 .cc16-m-card {
@@ -6099,4 +6099,35 @@ body.cc16-page .activity-navigation {
     border-color: transparent;
     background: var(--cc16-good-l);
     color: var(--cc16-good);
+}
+
+/* v16.0.1: dark mode for the MDS layer. */
+.cc16.mds-dark {
+    --cc16-primary-l: var(--cc16-tint);
+    --cc16-good-l: rgba(93, 149, 91, .18);
+    --cc16-good: #8fc68c;
+    --cc16-bad-l: rgba(202, 49, 32, .18);
+    --cc16-bad: #eaada6;
+    --cc16-tile-sh: none;
+}
+
+.cc16.mds-dark .cc16-skel i {
+    background: linear-gradient(90deg, #22282e 25%, #2c333a 50%, #22282e 75%);
+    background-size: 200% 100%;
+}
+
+.cc16.mds-dark .cc16-ds-ico,
+.cc16.mds-dark .cc5-slide-body .cc5-prose-icon.cc5-prose-icon {
+    border-color: var(--cc16-line) !important;
+    background: var(--cc16-tint) !important;
+}
+
+.cc16.mds-dark .cc16-ds-green .cc16-ds-ico {
+    background: var(--cc16-good-l) !important;
+    color: var(--cc16-good);
+}
+
+.cc16.mds-dark .cc16-ds-purple .cc16-ds-ico {
+    background: rgba(111, 66, 193, .22) !important;
+    color: #c3a9f0;
 }

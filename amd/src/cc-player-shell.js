@@ -1386,6 +1386,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
 
         next: function() {
             this.armed = true;
+            this.lastAct = Date.now();
+            this.lastActTopic = this.model && this.model.items[this.model.cur] ? this.model.items[this.model.cur].topicId : '';
             var f = this.fwd || this.forward();
             var p = this.player;
             var self = this;
@@ -2179,9 +2181,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 });
             });
             // Celebrate only what the learner finishes in this visit, never what loads as already done.
-            if (this.prevDone && this.armed) {
+            // v16.0.1: saved progress can arrive after the first check, which made a finished topic
+            // look newly finished. So a topic also has to be the one the learner is working in, and
+            // they must have acted in the lesson (not the menu or options) in the last few seconds.
+            var acted = this.lastAct && Date.now() - this.lastAct < 5000;
+            var curTopic = this.model && this.model.items[this.model.cur] ? String(this.model.items[this.model.cur].topicId) : '';
+            if (this.prevDone && this.armed && acted) {
                 Object.keys(doneTopics).forEach(function(id) {
-                    if (doneTopics[id] && !self.prevDone[id]) {
+                    if (doneTopics[id] && !self.prevDone[id] && (String(id) === curTopic || String(id) === String(self.lastActTopic))) {
                         var ti = 0;
                         self.topics().forEach(function(t, i) {
                             if (String(t.id) === String(id)) {
@@ -2258,6 +2265,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         onClick: function(e) {
             var self = this;
             var t = e.target;
+            // v16.0.1: remember when the learner last acted in the lesson itself, for celebrateIfNeeded.
+            if (!t.closest('.cc16-menu, .cc16-pop, .cc16-drawer, .cc16-top')) {
+                this.lastAct = Date.now();
+                var cit = this.model && this.model.items[this.model.cur];
+                this.lastActTopic = cit ? cit.topicId : '';
+            }
             var p = this.player;
             if (!p) {
                 return;
