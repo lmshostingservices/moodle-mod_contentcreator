@@ -51,6 +51,8 @@ class store {
             'retrybank' => false,
             'hints' => true,
             'retry' => true,
+            // A topic's check must be passed before the next topic opens (v16.0.3).
+            'mastery' => false,
             // Learner experience switches.
             'linear' => true,
             'gatenarration' => true,
@@ -106,7 +108,7 @@ class store {
         $out['place'] = in_array($cfg['place'] ?? '', ['topic', 'final', 'both'], true) ? $cfg['place'] : $d['place'];
         $out['passmark'] = max(0, min(100, (int)($cfg['passmark'] ?? 80)));
         foreach (
-            ['shuffle', 'retrybank', 'hints', 'retry', 'linear', 'gatenarration', 'celebrate', 'quote',
+            ['shuffle', 'retrybank', 'hints', 'retry', 'mastery', 'linear', 'gatenarration', 'celebrate', 'quote',
                 'captions', 'glossary', 'notes'] as $k
         ) {
             $out[$k] = !empty($cfg[$k]);
@@ -519,6 +521,8 @@ class store {
                 $attempts[$qid] = ['first' => (float)$a->fraction, 'best' => (float)$a->fraction, 'count' => 0];
             }
             $attempts[$qid]['best'] = max($attempts[$qid]['best'], (float)$a->fraction);
+            // The latest answer decides whether a topic is passed; reports keep the first (v16.0.3).
+            $attempts[$qid]['last'] = (float)$a->fraction;
             $attempts[$qid]['count']++;
         }
         $questions = [];
@@ -578,7 +582,9 @@ class store {
         $q = $all[$qid]['q'];
         $prior = $DB->count_records('contentcreator_kcattempt', ['contentcreatorid' => $cc->id, 'userid' => $userid,
             'questionid' => $qid]);
-        if ($prior > 0 && !$cfg['retry']) {
+        // A learner going over a topic again answers its questions again, so the latest
+        // answer can decide the topic. The first try is still what reports score.
+        if ($prior > 0 && !$cfg['retry'] && !$cfg['mastery']) {
             throw new \moodle_exception('kcnoretry', 'mod_contentcreator');
         }
         $score = question::score($q, $response);

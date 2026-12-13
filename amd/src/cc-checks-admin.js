@@ -281,6 +281,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 '%</output><input type="range" min="50" max="100" step="5" value="' + this.cfg.passmark + '" data-pass="1" ' +
                 'aria-label="' + esc(S.passMark) + '"></div>' + this.sw('enabled', S.enabled, S.enabledHelp) +
                 this.sw('shuffle', S.shuffle, S.shuffleHelp) + this.sw('retry', S.retry, S.retryHelp) +
+                this.sw('mastery', S.mastery, S.masteryHelp) +
                 this.sw('hints', S.hints, S.hintsHelp) + '</section></div>';
             // Summary.
             var covered = 0;

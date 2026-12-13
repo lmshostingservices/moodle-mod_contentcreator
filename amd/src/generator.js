@@ -2860,7 +2860,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                 //
                 // The vendor decides the pixel dimensions; this at least stops it
                 // composing for a shape the player never displays.
-                aspectRatio: '16:9',
+                aspectRatio: '2:3', // v16.0.3: tall, for the frame beside the cards
                 // v15.3.7 FIX-CC-BULK-IMAGE-BILLING-KEY: the bulk image route sent
                 // neither of these, so every image generated during a build was billed
                 // as an uncovered image.

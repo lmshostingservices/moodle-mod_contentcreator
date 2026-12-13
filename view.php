@@ -216,6 +216,7 @@ if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
         'courseUrl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
         'brandcolour' => preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '',
         'isStaff' => (bool)$isstaff,
+        'userid' => (int)$USER->id,
         'canManage' => (bool)$canmanage,
         'canReview' => (bool)$canreview,
         'defaults' => \mod_contentcreator\local\kc\store::defaults(),

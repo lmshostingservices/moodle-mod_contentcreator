@@ -1889,7 +1889,7 @@ try {
         // Constrained to a short allowlist rather than passed through, because it  (v13.98.2)
         // reaches the vendor's image composer.
         $aspectratio = (string)($data['aspectRatio'] ?? '16:9');
-        if (!in_array($aspectratio, ['16:9', '4:3', '3:2', '1:1'], true)) {
+        if (!in_array($aspectratio, ['16:9', '4:3', '3:2', '1:1', '2:3'], true)) {
             $aspectratio = '16:9';
         }
 
@@ -1927,6 +1927,17 @@ try {
         ];
         $result = $byokimage ? \mod_contentcreator\byok::image($payload, $context)
             : mod_contentcreator_api_call($apibaseurl . '/api/moodle/content-creator/generate-image', $payload);
+        // Screens show pictures in a tall frame, so they are ordered tall, 2:3 (v16.0.3). A
+        // server that predates the tall shape refuses it as invalid input: ask again in the
+        // wide shape rather than fail the picture.
+        if (
+            $aspectratio === '2:3' && empty($result['success'])
+                && preg_match('/invalid|aspect|validation|expected/i', (string)($result['error'] ?? ''))
+        ) {
+            $payload['aspectRatio'] = '16:9';
+            $result = $byokimage ? \mod_contentcreator\byok::image($payload, $context)
+                : mod_contentcreator_api_call($apibaseurl . '/api/moodle/content-creator/generate-image', $payload);
+        }
 
         if (!isset($result['success']) || !$result['success']) {
             mod_contentcreator_response(

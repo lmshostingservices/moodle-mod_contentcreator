@@ -48,7 +48,11 @@ $str = function ($k, $a = null) {
     return get_string('ins_' . $k, 'mod_contentcreator', $a);
 };
 $statuses = ['ontrack' => '#357a32', 'inprogress' => '#0f6cbf', 'atrisk' => '#c4581b', 'review' => '#ca3120',
-    'notstarted' => '#6a737b'];
+    'stuck' => '#ca3120', 'notstarted' => '#6a737b'];
+$topictitles = [];
+foreach ((array)(\mod_contentcreator\local\kc\store::manifest($contentcreator)['topics'] ?? []) as $t) {
+    $topictitles[(string)($t['id'] ?? '')] = (string)($t['title'] ?? '');
+}
 
 if ($download === 'csv') {
     require_once($CFG->libdir . '/csvlib.class.php');
@@ -214,7 +218,12 @@ foreach (
 }
 $o .= '</tr></thead><tbody>';
 foreach ($data['learners'] as $l) {
-    $att = in_array($l['status'], ['atrisk', 'review'], true) ? 1 : 0;
+    $att = in_array($l['status'], ['atrisk', 'review', 'stuck'], true) ? 1 : 0;
+    $stuckhtml = '';
+    foreach ($l['stuck'] as $x) {
+        $stuckhtml .= '<small class="cc16-stuck">' . s($str('stucktopic', (object)['n' => $x['tries'],
+            't' => $topictitles[$x['topicid']] ?? ''])) . '</small>';
+    }
     $o .= '<tr data-name="' . s(core_text::strtolower($l['name'])) . '" data-progress="' . $l['progress'] . '" data-score="' .
         ($l['score'] === null ? -1 : $l['score']) . '" data-days="' . ($l['days'] === null ? 9999 : $l['days']) .
         '" data-attention="' . $att . '" data-done="' . ($l['progress'] >= 100 ? 1 : 0) . '" data-notstarted="' .
@@ -227,7 +236,7 @@ foreach ($data['learners'] as $l) {
             return '<span>' . s($m) . '</span>';
         }, array_slice($l['missed'], 0, 5))) . (count($l['missed']) > 5 ? '<span>+' . (count($l['missed']) - 5) . '</span>' : '') .
         '</span>' : '<span class="cc16-small">-</span>') . '</td><td><span class="cc16-badge cc16-status-badge" style="--sc:' .
-        $statuses[$l['status']] . '">' . s($str('status_' . $l['status'])) . '</span></td></tr>';
+        $statuses[$l['status']] . '">' . s($str('status_' . $l['status'])) . '</span>' . $stuckhtml . '</td></tr>';
 }
 $o .= '</tbody></table></div><div class="cc16-empty" data-empty="1" hidden>' . s($str('nomatch')) . '</div></section></div>';
 

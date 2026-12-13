@@ -10131,7 +10131,9 @@ define([
                 country: context.country || 'Australia',
                 state: context.state || '',
                 route: context.route || this.manifest.mode || 'vet',
-                scenarioContext: _bulkScenario.substring(0, 600)
+                scenarioContext: _bulkScenario.substring(0, 600),
+                // v16.0.3: tall, for the picture frame beside the cards.
+                aspectRatio: '2:3'
             };
             
             // Make the request
@@ -10783,7 +10785,7 @@ define([
                     country: context.country || 'AU',
                     route: context.route || 'vet'
                 },
-                aspectRatio: '16:9',
+                aspectRatio: '2:3',
                 customPrompt: customPrompt || '',
                 isRegeneration: isRegeneration || false,
                 // FIX-CC-SUBTOPIC-BILLING-KEY (v13.95.2): isRegeneration alone cannot be the
@@ -10794,7 +10796,27 @@ define([
                 sectionId: String(section.id || '')
             };
 
+            // v16.0.3: pictures are ordered tall (2:3) for the frame beside the cards. A server
+            // that predates the tall shape refuses it as invalid input: ask again wide.
+            var tooOld = function(m) {
+                return requestData.aspectRatio === '2:3' && /invalid|aspect|validation|expected/i.test(String(m || ''));
+            };
+            var askWide = function() {
+                requestData.aspectRatio = '16:9';
+                return CcState.vendorFetch(self.cmid, 'generateslideimage', {payload: requestData});
+            };
             CcState.vendorFetch(this.cmid, 'generateslideimage', {payload: requestData})
+                .then(function(response) {
+                    if (response && !response.imageUrls && !response.imageUrl && tooOld(response.error)) {
+                        return askWide();
+                    }
+                    return response;
+                }, function(err) {
+                    if (tooOld(err && err.message)) {
+                        return askWide();
+                    }
+                    throw err;
+                })
                 .then(function(response) {
                     // v10.62 FIX BUG-CC-IMGGEN: the handler must show the picker for
                     // multiple images, apply directly for exactly one, and never fall
@@ -10812,8 +10834,8 @@ define([
                         }
 
                         Notification.addNotification({
-                            message: self.ownAi.image ? getLabel('imageGenerateSuccess')
-                                : getLabel('imageGenerateSuccess') + ' (' + (response.creditsUsed || '') + ' credits)',
+                            message: (self.ownAi.image || !response.creditsUsed) ? getLabel('imageGenerateSuccess')
+                                : getLabel('imageGenerateSuccess') + ' (' + response.creditsUsed + ' credits)',
                             type: 'success'
                         });
                         return;

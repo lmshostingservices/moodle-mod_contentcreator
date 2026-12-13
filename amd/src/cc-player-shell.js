@@ -139,6 +139,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             LS.get('opts:' + this.cmid) || {});
         this.notes = {};
         this.answers = {};
+        // v16.0.3: topics a learner is going over again ("must pass each topic"), with the
+        // screens seen and questions answered in this round.
+        this.rounds = LS.get('rounds:' + this.cmid + ':' + (cfg.userid || 0)) || {};
         this.qrender = null;
         this.build($container);
     };
@@ -299,6 +302,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
             this.root.classList.toggle('cc16--short', h < 800);
             this.navh = b.top;
+            // A screen with a picture fills the stage, so the picture is a tall frame (about 4:5)
+            // rather than a strip as tall as its card's text.
+            var st = this.root.querySelector('.cc16-stage');
+            if (st) {
+                var cs = window.getComputedStyle(st);
+                var sh = Math.max(0, Math.floor(st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)));
+                if (sh && this.stageh !== sh) {
+                    this.stageh = sh;
+                    this.root.style.setProperty('--cc16-stage-h', sh + 'px');
+                }
+            }
         },
 
         /**
@@ -536,9 +550,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             if (cfg.place === 'final') {
                 return [];
             }
-            return all.filter(function(q) {
+            var mine = all.filter(function(q) {
                 return String(q.topicid) === String(topicId);
             });
+            // v16.0.3: a learner going over a topic again meets its questions in a new order.
+            var r = this.mastery() ? this.rounds[topicId] : null;
+            if (r && mine.length > 1) {
+                var k = (r.n || 1) % mine.length;
+                mine = mine.slice(k).concat(mine.slice(0, k));
+            }
+            return mine;
         },
 
         /** Every screen, in the order the player shows them. */
@@ -588,17 +609,75 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
 
         checkDone: function(topicId) {
             var qs = this.checkQuestions(topicId);
-            return qs.length > 0 && qs.every(function(q) {
+            var all = qs.length > 0 && qs.every(function(q) {
                 return !!q.attempt;
             });
+            if (!all || !this.mastery() || topicId === '__final__') {
+                return all;
+            }
+            var r = this.rounds[topicId];
+            if (r && qs.some(function(q) {
+                return !(r.answered || {})[q.id];
+            })) {
+                return false;
+            }
+            return this.topicPassed(topicId);
         },
 
-        isDone: function(it, items) {
+        /** v16.0.3: is "must pass each topic" on for this learner? Staff preview freely. */
+        mastery: function() {
+            return !!(this.extras.config || {}).mastery && !this.isStaff();
+        },
+
+        saveRounds: function() {
+            LS.set('rounds:' + this.cmid + ':' + (this.cfg.userid || 0), this.rounds);
+        },
+
+        /** The topic's score from each question's latest answer, or null while any is unanswered. */
+        topicScore: function(topicId) {
+            var qs = this.checkQuestions(topicId);
+            if (!qs.length) {
+                return null;
+            }
+            var got = 0;
+            for (var i = 0; i < qs.length; i++) {
+                var q = qs[i];
+                var a = this.answers[q.id];
+                var f = a && !a.previous ? a.fraction : (q.attempt ? (typeof q.attempt.last === 'number' ? q.attempt.last :
+                    q.attempt.first) : null);
+                if (f === null || f === undefined) {
+                    return null;
+                }
+                got += f;
+            }
+            return Math.round(got / qs.length * 100);
+        },
+
+        topicPassed: function(topicId) {
+            var sc = this.topicScore(topicId);
+            return sc !== null && sc >= ((this.extras.config || {}).passmark || 80);
+        },
+
+        inReview: function(topicId) {
+            return this.mastery() && !!this.rounds[topicId];
+        },
+
+        /** Is a question still to be answered in the current round of a topic being gone over again? */
+        roundOpen: function(row) {
+            var r = this.mastery() ? this.rounds[row.topicid] : null;
+            return !!r && !(r.answered || {})[row.id];
+        },
+
+        isDone: function(it, items, plain) {
             var p = this.player;
             if (it.kind === 'start') {
                 return p.currentView !== 'topics' || this.state.layer !== null || p.calculateOverallProgress() > 0;
             }
             if (it.kind === 'content' || it.kind === 'activity') {
+                // v16.0.3: going over a topic again, its screens count as still to do.
+                if (!plain && this.inReview(it.topicId) && !(this.rounds[it.topicId].seen || {})[it.key]) {
+                    return false;
+                }
                 return p.isSectionComplete(it.slideId);
             }
             if (it.kind === 'check') {
@@ -606,7 +685,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             }
             var self = this;
             return (items || this.items()).every(function(x) {
-                return x.kind === 'finish' || x.kind === 'start' || self.isDone(x);
+                return x.kind === 'finish' || x.kind === 'start' || self.isDone(x, null, plain);
             });
         },
 
@@ -615,7 +694,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var st = this.state;
             for (var i = 0; i < items.length; i++) {
                 var it = items[i];
-                if (st.layer === 'check' && it.kind === 'check' && it.topicId === st.layerTopic) {
+                if ((st.layer === 'check' || st.layer === 'repeat') && it.kind === 'check' && it.topicId === st.layerTopic) {
                     return i;
                 }
                 if (st.layer === 'finish' && it.kind === 'finish') {
@@ -634,7 +713,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         reachable: function(i, items, cur) {
-            if (this.isStaff() || !(this.extras.config || {}).linear || i <= cur) {
+            if (this.isStaff() || i <= cur) {
+                return true;
+            }
+            if (this.mastery()) {
+                // v16.0.3: a topic whose check is not passed keeps every later topic closed.
+                for (var m = 1; m < i; m++) {
+                    var c = items[m];
+                    if (c.kind === 'check' && c.topicId !== '__final__' && String(c.topicId) !== String(items[i].topicId) &&
+                            !this.isDone(c, items)) {
+                        return false;
+                    }
+                }
+            }
+            if (!(this.extras.config || {}).linear) {
                 return true;
             }
             if (this.isDone(items[i], items)) {
@@ -830,7 +922,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     return;
                 }
                 n++;
-                if (self.isDone(it, items)) {
+                if (self.isDone(it, items, true)) {
                     d++;
                 }
             });
@@ -1109,6 +1201,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var eyebrow = topic ? S.topicNofM.replace('{$a->n}', it.ti + 1).replace('{$a->m}', this.topics().length) + ' · ' +
                 (topic.title || '') : (it.kind === 'check' && it.topicId === '__final__' ? S.finalCheck : (this.cfg.activityName || ''));
             var title = it.kind === 'start' ? (this.cfg.activityName || S.welcome) : it.title;
+            if ((it.kind === 'content' || it.kind === 'activity') && this.inReview(it.topicId)) {
+                eyebrow += ' · ' + S.reviewing;
+            }
             // v16.0.1: say which card of the screen this is, so the menu need not repeat it.
             var grid = it.kind === 'content' && !this.state.layer ? this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]') : null;
             var cardsN = grid ? grid.querySelectorAll(':scope > [data-prose-index]').length : 0;
@@ -1174,6 +1269,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             }
             if (st.layer === 'finish') {
                 return {kind: 'finish'};
+            }
+            if (st.layer === 'repeat') {
+                return {kind: 'repeat', label: S.repeatGo};
             }
             if (p.currentView !== 'slides') {
                 return {kind: 'start', label: p.calculateOverallProgress() > 0 ? S.continue : S.start};
@@ -1265,7 +1363,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                         nextLabel = S.knowledgeCheck;
                     }
                 }
-            } else if (f.kind === 'start') {
+            } else if (f.kind === 'start' || f.kind === 'repeat') {
                 nextLabel = f.label;
             } else if (f.kind === 'check') {
                 var q = this.curQuestion();
@@ -1425,9 +1523,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 f.el.click();
                 return;
             }
+            if (f.kind === 'repeat') {
+                this.startRepeat(this.state.layerTopic);
+                return;
+            }
             if (f.kind === 'slide' && !f.locked && f.el) {
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
+                this.markSeen();
                 f.el.click();
                 if (wasLast) {
                     // player5 has finished the topic and gone back to its topics page. A
@@ -1444,11 +1547,133 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         afterTopic: function(tid) {
+            if (this.inReview(tid)) {
+                // Every screen of the topic is gone over before its questions come back.
+                var items = this.items();
+                for (var i = 0; i < items.length; i++) {
+                    var it = items[i];
+                    if (String(it.topicId) === String(tid) && (it.kind === 'content' || it.kind === 'activity') &&
+                            !this.isDone(it, items)) {
+                        this.go(i, true);
+                        return;
+                    }
+                }
+            }
             if (this.checkQuestions(tid).length && !this.checkDone(tid)) {
                 this.openCheck(tid);
                 return;
             }
             this.continueFrom('check:' + tid, tid);
+        },
+
+        /** v16.0.3: the current screen has been gone over again. */
+        markSeen: function() {
+            var it = this.model && this.model.items[this.model.cur];
+            if (it && (it.kind === 'content' || it.kind === 'activity') && this.inReview(it.topicId)) {
+                var r = this.rounds[it.topicId];
+                r.seen = r.seen || {};
+                if (!r.seen[it.key]) {
+                    r.seen[it.key] = true;
+                    this.saveRounds();
+                }
+            }
+        },
+
+        /** v16.0.3: below the pass mark with "must pass each topic" on. */
+        failedTopic: function(tid) {
+            if (!this.mastery() || tid === '__final__') {
+                return false;
+            }
+            var qs = this.checkQuestions(tid);
+            var r = this.rounds[tid];
+            var answered = qs.length > 0 && qs.every(function(q) {
+                return r ? !!(r.answered || {})[q.id] : !!q.attempt;
+            });
+            return answered && !this.topicPassed(tid);
+        },
+
+        /** Which try at a topic's questions comes next: one more than the most any question has had. */
+        nextTry: function(tid) {
+            var n = 0;
+            this.checkQuestions(tid).forEach(function(q) {
+                n = Math.max(n, q.attempt ? (q.attempt.count || 1) : 0);
+            });
+            return n + 1;
+        },
+
+        renderRepeat: function(tid) {
+            var S = this.S;
+            var self = this;
+            var qs = this.checkQuestions(tid);
+            var pass = (this.extras.config || {}).passmark || 80;
+            var score = this.topicScore(tid) || 0;
+            var tryn = this.nextTry(tid);
+            var weak = {};
+            qs.forEach(function(q) {
+                var a = self.answers[q.id];
+                var f = a && !a.previous ? a.fraction : (q.attempt ? (typeof q.attempt.last === 'number' ? q.attempt.last :
+                    q.attempt.first) : 0);
+                if (f < 1) {
+                    String(q.pc || '').split(',').filter(Boolean).forEach(function(c) {
+                        weak[c] = true;
+                    });
+                }
+            });
+            var crit = (this.extras.criteria || []).filter(function(c) {
+                return weak[c.code];
+            });
+            var topic = '';
+            this.topics().forEach(function(t) {
+                if (String(t.id) === String(tid)) {
+                    topic = t.title || '';
+                }
+            });
+            var stat = function(v, label) {
+                return '<div class="cc16-stat"><div><b>' + esc(v) + '</b><span>' + esc(label) + '</span></div></div>';
+            };
+            this.layer.innerHTML = '<div class="cc16-pad cc16-repeat"><div class="cc16-eyebrow">' + esc(S.knowledgeCheck) +
+                (topic ? ' · ' + esc(topic) : '') + '</div><h2 class="cc16-h2">' + esc(S.repeatHead) + '</h2>' +
+                '<p class="cc16-lead">' + esc(S.repeatBody.replace('{$a->score}', score).replace('{$a->pass}', pass)) + '</p>' +
+                '<div class="cc16-stats">' + stat(score + '%', S.score) + stat(pass + '%', S.passMarkLabel) +
+                stat(String(tryn), S.nextTry) + '</div>' +
+                (crit.length ? '<h3 class="cc16-h3">' + esc(S.repeatFocus) + '</h3><ul class="cc16-focus">' +
+                crit.map(function(c) {
+                    return '<li><span class="cc16-pc">' + (c.kind === 'pc' ? 'PC ' : '') + esc(c.code) + '</span><span>' +
+                        esc(c.text) + '</span></li>';
+                }).join('') + '</ul>' : '') +
+                (tryn > 3 ? '<div class="cc16-alert cc16-alert--info">' + fa('circle-info') + '<div>' + esc(S.repeatTrainer) +
+                '</div></div>' : '') + '</div>';
+        },
+
+        openRepeat: function(tid) {
+            this.state.layerTopic = tid;
+            this.renderRepeat(tid);
+            this.openLayer('repeat');
+        },
+
+        /** Start a new round: back to the topic's first screen; its questions are asked again after. */
+        startRepeat: function(tid) {
+            var self = this;
+            var n = this.nextTry(tid);
+            this.rounds[tid] = {n: n, seen: {}, answered: {}};
+            this.saveRounds();
+            this.checkQuestions(tid).forEach(function(q) {
+                if (self.answers[q.id] && !self.answers[q.id].previous && q.attempt) {
+                    q.attempt.last = self.answers[q.id].fraction;
+                    q.attempt.count = (q.attempt.count || 1);
+                }
+                delete self.answers[q.id];
+            });
+            this.state.layer = null;
+            this.armed = true;
+            this.lastAct = Date.now();
+            var items = this.items();
+            for (var i = 0; i < items.length; i++) {
+                if (String(items[i].topicId) === String(tid) && (items[i].kind === 'content' || items[i].kind === 'activity')) {
+                    this.go(i, true);
+                    return;
+                }
+            }
         },
 
         /** Go to the first unfinished screen after the given topic. */
@@ -1568,11 +1793,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         },
 
         openCheck: function(topicId) {
+            if (this.failedTopic(topicId)) {
+                this.openRepeat(topicId);
+                return;
+            }
             this.state.layerTopic = topicId;
             var qs = this.checkQuestions(topicId);
             var firstOpen = 0;
             for (var i = 0; i < qs.length; i++) {
-                if (!qs[i].attempt) {
+                if (!qs[i].attempt || this.roundOpen(qs[i])) {
                     firstOpen = i;
                     break;
                 }
@@ -1613,7 +1842,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     return '<span class="cc16-pc">PC ' + esc(c) + '</span>';
                 }).join('') + (topicTitle && this.state.layerTopic === '__final__' ? '<span class="cc16-pc">' + esc(topicTitle) +
                 '</span>' : '') + '</div><div class="cc16-qdots">' + qs.map(function(x, i) {
-                    var a = self.answers[x.id] || (x.attempt ? {fraction: x.attempt.first} : null);
+                    var a = self.answers[x.id] || (x.attempt && !self.roundOpen(x) ? {fraction: x.attempt.first} : null);
                     return '<span class="' + (i === self.state.qi ? 'is-cur' : a ? (a.fraction >= 1 ? 'is-right' : 'is-wrong') : '') +
                         '"></span>';
                 }).join('') + '</div></div><div class="cc16-scroll"><p class="cc16-q-prompt" id="cc16-qprompt">' +
@@ -1637,7 +1866,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 r.mark(prior);
                 r.lock();
                 this.showFeedback(prior, row);
-            } else if (row.attempt && !prior) {
+            } else if (row.attempt && !prior && !this.roundOpen(row)) {
                 this.layer.querySelector('.cc16-q-fb').innerHTML = '<div class="cc16-alert cc16-alert--info">' + fa('circle-info') +
                     '<div><b>' + esc(S.alreadyAnswered) + '</b>' + esc(S.firstTryScore.replace('{$a}',
                     Math.round(row.attempt.first * 100))) + '</div></div>';
@@ -1690,6 +1919,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 .then(function(out) {
                     var res = JSON.parse(out.json);
                     self.answers[row.id] = res;
+                    var rd = self.mastery() ? self.rounds[row.topicid] : null;
+                    if (rd) {
+                        rd.answered = rd.answered || {};
+                        rd.answered[row.id] = true;
+                        self.saveRounds();
+                    }
+                    if (row.attempt) {
+                        row.attempt.last = res.fraction;
+                        row.attempt.count = res.attempt || row.attempt.count;
+                    }
                     r.mark(res);
                     self.showFeedback(res, row);
                     self.live(res.correct ? self.S.correct : self.S.notQuite);
@@ -1714,6 +1953,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 return;
             }
             var tid = this.state.layerTopic;
+            if (this.failedTopic(tid)) {
+                this.openRepeat(tid);
+                return;
+            }
+            if (this.mastery() && this.rounds[tid]) {
+                delete this.rounds[tid];
+                this.saveRounds();
+            }
             this.state.layer = null;
             if (tid === '__final__') {
                 this.go(this.items().length - 1, true);

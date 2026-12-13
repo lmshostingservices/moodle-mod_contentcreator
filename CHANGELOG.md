@@ -1,5 +1,22 @@
 # Changelog
 
+## 16.0.3 - 2026-12-13
+
+### Added
+- **Must pass each topic to move on** (Knowledge checks settings, off by default). Below the pass mark, the learner sees "Let's go over this topic again" with their score, the pass mark, their next try and the criteria to look closely at. They go back through every screen of the topic (the narration plays again), then answer its questions again in a new order. The next topic stays closed until they pass. Reports still use the first try. After three tries without passing, Class insights shows the learner as "Stuck on a topic" with the topic and the number of tries.
+- A free picture for every learning screen. "Add a free picture to every screen" in setup (on by default) now says so: each screen's first picture is included; regenerating one later costs 5 credits.
+
+### Changed
+- Screens with a picture fill the stage, so the picture is a tall frame beside the text instead of a strip as tall as the card. On short laptop screens the text column gets more room, and on phones the picture is a banner that scrolls away with the text.
+- New pictures are made tall (2:3, 1024x1536) to fit that frame. If the LMS Labs server does not offer the tall shape yet, the picture is made wide as before.
+
+### Fixed
+- On phones, Moodle's floating course-index button no longer sits on top of the lesson text while the player is open. The player's own Contents button does that job.
+- The "Image generated" message no longer shows "( credits)" when a picture was free.
+
+### Upgrading
+- Nothing to do. Existing wide pictures keep working, cropped to their centre.
+
 ## 16.0.2 - 2026-12-13
 
 ### Changed

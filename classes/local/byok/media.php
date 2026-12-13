@@ -320,7 +320,7 @@ class media extends engine {
             'slideDescription' => $text, 'topicTitle' => $text, 'unitCode' => $text, 'unitTitle' => $text,
             'industry' => $text, 'subIndustry' => $text, 'workplace' => $text, 'jobRole' => $text,
             'country' => ['str', 'Australia'], 'state' => $text, 'requirements' => $text, 'route' => ['str', 'vet'],
-            'scenarioContext' => $text, 'aspectRatio' => ['enum', '16:9', ['16:9', '4:3', '1:1']],
+            'scenarioContext' => $text, 'aspectRatio' => ['enum', '16:9', ['16:9', '4:3', '1:1', '2:3']],
             'subtopicKey' => $text, 'sectionId' => $text, 'creditsToUse' => ['num', false, 1],
             'isRegeneration' => ['bool', false],
         ]);
@@ -372,7 +372,7 @@ class media extends engine {
                 'topic' => $optional, 'unitCode' => $optional, 'unitTitle' => $optional, 'industry' => $optional,
                 'industrySector' => $optional, 'jobTitle' => $optional, 'country' => ['str', 'AU'], 'route' => ['str', 'vet'],
             ]],
-            'aspectRatio' => ['enum', '16:9', ['16:9', '4:3', '1:1']], 'customPrompt' => ['str', ''],
+            'aspectRatio' => ['enum', '16:9', ['16:9', '4:3', '1:1', '2:3']], 'customPrompt' => ['str', ''],
             'isRegeneration' => ['bool', false], 'subtopicKey' => ['str', ''], 'sectionId' => ['str', ''],
             'creditsToUse' => ['num', false, 1],
         ]);
@@ -444,7 +444,7 @@ class media extends engine {
      * One picture from the image AI, shaped and compressed as the service does (generateImageWithOpenAI()).
      *
      * @param string $prompt
-     * @param string $aspect 16:9, 4:3 or 1:1.
+     * @param string $aspect 16:9, 4:3, 1:1 or 2:3.
      * @param bool $quiet True to give '' rather than fail when the AI sends no picture back.
      * @return string JPEG bytes.
      */
@@ -452,7 +452,7 @@ class media extends engine {
         if (self::trim($prompt) === '') {
             return '';
         }
-        $raw = (self::$image)($prompt, $aspect === '1:1' ? '1024x1024' : '1536x1024');
+        $raw = (self::$image)($prompt, $aspect === '1:1' ? '1024x1024' : ($aspect === '2:3' ? '1024x1536' : '1536x1024'));
         if ($raw === '') {
             if ($quiet) {
                 return '';

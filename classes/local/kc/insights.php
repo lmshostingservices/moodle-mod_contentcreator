@@ -31,6 +31,9 @@ class insights {
     /** @var int Days without activity before an unfinished learner is flagged. */
     const INACTIVEDAYS = 8;
 
+    /** @var int Tries at one topic, without passing it, before the trainer is told. */
+    const STUCKTRIES = 3;
+
     /**
      * Build the report.
      *
@@ -88,6 +91,8 @@ class insights {
         // Questions and first tries.
         $questions = store::questions((int)$cc->id, true);
         $first = [];
+        $latest = [];
+        $tries = [];
         $wrongs = [];
         if ($userids && $questions) {
             [$in, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
@@ -101,6 +106,10 @@ class insights {
             );
             foreach ($rs as $a) {
                 $lastactive[$a->userid] = max($lastactive[$a->userid] ?? 0, (int)$a->timecreated);
+                if (isset($questions[$a->questionid])) {
+                    $latest[$a->userid][$a->questionid] = (float)$a->fraction;
+                    $tries[$a->userid][$a->questionid] = max($tries[$a->userid][$a->questionid] ?? 0, (int)$a->attempt);
+                }
                 if ((int)$a->attempt !== 1 || !isset($questions[$a->questionid])) {
                     continue;
                 }
@@ -141,8 +150,29 @@ class insights {
             natsort($missed);
             $last = $lastactive[$u->id] ?? 0;
             $days = $last ? (int)floor(($now - $last) / DAYSECS) : null;
+            // With "must pass each topic" on (v16.0.3), a learner who has gone round a topic
+            // three times without passing it is flagged for the trainer.
+            $stuck = [];
+            if (!empty($cfg['mastery'])) {
+                $bytopic = [];
+                foreach ($latest[$u->id] ?? [] as $qid => $f) {
+                    $tid = (string)$questions[$qid]['topicid'];
+                    if ($tid === '') {
+                        continue;
+                    }
+                    $bytopic[$tid]['f'][] = $f;
+                    $bytopic[$tid]['n'] = max($bytopic[$tid]['n'] ?? 0, $tries[$u->id][$qid] ?? 1);
+                }
+                foreach ($bytopic as $tid => $v) {
+                    if ($v['n'] >= self::STUCKTRIES && array_sum($v['f']) / count($v['f']) * 100 < $pass) {
+                        $stuck[] = ['topicid' => $tid, 'tries' => $v['n']];
+                    }
+                }
+            }
             if (!$count && !$mine) {
                 $status = 'notstarted';
+            } else if ($stuck) {
+                $status = 'stuck';
             } else if ($pct >= 100) {
                 $status = ($score === null || $score >= $pass) ? 'ontrack' : 'review';
             } else if (($days !== null && $days >= self::INACTIVEDAYS) || ($score !== null && $score < 60)) {
@@ -151,7 +181,7 @@ class insights {
                 $status = 'inprogress';
             }
             $learners[] = ['id' => (int)$u->id, 'name' => fullname($u), 'user' => $u, 'progress' => $pct, 'score' => $score,
-                'days' => $days, 'last' => $last, 'missed' => array_values($missed), 'status' => $status];
+                'days' => $days, 'last' => $last, 'missed' => array_values($missed), 'status' => $status, 'stuck' => $stuck];
         }
 
         // Per criterion.
@@ -259,7 +289,7 @@ class insights {
             'completed' => $done,
             'average' => $scores ? (int)round(array_sum($scores) / count($scores)) : null,
             'attention' => count(array_filter($learners, function ($l) {
-                return in_array($l['status'], ['atrisk', 'review'], true);
+                return in_array($l['status'], ['atrisk', 'review', 'stuck'], true);
             })),
             'criteria' => $critrows,
             'weakest' => $weakest,
