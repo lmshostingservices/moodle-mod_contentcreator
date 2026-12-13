@@ -705,16 +705,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var badge = pill.closest('.cc5-flow-badge') || pill;
                 var a = norm(pill.textContent);
                 var b = head ? norm(head.textContent) : '';
-                badge.hidden = !!(b && a && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0));
+                var dupe = !!(b && a && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0));
+                // Only touch the page when something changes: every change here is seen by the
+                // observer that redraws the player, so an unconditional write would loop.
+                if (badge.hidden !== dupe) {
+                    badge.hidden = dupe;
+                }
             });
-            this.screenIn.querySelectorAll('.cc5-prose-header h4').forEach(function(h) {
+            this.screenIn.querySelectorAll('.cc5-prose-header h4:not(.cc16-h)').forEach(function(h) {
                 h.classList.add('cc16-h');
             });
             // The LMS Labs Premium SaaS theme hides a heading that contains the page title, so a
             // card called "Principles of active listening" vanished in an activity called "Active
             // listening". Its marker stays, so the theme does not hide it again.
             this.root.querySelectorAll('[data-ll-dupe]').forEach(function(h) {
-                h.style.display = '';
+                if (h.style.display) {
+                    h.style.display = '';
+                }
             });
         },
 
@@ -789,7 +796,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 if (img.naturalWidth > 0) {
                     return true;
                 }
-                if (!this.isStaff()) {
+                if (!this.isStaff() && !box.classList.contains('cc16-img-failed')) {
                     box.classList.add('cc16-img-failed');
                 }
                 return false;

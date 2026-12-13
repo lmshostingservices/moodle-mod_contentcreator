@@ -9,6 +9,7 @@
 
 ### Fixed
 - The ticks beside finished cards in the lesson menu no longer sit on a grey dot.
+- The player no longer keeps redrawing itself in the background: tidying a card's labels was itself seen as a change, which drew the player again.
 
 ### Upgrading
 - Nothing to do.
