@@ -292,6 +292,7 @@ $string['cclabel_howToHandleIt'] = 'How to Handle It';
 $string['cclabel_ifNotFollowed'] = 'If Not Followed';
 $string['cclabel_imageCreditCost'] = '5 credits';
 $string['cclabel_imageCreditWarning'] = 'Free the first time for each screen. After that, 5 credits for 3 pictures to choose from.';
+$string['cclabel_imageFreeFirst'] = 'Free first time';
 $string['cclabel_imageGallery'] = 'Image Gallery';
 $string['cclabel_imageGenerateFailed'] = 'Failed to generate image';
 $string['cclabel_imageGenerateSuccess'] = 'Image generated';

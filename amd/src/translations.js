@@ -339,6 +339,7 @@ define([], function() {
             regenerateImage: 'Regenerate',
             removeImage: 'Remove',
             imageCreditCost: '5 credits',
+            imageFreeFirst: 'Free first time',
             applyAIToAllSlides: 'Apply AI images to all slides',
             applyAIToAllSlidesDesc: 'Generate AI images for all learning slides without images',
             bulkImageGenerating: 'Generating images for all slides...',

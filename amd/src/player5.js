@@ -10556,7 +10556,9 @@ define([
             html += '<div class="cc5-image-option-title">' + getLabel('generateAIImage') + '</div>';
             html += '<div class="cc5-image-option-desc">' + getLabel('imageCreditWarning') + '</div>';
             html += '</div>';
-            html += '<div class="cc5-image-option-badge cc5-credit-badge">' + getLabel('imageCreditCost') + '</div>';
+            // v16.0.4: a screen's first picture is free; regenerating costs 5 credits.
+            html += '<div class="cc5-image-option-badge cc5-credit-badge cc5-credit-badge--free">' + getLabel('imageFreeFirst') +
+                '</div>';
             html += '</button>';
             
             // Upload option

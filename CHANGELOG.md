@@ -1,5 +1,14 @@
 # Changelog
 
+## 16.0.4 - 2026-12-13
+
+### Changed
+- The teacher's picture tools match the Moodle design style: Regenerate and Remove are white buttons on the picture with a neutral credits tag, and the Regenerate and "Choose image source" dialogs are clean white cards with MDS fields, choice cards and buttons. No more orange badges or solid red buttons.
+- The "Generate AI image" choice now says "Free first time", because a screen's first picture is free. Regenerating still shows 5 credits.
+
+### Upgrading
+- Nothing to do.
+
 ## 16.0.3 - 2026-12-13
 
 ### Added
