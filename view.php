@@ -212,7 +212,6 @@ if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
         'logo' => $logo ? $logo->out(false) : '',
         'siteName' => format_string($SITE->shortname),
         'activityName' => format_string($contentcreator->name, true, ['context' => $context]),
-        'slogan' => format_string($course->fullname, true, ['context' => context_course::instance($course->id)]),
         'courseUrl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
         'brandcolour' => preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '',
         'isStaff' => (bool)$isstaff,

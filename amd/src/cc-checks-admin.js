@@ -493,7 +493,6 @@ function(Ajax, Notification, Config, Q, CcState) {
             return '<section class="cc16-card" style="max-width:820px"><header><div class="cc16-grow"><h2>' + esc(S.playerTitle) +
                 '</h2><p>' + esc(S.playerHelp) + '</p></div></header>' + this.sw('linear', S.linear, S.linearHelp) +
                 this.sw('gatenarration', S.gatenarration, S.gatenarrationHelp) + this.sw('celebrate', S.celebrate, S.celebrateHelp) +
-                this.sw('quote', S.quote, S.quoteHelp) + this.sw('captions', S.captions, S.captionsHelp) +
                 this.sw('glossary', S.glossary, S.glossaryOnHelp) + this.sw('notes', S.notes, S.notesHelp) +
                 '<div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--primary" data-act="saveConfig">' +
                 esc(S.saveSettings) + '</button><a class="cc16-btn cc16-btn--secondary" href="' + esc(this.cfgPage.viewUrl) + '">' +

@@ -6527,3 +6527,1502 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus {
 body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-shadow: 0 0 0 3px rgba(15, 108, 191, .22) !important;
 }
+
+/* ======================================================================================
+   v16.0.5: full-stage layout. The content is the whole stage: no inner card, no side
+   margins, a soft grey player skin around a white page, a wider picture, and colour on
+   every card. The player shrinks a card's type only as far as it needs to fit.
+   ====================================================================================== */
+.cc16 {
+    --cc16-skin: #f3f4f6;
+    --cc16-skin-line: #e3e6ea;
+    --cc16-fit: 1;
+}
+
+.cc16.mds-dark {
+    --cc16-skin: #1c2127;
+    --cc16-skin-line: #2c333a;
+}
+
+/* Skin: menu, top bar and bottom bar in soft grey; the page itself stays white. */
+.cc16 .cc16-menu,
+.cc16 .cc16-m-panel,
+.cc16 .cc16-top,
+.cc16 .cc16-bar {
+    background: var(--cc16-skin) !important;
+}
+
+.cc16 .cc16-top {
+    border-bottom: 1px solid var(--cc16-skin-line) !important;
+}
+
+.cc16 .cc16-bar {
+    border-top: 1px solid var(--cc16-skin-line) !important;
+}
+
+.cc16 .cc16-menu {
+    border-right: 1px solid var(--cc16-skin-line) !important;
+}
+
+.cc16 .cc16-m-prog,
+.cc16 .cc16-m-progress {
+    background: var(--cc16-surface) !important;
+}
+
+/* The page fills the stage. */
+.cc16 .cc16-stage.cc16-stage {
+    padding: 0 !important;
+    background: var(--cc16-surface) !important;
+}
+
+.cc16 .cc16-screen-in {
+    padding: 0 !important;
+}
+
+.cc16 .cc16-screen-in > .contentcreator-container,
+.cc16 .cc16-screen-in .cc5-player.cc5-slide-view {
+    min-height: 100%;
+}
+
+.cc16 .cc16-screen-in .cc5-player.cc5-slide-view {
+    align-items: stretch !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--cc16-surface) !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 40px 56px !important;
+    zoom: var(--cc16-fit);
+}
+
+.cc16.cc16--short .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    padding: 28px 40px !important;
+}
+
+.cc16 .cc16-screen-in .cc5-prose-grid.cc5-prose-grid,
+.cc16 .cc16-screen-in .cc5-step-grid.cc5-step-grid {
+    width: 100% !important;
+    max-width: none !important;
+}
+
+/* A screen with a picture: the picture takes 45% of the width and the full height,
+   flush with the page edges. */
+.cc16.cc16--has-image:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+}
+
+.cc16.cc16--has-image.cc16--short:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr) !important;
+}
+
+.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container {
+    position: relative;
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+}
+
+/* The picture fills its column without giving the column a height of its own, so the
+   slide's text (not the picture) decides the height and the fit can shrink it. */
+.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container > .cc5-slide-image-wrapper {
+    position: absolute !important;
+    inset: 0;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container .cc5-slide-image {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover;
+}
+
+/* Type: bigger, to use the room. */
+.cc16.cc16 .cc5-slide-body .cc5-unified-title.cc5-unified-title,
+.cc16.cc16 .cc5-slide-body .cc5-prose-header h4.cc16-h.cc16-h {
+    margin: 0 0 16px !important;
+    font-size: 32px !important;
+    line-height: 40px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.01em;
+}
+
+.cc16.cc16 .cc5-slide-body p.cc16-ds-lead.cc16-ds-lead {
+    font-size: 22px !important;
+    line-height: 32px !important;
+}
+
+.cc16.cc16 .cc5-slide-body p.cc16-ds-body.cc16-ds-body,
+.cc16.cc16 .cc5-slide-body .cc5-ci-text.cc5-ci-text,
+.cc16.cc16 .cc5-slide-body .cc5-scene-part-text.cc5-scene-part-text,
+.cc16.cc16 .cc5-slide-body .cc5-mistake-consequence p,
+.cc16.cc16 .cc5-slide-body .cc16-ds-tile p,
+.cc16.cc16 .cc5-slide-body .cc5-do-item span:not(.cc5-list-icon),
+.cc16.cc16 .cc5-slide-body .cc5-dont-item span:not(.cc5-list-icon) {
+    font-size: 17px !important;
+    line-height: 26px !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-ci-title.cc5-ci-title,
+.cc16.cc16 .cc5-slide-body .cc5-scene-part-title.cc5-scene-part-title,
+.cc16.cc16 .cc5-slide-body .cc5-mistake-text.cc5-mistake-text {
+    font-size: 18px !important;
+    line-height: 26px !important;
+    font-weight: 600 !important;
+}
+
+/* Text starts at the page edge, not indented under the heading. */
+.cc16.cc16 .cc5-slide-body .cc5-prose-body.cc5-prose-body,
+.cc16.cc16 .cc5-slide-body .cc5-card-body.cc5-card-body {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* Colour on every card: a thin border in the card's colour and a light shade of it. */
+.cc16 {
+    --cc16-c-blue: #0f6cbf;
+    --cc16-c-blue-l: #f1f7fd;
+    --cc16-c-blue-b: #bcd6ef;
+    --cc16-c-green: #357a32;
+    --cc16-c-green-l: #f1f8f0;
+    --cc16-c-green-b: #b9d8b7;
+    --cc16-c-red: #ca3120;
+    --cc16-c-red-l: #fdf3f2;
+    --cc16-c-red-b: #f0c1bb;
+    --cc16-c-purple: #6f42c1;
+    --cc16-c-purple-l: #f6f2fd;
+    --cc16-c-purple-b: #d6c8f0;
+    --cc16-c-orange: #b35c00;
+    --cc16-c-orange-l: #fdf6ee;
+    --cc16-c-orange-b: #f0d2b0;
+}
+
+.cc16.mds-dark {
+    --cc16-c-blue-l: rgba(63, 137, 204, .14);
+    --cc16-c-blue-b: rgba(63, 137, 204, .45);
+    --cc16-c-green-l: rgba(93, 149, 91, .16);
+    --cc16-c-green-b: rgba(93, 149, 91, .5);
+    --cc16-c-red-l: rgba(202, 49, 32, .16);
+    --cc16-c-red-b: rgba(223, 131, 121, .5);
+    --cc16-c-purple-l: rgba(111, 66, 193, .18);
+    --cc16-c-purple-b: rgba(160, 130, 220, .5);
+    --cc16-c-orange-l: rgba(240, 173, 78, .14);
+    --cc16-c-orange-b: rgba(240, 173, 78, .45);
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight),
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-mistake-item),
+.cc16.cc16 .cc5-slide-body :is(.cc5-dos-column, .cc5-donts-column) {
+    --tone: var(--cc16-c-blue);
+    --tone-l: var(--cc16-c-blue-l);
+    --tone-b: var(--cc16-c-blue-b);
+    padding: 20px !important;
+    border: 1px solid var(--tone-b) !important;
+    border-radius: 12px !important;
+    background: var(--tone-l) !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc16-ds-green, .cc5-ci-green, .cc5-dos-column),
+.cc16.cc16 .cc5-slide-body .cc5-scene-part:nth-child(3n+2) {
+    --tone: var(--cc16-c-green);
+    --tone-l: var(--cc16-c-green-l);
+    --tone-b: var(--cc16-c-green-b);
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc16-ds-purple, .cc5-ci-purple),
+.cc16.cc16 .cc5-slide-body .cc5-scene-part:nth-child(3n) {
+    --tone: var(--cc16-c-purple);
+    --tone-l: var(--cc16-c-purple-l);
+    --tone-b: var(--cc16-c-purple-b);
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-ci-orange {
+    --tone: var(--cc16-c-orange);
+    --tone-l: var(--cc16-c-orange-l);
+    --tone-b: var(--cc16-c-orange-b);
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-mistake-item, .cc5-donts-column) {
+    --tone: var(--cc16-c-red);
+    --tone-l: var(--cc16-c-red-l);
+    --tone-b: var(--cc16-c-red-b);
+}
+
+/* Icons take their card's colour on white. */
+.cc16.cc16 .cc5-slide-body .cc16-ds-tile .cc16-ds-ico,
+.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-icon,
+.cc16.cc16 .cc5-slide-body .cc5-scene-part .cc5-scene-part-icon,
+.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-icon {
+    border: 1px solid var(--tone-b) !important;
+    background: var(--cc16-surface) !important;
+    color: var(--tone) !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-scene-part :is(.cc5-scene-part-title, .cc5-mm-step-number),
+.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-title,
+.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-text {
+    color: var(--tone) !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence {
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+/* Good and avoid: green and red columns with coloured headings. */
+.cc16.cc16 .cc5-slide-body .cc5-dos-donts.cc5-dos-donts {
+    gap: 20px !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-dos-header, .cc5-donts-header) {
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    color: var(--tone) !important;
+    font-size: 18px !important;
+    line-height: 26px !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item) {
+    padding: 10px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--tone-b) !important;
+    background: none !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-dos-list, .cc5-donts-list) > :first-child {
+    border-top: 0 !important;
+}
+
+/* The two prose sections the old screens split into (good and to avoid) in Topics & Text. */
+.cc16.cc16 .cc5-slide-body :is(.cc5-good-list, .cc5-positive-list) {
+    border-color: var(--cc16-c-green-b) !important;
+    background: var(--cc16-c-green-l) !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-bad-list, .cc5-negative-list) {
+    border-color: var(--cc16-c-red-b) !important;
+    background: var(--cc16-c-red-l) !important;
+}
+
+/* While the narration reads a part, that part lifts: a soft blue ring and shade. */
+.cc16.cc16 .cc5-slide-body .cc5-prose-para {
+    border-radius: 12px;
+    transition: background-color .25s ease, box-shadow .25s ease;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-prose-para.cc5-para-focus.cc16-ds-hero {
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    padding: 12px 16px !important;
+    background: var(--cc16-c-blue-l);
+    box-shadow: 0 0 0 2px var(--cc16-c-blue-b);
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-prose-para.cc5-para-focus.cc16-ds-tiles .cc16-ds-tile {
+    box-shadow: 0 0 0 2px var(--tone-b) !important;
+    transform: translateY(-1px);
+}
+
+/* The card being narrated shows a small "speaking" wave beside its title. */
+.cc16.cc16 .cc5-slide-body :is(.cc5-prose-speaking, .cc5-vo-speaking) :is(.cc5-unified-title, h4.cc16-h)::after {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 14px;
+    margin-left: 12px;
+    vertical-align: middle;
+    background:
+        linear-gradient(var(--cc16-c-blue), var(--cc16-c-blue)) 0 50% / 3px 60% no-repeat,
+        linear-gradient(var(--cc16-c-blue), var(--cc16-c-blue)) 7px 50% / 3px 100% no-repeat,
+        linear-gradient(var(--cc16-c-blue), var(--cc16-c-blue)) 14px 50% / 3px 40% no-repeat;
+    animation: cc16-wave 1s ease-in-out infinite;
+}
+
+@keyframes cc16-wave {
+    0%,
+    100% {
+        opacity: .5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* Bottom bar: Back on the left, play and speed in the centre, Next on the right. */
+.cc16 .cc16-bar .cc16-narr {
+    justify-content: center;
+}
+
+.cc16 .cc16-bar .cc16-scrub {
+    flex: 0 1 200px;
+}
+
+.cc16 .cc16-bar .cc16-cc,
+.cc16 .cc16-caption {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16 .cc5-slide-body :is(.cc5-prose-speaking, .cc5-vo-speaking) :is(.cc5-unified-title, h4.cc16-h)::after {
+        animation: none;
+    }
+}
+
+.cc16.cc16--calm .cc5-slide-body :is(.cc5-prose-speaking, .cc5-vo-speaking) :is(.cc5-unified-title, h4.cc16-h)::after {
+    animation: none;
+}
+
+/* Phones: no zoom-to-fit (the page scrolls under the picture), tighter padding. */
+.cc16.cc16--phone .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    padding: 20px !important;
+    zoom: 1;
+}
+
+.cc16.cc16--phone .cc5-slide-body .cc5-unified-title.cc5-unified-title,
+.cc16.cc16--phone .cc5-slide-body .cc5-prose-header h4.cc16-h.cc16-h {
+    font-size: 24px !important;
+    line-height: 32px !important;
+}
+
+/* v16.0.5: every layer between the stage and the page stretches, so the page (and its
+   picture) is exactly the stage's height and the content can centre in it. */
+.cc16 .cc16-screen-in {
+    display: flex !important;
+    flex-direction: column;
+}
+
+.cc16 .cc16-screen-in > .contentcreator-container {
+    display: flex !important;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.cc16 .cc16-screen-in .cc5-player.cc5-slide-view {
+    flex: 1 0 auto;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    flex: 1 0 auto;
+    align-items: stretch !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    align-self: stretch !important;
+}
+
+/* ---- v16.0.5 lesson menu: numbered topics on the grey skin ---------------------------- */
+.cc16 .cc16-m-list--v5 {
+    padding: 8px 12px 16px !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-group {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-sect {
+    margin: 16px 8px 6px;
+    color: var(--cc16-text-muted);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-group:first-child .cc16-m-sect {
+    margin-top: 4px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item {
+    position: relative;
+    margin: 0 0 2px !important;
+    border-radius: 8px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-cur {
+    background: var(--cc16-surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 0 0 1px var(--cc16-skin-line);
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 40px 10px 10px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: none !important;
+    text-align: start;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-row::before,
+.cc16 .cc16-m-list--v5 .cc16-m-row::after {
+    display: none !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-row:hover:not([aria-disabled="true"]) {
+    background: rgba(16, 24, 40, .04) !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-cur > .cc16-m-row:hover {
+    background: none !important;
+}
+
+.cc16 .cc16-m-num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--cc16-skin-line);
+    border-radius: 999px;
+    background: var(--cc16-surface);
+    color: var(--cc16-text-subtle);
+    font-size: 13px;
+    line-height: 1;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.cc16 .cc16-m-num .fa,
+.cc16 .cc16-m-num svg,
+.cc16 .cc16-m-num i {
+    font-size: 12px;
+}
+
+.cc16 .cc16-m-num.is-cur {
+    border-color: var(--cc16-c-blue);
+    background: var(--cc16-c-blue);
+    color: #fff;
+}
+
+.cc16 .cc16-m-num.is-done {
+    border-color: var(--cc16-c-green-b);
+    background: var(--cc16-c-green-l);
+    color: var(--cc16-c-green);
+}
+
+.cc16 .cc16-m-num.is-lock {
+    color: var(--cc16-text-muted);
+}
+
+.cc16 .cc16-m-num.is-new {
+    animation: cc16-pop .45s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-t {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-t b {
+    color: var(--cc16-text);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-cur > .cc16-m-row .cc16-m-t b {
+    font-weight: 600;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-lock .cc16-m-t b {
+    color: var(--cc16-text-muted);
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-sub {
+    color: var(--cc16-text-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-done .cc16-m-sub {
+    color: var(--cc16-c-green);
+}
+
+.cc16 .cc16-m-bar {
+    display: block;
+    height: 4px;
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--cc16-skin-line);
+}
+
+.cc16 .cc16-m-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cc16-c-blue);
+    transition: width .4s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc16-m-lock {
+    position: absolute;
+    top: 16px;
+    right: 14px;
+    color: var(--cc16-text-muted);
+    font-size: 12px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
+    position: absolute;
+    top: 10px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-cards {
+    margin: 0 0 4px !important;
+    padding: 0 10px 8px 50px !important;
+    border: 0 !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
+    min-height: 32px;
+    padding: 6px 8px !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    line-height: 18px !important;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-card.is-cur {
+    background: var(--cc16-c-blue-l) !important;
+    color: var(--cc16-c-blue) !important;
+    font-weight: 600;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-card--act .cc16-m-ct {
+    font-weight: 500;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-check .cc16-m-num:not(.is-done):not(.is-cur),
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-finish .cc16-m-num:not(.is-done):not(.is-cur) {
+    border-style: dashed;
+}
+
+.cc16 .cc16-m-list--v5 .cc16-m-item.is-finish {
+    margin-top: 8px !important;
+}
+
+/* ---- v16.0.5: no scroll bars anywhere in the player (lists and screens still scroll) ---- */
+.cc16,
+.cc16 * {
+    scrollbar-width: none;
+}
+
+.cc16 ::-webkit-scrollbar {
+    display: none;
+}
+
+/* Toasts sit at the top right of the stage, clear of pictures and the slide's content. */
+.cc16 .cc16-toast {
+    top: 72px !important;
+    right: 24px !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none;
+}
+
+.cc16 .cc16-toast.cc16-toast {
+    animation-name: cc16-tin2;
+}
+
+@keyframes cc16-tin2 {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+/* The results, check and repeat layers replace the slide: the full-stage flex rule above
+   must not bring the hidden slide (or its audio waiting screen) back over them. */
+.cc16.cc16--layer .cc16-screen-in {
+    display: none !important;
+}
+
+/* v16.0.5: icon and title share the top line; the text runs the full width of the card
+   underneath, instead of sitting indented under the title. */
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight) {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 16px;
+    align-items: center;
+    align-content: start;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part-body, .cc5-ci-body) {
+    display: contents !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part-title, .cc5-ci-title) {
+    grid-column: 2;
+    margin: 0 !important;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part-text, .cc5-ci-text) {
+    grid-column: 1 / -1;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-mistake-consequence {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* v16.0.5: more room between cards. */
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-parts, .cc5-concept-insights),
+.cc16.cc16 .cc5-slide-body :is(.cc5-mistakes-list, .cc5-dos-donts),
+.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tiles, .cc5-prose-para.cc16-ds-tiles) {
+    gap: 24px !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-mistakes-list > .cc5-mistake-item {
+    margin: 0 !important;
+}
+
+/* The icon and the heading share one centre line. */
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part-icon, .cc5-ci-icon, .cc5-scene-part-title, .cc5-ci-title) {
+    align-self: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-mistake-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-mistake-header > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* ---- v16.0.5 approved skin: company-colour bars, tinted full-width menu ----------------- */
+.cc16 {
+    --cc16-brand-tint: #ecf3fa;
+    --cc16-brand-edge: #d4e5f3;
+    --cc16-bar: #0f6cbf;
+}
+
+.cc16.cc16:not(.cc16--fullscreen) {
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 28px -10px rgba(16, 24, 40, .22) !important;
+}
+
+/* Top and bottom bars in the company colour (darkened where needed for white text). */
+.cc16.cc16 .cc16-top,
+.cc16.cc16 .cc16-bar {
+    border-color: transparent !important;
+    background: var(--cc16-bar) !important;
+    color: #fff;
+}
+
+.cc16.cc16 .cc16-top * {
+    color: #fff !important;
+}
+
+.cc16.cc16 :is(.cc16-top, .cc16-bar) .cc16-btn--ghost {
+    color: #fff !important;
+}
+
+.cc16.cc16 :is(.cc16-top, .cc16-bar) .cc16-btn--ghost:hover {
+    background: rgba(255, 255, 255, .14) !important;
+}
+
+.cc16.cc16 :is(.cc16-top, .cc16-bar) :focus-visible {
+    outline: 2px solid #fff !important;
+    outline-offset: 2px;
+}
+
+.cc16.cc16 .cc16-bar .cc16-btn--secondary {
+    border: 1px solid rgba(255, 255, 255, .75) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #fff !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-btn--secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .14) !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-btn--secondary * {
+    color: #fff !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-next {
+    border-color: #fff !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: var(--cc16-bar) !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-next * {
+    color: var(--cc16-bar) !important;
+}
+
+.cc16.cc16 .cc16-bar :is(.cc16-time, .cc16-cap, .cc16-speed) {
+    color: #fff !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-scrub {
+    background: rgba(255, 255, 255, .3);
+}
+
+.cc16.cc16 .cc16-bar .cc16-scrub i {
+    background: #fff;
+}
+
+/* The lesson menu: a light tint of the company colour, everything full width. */
+.cc16.cc16 :is(.cc16-menu, .cc16-m-panel) {
+    border-right: 1px solid var(--cc16-brand-edge) !important;
+    background: var(--cc16-brand-tint) !important;
+    --cc16-skin-line: var(--cc16-brand-edge);
+}
+
+.cc16.cc16 .cc16-m-prog {
+    margin: 0 !important;
+    padding: 16px 24px !important;
+    border: 0 !important;
+    border-top: 1px solid var(--cc16-brand-edge) !important;
+    border-bottom: 1px solid var(--cc16-brand-edge) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 {
+    padding: 0 0 16px !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-item {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* A thin grey line between topics. */
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-item {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-item.is-cur {
+    background: #fff !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    padding: 12px 40px 12px 24px !important;
+    border-radius: 0 !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
+    top: 12px;
+    right: 8px;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-cards {
+    padding: 0 16px 12px 64px !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-sect {
+    margin: 20px 24px 8px !important;
+}
+
+.cc16.cc16 .cc16-m-num.is-cur {
+    border-color: var(--cc16-bar);
+    background: var(--cc16-bar);
+}
+
+.cc16.cc16 .cc16-m-bar i {
+    background: var(--cc16-bar);
+}
+
+/* Dark mode keeps the company-colour bars; the menu takes a dark surface. */
+.cc16.cc16.mds-dark :is(.cc16-menu, .cc16-m-panel) {
+    border-right-color: #2c333a !important;
+    background: #161a1f !important;
+    --cc16-skin-line: #2c333a;
+}
+
+.cc16.cc16.mds-dark .cc16-m-list--v5 .cc16-m-item {
+    border-bottom-color: #2c333a;
+}
+
+.cc16.cc16.mds-dark .cc16-m-list--v5 .cc16-m-item.is-cur {
+    background: #1c2127 !important;
+}
+
+/* No fade at the top of the menu: the current topic sits flush under the progress line. */
+.cc16.cc16 .cc16-m-list--v5,
+.cc16.cc16 .cc16-m-panel .cc16-m-list {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+
+/* A locked topic has nothing to open: no arrow, just the lock. */
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-item.is-lock > .cc16-m-drop {
+    display: none !important;
+}
+
+/* Play and speed match the Back button: a thin white outline on the company colour. */
+.cc16.cc16 .cc16-bar .cc16-narr .cc16-btn--ghost {
+    min-width: 42px;
+    min-height: 42px;
+    border: 1px solid rgba(255, 255, 255, .75) !important;
+    border-radius: var(--mds-border-radius-md, 8px) !important;
+}
+
+.cc16.cc16 .cc16-bar .cc16-narr {
+    gap: 12px;
+}
+
+/* The menu header holds the lesson title only, centred on the icon. */
+.cc16.cc16 .cc16-m-head {
+    align-items: center !important;
+}
+
+.cc16.cc16 .cc16-m-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+}
+
+.cc16.cc16 .cc16-m-title {
+    margin: 0 !important;
+    color: var(--cc16-text);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.cc16.cc16 .cc16-m-head {
+    padding-left: 24px !important;
+}
+
+/* The slide list starts under the topic number, not under the title, so slide names get
+   the menu's full width. */
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-cards {
+    padding: 0 16px 12px 22px !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
+    gap: 10px;
+    padding: 6px 8px !important;
+}
+
+/* The topic badge sits centred on the topic's title (one or two lines), with the slide
+   count and progress bar below the title. */
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    display: grid !important;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-num {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t {
+    display: contents !important;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > b {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-sub {
+    grid-row: 2;
+    grid-column: 2;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-bar {
+    grid-row: 3;
+    grid-column: 2;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-marks {
+    grid-row: 1;
+    grid-column: 3;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-lock {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
+    top: 14px;
+}
+
+/* The topic's progress bar runs the full width of the menu row, under the badge too. */
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-bar {
+    grid-column: 1 / -1;
+    margin: 8px -16px 0 0;
+}
+
+.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    gap: 0 12px !important;
+}
+
+/* Results, knowledge check and repeat screens keep their breathing room on the full stage. */
+.cc16.cc16 .cc16-layer {
+    padding: 40px 56px !important;
+}
+
+.cc16.cc16.cc16--phone .cc16-layer {
+    padding: 20px !important;
+}
+
+/* Hints in the company-colour bar stay readable. */
+.cc16.cc16 .cc16-bar :is(.cc16-gate, .cc16-cap--hint, small) {
+    color: #fff !important;
+}
+
+.cc16.cc16 .cc16-bar :is(.cc16-gate, .cc16-cap--hint) * {
+    color: inherit !important;
+}
+
+/* Contrast (WCAG AA, 4.5:1) on the tinted menu and the orange cards. */
+.cc16.cc16:not(.mds-dark) :is(.cc16-menu, .cc16-m-panel) {
+    --cc16-text-muted: #4f575f;
+}
+
+.cc16.cc16:not(.mds-dark) .cc16-m-list--v5 .cc16-m-item.is-lock .cc16-m-t b,
+.cc16.cc16:not(.mds-dark) .cc16-m-list--v5 .cc16-m-sub,
+.cc16.cc16:not(.mds-dark) .cc16-m-list--v5 .cc16-m-num.is-lock,
+.cc16.cc16:not(.mds-dark) .cc16-m-list--v5 .cc16-m-lock {
+    color: #4f575f !important;
+}
+
+.cc16.cc16:not(.mds-dark) {
+    --cc16-c-orange: #9a4f00;
+}
+
+/* Dark mode: accents used as text on dark surfaces are lightened to keep 4.5:1. The
+   company-colour bars keep their own colour (--cc16-bar). */
+.cc16.cc16.mds-dark {
+    --cc16-strong: #6fa7d9 !important;
+    --cc16-accent: #6fa7d9 !important;
+    --cc16-c-blue: #8fbbe3;
+    --cc16-c-green: #8fc28c;
+    --cc16-c-red: #eaada6;
+    --cc16-c-purple: #bba6e8;
+    --cc16-c-orange: #f2c58a;
+}
+
+/* ---- v16.0.5 knowledge check start screen ----------------------------------------------- */
+.cc16 .cc16-kci {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+    text-align: center;
+}
+
+.cc16 .cc16-kci .cc16-eyebrow {
+    margin: 0 0 8px;
+}
+
+.cc16 .cc16-kci-h {
+    margin: 0 0 12px;
+    color: var(--cc16-text);
+    font-size: 40px;
+    line-height: 48px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+}
+
+.cc16 .cc16-kci-lead {
+    margin: 0 0 24px;
+    color: var(--cc16-text-subtle);
+    font-size: 20px;
+    line-height: 30px;
+}
+
+.cc16 .cc16-kci-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 0 32px;
+}
+
+.cc16 .cc16-kci-chips span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--cc16-line);
+    border-radius: 999px;
+    background: var(--cc16-surface);
+    color: var(--cc16-text-subtle);
+    font-size: 15px;
+}
+
+.cc16 .cc16-kci-chips .fa {
+    color: var(--cc16-strong);
+}
+
+.cc16 .cc16-kci-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 0 32px;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.cc16 .cc16-kci-list.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    max-width: 1120px;
+}
+
+.cc16.cc16--narrow .cc16-kci-list.is-two {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.cc16 .cc16-kci-q {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--tone-b);
+    border-radius: 12px;
+    background: var(--tone-l);
+}
+
+.cc16 .cc16-kci-n {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--tone-b);
+    border-radius: 999px;
+    background: var(--cc16-surface);
+    color: var(--tone);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cc16 .cc16-kci-list.is-types .cc16-kci-n::before {
+    content: "×";
+    margin-right: 1px;
+}
+
+.cc16 .cc16-kci-ic {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--tone-b);
+    border-radius: 10px;
+    background: var(--cc16-surface);
+    color: var(--tone);
+    font-size: 20px;
+}
+
+.cc16 .cc16-kci-t {
+    flex: 1;
+    min-width: 0;
+}
+
+.cc16 .cc16-kci-t b {
+    display: block;
+    color: var(--tone);
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+}
+
+.cc16 .cc16-kci-t span {
+    color: var(--cc16-text-subtle);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.cc16 .cc16-kci-q .cc16-pc {
+    flex: none;
+}
+
+.cc16 .cc16-kci-go {
+    min-height: 52px;
+    padding: 0 32px;
+    font-size: 18px;
+}
+
+.cc16 .cc16-tone-blue {
+    --tone: var(--cc16-c-blue);
+    --tone-l: var(--cc16-c-blue-l);
+    --tone-b: var(--cc16-c-blue-b);
+}
+
+.cc16 .cc16-tone-green {
+    --tone: var(--cc16-c-green);
+    --tone-l: var(--cc16-c-green-l);
+    --tone-b: var(--cc16-c-green-b);
+}
+
+.cc16 .cc16-tone-purple {
+    --tone: var(--cc16-c-purple);
+    --tone-l: var(--cc16-c-purple-l);
+    --tone-b: var(--cc16-c-purple-b);
+}
+
+.cc16 .cc16-tone-orange {
+    --tone: var(--cc16-c-orange);
+    --tone-l: var(--cc16-c-orange-l);
+    --tone-b: var(--cc16-c-orange-b);
+}
+
+.cc16 .cc16-tone-cyan {
+    --tone: #00707f;
+    --tone-l: #eef8fa;
+    --tone-b: #a9d6de;
+}
+
+.cc16 .cc16-tone-pink {
+    --tone: #b1186a;
+    --tone-l: #fdf1f7;
+    --tone-b: #eab9d3;
+}
+
+.cc16.mds-dark .cc16-tone-cyan {
+    --tone: #8ad1dc;
+    --tone-l: rgba(0, 129, 150, .16);
+    --tone-b: rgba(102, 179, 192, .45);
+}
+
+.cc16.mds-dark .cc16-tone-pink {
+    --tone: #f0a8cf;
+    --tone-l: rgba(177, 24, 106, .18);
+    --tone-b: rgba(230, 140, 190, .45);
+}
+
+/* Knowledge check questions use the full stage. */
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad {
+    width: 100%;
+    max-width: 1240px !important;
+    margin: 0 auto !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-prompt {
+    margin: 24px 0 28px !important;
+    font-size: 30px !important;
+    line-height: 40px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16:not(.cc16--phone) .cc16-layer :is(.cc16-q-body, .cc16-q-fb) {
+    zoom: var(--cc16-qfit, 1);
+}
+
+/* The question's own controls row is never scaled: buttons keep the MDS heights. */
+
+/* On question screens the hint takes the centre of the bar, where play and speed sit on slides. */
+.cc16.cc16:not(.cc16--phone) .cc16-bar {
+    position: relative;
+}
+
+.cc16.cc16:not(.cc16--phone) .cc16-bar .cc16-cap--hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 44%;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Controls take the player's font (some question buttons fell back to the browser's serif). */
+.cc16 :is(button, input, select, textarea) {
+    font-family: inherit;
+}
+
+/* A diagram question keeps its prompt, picture and answer on one screen. */
+/* The whole diagram (picture and pins together) is capped by width, so its height stays on
+   screen and the pins stay on their spots. */
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-diagram {
+    width: 100%;
+    max-width: 30vh;
+    margin: 0 auto;
+}
+
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-diagram-svg svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Marked answers: one thin line in green or red, matching the slide cards (no extra ring). */
+.cc16.cc16 :is(.is-right.cc16-q-opt, .is-right.cc16-q-img),
+.cc16.cc16 :is(.cc16-q-row.is-right, .cc16-q-ord-item.is-right),
+.cc16.cc16 :is(.is-wrong.cc16-q-opt, .is-wrong.cc16-q-img),
+.cc16.cc16 :is(.cc16-q-row.is-wrong, .cc16-q-ord-item.is-wrong) {
+    border-width: 1px;
+    box-shadow: none;
+}
+
+.cc16.cc16 :is(.cc16-select.is-right select, .cc16-q-gapin.is-right),
+.cc16.cc16 :is(.cc16-select.is-wrong select, .cc16-q-gapin.is-wrong),
+.cc16.cc16 :is(.cc16-q-gap.is-right, .cc16-q-gap.is-wrong),
+.cc16.cc16 :is(.cc16-q-sw-w.is-right, .cc16-q-sw-w.is-wrong) {
+    box-shadow: none;
+}
+
+/* ---- v16.0.5 question controls on the MDS Premium heights (32 / 42 / 48) ---------------- */
+.cc16 .cc16-layer .cc16-q-body {
+    font-size: 18px;
+    line-height: 28px;
+}
+
+.cc16 .cc16-layer :is(.cc16-q-chip, .cc16-q-gap, .cc16-q-gapin, .cc16-q-rm-c) {
+    box-sizing: border-box;
+    min-height: var(--ag-control-h, 42px);
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.cc16 .cc16-layer :is(.cc16-q-chip, .cc16-q-gap) {
+    display: inline-flex;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.cc16 .cc16-layer .cc16-q-passage {
+    line-height: 52px;
+}
+
+.cc16 .cc16-layer .cc16-q-img .cc16-btn,
+.cc16 .cc16-layer .cc16-q-img button {
+    min-height: 42px;
+}
+
+/* Picture answers: a fixed picture height keeps the cards, the question and its feedback on
+   one screen. */
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-img img {
+    width: 100%;
+    height: 22vh;
+    object-fit: cover;
+}
+
+/* Picture answers sit side by side in one row across the stage (2 to 4 cards). */
+.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-imgs {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    max-width: none;
+}
+
+/* ---- v16.0.5 question progress: numbered circles on their own row ----------------------- */
+.cc16.cc16 .cc16-layer .cc16-pad-head {
+    flex-wrap: wrap;
+}
+
+.cc16.cc16 .cc16-qdots {
+    display: flex !important;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 6px !important;
+    justify-content: flex-start !important;
+    order: 2;
+    max-width: none !important;
+    margin: 12px 0 0 !important;
+    padding: 0 !important;
+    counter-reset: cc16q;
+}
+
+.cc16.cc16 .cc16-qdots span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px !important;
+    height: 28px !important;
+    border: 1px solid var(--cc16-ctl) !important;
+    border-radius: 999px !important;
+    background: var(--cc16-surface) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: var(--cc16-text-muted);
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    counter-increment: cc16q;
+    transition: background-color .2s cubic-bezier(.2, 0, 0, 1), border-color .2s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16.cc16 .cc16-qdots span::before {
+    content: counter(cc16q);
+}
+
+.cc16.cc16 .cc16-qdots span.is-cur {
+    border-color: var(--cc16-bar) !important;
+    background: var(--cc16-bar) !important;
+    color: #fff;
+}
+
+.cc16.cc16 .cc16-qdots span.is-right {
+    border-color: var(--cc16-green) !important;
+    background: var(--cc16-green) !important;
+    color: #fff;
+}
+
+.cc16.cc16 .cc16-qdots span.is-wrong {
+    border-color: var(--cc16-bad-line) !important;
+    background: var(--cc16-bad-bg) !important;
+    color: var(--cc16-bad-text);
+}
+
+/* ---- v16.0.5 slider question: the value as a clear readout, the scale under the track, and
+   the typed alternative on its own line. --------------------------------------------------- */
+.cc16.cc16 .cc16-layer .cc16-q-slider {
+    display: grid;
+    gap: 12px;
+    max-width: 720px;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-val {
+    justify-self: start;
+    min-width: 120px;
+    min-height: 48px;
+    padding: 8px 16px;
+    border: 1px solid var(--cc16-c-blue-b);
+    border-radius: 12px;
+    background: var(--cc16-c-blue-l);
+    color: var(--cc16-c-blue);
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-scale {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "min . max" "type type type";
+    row-gap: 16px;
+    align-items: center;
+    color: var(--cc16-text-muted);
+    font-size: 15px;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-scale > span:first-child {
+    grid-area: min;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-scale > span:last-child {
+    grid-area: max;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-scale > label {
+    display: flex;
+    grid-area: type;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--cc16-text-subtle);
+    font-size: 16px;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-scale .cc16-field--num {
+    width: 120px;
+    min-height: 42px;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-track {
+    padding-bottom: 0;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-track:has(.cc16-q-slider-ans:not([hidden])) {
+    padding-bottom: 28px;
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-val.is-right {
+    border-color: var(--cc16-ok-line);
+    background: var(--cc16-ok-bg);
+    color: var(--cc16-ok-text);
+}
+
+.cc16.cc16 .cc16-layer .cc16-q-slider-val.is-wrong {
+    border-color: var(--cc16-bad-line);
+    background: var(--cc16-bad-bg);
+    color: var(--cc16-bad-text);
+}
+
+/* Dark mode: the Activity start button keeps the company colour behind its white text. */
+.cc16.cc16.mds-dark .cc5-challenge-start-btn,
+.cc16.cc16.mds-dark .cc5-challenge-next-btn {
+    background: var(--cc16-bar) !important;
+    color: #fff !important;
+}
+
+.cc16.cc16.mds-dark .cc5-challenge-start-lead strong {
+    color: var(--cc16-strong) !important;
+}
+
+/* Step cards (mental model) take the same card style as every other card. */
+.cc16.cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental .cc5-scene-part {
+    padding: 20px !important;
+    border: 1px solid var(--tone-b) !important;
+    border-radius: 12px !important;
+    background: var(--tone-l) !important;
+}

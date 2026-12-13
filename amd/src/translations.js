@@ -543,7 +543,7 @@ define([], function() {
             policyCardCheck: 'Check Your Understanding',
             challengeMode: 'Challenge Mode',
             completeNActivities: 'Complete {count} activities to prove your mastery',
-            challengeRequirement: 'Pass every activity to complete this section.',
+            challengeRequirement: 'Pass every activity to complete this topic.',
             activityNumber: 'Activity {number}',
             quiz: 'Quiz',
             flipAndLearn: 'Flip & Learn',

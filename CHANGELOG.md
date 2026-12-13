@@ -1,5 +1,29 @@
 # Changelog
 
+## 16.0.5 - 2026-12-13
+
+### Changed
+- **The slide fills the whole player.** The narrow inner card is gone. Each slide uses the full width and height of the stage: short slides grow to fill it and long slides shrink to fit, so nothing goes below the fold on desktop or laptop. Pictures fill a full-height column beside the text.
+- **Company-colour player.** The top and bottom bars use the course's brand colour (darkened automatically when needed so white text stays readable), with Moodle blue when none is set. The lesson menu is a light tint of the same colour.
+- **Lesson menu redesigned.** Each subtopic is now a numbered topic ("Topic 1 of 8"), and the activity at the end counts as a slide ("Slide 7 of 7"). The current topic opens to its slides with a full-width progress bar; completed topics show a green tick; locked topics show a lock. The lesson title is no longer counted as a topic, the Moodle course name and book icon are gone from the header, and the menu closes with a simple cross. Lessons with more than one major topic show small group headings.
+- **Livelier cards.** Cards have a thin coloured border and light shading (green for good practice, red for mistakes and things to avoid, blue, purple and orange for the rest). The card being read aloud is highlighted. The text runs the full width of the card under its icon and heading, with more space between cards.
+- Play and speed sit in the centre of the bottom bar with a thin white outline, like Back. On question screens the hint takes the centre instead.
+- **Knowledge checks:** a new start screen lists each question with its type, what the learner does and its criteria (grouped by type when there are more than eight), with the pass mark and a Start button. Questions use the full stage, and the question progress is a row of numbered circles that turn green (right) or light red (wrong).
+- Every question control sits on the Moodle Design System heights; marked answers have a single thin green or red line; picture answers sit side by side; diagram questions keep the picture, pins and feedback on one screen; the slider shows its value clearly and turns green or red when marked.
+
+### Removed
+- Closed captions. The words are on the slide.
+
+### Fixed
+- The results screen no longer shows "Preparing audio" above the results, and no longer opens part-scrolled.
+- A theme top bar that slides down (such as Premium SaaS) no longer covers the player: the player moves below it and keeps its full height.
+- "Topic complete" messages sit at the top right instead of over the slide, and do not appear on the results screen.
+- Text contrast meets WCAG AA throughout, in light and dark mode.
+- Buttons in questions use the player font (some showed a serif font). Scroll bars are hidden; lists still scroll.
+
+### Upgrading
+- Nothing to do. Existing courses keep all their content, activities (quiz, flip cards, category sort) and settings, and open in the new layout.
+
 ## 16.0.4 - 2026-12-13
 
 ### Changed
