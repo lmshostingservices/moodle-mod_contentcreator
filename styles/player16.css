@@ -5992,3 +5992,111 @@ body.cc16-page .activity-navigation {
     font-size: 16px !important;
     line-height: 24px !important;
 }
+
+/* ---- v16.0.1: a little warmth in the lesson menu, without adding clutter ---- */
+.cc16-m-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cc16-m-head .cc16-m-brand {
+    flex: 1;
+    min-width: 0;
+}
+
+.cc16-m-ico {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--mds-border-radius-md, 8px);
+    background: var(--cc16-primary-l);
+    color: var(--cc16-strong);
+    font-size: 18px;
+}
+
+.cc16-m-prog {
+    margin: 0 16px 8px;
+    padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
+    border: 1px solid var(--mds-border-subtle, #eceef1);
+    border-radius: var(--mds-border-radius-lg, 12px);
+    background: var(--mds-bg-surface-subtle, #f7f8fa);
+}
+
+.cc16-m-prog .cc16-ring,
+.cc16-m-prog .cc16-ring svg {
+    width: 64px;
+    height: 64px;
+}
+
+.cc16-m-ghead {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-sm, 12px);
+    padding: var(--mds-spacing-md, 16px) var(--mds-spacing-sm, 12px) var(--mds-spacing-xs, 8px);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cc16-text);
+}
+
+.cc16-m-gnum {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--mds-bg-surface-strong, #eef0f3);
+    color: var(--cc16-text-subtle);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cc16-m-gnum.is-done {
+    background: var(--cc16-good-l);
+    color: var(--cc16-good);
+}
+
+.cc16-m-gname {
+    flex: 1;
+    min-width: 0;
+}
+
+.cc16-m-gcount {
+    flex: none;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-m-row {
+    position: relative;
+    transition: background-color 150ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-m-row:hover:not([aria-disabled="true"]):not([aria-current="step"]) {
+    background: var(--mds-bg-surface-subtle, #f7f8fa);
+}
+
+.cc16-m-card {
+    transition: background-color 150ms cubic-bezier(.2, 0, 0, 1), color 150ms;
+}
+
+.cc16-m-ghead .cc16-m-gname {
+    color: var(--cc16-text);
+}
+
+/* The menu strip's dots: light tints, not solid fills. */
+.cc16 .cc16-dot.is-done {
+    border-color: transparent;
+    background: var(--cc16-good-l);
+    color: var(--cc16-good);
+}

@@ -982,7 +982,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var nowDone = {};
             var cfg = this.cfg;
             var last = typeof this.lastPct === 'number' ? this.lastPct : pct;
-            var h = '<div class="cc16-m-head"><div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
+            var h = '<div class="cc16-m-head"><span class="cc16-m-ico" aria-hidden="true">' + fa('book-open') + '</span>' +
+                '<div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
                 esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '<div class="cc16-m-title">' +
                 esc(cfg.activityName || '') + '</div>' + (cfg.slogan ? '<div class="cc16-m-slogan">' + esc(cfg.slogan) + '</div>' : '') +
                 '</div><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
@@ -1000,7 +1001,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                         h += '</div>';
                     }
                     g = it.group;
-                    h += '<div class="cc16-m-group">' + (g ? '<div class="cc16-m-ghead">' + esc(g) + '</div>' : '');
+                    var gHead = '';
+                    if (g) {
+                        // v16.0.1: "Topic 2 · Standard drinks" reads as a number badge, the name, and a quiet count.
+                        var gItems = items.filter(function(x) {
+                            return x.group === g && x.kind !== 'start' && x.kind !== 'finish';
+                        });
+                        var gDone = gItems.filter(function(x) {
+                            return self.isDone(x, items);
+                        }).length;
+                        var gName = it.ti !== undefined && self.topics()[it.ti] ? self.topics()[it.ti].title || g : g;
+                        gHead = '<div class="cc16-m-ghead">' + (it.ti !== undefined ? '<span class="cc16-m-gnum' +
+                            (gDone === gItems.length && gItems.length ? ' is-done' : '') + '" aria-hidden="true">' + (it.ti + 1) +
+                            '</span>' : '') + '<span class="cc16-m-gname"><span class="sr-only">' + esc(g) + '</span><span aria-hidden="true">' +
+                            esc(gName) + '</span></span><span class="cc16-m-gcount">' + gDone + ' / ' + gItems.length + '</span></div>';
+                    }
+                    h += '<div class="cc16-m-group">' + gHead;
                 }
                 var isCur = i === cur;
                 var done = self.isDone(it, items);

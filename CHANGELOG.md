@@ -6,6 +6,7 @@
 - Every card uses the same icon size: a 40px tinted circle holding a 20px icon, so scene, concept, mistakes, challenge and text cards match.
 - Glossary words show in the brand colour at medium weight, like an MDS inline link, and underline on hover and keyboard focus, instead of a permanent underline.
 - The "What good looks like" and "What to avoid" headings are 16px semibold, so they lead their lists.
+- The lesson menu has a little more warmth: a book icon beside the lesson title, progress in a soft rounded panel, numbered topic headings that turn green when finished with a quiet count, and a soft hover. The slim strip's finished dots are light tints instead of solid fills.
 
 ### Fixed
 - The ticks beside finished cards in the lesson menu no longer sit on a grey dot.
