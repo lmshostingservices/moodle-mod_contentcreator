@@ -33,7 +33,8 @@
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], function(Ajax, Notification, Q) {
+define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mod_contentcreator/cc-sfx'],
+    function(Ajax, Notification, Q, Sfx) {
     'use strict';
 
     var esc = Q.esc;
@@ -2163,7 +2164,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     return '<span class="' + (i === self.state.qi ? 'is-cur' : a ? (a.fraction >= 1 ? 'is-right' : 'is-wrong') : '') +
                         '"></span>';
                 }).join('') + '</div></div><div class="cc16-scroll"><p class="cc16-q-prompt" id="cc16-qprompt">' +
-                esc(q.prompt) + '</p><div class="cc16-q-body"></div><div class="cc16-q-fb" aria-live="polite"></div>' +
+                esc(q.prompt) + '</p><div class="cc16-q-body"></div><span class="sr-only" role="status" data-q="say"></span><div class="cc16-q-fb" aria-live="polite"></div>' +
                 '<div class="cc16-q-foot"><span class="cc16-q-hint"></span><span class="cc16-grow"></span>' +
                 (q.hint ? '<button type="button" class="cc16-btn cc16-btn--ghost" data-q="hint">' + fa('lightbulb', 'regular') + ' ' +
                 esc(S.showHint) + '</button>' : '') + '<button type="button" class="cc16-btn cc16-btn--secondary" data-q="retry" hidden>' +
@@ -2171,7 +2172,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 'data-q="check" disabled>' + esc(S.checkAnswer) + '</button></div></div></div>';
             var body = this.layer.querySelector('.cc16-q-body');
             var check = this.layer.querySelector('[data-q="check"]');
-            var r = Q.render(q, body, {S: S, onChange: function() {
+            var say = this.layer.querySelector('[data-q="say"]');
+            Sfx.narrating(function() {
+                return Array.prototype.some.call(document.querySelectorAll('audio'), function(a) {
+                    return !a.paused && !a.ended;
+                });
+            });
+            var r = Q.render(q, body, {S: S, say: function(t) {
+                say.textContent = '';
+                window.setTimeout(function() {
+                    say.textContent = t;
+                }, 30);
+            }, onChange: function() {
                 check.disabled = !r.ok();
             }});
             this.qrender = r;
@@ -2199,10 +2211,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         showFeedback: function(res, row) {
             var S = this.S;
             var full = res.correct;
+            Sfx.play(full ? 'correct' : (res.fraction > 0 ? 'partial' : 'wrong'));
             var cls = full ? 'success' : res.fraction > 0 ? 'warning' : 'danger';
             var head = full ? S.correct : res.fraction > 0 ? S.partlyRight : S.notQuite;
             // Feedback written as "Correct. ..." would repeat the heading straight above it.
             var said = String(res.feedback || '');
+            // v16.0.5: a risk-matrix answer states the rating from the grid first, so the words can never
+            // disagree with what the grid shows.
+            var rq = row && row.question;
+            var rv = res.reveal;
+            if (rq && rq.type === 'risk_matrix' && rv && rv.likelihood && rv.consequence) {
+                var lik = [S.rmRare, S.rmUnlikely, S.rmPossible, S.rmLikely, S.rmAlmostCertain];
+                var con = [S.rmInsignificant, S.rmMinor, S.rmModerate, S.rmMajor, S.rmCatastrophic];
+                var sc = rv.likelihood * rv.consequence;
+                var band = sc >= 15 ? S.rmExtreme : sc >= 8 ? S.rmHigh : sc >= 4 ? S.rmMedium : S.rmLow;
+                said = S.rmSummary.replace('{$a->l}', lik[rv.likelihood - 1]).replace('{$a->c}', con[rv.consequence - 1])
+                    .replace('{$a->r}', String(band).toLowerCase()) + (said ? ' ' + said : '');
+            }
             if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
                 said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
             }
@@ -2707,6 +2732,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     (this.player && this.player.voiceoverEnabled ? seg('speed', S.narrationSpeed, [[0.75, '0.75×'], [1, '1×'],
                         [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']], this.state.speed) : '') +
                     sw('readable', S.easierReading, S.easierReadingHelp) + sw('calm', S.reduceMotion, S.reduceMotionHelp) +
+                    '<div class="cc16-opt-row cc16-opt-row--sw"><span><b>' + esc(S.sfxOn) + '</b><small>' + esc(S.sfxHelp) +
+                    '</small></span><button type="button" class="cc16-switch" role="switch" aria-checked="' + Sfx.isOn() +
+                    '" data-sfx="1" aria-label="' + esc(S.sfxOn) + '"></button></div>' +
                     '<div class="cc16-opt-row cc16-row">' + ((this.extras.glossary || []).length ? '<button type="button" ' +
                     'class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-act="gloss">' + fa('book-open') + ' ' + esc(S.glossary) +
                     '</button>' : '') + '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-act="trans">' +
@@ -2852,6 +2880,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             }
             var p = this.player;
             if (!p) {
+                return;
+            }
+            var sfx = t.closest('[data-sfx]');
+            if (sfx && sfx.closest('.cc16-pop')) {
+                Sfx.set(!Sfx.isOn());
+                Sfx.play('select');
+                this.pop();
+                var sfxsw = this.root.querySelector('.cc16-pop [data-sfx]');
+                if (sfxsw) {
+                    sfxsw.focus({preventScroll: true});
+                }
                 return;
             }
             var opt = t.closest('[data-opt],[data-opttext],[data-opttheme],[data-speed]');

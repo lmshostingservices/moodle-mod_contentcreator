@@ -59,7 +59,7 @@ class extras_teacher_get extends external_api {
         $questions = [];
         foreach (store::questions((int)$cc->id) as $e) {
             $questions[] = ['id' => $e['id'], 'topicid' => $e['topicid'], 'pc' => $e['pc'], 'approved' => $e['approved'],
-                'question' => $e['q']];
+                'question' => $e['q'], 'issues' => $e['issues']];
         }
         $saved = json_decode((string)($cc->glossaryjson ?? ''), true);
         return ['json' => json_encode([

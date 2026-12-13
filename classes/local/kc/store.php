@@ -348,7 +348,7 @@ class store {
                 continue;
             }
             $out[$r->id] = ['id' => (int)$r->id, 'topicid' => (string)$r->topicid, 'pc' => (string)$r->pccodes,
-                'q' => $q, 'approved' => (int)$r->approved];
+                'q' => $q, 'approved' => (int)$r->approved, 'issues' => quality::check($q)];
         }
         return $out;
     }
@@ -373,6 +373,7 @@ class store {
             if (!$q) {
                 continue;
             }
+            $issues = quality::check($q);
             $pcs = implode(',', array_slice(array_values(array_unique(array_filter(array_map(function ($c) {
                 return preg_replace('/[^A-Za-z0-9.]/', '', (string)$c);
             }, array_merge((array)($q['mapping'] ?? []), explode(',', (string)($e['pc'] ?? ''))))))), 0, 8));
@@ -383,7 +384,8 @@ class store {
                 'qtype' => $q['type'],
                 'questionjson' => json_encode($q),
                 'sortorder' => $order++,
-                'approved' => empty($e['approved']) ? 0 : 1,
+                // A question that fails a quality gate is approved only when the teacher knowingly overrides it.
+                'approved' => (empty($e['approved']) || (quality::blocks($issues) && empty($e['override']))) ? 0 : 1,
                 'timemodified' => $now,
             ];
             $id = (int)($e['id'] ?? 0);

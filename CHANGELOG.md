@@ -9,6 +9,12 @@
 - **Livelier cards.** Cards have a thin coloured border and light shading (green for good practice, red for mistakes and things to avoid, blue, purple and orange for the rest). The card being read aloud is highlighted. The text runs the full width of the card under its icon and heading, with more space between cards.
 - Play and speed sit in the centre of the bottom bar with a thin white outline, like Back. On question screens the hint takes the centre instead.
 - **Knowledge checks:** a new start screen lists each question with its type, what the learner does and its criteria (grouped by type when there are more than eight), with the pass mark and a Start button. Questions use the full stage, and the question progress is a row of numbered circles that turn green (right) or light red (wrong).
+- **Knowledge check questions are checked before learners see them.** Every question the AI writes goes through quality gates (a real picture for diagram questions, no "all of the above", no answer hidden in the question, written feedback, distinct options, a stated risk for risk matrix questions and more). A question that fails is rewritten once automatically; if it still fails it is marked "Needs your review" and is not approved until you choose "Approve anyway". Teachers see the reasons on each question.
+- **True drag and drop** for Matching, Category sort, Ordering and Drag words, with tap-to-place on phones and full keyboard use. Swipe cards are now a Tinder-style deck (lean tint, stamp, fly-off, undo, arrow keys).
+- **Fairer marking.** Multiple answer and Ordering give partial credit. Risk matrix now asks the learner to rate a stated risk (likelihood and consequence) and marks the rating band.
+- **Why each answer is right or wrong.** Choice questions show a reason for every option; Odd one out explains what the others share; Spot the mistake shows the fix.
+- Optional sound effects with a "Sound effects" switch in the learner's options (on by default, waits for narration).
+- Phones: every tap target is 42 px and nothing scrolls sideways down to 320 px; the question progress becomes a slim bar.
 - Every question control sits on the Moodle Design System heights; marked answers have a single thin green or red line; picture answers sit side by side; diagram questions keep the picture, pins and feedback on one screen; the slider shows its value clearly and turns green or red when marked.
 
 ### Removed

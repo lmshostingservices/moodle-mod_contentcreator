@@ -40,13 +40,15 @@ function(Ajax, Notification, Config, Q, CcState) {
 
     /** The JSON each type must follow, given to the AI word for word. */
     var SPEC = {
-        single: '{"type":"single","options":[{"id":"a","text":"...","correct":true},...3 to 5, exactly one correct]}',
-        multiple: '{"type":"multiple","options":[{"id":"a","text":"...","correct":true},...4 to 6, two or more correct]}',
+        single: '{"type":"single","options":[{"id":"a","text":"...","correct":true,"reason":"why right or why tempting"},...3 to 5, ' +
+            'exactly one correct]}',
+        multiple: '{"type":"multiple","options":[{"id":"a","text":"...","correct":true,"reason":"..."},...4 to 6, two or more ' +
+            'correct and at least one wrong]}',
         'image_cards': '{"type":"image_cards","options":[{"id":"a","caption":"...","alt":"...","correct":true},...exactly 4, one correct]}',
         'true_false': '{"type":"true_false","statement":"...","answer":true}',
         'multi_true_false': '{"type":"multi_true_false","statements":[{"id":"a","text":"...","answer":true},...3 to 5]}',
-        'odd_one_out': '{"type":"odd_one_out","options":[{"id":"a","text":"...","correct":false},...exactly 4, ' +
-            'the odd one is correct:true]}',
+        'odd_one_out': '{"type":"odd_one_out","options":[{"id":"a","text":"...","correct":false,"reason":"..."},...exactly 4, ' +
+            'the odd one is correct:true],"shared":"what the other three have in common"}',
         matching: '{"type":"matching","pairs":[{"id":"a","left":"...","right":"..."},...3 to 5, every right side different]}',
         'category_sort': '{"type":"category_sort","categories":[{"id":"c1","name":"..."},...2 to 4],"items":[{"id":"a",' +
             '"text":"...","categoryId":"c1"},...4 to 8]}',
@@ -63,11 +65,12 @@ function(Ajax, Notification, Config, Q, CcState) {
         'label_diagram': '{"type":"label_diagram","diagram":{"svg":"<svg viewBox=\\"0 0 400 300\\">...</svg>","targets":' +
             '[{"id":"t1","label":"...","x":0-100,"y":0-100},...3 to 5]}}',
         slider: '{"type":"slider","min":0,"max":100,"step":1,"answer":50,"tolerance":5,"unit":"..."}',
-        'risk_matrix': '{"type":"risk_matrix","hazard":"...","likelihood":1-5,"consequence":1-5}',
+        'risk_matrix': '{"type":"risk_matrix","hazard":"the hazard in the situation","risk":"what could happen to whom because ' +
+            'of it","likelihood":1-5,"consequence":1-5}',
         scenario: '{"type":"scenario","options":[{"id":"a","text":"...","outcome":"what happens next","score":1},' +
             '...3 or 4, exactly one scores 1, others 0 or 0.5]}',
         'spot_mistake': '{"type":"spot_mistake","options":[{"id":"a","text":"step","correct":false},...4 to 6 steps in order, ' +
-            'the one wrong step has correct:true]}'
+            'the one wrong step has correct:true],"fix":"the corrected step"}'
     };
 
     var SYSTEM = 'You are an assessment designer for workplace and vocational training. You write excellent, ' +
@@ -82,6 +85,20 @@ function(Ajax, Notification, Config, Q, CcState) {
         '- For diagrams: a simple, flat SVG with viewBox="0 0 400 300", no text, no scripts, no images, with target ' +
         'points given as percentages that sit on the shapes they describe.\n' +
         '- For gap types: mark gaps [[1]], [[2]] in order and give exactly one gap entry per marker.\n' +
+        '- risk_matrix: only for content about workplace hazards and safety. "hazard" names the hazard and "risk" says ' +
+        'what could happen to whom because of it. likelihood (1 rare to 5 almost certain) and consequence (1 insignificant ' +
+        'to 5 catastrophic) must follow from the content. Rating = likelihood x consequence: 15+ extreme, 8-14 high, ' +
+        '4-7 medium, below 4 low; the feedback must name that same rating. If the content has no workplace hazard, ' +
+        'write a scenario question instead.\n' +
+        '- Every wrong option is a real misconception, and each option has a short "reason": why it is right, or why it is ' +
+        'tempting but wrong. The question never contains its own answer. Never write "all of the above", "none of the ' +
+        'above" or "both A and B". Options are different from each other, similar in length, and the right one is not ' +
+        'always the longest. Do not start steps with numbers.\n' +
+        '- Choose all that apply (multiple): at least two right answers and at least one wrong one. odd_one_out: put what ' +
+        'the other options share in "shared". spot_mistake: put the corrected step in "fix". true_false: avoid always, ' +
+        'never, all, none and only. category_sort: every category gets at least one item and items clearly belong to one ' +
+        'category. swipe: cards for both sides. drag_words: add one or two distractor words.\n' +
+        '- Never write hotspot, label_diagram or image_cards: they need real pictures a teacher adds.\n' +
         '- Return ONLY a JSON object: {"questions":[...]} with no markdown and no commentary.\n\n' +
         'Every question has these fields: "type", "prompt", "hint", "feedbackCorrect", "feedbackIncorrect", "mapping" ' +
         '(array of criteria codes), plus the fields of its type.';
@@ -120,6 +137,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                 var d = JSON.parse(r.json);
                 self.cfg = d.config;
                 self.questions = d.questions;
+                self.questions.forEach(function(q) {
+                    // A question approved before it was flagged stays approved: the teacher already said yes.
+                    q.override = !!q.approved && self.blocked(q);
+                });
                 self.glossary = d.glossary;
                 self.glossarycustom = d.glossarycustom;
                 self.criteria = d.criteria;
@@ -129,6 +150,13 @@ function(Ajax, Notification, Config, Q, CcState) {
                 self.render();
                 return null;
             }).catch(Notification.exception);
+        },
+
+        /** Whether a question failed a quality gate that keeps it from learners. */
+        blocked: function(q) {
+            return (q.issues || []).some(function(i) {
+                return i.level === 'block';
+            });
         },
 
         /** Rows in the counts table: criteria per topic, or topics. */
@@ -438,9 +466,12 @@ function(Ajax, Notification, Config, Q, CcState) {
                             return '<span class="cc16-pc">PC ' + esc(c) + '</span>';
                         }).join('') + '<span class="cc16-badge" style="' + (q.approved ? 'background:var(--cc16-ok-bg);color:' +
                         'var(--cc16-ok-text)' : 'background:var(--cc16-warn-bg);color:var(--cc16-warn-text)') + '">' +
-                        esc(q.approved ? S.approved : S.notApproved) + '</span></header>';
+                        esc(q.approved ? S.approved : (self.blocked(q) ? S.needsReview : S.notApproved)) + '</span></header>';
                     if (open) {
-                        h += '<div class="cc16-qitem-body"><div class="cc16-key"><b>' + esc(S.answerKey) + ':</b> ' +
+                        h += '<div class="cc16-qitem-body">' + ((q.issues || []).length ? '<div class="cc16-issues" role="note"><b>' +
+                            esc(S.issuesTitle) + '</b><ul>' + q.issues.map(function(it) {
+                                return '<li class="cc16-issue--' + esc(it.level) + '">' + esc(S['issue_' + it.code] || it.code) + '</li>';
+                            }).join('') + '</ul></div>' : '') + '<div class="cc16-key"><b>' + esc(S.answerKey) + ':</b> ' +
                             esc(self.keyText(qq)) + '</div><div style="display:grid;gap:8px;margin-top:12px">' +
                             [['prompt', self.PS.questions], ['hint', S.hints], ['feedbackCorrect', self.PS.correct],
                                 ['feedbackIncorrect', self.PS.notQuite]].map(function(f) {
@@ -521,7 +552,8 @@ function(Ajax, Notification, Config, Q, CcState) {
         saveQuestions: function(list, replaceall) {
             var self = this;
             return call('extras_teacher_save', {cmid: this.cmid, questions: JSON.stringify(list.map(function(q) {
-                return {id: q.id || 0, topicid: q.topicid || '', pc: q.pc || '', approved: q.approved ? 1 : 0, question: q.question};
+                return {id: q.id || 0, topicid: q.topicid || '', pc: q.pc || '', approved: q.approved ? 1 : 0,
+                    override: q.override ? 1 : 0, question: q.question};
             })), replaceall: !!replaceall}).then(function() {
                 return self.load();
             });
@@ -529,7 +561,6 @@ function(Ajax, Notification, Config, Q, CcState) {
 
         /** Ask the AI for one topic's questions through the plugin's own proxy (credits or Bring your own AI). */
         writeFor: function(topic, slots) {
-            var S = this.S;
             var perPc = this.cfg.per !== 'topic';
             var counts = {};
             slots.forEach(function(s) {
@@ -556,6 +587,19 @@ function(Ajax, Notification, Config, Q, CcState) {
                 }).join('\n') + '\n\n<content>\n' + ((topic && topic.text) || this.topics.map(function(t) {
                     return t.text;
                 }).join('\n')) + '\n</content>';
+            return this.ask(user, topic ? topic.title : '').then(function(data) {
+                return (data.questions || []).map(function(q) {
+                    var codes = (q.mapping || []).map(function(c) {
+                        return String(c).replace(/^PC\s*/i, '');
+                    });
+                    return {id: 0, topicid: topic ? topic.id : '', pc: codes.join(','), approved: 0, question: q};
+                });
+            });
+        },
+
+        /** Send one prompt to the question writer and return its parsed JSON. */
+        ask: function(user, label) {
+            var S = this.S;
             var fd = new FormData();
             fd.append('action', 'generate_slide');
             fd.append('sesskey', Config.sesskey);
@@ -569,17 +613,49 @@ function(Ajax, Notification, Config, Q, CcState) {
                 return CcState.readJson(res, 'knowledge check questions');
             }).then(function(out) {
                 if (!out || !out.success) {
-                    throw new Error((out && out.error) || S.genFailed.replace('{$a}', topic ? topic.title : ''));
+                    throw new Error((out && out.error) || S.genFailed.replace('{$a}', label));
                 }
                 var txt = String(out.content || '').replace(/^```(json)?/i, '').replace(/```\s*$/, '').trim();
-                var data = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-                return (data.questions || []).map(function(q) {
-                    var codes = (q.mapping || []).map(function(c) {
-                        return String(c).replace(/^PC\s*/i, '');
-                    });
-                    return {id: 0, topicid: topic ? topic.id : '', pc: codes.join(','), approved: 0, question: q};
+                return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+            });
+        },
+
+        /**
+         * One rewrite for each question that failed a quality gate. A question that still fails stays
+         * "Needs your review" for the teacher; nothing is retried again.
+         */
+        fixFlagged: function() {
+            var self = this;
+            var todo = this.questions.filter(function(q) {
+                return !q.approved && self.blocked(q) && !q.issues.some(function(i) {
+                    return i.code === 'needspicture';
                 });
             });
+            var i = 0;
+            var next = function() {
+                if (i >= todo.length) {
+                    return Promise.resolve(null);
+                }
+                var q = todo[i++];
+                var user = 'Rewrite this knowledge check question so it passes these checks. Keep the same type, topic and ' +
+                    'meaning. Fix every problem. Write exactly one question.\n\nProblems:\n' + q.issues.filter(function(x) {
+                    return x.level === 'block';
+                }).map(function(x) {
+                    return '- ' + (self.S['issue_' + x.code] || x.code);
+                }).join('\n') + '\n\nQuestion:\n' + JSON.stringify(q.question) + '\n\nThe JSON for the type:\n' +
+                    q.question.type + ': ' + SPEC[q.question.type];
+                return self.ask(user, '').then(function(data) {
+                    var nq = (data.questions || [])[0];
+                    if (nq && nq.type === q.question.type) {
+                        nq.mapping = nq.mapping || q.question.mapping;
+                        q.question = nq;
+                    }
+                    return next();
+                }).catch(function() {
+                    return next();
+                });
+            };
+            return next();
         },
 
         generate: function(mode) {
@@ -597,6 +673,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                 if (i >= keys.length) {
                     var keep = mode === 'add' ? self.questions : [];
                     return self.saveQuestions(keep.concat(made), true).then(function() {
+                        return self.fixFlagged();
+                    }).then(function() {
+                        return self.saveQuestions(self.questions, true);
+                    }).then(function() {
                         self.busy = '';
                         self.tab = 'questions';
                         self.render();
@@ -756,6 +836,14 @@ function(Ajax, Notification, Config, Q, CcState) {
                 this.render();
             } else if (d('approve') !== null) {
                 var q = this.questions[+d('approve')];
+                if (!q.approved && this.blocked(q)) {
+                    Notification.confirm(S.needsReview, S.approveAnywayHelp, S.approveAnyway, S.cancel, function() {
+                        q.approved = 1;
+                        q.override = true;
+                        self.saveQuestions(self.questions, true);
+                    });
+                    return;
+                }
                 q.approved = q.approved ? 0 : 1;
                 this.saveQuestions(this.questions, true);
             } else if (d('saveq') !== null) {
@@ -788,10 +876,20 @@ function(Ajax, Notification, Config, Q, CcState) {
                         }
                         break;
                     case 'approveAll':
+                        var skipped = 0;
                         this.questions.forEach(function(x) {
+                            if (self.blocked(x) && !x.approved) {
+                                skipped++;
+                                return;
+                            }
                             x.approved = 1;
                         });
-                        this.saveQuestions(this.questions, true);
+                        this.saveQuestions(this.questions, true).then(function() {
+                            if (skipped) {
+                                self.msg('warning', S.flaggedSkipped.replace('{$a}', skipped));
+                            }
+                            return null;
+                        });
                         break;
                     case 'addTerm':
                         this.glossary.push({term: '', expansion: '', definition: '', example: ''});

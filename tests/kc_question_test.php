@@ -53,7 +53,7 @@ final class kc_question_test extends \basic_testcase {
     }
 
     /**
-     * Ordering is all or nothing, marks each step, and never starts in the right order.
+     * Ordering earns a point for each step in its place, and never starts in the right order.
      */
     public function test_ordering(): void {
         $q = question::repair(['type' => 'ordering', 'prompt' => 'Order', 'steps' => [
@@ -62,12 +62,51 @@ final class kc_question_test extends \basic_testcase {
         $this->assertTrue(question::score($q, ['ids' => ['a', 'b', 'c']])['correct']);
         $part = question::score($q, ['ids' => ['a', 'c', 'b']]);
         $this->assertFalse($part['correct']);
-        $this->assertSame(0.0, (float)$part['fraction']);
+        $this->assertEqualsWithDelta(1 / 3, (float)$part['fraction'], 0.001);
         $this->assertTrue((bool)$part['parts']['a']);
         for ($seed = 1; $seed < 20; $seed++) {
             $ids = array_column(question::for_learner($q, $seed)['steps'], 'id');
             $this->assertNotSame(['a', 'b', 'c'], $ids);
         }
+    }
+
+    /**
+     * Choose all that apply earns a point for each right pick, loses one for each wrong pick.
+     */
+    public function test_multiple_partial_credit(): void {
+        $q = question::repair(['type' => 'multiple', 'prompt' => 'P', 'options' => [
+            ['id' => 'a', 'text' => 'A', 'correct' => true], ['id' => 'b', 'text' => 'B', 'correct' => true],
+            ['id' => 'c', 'text' => 'C', 'correct' => false], ['id' => 'd', 'text' => 'D', 'correct' => false],
+        ]]);
+        $this->assertTrue(question::score($q, ['ids' => ['a', 'b']])['correct']);
+        $half = question::score($q, ['ids' => ['a']]);
+        $this->assertFalse($half['correct']);
+        $this->assertEqualsWithDelta(0.5, (float)$half['fraction'], 0.001);
+        $this->assertSame(0.0, (float)question::score($q, ['ids' => ['a', 'c', 'd']])['fraction']);
+        $this->assertFalse(question::score($q, ['ids' => ['a', 'b', 'c']])['correct']);
+    }
+
+    /**
+     * Quality gates catch the faults spot checks found.
+     */
+    public function test_quality_gates(): void {
+        $bad = question::repair(['type' => 'single', 'prompt' => 'Which is a harness?', 'feedbackCorrect' => 'Yes',
+            'feedbackIncorrect' => 'No', 'options' => [
+                ['id' => 'a', 'text' => 'A harness', 'correct' => true], ['id' => 'b', 'text' => 'All of the above'],
+            ]]);
+        $codes = array_column(\mod_contentcreator\local\kc\quality::check($bad), 'code');
+        $this->assertContains('allabove', $codes);
+        $risk = question::repair(['type' => 'risk_matrix', 'prompt' => 'Rate', 'hazard' => 'Slurring regular',
+            'risk' => 'Harm to the patron', 'likelihood' => 4, 'consequence' => 4, 'feedbackCorrect' => 'That is a low risk.',
+            'feedbackIncorrect' => 'It is high risk.']);
+        $this->assertContains('ratingmismatch', array_column(\mod_contentcreator\local\kc\quality::check($risk), 'code'));
+        $noriskq = question::repair(['type' => 'risk_matrix', 'prompt' => 'Rate', 'hazard' => 'H', 'feedbackCorrect' => 'x',
+            'feedbackIncorrect' => 'y']);
+        $this->assertContains('norisk', array_column(\mod_contentcreator\local\kc\quality::check($noriskq), 'code'));
+        $pic = question::repair(['type' => 'hotspot', 'prompt' => 'P', 'diagram' => ['svg' => '<svg viewBox="0 0 4 3"></svg>',
+            'targets' => [['id' => 't1', 'x' => 1, 'y' => 1], ['id' => 't2', 'x' => 2, 'y' => 2]]], 'correctTargetId' => 't1',
+            'feedbackCorrect' => 'x', 'feedbackIncorrect' => 'y']);
+        $this->assertContains('needspicture', array_column(\mod_contentcreator\local\kc\quality::check($pic), 'code'));
     }
 
     /**

@@ -24,7 +24,7 @@
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define([], function() {
+define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD, Sfx) {
     'use strict';
 
     var esc = function(t) {
@@ -140,12 +140,22 @@ define([], function() {
                         } else if (sel[id]) {
                             b.classList.add('is-wrong');
                         }
-                        if (q.type === 'scenario' && sel[id] && o.outcome) {
+                        // Scenario shows what happens next; other types show why each right or picked option is so.
+                        var why = q.type === 'scenario' ? (sel[id] ? o.outcome : '') : ((right || sel[id]) ? o.reason : '');
+                        if (why) {
                             var oc = b.querySelector('.cc16-q-outcome');
                             oc.hidden = false;
-                            oc.textContent = o.outcome;
+                            oc.textContent = why;
                         }
                     });
+                    // What the others share (odd one out) and the corrected step (spot the mistake).
+                    var note = q.type === 'odd_one_out' ? key.shared : (q.type === 'spot_mistake' ? key.fix : '');
+                    if (note) {
+                        var n = document.createElement('p');
+                        n.className = 'cc16-q-note';
+                        n.innerHTML = '<b>' + esc(q.type === 'odd_one_out' ? S.qShared : S.qFix) + '</b> ' + esc(note);
+                        root.appendChild(n);
+                    }
                 }
             };
         };
@@ -294,23 +304,40 @@ define([], function() {
             })();
                 break;
             case 'matching': (function() {
-                root.innerHTML = '<div class="cc16-q-match">' + q.lefts.map(function(l) {
+                root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-match">' + q.lefts.map(function(l) {
                     return '<div class="cc16-q-match-row" data-id="' + esc(l.id) + '"><div class="cc16-q-match-l">' + esc(l.text) +
-                        '</div>' + fa('arrow-right-long', 'cc16-q-match-arrow') + '<div class="cc16-select"><select aria-label="' +
-                        esc(S.qMatchFor.replace('{$a}', l.text)) + '"><option value="">' + esc(S.qChooseMatch) + '</option>' +
-                        q.rights.map(function(x) {
-                            return '<option value="' + esc(x.id) + '">' + esc(x.text) + '</option>';
-                        }).join('') + '</select></div></div>';
-                }).join('') + '</div>';
-                root.querySelectorAll('select').forEach(function(s) {
-                    s.addEventListener('change', changed);
+                        '</div>' + fa('arrow-right-long', 'cc16-q-match-arrow') + '<div class="cc16-slot" role="button" tabindex="0" ' +
+                        'data-t="' + esc(l.id) + '" aria-label="' + esc(S.qMatchFor.replace('{$a}', l.text)) + '"><span ' +
+                        'class="cc16-slot-items"></span><span class="cc16-slot-ph">' + esc(S.qDropHere) + '</span></div></div>';
+                }).join('') + '</div><div class="cc16-q-bank" role="group" aria-label="' + esc(S.qChoices) + '"><span ' +
+                    'class="cc16-eyebrow">' + esc(S.qChoices) + '</span><div class="cc16-q-bank-items"></div></div></div>';
+                var bank = root.querySelector('.cc16-q-bank-items');
+                var pieces = q.rights.map(function(x) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'cc16-q-chip';
+                    b.setAttribute('data-id', x.id);
+                    b.textContent = x.text;
+                    bank.appendChild(b);
+                    return b;
                 });
+                var targets = Array.prototype.slice.call(root.querySelectorAll('.cc16-slot'));
+                var bd = DnD.board({bank: bank, pieces: pieces, targets: targets, locked: function() {
+                    return locked;
+                }, capacity: function() {
+                    return 1;
+                }, change: changed, say: ctx.say, hintArmed: S.qTapSlot,
+                pieceLabel: function(p) {
+                    return p.textContent;
+                }, targetLabel: function(t) {
+                    return S.qPlacedIn.replace('{$a}', t.getAttribute('aria-label'));
+                }, autoPlace: null});
                 var map = function() {
                     var m = {};
-                    root.querySelectorAll('.cc16-q-match-row').forEach(function(row) {
-                        var v = row.querySelector('select').value;
-                        if (v) {
-                            m[row.getAttribute('data-id')] = v;
+                    targets.forEach(function(t) {
+                        var p = t.querySelector('.cc16-piece');
+                        if (p) {
+                            m[t.getAttribute('data-t')] = p.getAttribute('data-id');
                         }
                     });
                     return m;
@@ -325,16 +352,85 @@ define([], function() {
                     },
                     mark: function(res) {
                         root.querySelectorAll('.cc16-q-match-row').forEach(function(row) {
-                            var ok = res.parts[row.getAttribute('data-id')];
-                            row.querySelector('.cc16-select').classList.add(ok ? 'is-right' : 'is-wrong');
-                            row.querySelector('select').disabled = true;
+                            var id = row.getAttribute('data-id');
+                            var ok = res.parts[id];
+                            row.querySelector('.cc16-slot').classList.add(ok ? 'is-right' : 'is-wrong');
                             if (!ok) {
                                 var p = (res.reveal.pairs || []).filter(function(x) {
-                                    return x.id === row.getAttribute('data-id');
+                                    return x.id === id;
                                 })[0];
                                 if (p) {
-                                    row.insertAdjacentHTML('beforeend', '<div class="cc16-q-answer">' + fa('check') + ' ' +
-                                        esc(p.right) + '</div>');
+                                    row.insertAdjacentHTML('beforeend', '<span class="cc16-q-fix">' + esc(p.right) + '</span>');
+                                }
+                            }
+                        });
+                        pieces.forEach(function(p) {
+                            p.disabled = true;
+                        });
+                    }
+                };
+                void bd;
+            })();
+                break;
+            case 'category_sort': (function() {
+                root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-buckets">' + q.categories.map(function(c) {
+                    return '<div class="cc16-q-bucket cc16-slot" role="button" tabindex="0" data-t="' + esc(c.id) + '" aria-label="' +
+                        esc(S.qAddTo.replace('{$a}', c.name)) + '"><b class="cc16-q-bucket-h">' + esc(c.name) + '</b>' +
+                        '<span class="cc16-slot-items"></span></div>';
+                }).join('') + '</div><div class="cc16-q-bank" role="group" aria-label="' + esc(S.qItems) + '"><span ' +
+                    'class="cc16-eyebrow">' + esc(S.qItems) + '</span><div class="cc16-q-bank-items"></div></div></div>';
+                var bank = root.querySelector('.cc16-q-bank-items');
+                var pieces = q.items.map(function(it) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'cc16-q-chip';
+                    b.setAttribute('data-id', it.id);
+                    b.textContent = it.text;
+                    bank.appendChild(b);
+                    return b;
+                });
+                var targets = Array.prototype.slice.call(root.querySelectorAll('.cc16-slot'));
+                DnD.board({bank: bank, pieces: pieces, targets: targets, locked: function() {
+                    return locked;
+                }, capacity: function() {
+                    return 99;
+                }, change: changed, say: ctx.say, hintArmed: S.qTapGroup,
+                pieceLabel: function(p) {
+                    return p.textContent;
+                }, targetLabel: function(t) {
+                    return S.qPlacedIn.replace('{$a}', t.getAttribute('aria-label'));
+                }, autoPlace: null});
+                var map = function() {
+                    var m = {};
+                    targets.forEach(function(t) {
+                        t.querySelectorAll('.cc16-piece').forEach(function(p) {
+                            m[p.getAttribute('data-id')] = t.getAttribute('data-t');
+                        });
+                    });
+                    return m;
+                };
+                r = {
+                    instruction: S.qSortEach,
+                    ok: function() {
+                        return Object.keys(map()).length === q.items.length;
+                    },
+                    response: function() {
+                        return {map: map()};
+                    },
+                    mark: function(res) {
+                        pieces.forEach(function(p) {
+                            var id = p.getAttribute('data-id');
+                            p.classList.add(res.parts[id] ? 'is-right' : 'is-wrong');
+                            p.disabled = true;
+                            if (!res.parts[id]) {
+                                var it = (res.reveal.items || []).filter(function(x) {
+                                    return x.id === id;
+                                })[0];
+                                var cat = it ? (res.reveal.categories || []).filter(function(c) {
+                                    return c.id === it.categoryId;
+                                })[0] : null;
+                                if (cat) {
+                                    p.insertAdjacentHTML('beforeend', '<small class="cc16-q-fix">' + esc(cat.name) + '</small>');
                                 }
                             }
                         });
@@ -342,93 +438,82 @@ define([], function() {
                 };
             })();
                 break;
-            case 'category_sort': (function() {
-                var map = {};
-                root.innerHTML = '<div class="cc16-q-rows">' + q.items.map(function(it) {
-                    return '<div class="cc16-q-row" data-id="' + esc(it.id) + '"><span class="cc16-q-row-txt">' + esc(it.text) +
-                        '</span><span class="cc16-q-seg" role="radiogroup" aria-label="' + esc(it.text) + '">' +
-                        q.categories.map(function(c) {
-                            return '<button type="button" role="radio" aria-checked="false" data-c="' + esc(c.id) + '">' +
-                                esc(c.name) + '</button>';
-                        }).join('') + '</span></div>';
-                }).join('') + '</div>';
-                root.querySelectorAll('.cc16-q-row').forEach(function(row) {
-                    row.querySelectorAll('button').forEach(function(b) {
-                        b.addEventListener('click', function() {
-                            if (locked) {
-                                return;
-                            }
-                            map[row.getAttribute('data-id')] = b.getAttribute('data-c');
-                            row.querySelectorAll('button').forEach(function(x) {
-                                x.setAttribute('aria-checked', x === b ? 'true' : 'false');
-                            });
-                            changed();
-                        });
-                    });
-                });
-                r = {
-                    instruction: S.qSortEach,
-                    ok: function() {
-                        return Object.keys(map).length === q.items.length;
-                    },
-                    response: function() {
-                        return {map: map};
-                    },
-                    mark: function(res) {
-                        root.querySelectorAll('.cc16-q-row').forEach(function(row) {
-                            row.classList.add(res.parts[row.getAttribute('data-id')] ? 'is-right' : 'is-wrong');
-                        });
-                    }
-                };
-            })();
-                break;
             case 'ordering': (function() {
-                var order = q.steps.map(function(s) {
-                    return s.id;
-                });
                 var text = {};
                 q.steps.forEach(function(s) {
                     text[s.id] = s.text;
                 });
-                var draw = function(marked, parts) {
-                    root.innerHTML = '<ol class="cc16-q-ord">' + order.map(function(id, pos) {
-                        var cls = marked ? (parts[id] ? ' is-right' : ' is-wrong') : '';
-                        return '<li class="cc16-q-ord-item' + cls + '"><span class="cc16-q-ord-n">' + (pos + 1) + '</span>' +
-                            '<span class="cc16-q-ord-txt">' + esc(text[id]) + '</span>' +
-                            '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-btn--sm" data-mv="' + pos +
-                            ',-1" aria-label="' + esc(S.qMoveUp) + '"' + (pos === 0 || marked ? ' disabled' : '') + '>' +
-                            fa('arrow-up') + '</button><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon ' +
-                            'cc16-btn--sm" data-mv="' + pos + ',1" aria-label="' + esc(S.qMoveDown) + '"' +
-                            (pos === order.length - 1 || marked ? ' disabled' : '') + '>' + fa('arrow-down') + '</button></li>';
-                    }).join('') + '</ol>';
-                    root.querySelectorAll('[data-mv]').forEach(function(b) {
-                        b.addEventListener('click', function() {
-                            var p = b.getAttribute('data-mv').split(',').map(Number);
-                            var a = p[0];
-                            var c = a + p[1];
-                            var t = order[a];
-                            order[a] = order[c];
-                            order[c] = t;
-                            draw();
-                            var nb = root.querySelector('[data-mv="' + c + ',' + p[1] + '"]');
-                            if (nb && !nb.disabled) {
-                                nb.focus();
-                            }
-                            changed();
-                        });
+                root.innerHTML = '<ol class="cc16-q-ord" aria-label="' + esc(S.qOrder) + '">' + q.steps.map(function(s) {
+                    return '<li class="cc16-q-ord-item" data-id="' + esc(s.id) + '"><span class="cc16-q-ord-grip" aria-hidden="true">' +
+                        fa('grip-vertical') + '</span><span class="cc16-q-ord-n"></span><span class="cc16-q-ord-txt">' + esc(s.text) +
+                        '</span><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-mv="-1" aria-label="' +
+                        esc(S.qMoveUp) + '">' + fa('arrow-up') + '</button><button type="button" class="cc16-btn cc16-btn--ghost ' +
+                        'cc16-btn--icon" data-mv="1" aria-label="' + esc(S.qMoveDown) + '">' + fa('arrow-down') + '</button></li>';
+                }).join('') + '</ol>';
+                var list = root.querySelector('ol');
+                var items = function() {
+                    return Array.prototype.slice.call(list.children);
+                };
+                var tidy = function() {
+                    items().forEach(function(li, i, all) {
+                        li.querySelector('.cc16-q-ord-n').textContent = i + 1;
+                        li.querySelector('[data-mv="-1"]').disabled = locked || i === 0;
+                        li.querySelector('[data-mv="1"]').disabled = locked || i === all.length - 1;
                     });
                 };
-                draw();
+                var move = function(li, to) {
+                    var all = items();
+                    var from = all.indexOf(li);
+                    if (to < 0 || to >= all.length || to === from) {
+                        return;
+                    }
+                    if (to > from) {
+                        list.insertBefore(li, all[to].nextSibling);
+                    } else {
+                        list.insertBefore(li, all[to]);
+                    }
+                    tidy();
+                    Sfx.play('drop');
+                    if (ctx.say) {
+                        ctx.say(S.qNowPlace.replace('{$a}', to + 1));
+                    }
+                    changed();
+                };
+                items().forEach(function(li) {
+                    li.querySelectorAll('[data-mv]').forEach(function(b) {
+                        b.addEventListener('click', function() {
+                            move(li, items().indexOf(li) + (+b.getAttribute('data-mv')));
+                            // The button that was pressed stays where the step went, so keyboard focus is kept.
+                            var again = li.querySelector('[data-mv="' + b.getAttribute('data-mv') + '"]');
+                            (again && !again.disabled ? again : li.querySelector('[data-mv]:not(:disabled)') || li).focus();
+                        });
+                    });
+                    DnD.draggable(li.querySelector('.cc16-q-ord-grip'), {piece: li, targets: function() {
+                        return items().filter(function(x) {
+                            return x !== li;
+                        });
+                    }, locked: function() {
+                        return locked;
+                    }, onDrop: function(t) {
+                        move(li, items().indexOf(t));
+                    }});
+                });
+                tidy();
                 r = {
                     instruction: S.qOrder,
                     ok: function() {
                         return true;
                     },
                     response: function() {
-                        return {ids: order.slice()};
+                        return {ids: items().map(function(li) {
+                            return li.getAttribute('data-id');
+                        })};
                     },
                     mark: function(res) {
-                        draw(true, res.parts);
+                        items().forEach(function(li) {
+                            li.classList.add(res.parts[li.getAttribute('data-id')] ? 'is-right' : 'is-wrong');
+                        });
+                        tidy();
                         if (!res.correct) {
                             root.insertAdjacentHTML('beforeend', '<div class="cc16-q-answer">' + fa('check') + ' ' +
                                 esc(S.qRightOrder) + ' ' + (res.reveal.steps || []).map(function(s, i) {
@@ -495,68 +580,67 @@ define([], function() {
                 break;
             case 'drag_words': (function() {
                 var bits = splitGaps(q.passage);
-                var fill = [];
-                for (var i = 0; i < q.gapCount; i++) {
-                    fill.push(null);
-                }
-                var draw = function(res) {
-                    var next = fill.indexOf(null);
-                    root.innerHTML = '<div class="cc16-q-passage">' + bits.map(function(b) {
-                        if (typeof b === 'string') {
-                            return esc(b);
-                        }
-                        var v = fill[b];
-                        var cls = 'cc16-q-gap' + (v !== null ? ' is-filled' : '') + (b === next && !res ? ' is-next' : '') +
-                            (res ? (res.parts[String(b)] ? ' is-right' : ' is-wrong') : '');
-                        return '<button type="button" class="' + cls + '" data-g="' + b + '" aria-label="' +
-                            esc(S.qGapN.replace('{$a}', b + 1)) + (v !== null ? ': ' + esc(q.bank[v]) : '') + '"' +
-                            (res ? ' disabled' : '') + '>' + (v !== null ? esc(q.bank[v]) : '&nbsp;') + '</button>' +
-                            (res && !res.parts[String(b)] && res.reveal.gaps[b] ? '<span class="cc16-q-fix">' +
-                            esc(res.reveal.gaps[b].answer) + '</span>' : '');
-                    }).join('') + '</div><div class="cc16-q-bank"><span class="cc16-eyebrow">' + esc(S.qWordBank) + '</span>' +
-                        q.bank.map(function(w, k) {
-                            return '<button type="button" class="cc16-q-chip' + (fill.indexOf(k) > -1 ? ' is-used' : '') +
-                                '" data-w="' + k + '"' + (res || fill.indexOf(k) > -1 ? ' disabled' : '') + '>' + esc(w) + '</button>';
-                        }).join('') + '</div>';
-                    root.querySelectorAll('[data-w]').forEach(function(b) {
-                        b.addEventListener('click', function() {
-                            var n = fill.indexOf(null);
-                            if (n < 0 || locked) {
-                                return;
-                            }
-                            fill[n] = +b.getAttribute('data-w');
-                            draw();
-                            changed();
-                            var nb = root.querySelector('[data-w]:not([disabled])');
-                            if (nb) {
-                                nb.focus();
-                            }
-                        });
-                    });
-                    root.querySelectorAll('[data-g]').forEach(function(b) {
-                        b.addEventListener('click', function() {
-                            if (locked) {
-                                return;
-                            }
-                            fill[+b.getAttribute('data-g')] = null;
-                            draw();
-                            changed();
-                        });
+                root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-passage">' + bits.map(function(b) {
+                    if (typeof b === 'string') {
+                        return esc(b);
+                    }
+                    return '<span class="cc16-q-gap cc16-slot" role="button" tabindex="0" data-t="' + b + '" aria-label="' +
+                        esc(S.qGapN.replace('{$a}', b + 1)) + '"><span class="cc16-slot-items"></span></span>';
+                }).join('') + '</div><div class="cc16-q-bank" role="group" aria-label="' + esc(S.qWordBank) + '"><span ' +
+                    'class="cc16-eyebrow">' + esc(S.qWordBank) + '</span><div class="cc16-q-bank-items"></div></div></div>';
+                var bank = root.querySelector('.cc16-q-bank-items');
+                var pieces = q.bank.map(function(w, k) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'cc16-q-chip';
+                    b.setAttribute('data-w', k);
+                    b.textContent = w;
+                    bank.appendChild(b);
+                    return b;
+                });
+                var targets = Array.prototype.slice.call(root.querySelectorAll('.cc16-slot'));
+                DnD.board({bank: bank, pieces: pieces, targets: targets, locked: function() {
+                    return locked;
+                }, capacity: function() {
+                    return 1;
+                }, change: changed, say: ctx.say, hintArmed: S.qTapSlot,
+                // A tap on a word fills the next empty gap, so a phone never needs dragging.
+                autoPlace: function() {
+                    return targets.filter(function(t) {
+                        return !t.querySelector('.cc16-piece');
+                    })[0] || null;
+                }, pieceLabel: function(p) {
+                    return p.textContent;
+                }, targetLabel: function(t) {
+                    return S.qPlacedIn.replace('{$a}', t.getAttribute('aria-label'));
+                }});
+                var texts = function() {
+                    return targets.map(function(t) {
+                        var p = t.querySelector('.cc16-piece');
+                        return p ? p.textContent : '';
                     });
                 };
-                draw();
                 r = {
                     instruction: S.qDragWords,
                     ok: function() {
-                        return fill.indexOf(null) < 0;
+                        return texts().every(function(t) {
+                            return t !== '';
+                        });
                     },
                     response: function() {
-                        return {texts: fill.map(function(k) {
-                            return k === null ? '' : q.bank[k];
-                        })};
+                        return {texts: texts()};
                     },
                     mark: function(res) {
-                        draw(res);
+                        targets.forEach(function(t, i) {
+                            var ok = res.parts[String(i)];
+                            t.classList.add(ok ? 'is-right' : 'is-wrong');
+                            if (!ok && res.reveal.gaps[i]) {
+                                t.insertAdjacentHTML('afterend', '<span class="cc16-q-fix">' + esc(res.reveal.gaps[i].answer) + '</span>');
+                            }
+                        });
+                        pieces.forEach(function(p) {
+                            p.disabled = true;
+                        });
                     }
                 };
             })();
@@ -785,6 +869,8 @@ define([], function() {
             })();
                 break;
             case 'risk_matrix': (function() {
+                // v16.0.5: the question states the hazard and what could happen, the learner answers
+                // two plain questions (how likely, how bad), and the grid shows the rating that gives.
                 var L = 0;
                 var C = 0;
                 var lik = [S.rmRare, S.rmUnlikely, S.rmPossible, S.rmLikely, S.rmAlmostCertain];
@@ -794,36 +880,57 @@ define([], function() {
                     return s >= 15 ? ['extreme', S.rmExtreme] : s >= 8 ? ['high', S.rmHigh] : s >= 4 ? ['medium', S.rmMedium] :
                         ['low', S.rmLow];
                 };
+                var scale = function(names, key, cur, ans, label) {
+                    return '<div class="cc16-q-rm-step"><span class="cc16-q-rm-lab" id="cc16-rm-' + key + '">' + esc(label) +
+                        '</span><div class="cc16-q-rm-seg" role="radiogroup" aria-labelledby="cc16-rm-' + key + '">' +
+                        names.map(function(n, i) {
+                            var v = i + 1;
+                            return '<button type="button" role="radio" class="cc16-q-rm-opt' + (cur === v ? ' is-on' : '') +
+                                (ans === v ? ' is-answer' : '') + '" data-' + key + '="' + v + '" aria-checked="' + (cur === v) +
+                                '"' + (locked ? ' disabled' : '') + '>' + esc(n) + '</button>';
+                        }).join('') + '</div></div>';
+                };
                 var draw = function(res) {
-                    var h = (q.hazard ? '<p class="cc16-q-statement">' + fa('triangle-exclamation') + ' ' + esc(q.hazard) + '</p>' : '') +
-                        '<div class="cc16-q-rm" role="grid" aria-label="' + esc(S.rmTitle) + '"><div></div>' + con.map(function(c) {
-                            // Long column heads get a short form for phones; the full word stays for screen readers.
-                            var short = c.length > 9 ? c.slice(0, 6).replace(/\s+$/, '') + '.' : c;
-                            return '<div class="cc16-q-rm-h" title="' + esc(c) + '"><span class="cc16-q-rm-full">' + esc(c) +
-                                '</span><span class="cc16-q-rm-short" aria-hidden="true">' + esc(short) + '</span></div>';
-                        }).join('');
+                    var rv = res && res.reveal ? res.reveal : null;
+                    var h = (q.hazard ? '<div class="cc16-q-statement cc16-q-rm-haz"><b>' + fa('triangle-exclamation') + ' ' +
+                        esc(S.rmHazard) + '</b> ' + esc(q.hazard) + '</div>' : '') +
+                        (q.risk ? '<div class="cc16-q-statement cc16-q-rm-risk"><b>' + esc(S.rmWhatCouldHappen) + '</b> ' +
+                        esc(q.risk) + '</div>' : '') +
+                        '<div class="cc16-q-rm-steps">' +
+                        scale(lik, 'pl', L, rv ? rv.likelihood : 0, S.rmHowLikely) +
+                        scale(con, 'pc', C, rv ? rv.consequence : 0, S.rmHowBad) + '</div>';
+                    h += '<div class="cc16-q-rm-wrap"><div class="cc16-q-rm" aria-hidden="true"><div></div>' + con.map(function(c) {
+                        var short = c.length > 9 ? c.slice(0, 6).replace(/\s+$/, '') + '.' : c;
+                        return '<div class="cc16-q-rm-h"><span class="cc16-q-rm-full">' + esc(c) +
+                            '</span><span class="cc16-q-rm-short">' + esc(short) + '</span></div>';
+                    }).join('');
                     for (var l = 5; l >= 1; l--) {
                         h += '<div class="cc16-q-rm-h cc16-q-rm-y">' + esc(lik[l - 1]) + '</div>';
                         for (var c = 1; c <= 5; c++) {
                             var rt = rate(l, c);
-                            var ans = res && l === res.reveal.likelihood && c === res.reveal.consequence;
-                            h += '<button type="button" class="cc16-q-rm-c cc16-q-rm--' + rt[0] + (ans ? ' is-answer' : '') + '"' +
-                                ' data-l="' + l + '" data-c="' + c + '" aria-pressed="' + (L === l && C === c) + '" aria-label="' +
-                                esc(lik[l - 1] + ', ' + con[c - 1]) + '"' + (res ? ' disabled' : '') + '>' + esc(rt[1]) + '</button>';
+                            var ans = rv && l === rv.likelihood && c === rv.consequence;
+                            h += '<div class="cc16-q-rm-c cc16-q-rm--' + rt[0] + (ans ? ' is-answer' : '') +
+                                (L === l && C === c ? ' is-picked' : '') + '">' + esc(rt[1]) + '</div>';
                         }
                     }
-                    h += '<div></div><div class="cc16-q-rm-axis">' + esc(S.rmConsequence) + ' ' + fa('arrow-right') + '</div></div>';
+                    h += '<div></div><div class="cc16-q-rm-axis">' + esc(S.rmConsequence) + ' ' + fa('arrow-right') + '</div></div>' +
+                        '<p class="cc16-q-rm-result" aria-live="polite">' + (L && C ? esc(S.rmYourRating.replace('{$a}',
+                        rate(L, C)[1])) : esc(S.rmPickBoth)) + '</p></div>';
                     root.innerHTML = h;
-                    root.querySelectorAll('[data-l]').forEach(function(b) {
+                    root.querySelectorAll('[data-pl], [data-pc]').forEach(function(b) {
                         b.addEventListener('click', function() {
                             if (locked) {
                                 return;
                             }
-                            L = +b.getAttribute('data-l');
-                            C = +b.getAttribute('data-c');
+                            var which = b.hasAttribute('data-pl') ? 'pl' : 'pc';
+                            if (which === 'pl') {
+                                L = +b.getAttribute('data-pl');
+                            } else {
+                                C = +b.getAttribute('data-pc');
+                            }
                             draw();
                             changed();
-                            var f = root.querySelector('[data-l="' + L + '"][data-c="' + C + '"]');
+                            var f = root.querySelector('[data-' + which + '="' + (which === 'pl' ? L : C) + '"]');
                             if (f) {
                                 f.focus();
                             }
@@ -834,7 +941,7 @@ define([], function() {
                 r = {
                     instruction: S.qRiskMatrix,
                     ok: function() {
-                        return L > 0;
+                        return L > 0 && C > 0;
                     },
                     response: function() {
                         return {likelihood: L, consequence: C};
@@ -848,67 +955,133 @@ define([], function() {
             case 'swipe': (function() {
                 var map = {};
                 var idx = 0;
+                var fly = false;
                 var draw = function(res) {
                     var h = '<div class="cc16-q-swipe">';
                     if (idx < q.cards.length && !res) {
                         var c = q.cards[idx];
-                        h += '<div class="cc16-q-deck">' + (idx + 1 < q.cards.length ? '<div class="cc16-q-card is-under">' +
-                            esc(q.cards[idx + 1].text) + '</div>' : '') + '<div class="cc16-q-card" aria-live="polite">' + esc(c.text) +
-                            '</div></div><div class="cc16-q-swipe-btns"><button type="button" class="cc16-btn cc16-btn--secondary"' +
-                            ' data-s="left">' + fa('arrow-left') + ' ' + esc(q.leftLabel) + '</button><button type="button" ' +
+                        h += '<div class="cc16-q-deck" tabindex="0" aria-label="' + esc(c.text) + '">' +
+                            (idx + 1 < q.cards.length ? '<div class="cc16-q-card is-under">' + esc(q.cards[idx + 1].text) + '</div>' : '') +
+                            '<div class="cc16-q-card" aria-live="polite"><span class="cc16-q-stamp cc16-q-stamp--l">' + esc(q.leftLabel) +
+                            '</span><span class="cc16-q-stamp cc16-q-stamp--r">' + esc(q.rightLabel) + '</span>' +
+                            '<span class="cc16-q-card-t">' + esc(c.text) + '</span></div></div>' +
+                            '<div class="cc16-q-swipe-btns"><button type="button" class="cc16-btn cc16-btn--secondary" data-s="left">' +
+                            fa('arrow-left') + ' ' + esc(q.leftLabel) + '</button><button type="button" ' +
                             'class="cc16-btn cc16-btn--secondary" data-s="right">' + esc(q.rightLabel) + ' ' + fa('arrow-right') +
                             '</button></div><span class="cc16-q-hint">' + esc(S.qCardNofM.replace('{$a->n}', idx + 1)
                             .replace('{$a->m}', q.cards.length)) + '</span>';
+                    }
+                    if (idx > 0 && !res && !locked) {
+                        h += '<button type="button" class="cc16-btn cc16-btn--ghost" data-undo="1">' + fa('rotate-left') + ' ' +
+                            esc(S.qUndo) + '</button>';
                     }
                     h += '<div class="cc16-q-tally">' + q.cards.filter(function(c) {
                         return map[c.id];
                     }).map(function(c) {
                         var st = res ? (res.parts[c.id] ? ' is-right' : ' is-wrong') : '';
                         return '<span class="cc16-q-tag' + st + '">' + (res ? fa(res.parts[c.id] ? 'check' : 'xmark') + ' ' : '') +
-                            esc(c.text) + ' &rarr; ' + esc(map[c.id] === 'left' ? q.leftLabel : q.rightLabel) +
-                            (res && !res.parts[c.id] ? '' : '') + '</span>';
+                            esc(c.text) + ' &rarr; ' + esc(map[c.id] === 'left' ? q.leftLabel : q.rightLabel) + '</span>';
                     }).join('') + '</div></div>';
                     root.innerHTML = h;
+                    fly = false;
                     root.querySelectorAll('[data-s]').forEach(function(b) {
                         b.addEventListener('click', function() {
-                            go(b.getAttribute('data-s'));
+                            send(b.getAttribute('data-s'));
                         });
                     });
+                    var undo = root.querySelector('[data-undo]');
+                    if (undo) {
+                        undo.addEventListener('click', function() {
+                            idx--;
+                            delete map[q.cards[idx].id];
+                            Sfx.play('select');
+                            draw();
+                            changed();
+                            var d = root.querySelector('.cc16-q-deck');
+                            if (d) {
+                                d.focus();
+                            }
+                        });
+                    }
+                    var deck = root.querySelector('.cc16-q-deck');
                     var card = root.querySelector('.cc16-q-card:not(.is-under)');
+                    if (deck) {
+                        deck.addEventListener('keydown', function(e) {
+                            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                send(e.key === 'ArrowLeft' ? 'left' : 'right');
+                            }
+                        });
+                    }
                     if (card && !res) {
                         var x0 = null;
+                        var lean = function(dx) {
+                            var k = Math.min(1, Math.abs(dx) / 110);
+                            card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 18) + 'deg)';
+                            card.style.setProperty('--cc16-lean-l', dx < 0 ? k : 0);
+                            card.style.setProperty('--cc16-lean-r', dx > 0 ? k : 0);
+                        };
                         card.addEventListener('pointerdown', function(e) {
+                            if (fly) {
+                                return;
+                            }
                             x0 = e.clientX;
+                            card.style.transition = 'none';
                             card.setPointerCapture(e.pointerId);
                         });
                         card.addEventListener('pointermove', function(e) {
                             if (x0 !== null) {
-                                var dx = e.clientX - x0;
-                                card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)';
+                                lean(e.clientX - x0);
                             }
                         });
-                        card.addEventListener('pointerup', function(e) {
-                            var dx = e.clientX - (x0 || e.clientX);
+                        var end = function(e) {
+                            if (x0 === null) {
+                                return;
+                            }
+                            var dx = e.clientX - x0;
                             x0 = null;
-                            if (Math.abs(dx) > 80) {
-                                go(dx > 0 ? 'right' : 'left');
+                            card.style.transition = '';
+                            if (Math.abs(dx) > 90) {
+                                send(dx > 0 ? 'right' : 'left');
                             } else {
+                                lean(0);
                                 card.style.transform = '';
                             }
-                        });
+                        };
+                        card.addEventListener('pointerup', end);
+                        card.addEventListener('pointercancel', end);
                     }
                 };
-                var go = function(side) {
-                    if (locked || idx >= q.cards.length) {
+                var send = function(side) {
+                    if (locked || fly || idx >= q.cards.length) {
                         return;
                     }
+                    var card = root.querySelector('.cc16-q-card:not(.is-under)');
+                    if (!card) {
+                        return;
+                    }
+                    fly = true;
+                    Sfx.play('drop');
+                    var sign = side === 'right' ? 1 : -1;
+                    card.style.setProperty('--cc16-lean-l', sign < 0 ? 1 : 0);
+                    card.style.setProperty('--cc16-lean-r', sign > 0 ? 1 : 0);
+                    card.style.transition = 'transform .28s cubic-bezier(.2,0,0,1), opacity .28s';
+                    card.style.transform = 'translateX(' + (sign * 520) + 'px) rotate(' + (sign * 18) + 'deg)';
+                    card.style.opacity = '0';
+                    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    setTimeout(function() {
+                        go(side);
+                    }, reduce ? 0 : 260);
+                };
+                var go = function(side) {
                     map[q.cards[idx].id] = side;
                     idx++;
                     draw();
                     changed();
-                    var b = root.querySelector('[data-s="' + side + '"]');
-                    if (b) {
-                        b.focus();
+                    var d = root.querySelector('.cc16-q-deck');
+                    if (d) {
+                        d.focus();
                     }
                 };
                 draw();

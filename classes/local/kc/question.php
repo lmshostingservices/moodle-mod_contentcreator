@@ -42,7 +42,7 @@ class question {
     /** @var string[] Types recommended when a teacher has not chosen. */
     const RECOMMENDED = [
         'single', 'multiple', 'true_false', 'matching', 'category_sort', 'ordering',
-        'drag_words', 'swipe', 'risk_matrix', 'scenario', 'spot_mistake', 'select_words',
+        'drag_words', 'swipe', 'scenario', 'spot_mistake', 'select_words',
     ];
 
     /** @var int Longest text kept in any one field. */
@@ -156,7 +156,9 @@ class question {
             return null;
         }
         $opt = function ($o) {
-            return ['id' => $o['id'], 'text' => self::text($o['text'] ?? ''), 'correct' => !empty($o['correct'])];
+            // The reason says why this option is right or wrong; shown after the answer (v16.0.5).
+            return ['id' => $o['id'], 'text' => self::text($o['text'] ?? ''), 'correct' => !empty($o['correct']),
+                'reason' => self::text($o['reason'] ?? '', 300)];
         };
         switch ($type) {
             case 'single':
@@ -166,6 +168,9 @@ class question {
                 $right = count(array_filter($c['options'], function ($o) {
                     return $o['correct'];
                 }));
+                // What the other options share (odd one out) and the corrected step (spot the mistake).
+                $c['shared'] = self::text($q['shared'] ?? '', 300);
+                $c['fix'] = self::text($q['fix'] ?? '', 300);
                 return ($right === 1 && count($c['options']) >= 2) ? $c : null;
             case 'multiple':
                 $c['options'] = array_map($opt, self::ids((array)($q['options'] ?? []), 'o'));
@@ -177,7 +182,7 @@ class question {
                 $c['options'] = array_slice(array_map(function ($o) {
                     return ['id' => $o['id'], 'caption' => self::text($o['caption'] ?? ($o['text'] ?? ''), 160),
                         'alt' => self::text($o['alt'] ?? '', 200), 'image' => self::text($o['image'] ?? '', 500),
-                        'correct' => !empty($o['correct'])];
+                        'correct' => !empty($o['correct']), 'reason' => self::text($o['reason'] ?? '', 300)];
                 }, self::ids((array)($q['options'] ?? []), 'o')), 0, 4);
                 $right = count(array_filter($c['options'], function ($o) {
                     return $o['correct'];
@@ -290,6 +295,8 @@ class question {
                 return (count($best) >= 1 && count($c['options']) >= 2) ? $c : null;
             case 'risk_matrix':
                 $c['hazard'] = self::text($q['hazard'] ?? '', 400);
+                // What could happen because of the hazard: the risk the learner rates (v16.0.5).
+                $c['risk'] = self::text($q['risk'] ?? '', 400);
                 $c['likelihood'] = (int)max(1, min(5, round((float)($q['likelihood'] ?? 3))));
                 $c['consequence'] = (int)max(1, min(5, round((float)($q['consequence'] ?? 3))));
                 return $c;
@@ -461,6 +468,7 @@ class question {
                 break;
             case 'risk_matrix':
                 $c['hazard'] = $q['hazard'];
+                $c['risk'] = $q['risk'] ?? '';
                 break;
             case 'swipe':
                 $c['leftLabel'] = $q['leftLabel'];
@@ -525,6 +533,13 @@ class question {
                 return count($q['diagram']['targets']);
             case 'swipe':
                 return count($q['cards']);
+            case 'multiple':
+                // One point for each right option, so picking some of them earns some credit (v16.0.5).
+                return max(1, count(array_filter($q['options'], function ($o) {
+                    return $o['correct'];
+                })));
+            case 'ordering':
+                return count($q['steps']);
             case 'select_words':
                 return max(1, count(array_filter(self::tokens($q['passage']), function ($t) {
                     return $t['correct'];
@@ -580,17 +595,20 @@ class question {
                 }
                 break;
             case 'multiple':
-                $all = true;
+                // A point for each right option picked, less one for each wrong pick, never below zero.
+                $wrong = 0;
                 foreach ($q['options'] as $o) {
                     $chose = in_array($o['id'], $ids, true);
                     if ($chose || $o['correct']) {
                         $parts[$o['id']] = ($chose === $o['correct']);
                     }
-                    if ($chose !== $o['correct']) {
-                        $all = false;
+                    if ($chose && $o['correct']) {
+                        $points++;
+                    } else if ($chose) {
+                        $wrong++;
                     }
                 }
-                $points = $all ? 1 : 0;
+                $points = max(0, $points - $wrong);
                 break;
             case 'true_false':
                 $v = array_key_exists('value', $r) && $r['value'] !== null ? (bool)$r['value'] : null;
@@ -627,11 +645,12 @@ class question {
                 }
                 break;
             case 'ordering':
+                // A point for every step in its right place, so one slip does not lose the lot (v16.0.5).
                 $correct = array_column($q['steps'], 'id');
                 foreach ($ids as $i => $id) {
                     $parts[$id] = (($correct[$i] ?? null) === $id);
+                    $points += $parts[$id] ? 1 : 0;
                 }
-                $points = ($ids === $correct) ? 1 : 0;
                 break;
             case 'fill_gap':
             case 'drag_words':
@@ -672,8 +691,20 @@ class question {
                 $points = ($v !== null && abs($v - $q['answer']) <= $q['tolerance'] + 1e-9) ? 1 : 0;
                 break;
             case 'risk_matrix':
-                $points = ((int)($r['likelihood'] ?? 0) === $q['likelihood']
-                    && (int)($r['consequence'] ?? 0) === $q['consequence']) ? 1 : 0;
+                // Rating risk is a judgement: any cell with the right rating scores in full; one step
+                // out on one scale scores half (v16.0.5). Previously only the one exact cell scored.
+                $l = (int)($r['likelihood'] ?? 0);
+                $k = (int)($r['consequence'] ?? 0);
+                $parts = ['likelihood' => $l === $q['likelihood'], 'consequence' => $k === $q['consequence']];
+                if ($l < 1 || $l > 5 || $k < 1 || $k > 5) {
+                    $points = 0;
+                } else if (self::risk_band($l, $k) === self::risk_band($q['likelihood'], $q['consequence'])) {
+                    $points = 1;
+                } else if (abs($l - $q['likelihood']) + abs($k - $q['consequence']) === 1) {
+                    $points = 0.5;
+                } else {
+                    $points = 0;
+                }
                 break;
         }
         $points = min($max, max(0, $points));
@@ -684,5 +715,17 @@ class question {
             'correct' => $points >= $max,
             'parts' => $parts,
         ];
+    }
+
+    /**
+     * The rating band of a risk-matrix cell: likelihood times consequence, banded as the player shows it.
+     *
+     * @param int $likelihood 1 (rare) to 5 (almost certain).
+     * @param int $consequence 1 (insignificant) to 5 (catastrophic).
+     * @return string low, medium, high or extreme.
+     */
+    public static function risk_band(int $likelihood, int $consequence): string {
+        $s = $likelihood * $consequence;
+        return $s >= 15 ? 'extreme' : ($s >= 8 ? 'high' : ($s >= 4 ? 'medium' : 'low'));
     }
 }
