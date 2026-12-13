@@ -1,5 +1,30 @@
 # Changelog
 
+## 16.0.1 - 2026-12-13
+
+### Changed
+- The learner player is redesigned on the Moodle Design System (premium finish). Every card shares one layout: a small grey label, a clear title, the lead sentence larger, and white tiles with small tinted icons, in Noto Sans throughout. Colour is used only where it means something: the current item and the main button in the site's brand colour, green for what good looks like, red for mistakes and things to avoid. No gradients, coloured top borders or solid panels.
+- One surface per screen: the screen's content sits on a single centred white card, with no boxes inside boxes.
+- A calmer lesson menu: one highlight for the screen you are on, its cards listed under it as a drop-down (every screen with several cards can be opened), ticks for what is finished, one progress ring, and titles that wrap instead of being cut off. The timeline lines, progress bars, badges and learning quote are gone.
+- Text cards lead with their first sentence and show the second paragraph's points as tiles. The words, their order and the narration are unchanged, so nothing needs regenerating.
+- The top bar says which card of the screen you are on; the bottom bar shows narration time only when there is a clip, and a CC button turns the caption line on (off by default).
+- Confetti fires once per topic, when everything in it is finished (screens, challenge activities and the topic's knowledge check), and not for single activities.
+
+### Added
+- Finishing touches, all switched off with reduced motion or Calm mode: the progress ring fills and counts up, a newly earned tick pops in, new cards and their tiles rise into place, Next glows once when the narration has finished, a right answer's tick pops with a small burst and a wrong one gives a gentle shake, a "Halfway there" note at 50%, a soft loading outline instead of a spinner, and glossary underlines that grow on hover.
+- The results screen shows three stat tiles whose numbers count up, and no empty placeholder when there are no knowledge checks.
+
+### Fixed
+- The player ran below the fold on the LMS Labs Premium SaaS theme and other themes that scroll an inner panel: it now measures the space that is really visible, under the header and above any fixed footer, on every screen change.
+- Pictures on a screen showed as an empty tinted box: the picture's frame had no height. A screen whose picture fails to load now gives its cards the full width.
+- Card headings were shrunk by an old stylesheet rule; they now show at their intended size.
+- A card title containing the activity name was hidden by the Premium SaaS theme's duplicate-heading rule.
+- Captions no longer stop part-way through a name ("Mr.").
+- Moodle's own Previous / Next activity footer is hidden while the player is open, so learners no longer see two Next buttons; the theme's left navigation folds away so there is one left-hand menu.
+
+### Upgrading
+- Nothing to do. Existing activities open in the new design with their content, narration, progress and completion unchanged.
+
 ## 16.0.0 - 2026-12-12
 
 ### Added

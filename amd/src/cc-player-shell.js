@@ -40,6 +40,32 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
     var fa = function(name, style) {
         return '<i class="fa-' + (style || 'solid') + ' fa-' + name + '" aria-hidden="true"></i>';
     };
+    /**
+     * v16.0.1: split narration text into sentences without breaking after "Mr." or "e.g.",
+     * so a caption never stops part-way through a name.
+     *
+     * @param {String} text
+     * @return {Array}
+     */
+    var splitSentences = function(text) {
+        var t = String(text || '').replace(/\s+/g, ' ').trim();
+        var out = [];
+        var re = /[.!?]["'\u201d\u2019)]*\s+(?=["'\u201c\u2018(]?[A-Z0-9])/g;
+        var start = 0;
+        var m;
+        while ((m = re.exec(t)) !== null) {
+            if (/(?:^|\s)(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Jr|No|vs|etc|e\.g|i\.e|approx)$/i.test(t.slice(start, m.index))) {
+                continue;
+            }
+            out.push(t.slice(start, m.index + 1).trim());
+            start = m.index + m[0].length;
+        }
+        if (start < t.length) {
+            out.push(t.slice(start).trim());
+        }
+        return out.filter(Boolean);
+    };
+
     var LS = {
         get: function(k) {
             try {
@@ -59,10 +85,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
     var call = function(method, args) {
         return Ajax.call([{methodname: 'mod_contentcreator_' + method, args: args}])[0];
     };
-    var QUOTES = [
-        ['qt1', 'Helen Hayes'], ['qt2', 'Benjamin Franklin'], ['qt3', 'Confucius'], ['qt4', 'Leonardo da Vinci'],
-        ['qt5', 'B. B. King'], ['qt6', 'Lao Tzu']
-    ];
 
     /**
      * AA-safe shade of a brand colour: darkened until white text on it is at least 4.5:1.
@@ -110,7 +132,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
         this.extras = {config: cfg.defaults || {}, questions: [], glossary: [], glossaryviewed: [], notes: [], criteria: []};
         this.state = {
             collapsed: !!LS.get('collapsed'), overlay: false, sheet: false, layer: null, layerTopic: null, qi: 0,
-            peek: null, drawer: null, pop: null, glq: '', speed: LS.get('speed') || 1, trans: false, lastKey: ''
+            peek: null, drawer: null, pop: null, glq: '', speed: LS.get('speed') || 1, trans: false, lastKey: '',
+            open: {}, goCard: null
         };
         this.opts = Object.assign({text: 'md', theme: 'auto', captions: null, readable: false, calm: false},
             LS.get('opts:' + this.cmid) || {});
@@ -130,14 +153,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var self = this;
             var S = this.S;
             var root = document.createElement('div');
-            root.className = 'cc16 mds-premium';
+            root.className = 'cc16 mds-premium cc16--loading';
             root.id = 'cc16';
             root.setAttribute('data-cmid', this.cmid);
             root.innerHTML =
                 '<aside class="cc16-menu" aria-label="' + esc(S.contents) + '"><div class="cc16-m-handle" aria-hidden="true">' +
                 '</div><nav class="cc16-m-panel" aria-label="' + esc(S.lessonContents) + '"></nav><div class="cc16-m-strip"></div>' +
                 '</aside><div class="cc16-scrim" data-act="closeMenu"></div><header class="cc16-top"></header>' +
-                '<main class="cc16-stage"><div class="cc16-screen"><div class="cc16-screen-in"></div>' +
+                '<main class="cc16-stage"><div class="cc16-screen"><div class="cc16-skel" aria-hidden="true"><i></i><i></i><i></i>' +
+                '<i></i><i></i></div><div class="cc16-screen-in"></div>' +
                 '<section class="cc16-layer" hidden tabindex="-1"></section><div class="cc16-caption" aria-hidden="true" hidden>' +
                 '<span></span></div></div></main><footer class="cc16-bar"></footer><div class="cc16-live sr-only" ' +
                 'aria-live="polite"></div>';
@@ -160,6 +184,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 self.fit();
                 self.avoidToggle();
             });
+            this.foldThemeNav();
             this.fit();
             this.mode();
             root.addEventListener('click', function(e) {
@@ -176,9 +201,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 self.fit();
                 self.top();
             });
-            this.quoteTimer = window.setInterval(function() {
-                self.rotateQuote();
-            }, 60000);
             this.paintChrome();
             call('extras_get', {cmid: this.cmid}).then(function(r) {
                 self.extras = JSON.parse(r.json);
@@ -209,25 +231,74 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             this.root.style.setProperty('--cc16-strong', strongShade(hex));
         },
 
-        /** Make the player fill the window under Moodle's fixed header. */
-        fit: function() {
-            var nav = document.querySelector('.navbar.fixed-top, nav.navbar');
-            var navh = nav && getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().height : 0;
-            // Moodle 5.x pins activity navigation (Previous / Next) in a sticky footer; keep the
-            // player's own bottom bar above it.
-            var foot = 0;
+        /**
+         * The element that scrolls the page. Boost scrolls the window; some themes (LMS Labs
+         * Premium SaaS among them) fix the page shell and scroll an inner region instead, so
+         * the player has to measure and scroll that region, not the window.
+         */
+        scroller: function() {
+            var e = this.root.parentElement;
+            while (e && e !== document.body && e !== document.documentElement) {
+                var oy = getComputedStyle(e).overflowY;
+                if ((oy === 'auto' || oy === 'scroll') && e.clientHeight > 0 && e.clientHeight < window.innerHeight + 1) {
+                    return e;
+                }
+                e = e.parentElement;
+            }
+            return null;
+        },
+
+        /** The visible band the player may use: under any fixed header, above any fixed footer. */
+        band: function() {
+            var sc = this.scroller();
+            var top = 0;
+            var bottom = window.innerHeight;
+            if (sc) {
+                var r = sc.getBoundingClientRect();
+                top = Math.max(0, r.top);
+                bottom = Math.min(bottom, r.top + sc.clientHeight);
+            } else {
+                var nav = document.querySelector('.navbar.fixed-top, nav.navbar');
+                if (nav && getComputedStyle(nav).position === 'fixed') {
+                    top = nav.getBoundingClientRect().bottom;
+                }
+            }
+            // Moodle 5.x pins activity navigation (Previous / Next) in a footer that floats over
+            // the page; keep the player's own bottom bar above it.
             document.querySelectorAll('#sticky-footer, .stickyfooter, [data-region="sticky-footer"]').forEach(function(e) {
                 var st = getComputedStyle(e);
-                var r = e.getBoundingClientRect();
-                if ((st.position === 'fixed' || st.position === 'sticky') && st.display !== 'none' && r.height > 0 &&
-                        r.top < window.innerHeight - 1) {
-                    foot = Math.max(foot, r.height);
+                var fr = e.getBoundingClientRect();
+                if ((st.position === 'fixed' || st.position === 'sticky') && st.display !== 'none' && fr.height > 0 &&
+                        fr.top < bottom - 1 && fr.top > top) {
+                    bottom = fr.top;
                 }
             });
+            return {top: top, bottom: bottom, sc: sc};
+        },
+
+        /**
+         * v16.0.1: the LMS Labs Premium SaaS theme opens its own site and course navigation
+         * down the left. Beside the lesson menu that made two left-hand menus side by side,
+         * which read as one jumbled list. Fold it to its icon strip while the player is open.
+         * Only this page is affected: the learner's saved choice in the theme is not touched,
+         * and its own button still opens it.
+         */
+        foldThemeNav: function() {
+            document.body.classList.add('cc16-page');
+            var html = document.documentElement;
+            if (document.getElementById('ll-sidebar') && !html.classList.contains('ll-collapsed')) {
+                html.classList.add('ll-collapsed');
+            }
+        },
+
+        /** Make the player fill the visible band, so the whole frame is above the fold. */
+        fit: function() {
+            var b = this.band();
             var h = document.fullscreenElement === this.root ? window.innerHeight :
-                Math.max(520, window.innerHeight - navh - 24 - foot);
+                Math.max(420, Math.floor(b.bottom - b.top - 24));
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
-            this.navh = navh;
+            this.root.classList.toggle('cc16--short', h < 800);
+            this.navh = b.top;
         },
 
         /**
@@ -251,12 +322,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             }
         },
 
-        /** Bring the whole player into view, just under Moodle's header. */
+        /** Bring the whole player into view, just under the header, in whatever scrolls. */
         scrollIntoPlace: function(instant) {
+            var b = this.band();
             var r = this.root.getBoundingClientRect();
-            if (Math.abs(r.top - this.navh - 12) > 8) {
-                window.scrollTo({top: window.scrollY + r.top - this.navh - 12,
-                    behavior: instant || this.opts.calm ? 'auto' : 'smooth'});
+            var d = r.top - b.top - 12;
+            if (Math.abs(d) > 8) {
+                var how = instant || this.opts.calm ? 'auto' : 'smooth';
+                if (b.sc) {
+                    b.sc.scrollTo({top: b.sc.scrollTop + d, behavior: how});
+                } else {
+                    window.scrollTo({top: window.scrollY + d, behavior: how});
+                }
             }
         },
 
@@ -587,13 +664,87 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var items = this.items();
             var cur = this.currentIndex(items);
             this.model = {items: items, cur: cur};
+            this.root.classList.remove('cc16--loading');
+            // v16.0.1: Moodle's Previous / Next footer and the theme's header settle after the
+            // player first measures, so measure again on every screen change.
+            this.fit();
+            if (this.state.goCard && this.state.goCard.i === cur) {
+                var want = this.state.goCard.k;
+                this.state.goCard = null;
+                if (want > 0) {
+                    var g2 = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq] .cc5-prose-active');
+                    var a2 = g2 ? +g2.getAttribute('data-prose-index') : 0;
+                    var ac2 = this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)');
+                    if (want <= a2) {
+                        this.state.peek = want === a2 && !ac2 ? null : want;
+                    }
+                }
+            }
             this.stageClasses();
+            this.tidyCards();
+            this.enterEffect();
             this.menu();
             this.top();
             this.bar();
             this.glossaryMarks();
             this.celebrateIfNeeded(items);
             this.drawer(true);
+        },
+
+        /**
+         * v16.0.1: a card's small grey label is dropped when it only repeats the card's title
+         * ("You are ready when you can…" above "You're ready when you can").
+         */
+        tidyCards: function() {
+            var norm = function(t) {
+                return String(t || '').toLowerCase().replace(/you['\u2019]re/g, 'you are').replace(/[^a-z]/g, '');
+            };
+            this.screenIn.querySelectorAll('.cc5-flow-pill').forEach(function(pill) {
+                var card = pill.closest('.cc5-card');
+                var head = card ? card.querySelector('.cc5-unified-title, .cc5-challenge-start-title') : null;
+                var badge = pill.closest('.cc5-flow-badge') || pill;
+                var a = norm(pill.textContent);
+                var b = head ? norm(head.textContent) : '';
+                badge.hidden = !!(b && a && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0));
+            });
+            this.screenIn.querySelectorAll('.cc5-prose-header h4').forEach(function(h) {
+                h.classList.add('cc16-h');
+            });
+            // The LMS Labs Premium SaaS theme hides a heading that contains the page title, so a
+            // card called "Principles of active listening" vanished in an activity called "Active
+            // listening". Its marker stays, so the theme does not hide it again.
+            this.root.querySelectorAll('[data-ll-dupe]').forEach(function(h) {
+                h.style.display = '';
+            });
+        },
+
+        /**
+         * v16.0.1: a new screen or card fades and rises into place (its tiles one after another),
+         * once per change of what is on show. Off with reduced motion or Calm mode, by CSS.
+         */
+        enterEffect: function() {
+            var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
+            var act = grid ? grid.querySelector('.cc5-prose-active') : null;
+            var acts = this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)');
+            var shown = this.state.peek !== null ? 'p' + this.state.peek : acts ? 'a' : (act ? act.getAttribute('data-prose-index') : '-');
+            var key = (this.state.layer || '') + '|' + this.model.cur + '|' + shown;
+            if (key === this.viewKey) {
+                return;
+            }
+            var first = this.viewKey === undefined;
+            this.viewKey = key;
+            if (first) {
+                return;
+            }
+            var el = this.state.layer ? this.layer :
+                this.state.peek !== null && grid ? grid.querySelector('[data-cc16-peek]') :
+                acts || (act || this.screenIn.querySelector('.cc5-slide-body'));
+            if (!el) {
+                return;
+            }
+            el.classList.remove('cc16-fx-enter');
+            void el.offsetWidth;
+            el.classList.add('cc16-fx-enter');
         },
 
         stageClasses: function() {
@@ -606,8 +757,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             cl.toggle('cc16--activities', actsShown && this.state.peek === null);
             cl.toggle('cc16--peek', this.state.peek !== null);
             cl.toggle('cc16--layer', !!this.state.layer);
-            var img = this.screenIn.querySelector('.cc5-slide-image-container img');
-            cl.toggle('cc16--has-image', !!img);
+            cl.toggle('cc16--has-image', this.imageReady());
             this.screenIn.querySelectorAll('[data-cc16-peek]').forEach(function(el) {
                 el.removeAttribute('data-cc16-peek');
             });
@@ -618,6 +768,41 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 }
             }
             this.layer.hidden = !this.state.layer;
+        },
+
+        /**
+         * True only when the screen's picture has actually loaded. A slot whose picture is
+         * missing, still loading or broken must not take half the card: the screen's own
+         * cards get the full width instead. A broken picture is dropped for learners.
+         */
+        imageReady: function() {
+            var self = this;
+            var box = this.screenIn.querySelector('.cc5-slide-image-container');
+            var img = box && box.querySelector('img');
+            if (!img) {
+                return false;
+            }
+            if (img.loading === 'lazy') {
+                img.loading = 'eager';
+            }
+            if (img.complete) {
+                if (img.naturalWidth > 0) {
+                    return true;
+                }
+                if (!this.isStaff()) {
+                    box.classList.add('cc16-img-failed');
+                }
+                return false;
+            }
+            if (!img.cc16Wait) {
+                img.cc16Wait = true;
+                var again = function() {
+                    self.root.classList.toggle('cc16--has-image', self.imageReady());
+                };
+                img.addEventListener('load', again);
+                img.addEventListener('error', again);
+            }
+            return false;
         },
 
         ring: function(p, r, sw) {
@@ -645,6 +830,129 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             return n ? Math.round(d / n * 100) : 0;
         },
 
+        /** v16.0.1: how many cards a screen steps through (its activity block not counted). */
+        cardCount: function(it) {
+            var sec = (this.sectionsOf(it.topicId) || [])[it.index] || {};
+            return (sec.cards || []).filter(function(c) {
+                return c && c.cardType && c.cardType !== 'decision-point';
+            }).length;
+        },
+
+        /**
+         * v16.0.1: the current screen's cards, as sub-items under its menu row: done, the one
+         * on screen, still to come. Read from the screen itself, so the titles are exactly the
+         * headings the learner sees. A card not yet reached cannot be opened from here, as
+         * moving on still waits for the narration.
+         */
+        cardRows: function(screenDone) {
+            var S = this.S;
+            var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
+            if (!grid) {
+                return '';
+            }
+            var cards = grid.querySelectorAll(':scope > [data-prose-index]');
+            if (cards.length < 2) {
+                return '';
+            }
+            var act = grid.querySelector('.cc5-prose-active');
+            var ai = act ? +act.getAttribute('data-prose-index') : 0;
+            var acts = this.screenIn.querySelector('.cc5-prose-activities');
+            var actsShown = !!acts && !acts.classList.contains('cc5-prose-hidden');
+            var view = this.state.peek !== null ? this.state.peek : (actsShown ? -1 : ai);
+            var h = '<div class="cc16-m-cards" role="group" aria-label="' + esc(S.cardsOnScreen) + '">';
+            cards.forEach(function(c) {
+                var k = +c.getAttribute('data-prose-index');
+                var head = c.querySelector('.cc5-unified-title, .cc5-prose-header h4, h3, h4');
+                var pill = c.querySelector('.cc5-flow-pill, .cc5-unified-pill, .cc5-card-pill');
+                var title = ((head && head.textContent) || (pill && pill.textContent) || S.cardN.replace('{$a}', k + 1)).trim();
+                var done = !!screenDone || k < ai || (k === ai && actsShown);
+                var here = k === view;
+                var open = k <= ai;
+                h += '<button type="button" class="cc16-m-card' + (here ? ' is-cur' : '') + (done ? ' is-done' : '') + '"' +
+                    ' data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true"') + '>' +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (here ? '<i class="is-here"></i>' : done ? fa('check') : '<i></i>') +
+                    '</span>' +
+                    '<span class="cc16-m-ct">' + esc(title) + '</span>' +
+                    '<span class="sr-only">' + esc(done ? S.done : here ? S.youAreHere : open ? '' : S.locked) + '</span></button>';
+            });
+            if (acts) {
+                h += '<button type="button" class="cc16-m-card cc16-m-card--act' + (view === -1 ? ' is-cur' : '') + '" data-card="acts"' +
+                    (view === -1 ? ' aria-current="true"' : '') + (actsShown || screenDone ? '' : ' aria-disabled="true"') + '>' +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (view === -1 ? '<i class="is-here"></i>' : screenDone ? fa('check') :
+                    '<i></i>') + '</span>' +
+                    '<span class="cc16-m-ct">' + esc(S.kindActivity) + '</span></button>';
+            }
+            return h + '</div>';
+        },
+
+        /**
+         * v16.0.1: the cards of a screen that is not on show, read from the lesson. A card of a
+         * finished screen opens that card; on a screen not finished yet only its first card can
+         * be opened, as moving on still waits for the narration.
+         */
+        savedCardRows: function(it, i, rc) {
+            var S = this.S;
+            var sec = (this.sectionsOf(it.topicId) || [])[it.index] || {};
+            var cards = (sec.cards || []).filter(function(c) {
+                return c && c.cardType && c.cardType !== 'decision-point';
+            });
+            if (cards.length < 2) {
+                return '';
+            }
+            var done = this.isDone(it, this.model.items);
+            var h = '<div class="cc16-m-cards" role="group" aria-label="' + esc(S.cardsOnScreen) + '">';
+            cards.forEach(function(c, k) {
+                var title = String(c.title || c.heading || '').trim() || S.cardN.replace('{$a}', k + 1);
+                var open = rc && (done || k === 0);
+                h += '<button type="button" class="cc16-m-card' + (done ? ' is-done' : '') + '" data-gocard="' + i + ':' + k + '"' +
+                    (open ? '' : ' aria-disabled="true"') + '>' +
+                    '<span class="cc16-m-cst" aria-hidden="true">' + (done ? fa('check') : '<i></i>') + '</span>' +
+                    '<span class="cc16-m-ct">' + esc(title) + '</span>' +
+                    '<span class="sr-only">' + esc(done ? S.done : open ? '' : S.locked) + '</span></button>';
+            });
+            return h + '</div>';
+        },
+
+        /**
+         * v16.0.1: the progress ring fills from where it was to where it is now, and its number
+         * counts up with it. The menu is redrawn on every step, so the ring is drawn at the old
+         * value and moved on in the next frame, which is what lets the transition run.
+         */
+        animateRing: function(from, to) {
+            var self = this;
+            this.lastPct = to;
+            var fg = this.root.querySelector('.cc16-m-panel .cc16-ring-fg');
+            var num = this.root.querySelector('.cc16-m-panel .cc16-ring-n');
+            if (!fg || from === to) {
+                return;
+            }
+            var c = +fg.getAttribute('stroke-dasharray');
+            var calm = this.opts.calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            if (calm) {
+                fg.setAttribute('stroke-dashoffset', (c * (1 - to / 100)).toFixed(1));
+                num.textContent = to + '%';
+                return;
+            }
+            window.requestAnimationFrame(function() {
+                fg.setAttribute('stroke-dashoffset', (c * (1 - to / 100)).toFixed(1));
+            });
+            var start = null;
+            var step = function(t) {
+                if (start === null) {
+                    start = t;
+                }
+                var k = Math.min(1, (t - start) / 600);
+                var e = 1 - Math.pow(1 - k, 3);
+                if (num.isConnected) {
+                    num.textContent = Math.round(from + (to - from) * e) + '%';
+                }
+                if (k < 1 && self.lastPct === to) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        },
+
         menu: function() {
             if (!this.model) {
                 return;
@@ -655,99 +963,78 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var cur = this.model.cur;
             var pct = this.percent(items);
             var phoneish = this.root.classList.contains('cc16--phone') || this.root.classList.contains('cc16--mid');
-            var kinds = [['content', S.screens], ['activity', S.activities], ['check', S.questions]];
-            var counts = kinds.map(function(k) {
-                var n = 0;
-                var d = 0;
-                items.forEach(function(it) {
-                    if (it.kind === k[0]) {
-                        n += it.kind === 'check' ? it.count : 1;
-                        if (it.kind === 'check') {
-                            d += self.checkQuestions(it.topicId).filter(function(q) {
-                                return !!q.attempt;
-                            }).length;
-                        } else if (self.isDone(it, items)) {
-                            d++;
-                        }
-                    }
-                });
-                return [k[0], k[1], d, n];
-            }).filter(function(x) {
-                return x[3] > 0;
+            var screens = items.filter(function(it) {
+                return it.kind !== 'start' && it.kind !== 'finish';
             });
+            var dn = screens.filter(function(it) {
+                return self.isDone(it, items);
+            }).length;
+            // v16.0.1: what was already finished the last time the menu was drawn, so a tick that
+            // has just been earned can pop in once.
+            var seen = this.doneSeen;
+            var nowDone = {};
             var cfg = this.cfg;
+            var last = typeof this.lastPct === 'number' ? this.lastPct : pct;
             var h = '<div class="cc16-m-head"><div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
-                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '<div class="cc16-m-title">' +
-                esc(cfg.activityName || '') + '</div>') + (cfg.slogan ? '<div class="cc16-m-slogan">' + esc(cfg.slogan) + '</div>' : '') +
+                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '<div class="cc16-m-title">' +
+                esc(cfg.activityName || '') + '</div>' + (cfg.slogan ? '<div class="cc16-m-slogan">' + esc(cfg.slogan) + '</div>' : '') +
                 '</div><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
                 esc(phoneish ? S.closeContents : S.hideContents) + '" title="' + esc(S.hideContents) + ' (M)">' +
                 fa(phoneish ? 'xmark' : 'angles-left') + '</button></div>';
             h += '<div class="cc16-m-prog"><div class="cc16-ring" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) +
-                '">' + this.ring(pct, 44, 6) + '<div class="cc16-ring-lbl"><b>' + pct + '%</b><small>' + esc(S.complete) +
-                '</small></div></div><div class="cc16-m-counts">' + counts.map(function(c) {
-                    return '<div class="cc16-m-count cc16-k-' + c[0] + '"><div><span>' + esc(c[1]) + '</span><span>' + c[2] + ' / ' + c[3] +
-                        '</span></div><i><b style="width:' + (c[3] ? c[2] / c[3] * 100 : 0) + '%"></b></i></div>';
-                }).join('') + '</div></div>';
+                '">' + this.ring(last, 33, 6) + '<b class="cc16-ring-n">' + last + '%</b></div><div class="cc16-m-progt"><b>' +
+                esc(S.nOfMScreens.replace('{$a->n}', dn).replace('{$a->m}', screens.length)) + '</b><span>' + esc(S.complete) +
+                '</span></div></div>';
             h += '<div class="cc16-m-list">';
             var g;
-            var first = true;
             items.forEach(function(it, i) {
                 if (it.group !== g) {
                     if (g !== undefined) {
                         h += '</div>';
                     }
                     g = it.group;
-                    h += '<div class="cc16-m-group">';
-                    if (g) {
-                        var inG = [];
-                        items.forEach(function(x, k) {
-                            if (x.group === g) {
-                                inG.push(k);
-                            }
-                        });
-                        var dn = inG.filter(function(k) {
-                            return self.isDone(items[k], items);
-                        }).length;
-                        h += '<div class="cc16-m-ghead"><b>' + esc(g) + '</b><span>' + dn + ' / ' + inG.length + '</span><i><b style="width:' +
-                            (dn / inG.length * 100) + '%"></b></i></div>';
-                    }
+                    h += '<div class="cc16-m-group">' + (g ? '<div class="cc16-m-ghead">' + esc(g) + '</div>' : '');
                 }
                 var isCur = i === cur;
                 var done = self.isDone(it, items);
                 var rc = self.reachable(i, items, cur);
-                var st = done ? '<span class="cc16-st is-done">' + fa('check') + '</span>' :
-                    isCur ? '<span class="cc16-st is-cur">' + fa('play') + '</span>' :
+                if (done) {
+                    nowDone[it.key] = true;
+                }
+                var fresh = done && seen && !seen[it.key];
+                var st = done ? '<span class="cc16-st is-done' + (fresh ? ' is-new' : '') + '">' + fa('check') + '</span>' :
+                    isCur ? '<span class="cc16-st is-cur"><i></i></span>' :
                     rc ? '<span class="cc16-st"></span>' : '<span class="cc16-st is-lock">' + fa('lock') + '</span>';
                 var sub = '';
-                if (it.kind !== 'start' && it.kind !== 'finish') {
-                    var lab = {content: S.kindContent, activity: S.kindActivity, check: S.kindQuiz}[it.kind];
-                    var det = it.kind === 'check' ? S.nQuestions.replace('{$a}', it.count) : S.screenN.replace('{$a}', it.index + 1);
-                    if (it.pcs && it.pcs.length) {
-                        det += ' · PC ' + it.pcs.join(', ');
-                    }
-                    sub = '<span class="cc16-m-sub"><span class="cc16-badge cc16-k-' + it.kind + '">' + esc(lab) + '</span><em>' +
-                        esc(det) + '</em></span>';
+                if (it.kind === 'check') {
+                    sub = '<span class="cc16-m-sub">' + esc(S.nQuestions.replace('{$a}', it.count)) + '</span>';
                 }
                 var note = self.notes[it.key];
-                var marks = (note && note.bookmarked ? fa('star') : '') + (note && note.note ? fa('note-sticky') : '');
-                h += '<button type="button" class="cc16-m-row' + (first ? ' is-first' : '') + (i > 0 && done &&
-                    self.isDone(items[i - 1], items) ? ' is-prevdone' : '') + '" data-go="' + i + '"' +
-                    (isCur ? ' aria-current="step"' : '') + (rc ? '' : ' aria-disabled="true"') + '>' + st +
-                    '<span class="cc16-m-t"><b>' + esc(it.title) + (marks ? '<span class="cc16-m-marks">' + marks + '</span>' : '') +
-                    '</b>' + sub + '</span><span class="sr-only">' + esc(done ? S.done : isCur ? S.youAreHere : rc ? '' : S.locked) +
-                    '</span></button>';
-                first = false;
+                var marks = (note && note.bookmarked ? fa('bookmark') : '') + (note && note.note ? fa('note-sticky', 'regular') : '');
+                var drop = it.kind === 'content' && self.cardCount(it) > 1;
+                var opened = drop && (self.state.open[it.key] !== undefined ? self.state.open[it.key] : isCur);
+                h += '<div class="cc16-m-item' + (drop ? ' has-drop' : '') + (opened ? ' is-open' : '') + (isCur ? ' is-cur' : '') + '">';
+                h += '<button type="button" class="cc16-m-row" data-go="' + i + '"' + (isCur ? ' aria-current="step"' : '') +
+                    (rc ? '' : ' aria-disabled="true"') + '>' + st + '<span class="cc16-m-t"><b>' + esc(it.title) + '</b>' + sub +
+                    '</span>' + (marks ? '<span class="cc16-m-marks" aria-hidden="true">' + marks + '</span>' : '') +
+                    '<span class="sr-only">' + esc(done ? S.done : isCur ? S.youAreHere : rc ? '' : S.locked) + '</span></button>';
+                if (drop) {
+                    h += '<button type="button" class="cc16-m-drop" data-drop="' + esc(it.key) + '" aria-expanded="' +
+                        (opened ? 'true' : 'false') + '" aria-label="' + esc((opened ? S.hideCards : S.showCards) + ': ' + it.title) +
+                        '">' + fa('chevron-down') + '</button>';
+                }
+                if (opened) {
+                    h += isCur ? self.cardRows(done) : self.savedCardRows(it, i, rc);
+                }
+                h += '</div>';
             });
             h += '</div></div>';
-            if ((this.extras.config || {}).quote !== false) {
-                var q = QUOTES[(this.qi || 0) % QUOTES.length];
-                h += '<div class="cc16-m-quote"><div class="cc16-m-qh">' + fa('quote-left') + ' ' + esc(S.foodForThought) + '</div>' +
-                    '<p>' + esc(S[q[0]]) + '</p><small>' + esc(q[1]) + '</small><div class="cc16-m-timer"><i></i></div></div>';
-            }
             var panel = this.root.querySelector('.cc16-m-panel');
             var list = panel.querySelector('.cc16-m-list');
             var sc = list ? list.scrollTop : null;
             panel.innerHTML = h;
+            this.doneSeen = nowDone;
+            this.animateRing(last, pct);
             list = panel.querySelector('.cc16-m-list');
             if (sc !== null) {
                 list.scrollTop = sc;
@@ -781,22 +1068,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             this.root.querySelector('.cc16-m-strip').innerHTML = s;
         },
 
-        rotateQuote: function() {
-            var self = this;
-            var p = this.root.querySelector('.cc16-m-quote p');
-            if (!p) {
-                return;
-            }
-            p.style.opacity = 0;
-            window.setTimeout(function() {
-                self.qi = (self.qi || 0) + 1;
-                var q = QUOTES[self.qi % QUOTES.length];
-                p.textContent = self.S[q[0]];
-                p.nextElementSibling.textContent = q[1];
-                p.style.opacity = 1;
-            }, 450);
-        },
-
         top: function() {
             if (!this.model) {
                 return;
@@ -804,7 +1075,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var S = this.S;
             var items = this.model.items;
             var it = items[this.model.cur];
-            var pct = this.percent(items);
             var counted = items.filter(function(x) {
                 return x.kind !== 'start' && x.kind !== 'finish';
             });
@@ -816,6 +1086,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var eyebrow = topic ? S.topicNofM.replace('{$a->n}', it.ti + 1).replace('{$a->m}', this.topics().length) + ' · ' +
                 (topic.title || '') : (it.kind === 'check' && it.topicId === '__final__' ? S.finalCheck : (this.cfg.activityName || ''));
             var title = it.kind === 'start' ? (this.cfg.activityName || S.welcome) : it.title;
+            // v16.0.1: say which card of the screen this is, so the menu need not repeat it.
+            var grid = it.kind === 'content' && !this.state.layer ? this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]') : null;
+            var cardsN = grid ? grid.querySelectorAll(':scope > [data-prose-index]').length : 0;
+            if (cardsN > 1) {
+                var actEl = grid.querySelector('.cc5-prose-active');
+                var shown = this.state.peek !== null ? this.state.peek : (actEl ? +actEl.getAttribute('data-prose-index') : 0);
+                eyebrow += ' · ' + S.cardNofM.replace('{$a->n}', shown + 1).replace('{$a->m}', cardsN);
+            }
             var staff = this.isStaff() || this.cfg.canManage || this.cfg.canReview;
             var noteCount = Object.keys(this.notes).filter(function(k) {
                 return self.notes[k].note;
@@ -824,9 +1102,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var h = '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm cc16-contents-btn" data-act="showMenu" ' +
                 'aria-label="' + esc(S.contentsNofM.replace('{$a->n}', dn).replace('{$a->m}', counted.length)) + '">' + fa('list-ul') +
                 ' <span class="cc16-hide-phone">' + esc(S.contents) + ' </span>' + dn + '/' + counted.length + '</button>' +
-                '<div class="cc16-title"><small>' + esc(eyebrow) + '</small><b>' + esc(title) + '</b></div>' +
-                '<div class="cc16-prog" aria-hidden="true"><div class="cc16-track"><i style="width:' + pct + '%"></i></div><span>' + pct +
-                '%</span></div>';
+                '<div class="cc16-title"><small>' + esc(eyebrow) + '</small><b>' + esc(title) + '</b></div>';
             if (x.glossary !== false && (this.extras.glossary || []).length) {
                 h += '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-hide-phone" data-act="gloss" aria-label="' +
                     esc(S.glossary) + '" title="' + esc(S.glossary) + ' (G)" aria-expanded="' + (this.state.drawer === 'gloss') + '">' +
@@ -932,13 +1208,19 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var d = a && isFinite(a.duration) ? a.duration : 0;
                 h += '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="play" aria-label="' +
                     esc(playing ? S.pauseNarration : S.playNarration) + '"' + (p.voiceoverMuted ? ' disabled' : '') + '>' +
-                    fa(playing ? 'pause' : 'play') + '</button><div class="cc16-scrub" role="progressbar" aria-label="' +
-                    esc(S.narrationPosition) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
-                    (d ? Math.round(t / d * 100) : 0) + '"><i style="width:' + (d ? t / d * 100 : 0) + '%"></i></div>' +
-                    '<span class="cc16-time">' + this.fmt(t) + ' / ' + this.fmt(d) + '</span><button type="button" ' +
+                    fa(playing ? 'pause' : 'play') + '</button>' +
+                    // v16.0.1: position and time only once there is a clip; "0:00 / 0:00" said nothing.
+                    (d ? '<div class="cc16-scrub" role="progressbar" aria-label="' + esc(S.narrationPosition) +
+                    '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(t / d * 100) + '"><i style="width:' +
+                    (t / d * 100) + '%"></i></div><span class="cc16-time">' + this.fmt(t) + ' / ' + this.fmt(d) + '</span>' : '') +
+                    '<button type="button" ' +
                     'class="cc16-btn cc16-btn--ghost cc16-btn--sm cc16-speed" data-act="speed" aria-label="' + esc(S.narrationSpeed) +
-                    '">' + this.state.speed + '×</button><span class="cc16-cap">' + (p.voiceoverMuted ? fa('volume-xmark') + ' ' +
-                    esc(S.narrationIsOff) : esc(this.captionLine() || '')) + '</span>';
+                    '">' + this.state.speed + '×</button>' +
+                    // v16.0.1: the sentence being read shows only when the learner turns captions on.
+                    '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--sm cc16-cc" data-act="cc" aria-pressed="' +
+                    (this.opts.captions ? 'true' : 'false') + '" aria-label="' + esc(S.captions) + '" title="' + esc(S.captions) +
+                    ' (C)">CC</button><span class="cc16-cap">' + (p.voiceoverMuted ? fa('volume-xmark') + ' ' +
+                    esc(S.narrationIsOff) : this.opts.captions ? esc(this.captionLine() || '') : '') + '</span>';
             } else if (this.state.layer === 'check') {
                 var ans = this.answers[this.curQuestion() ? this.curQuestion().id : 0];
                 h += '<span class="cc16-cap cc16-cap--hint">' + fa('circle-question', 'regular') + ' ' +
@@ -981,9 +1263,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     '</span>' + fa('chevron-right') + '</button>';
             }
             h += '<span class="sr-only" id="cc16-gate-' + this.cmid + '">' + esc(reason) + '</span>';
+            // v16.0.1: when narration finishes and Next unlocks, the button glows once.
+            var unlocked = this.nextLocked === true && !disabled && (f.kind === 'card' || f.kind === 'slide');
+            this.nextLocked = disabled;
             var bar = this.root.querySelector('.cc16-bar');
             var hadFocus = bar.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : null;
             bar.innerHTML = h;
+            if (unlocked) {
+                var nb = bar.querySelector('.cc16-next');
+                if (nb) {
+                    nb.classList.add('cc16-fx-ready');
+                }
+            }
             if (hadFocus) {
                 var fb = bar.querySelector('[data-act="' + hadFocus + '"]');
                 if (fb && !fb.disabled) {
@@ -1008,7 +1299,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var text = Array.prototype.map.call(card.querySelectorAll('p, li'), function(n) {
                 return n.textContent.trim();
             }).join(' ');
-            var sentences = text.match(/[^.!?]+[.!?]+/g) || (text ? [text] : []);
+            var sentences = splitSentences(text);
             if (!sentences.length) {
                 return '';
             }
@@ -1036,7 +1327,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 var cap = this.root.querySelector('.cc16-caption');
                 var line = playing ? this.captionLine() : '';
                 if (cap) {
-                    cap.hidden = !(this.opts.captions && line && !this.state.layer);
+                    // v16.0.1: the caption now sits in the bottom bar only, so it is never shown twice.
+                    cap.hidden = true;
                     cap.querySelector('span').textContent = line;
                 }
                 if (this.model) {
@@ -1046,6 +1338,26 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 if (tr) {
                     this.drawer(true);
                 }
+            }
+        },
+
+        /** v16.0.1: open one of the current screen's cards (or its activities) from the menu. */
+        showCard: function(which) {
+            var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
+            var act = grid ? grid.querySelector('.cc5-prose-active') : null;
+            var ai = act ? +act.getAttribute('data-prose-index') : 0;
+            var acts = this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)');
+            if (which === 'acts') {
+                this.state.peek = null;
+            } else {
+                var k = +which;
+                this.state.peek = k === ai && !acts ? null : k;
+            }
+            this.sync();
+            this.screenIn.scrollTop = 0;
+            if (this.root.classList.contains('cc16--phone')) {
+                this.state.sheet = false;
+                this.mode();
             }
         },
 
@@ -1322,7 +1634,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
                 said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
             }
-            this.layer.querySelector('.cc16-q-fb').innerHTML = '<div class="cc16-alert cc16-alert--' + cls + '">' +
+            // v16.0.1: a right answer's tick pops with a small burst; a wrong one gives a gentle shake.
+            this.layer.querySelector('.cc16-q-fb').innerHTML = '<div class="cc16-alert cc16-alert--' + cls +
+                (full ? ' cc16-fx-right' : res.fraction > 0 ? '' : ' cc16-fx-wrong') + '">' +
                 fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(head) +
                 (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + esc(said) + '</div></div>';
             this.layer.querySelector('[data-q="check"]').hidden = true;
@@ -1424,20 +1738,61 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 return '<tr><th scope="row">' + (c.kind === 'pc' ? 'PC ' : '') + esc(c.code) + '</th><td>' + esc(c.text) + '</td><td>' +
                     '<span class="cc16-badge cc16-badge--score ' + col + '">' + (r === null ? esc(S.notYet) : r + '%') + '</span></td></tr>';
             }).join('');
-            this.layer.innerHTML = '<div class="cc16-pad"><div class="cc16-pad-head cc16-pad-head--stack"><div class="cc16-eyebrow">' +
-                esc(pct >= 100 ? S.moduleComplete : S.yourProgress) + '</div><h2 class="cc16-h2">' + esc(S.yourResults) + '</h2></div>' +
-                '<div class="cc16-scroll"><div class="cc16-fin"><div class="cc16-fin-ring"><div class="cc16-ring cc16-ring--lg" ' +
-                'role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) + '">' + this.ring(pct, 72, 8) +
-                '<div class="cc16-ring-lbl"><b>' + pct + '%</b><small>' + esc(S.complete) + '</small></div></div>' +
-                (score !== null ? '<div class="cc16-fin-score"><span>' + esc(S.firstTryScoreLabel) + '</span><b>' + score + '%</b></div>' +
-                '<p>' + esc(score >= pass ? S.metPassMark.replace('{$a}', pass) : S.passMarkIs.replace('{$a}', pass)) + '</p>' : '') +
-                '</div><div>' + (rows ? '<table class="cc16-table"><thead><tr><th>' + esc(S.criterion) + '</th><th>' +
-                esc(S.whatItCovers) + '</th><th>' + esc(S.score) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' :
-                '<div class="cc16-empty">' + fa('clipboard-check') + esc(S.noChecksYet) + '</div>') +
+            // v16.0.1: the results screen in the MDS layout: a heading, three stat tiles (the ring
+            // fills from nothing and the numbers count up), the criteria table when there is one,
+            // and its actions. No empty placeholder box when there are no checks.
+            var items = this.items();
+            var screens = items.filter(function(x) {
+                return x.kind !== 'start' && x.kind !== 'finish';
+            });
+            var dn = screens.filter(function(x) {
+                return self.isDone(x, items);
+            }).length;
+            var stat = function(value, label, extra) {
+                return '<div class="cc16-stat">' + (extra || '') + '<div><b data-count="' + value.n + '" data-suffix="' + esc(value.s) +
+                    '">' + esc(value.t) + '</b><span>' + esc(label) + '</span></div></div>';
+            };
+            this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><div class="cc16-eyebrow">' +
+                esc(pct >= 100 ? S.moduleComplete : S.yourProgress) + '</div><h2 class="cc16-h2">' + esc(S.yourResults) + '</h2>' +
+                '<div class="cc16-stats">' +
+                stat({n: pct, s: '%', t: pct + '%'}, S.complete, '<div class="cc16-ring cc16-ring--stat" role="img" aria-label="' +
+                    esc(S.pctComplete.replace('{$a}', pct)) + '">' + this.ring(0, 20, 5) + '</div>') +
+                stat({n: dn, s: ' / ' + screens.length, t: dn + ' / ' + screens.length}, S.screens) +
+                (score !== null ? stat({n: score, s: '%', t: score + '%'}, S.firstTryScoreLabel) : '') +
+                '</div>' + (score !== null ? '<p class="cc16-fin-note">' +
+                esc(score >= pass ? S.metPassMark.replace('{$a}', pass) : S.passMarkIs.replace('{$a}', pass)) + '</p>' : '') +
+                (rows ? '<table class="cc16-table"><thead><tr><th>' + esc(S.criterion) + '</th><th>' + esc(S.whatItCovers) +
+                '</th><th>' + esc(S.score) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
                 '<div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" data-act="review">' +
                 fa('rotate-left') + ' ' + esc(S.reviewTopics) + '</button>' + (Object.keys(this.notes).length ?
                 '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="notes">' + fa('note-sticky', 'regular') + ' ' +
-                esc(S.myNotes) + '</button>' : '') + '</div></div></div></div></div>';
+                esc(S.myNotes) + '</button>' : '') + '</div></div>';
+            var fg = this.layer.querySelector('.cc16-ring-fg');
+            var calm = this.opts.calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            var c = +fg.getAttribute('stroke-dasharray');
+            var nums = this.layer.querySelectorAll('[data-count]');
+            if (calm) {
+                fg.setAttribute('stroke-dashoffset', (c * (1 - pct / 100)).toFixed(1));
+                return;
+            }
+            window.requestAnimationFrame(function() {
+                fg.setAttribute('stroke-dashoffset', (c * (1 - pct / 100)).toFixed(1));
+            });
+            var start = null;
+            var tick = function(t) {
+                if (start === null) {
+                    start = t;
+                }
+                var k = Math.min(1, (t - start) / 900);
+                var e = 1 - Math.pow(1 - k, 3);
+                nums.forEach(function(el) {
+                    el.textContent = Math.round(+el.getAttribute('data-count') * e) + el.getAttribute('data-suffix');
+                });
+                if (k < 1) {
+                    window.requestAnimationFrame(tick);
+                }
+            };
+            window.requestAnimationFrame(tick);
         },
 
         /* ------------------------------------------------------------------ */
@@ -1815,9 +2170,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 });
             }
             this.prevDone = doneTopics;
+            // v16.0.1: one quiet "Halfway there" note when the learner passes 50% in this visit.
+            var pct = this.percent(items);
+            if (this.armed && typeof this.prevPctC === 'number' && this.prevPctC < 50 && pct >= 50 && pct < 100) {
+                this.celebrate(this.S.halfwayThere, this.S.halfwaySub, false, true);
+            }
+            this.prevPctC = pct;
         },
 
-        celebrate: function(title, sub, big) {
+        celebrate: function(title, sub, big, quiet) {
             var self = this;
             if ((this.extras.config || {}).celebrate === false) {
                 return;
@@ -1829,13 +2190,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
             var t = document.createElement('div');
             t.className = 'cc16-toast';
             t.setAttribute('role', 'status');
-            t.innerHTML = '<span class="cc16-toast-ic">' + fa(big ? 'trophy' : 'flag-checkered') + '</span><span><b>' + esc(title) +
+            t.innerHTML = '<span class="cc16-toast-ic">' + fa(big ? 'trophy' : quiet ? 'person-running' : 'flag-checkered') + '</span><span><b>' + esc(title) +
                 '</b><small>' + esc(sub || '') + '</small></span>';
             this.root.appendChild(t);
             window.setTimeout(function() {
                 t.remove();
             }, 3800);
-            if (this.opts.calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            if (quiet || this.opts.calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                this.live(title);
                 return;
             }
             var c = document.createElement('div');
@@ -1949,6 +2311,33 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                 }
                 return;
             }
+            var drop = t.closest('[data-drop]');
+            if (drop && this.root.contains(drop)) {
+                var dk = drop.getAttribute('data-drop');
+                this.state.open[dk] = drop.getAttribute('aria-expanded') !== 'true';
+                this.menu();
+                var again = this.root.querySelector('.cc16-m-panel [data-drop="' + dk.replace(/"/g, '\\"') + '"]');
+                if (again) {
+                    again.focus({preventScroll: true});
+                }
+                return;
+            }
+            var gc = t.closest('[data-gocard]');
+            if (gc && this.root.contains(gc)) {
+                if (gc.getAttribute('aria-disabled') !== 'true') {
+                    var parts = gc.getAttribute('data-gocard').split(':');
+                    this.state.goCard = {i: +parts[0], k: +parts[1]};
+                    this.go(+parts[0]);
+                }
+                return;
+            }
+            var card = t.closest('[data-card]');
+            if (card && this.root.contains(card)) {
+                if (card.getAttribute('aria-disabled') !== 'true') {
+                    this.showCard(card.getAttribute('data-card'));
+                }
+                return;
+            }
             var go = t.closest('[data-go]');
             if (go && this.root.contains(go)) {
                 if (go.getAttribute('aria-disabled') === 'true') {
@@ -1991,6 +2380,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions'], fu
                     window.setTimeout(function() {
                         self.bar();
                     }, 100);
+                    break;
+                case 'cc':
+                    this.opts.captions = !this.opts.captions;
+                    this.applyOpts();
+                    this.lastAudioKey = '';
+                    this.bar();
                     break;
                 case 'speed':
                     var speeds = [0.75, 1, 1.25, 1.5, 2];

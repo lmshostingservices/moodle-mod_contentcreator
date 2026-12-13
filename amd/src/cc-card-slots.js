@@ -115,10 +115,122 @@ define([], function() {
         formatTextWithDocLinks = helpers.formatTextWithDocLinks;
         // v15.4.6: the renderers can now ask which route they are drawing. See flowPill().
         getRoute               = helpers.getRoute || function() { return ''; };
+        getSmartIcon           = helpers.getSmartIcon || getSmartIcon;
     }
 
     /** Supplied by player5 at init; returns the route this pack was built with. */
     var getRoute = function() { return ''; };
+
+    /** v16.0.1: picks an icon from a sentence's own words (player5's keyword map). */
+    var getSmartIcon = function() { return 'check-circle'; };
+
+    /**
+     * v16.0.1: true when the traditional (16) player is drawing the cards. The designed
+     * text-card layout is only used there; the classic scrolling player keeps its plain
+     * paragraphs exactly as before.
+     */
+    var designed = false;
+
+    function setDesigned(on) {
+        designed = !!on;
+    }
+
+    /**
+     * Split a paragraph into sentences without breaking on common abbreviations
+     * ("Mr. Lee", "e.g. a form"). The words are never changed: joining the result with
+     * single spaces gives the paragraph back.
+     *
+     * @param {String} text
+     * @return {Array}
+     */
+    function sentencesOf(text) {
+        var t = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!t) { return []; }
+        var out = [];
+        var re = /[.!?]["'\u201d\u2019)]*\s+(?=["'\u201c\u2018(]?[A-Z0-9])/g;
+        var start = 0;
+        var m;
+        while ((m = re.exec(t)) !== null) {
+            var head = t.slice(start, m.index);
+            if (/(?:^|\s)(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Jr|No|vs|etc|e\.g|i\.e|approx)$/i.test(head)) {
+                continue;
+            }
+            out.push(t.slice(start, m.index + m[0].length).trim());
+            start = m.index + m[0].length;
+        }
+        if (start < t.length) { out.push(t.slice(start).trim()); }
+        return out.filter(Boolean);
+    }
+
+    /**
+     * Group a paragraph's sentences into two or three tiles, in order. Null when the
+     * paragraph reads better as plain text (one sentence, or more than six).
+     *
+     * @param {Array} ss Sentences.
+     * @return {Array|null} Array of arrays of sentences.
+     */
+    function tilesOf(ss) {
+        var n = ss.length;
+        if (n < 2 || n > 6) { return null; }
+        var groups = n <= 3 ? n : (n === 4 ? 2 : 3);
+        var out = [];
+        var at = 0;
+        for (var g = 0; g < groups; g++) {
+            var take = Math.ceil((n - at) / (groups - g));
+            out.push(ss.slice(at, at + take));
+            at += take;
+        }
+        return out;
+    }
+
+    var TILE_TONES = ['blue', 'green', 'purple'];
+
+    /**
+     * v16.0.1: the designed body of a text card for the traditional player.
+     *
+     * Every word of every paragraph is shown, in order, and each paragraph keeps its
+     * `.cc5-prose-para[data-para-index]` element so the narration highlight follows it
+     * exactly as before. Only the presentation changes: the first sentence leads in a
+     * larger size, and the second paragraph's sentences sit in two or three tiles with
+     * an icon each. Nothing is written by AI and nothing needs regenerating, so every
+     * saved lesson gets it on first open.
+     *
+     * @param {Array} paras Paragraphs (plain text).
+     * @return {String} HTML.
+     */
+    function renderDesignedProse(paras) {
+        var html = '';
+        paras.forEach(function(p, pi) {
+            var text = fixGrammar(p);
+            var ss = sentencesOf(text);
+            if (pi === 0) {
+                html += '<div class="cc5-prose-para cc16-ds-hero" data-para-index="0">';
+                if (ss.length > 1) {
+                    html += '<p class="cc16-ds-lead">' + escapeHtml(ss[0]) + '</p>'
+                         +  '<p class="cc16-ds-body">' + escapeHtml(ss.slice(1).join(' ')) + '</p>';
+                } else {
+                    html += '<p class="cc16-ds-lead">' + escapeHtml(text) + '</p>';
+                }
+                html += '</div>';
+                return;
+            }
+            var tiles = pi === 1 ? tilesOf(ss) : null;
+            if (!tiles) {
+                html += '<p class="cc5-prose-para cc16-ds-body" data-para-index="' + pi + '">'
+                     +  escapeHtml(text) + '</p>';
+                return;
+            }
+            html += '<div class="cc5-prose-para cc16-ds-tiles cc16-ds-n' + tiles.length + '" data-para-index="' + pi + '">';
+            tiles.forEach(function(group, ti) {
+                var tt = group.join(' ');
+                html += '<div class="cc16-ds-tile cc16-ds-' + TILE_TONES[ti % TILE_TONES.length] + '">'
+                     +  '<span class="cc16-ds-ico" aria-hidden="true">' + getIcon(getSmartIcon(tt)) + '</span>'
+                     +  '<p>' + escapeHtml(tt) + '</p></div>';
+            });
+            html += '</div>';
+        });
+        return html;
+    }
 
     /**
      * The eyebrow pill above a card, in the register of the route that is running.
@@ -2050,6 +2162,8 @@ define([], function() {
         if (!paras.length) {
             // Never render an empty shell - name the problem so the author sees which card.
             html += '<p class="cc5-prose-empty">' + escapeHtml(getLabel('noContentYet')) + '</p>';
+        } else if (designed) {
+            html += renderDesignedProse(paras);
         } else {
             paras.forEach(function(p, pi) {
                 html += '<p class="cc5-prose-para" data-para-index="' + pi + '">'
@@ -2427,6 +2541,7 @@ define([], function() {
 
     return {
         init:                      init,
+        setDesigned:               setDesigned,
         // v15.3.0: the one-card-at-a-time chrome, shared by every route.
         wrapSteppedCard:           wrapSteppedCard,
         renderVoiceoverDot:        renderVoiceoverDot,

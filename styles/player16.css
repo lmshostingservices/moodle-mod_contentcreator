@@ -1219,16 +1219,20 @@
     min-width: 0;
 }
 
+/* v16.0.1: titles wrap to two lines rather than being cut off mid-word. */
 .cc16-m-t > b {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: -webkit-box;
     overflow: hidden;
     font-size: 15px;
     line-height: 22px;
     font-weight: 500;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.cc16-m-t > b .cc16-m-marks {
+    margin-left: 6px;
 }
 
 .cc16-m-marks {
@@ -1266,9 +1270,12 @@
     margin: 0 16px 16px;
     padding: 16px;
     overflow: hidden;
+    /* v16.0.1: a white card with a light border, like the rest of the menu, not a solid panel. */
+    border: 1px solid var(--mds-border-default, #e1e4e8);
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--cc16-strong), var(--cc16-deep));
-    color: #fff;
+    background: var(--mds-bg-surface-default, #fff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+    color: var(--cc16-text);
 }
 
 .cc16-m-qh {
@@ -1280,7 +1287,7 @@
     font-weight: 600;
     letter-spacing: .08em;
     text-transform: uppercase;
-    opacity: .85;
+    color: var(--cc16-strong);
 }
 
 .cc16-m-quote p {
@@ -1293,7 +1300,7 @@
 
 .cc16-m-quote small {
     font-size: 12px;
-    opacity: .8;
+    color: var(--cc16-text-muted);
 }
 
 .cc16-m-timer {
@@ -1302,13 +1309,14 @@
     right: 0;
     bottom: 0;
     height: 3px;
-    background: rgba(255, 255, 255, .18);
+    background: var(--mds-border-subtle, #eceef1);
 }
 
 .cc16-m-timer i {
     display: block;
     height: 100%;
-    background: rgba(255, 255, 255, .7);
+    background: var(--cc16-strong);
+    opacity: .5;
     animation: cc16-timer 60s linear infinite;
 }
 
@@ -1557,8 +1565,34 @@
     background: var(--cc16-tint);
 }
 
-.cc16 .cc5-slide-image-container:empty {
+/* No picture, or one that has not loaded: no slot. The screen's cards take the full width.
+   Staff still get the "Add image" button, as a small action rather than a half-card panel. */
+.cc16 .cc5-slide-image-container:empty,
+.cc16 .cc5-slide-image-container.cc16-img-failed,
+.cc16:not(.cc16--has-image) .cc5-slide-image-container:not(:has(.cc5-slide-image-empty)) {
     display: none;
+}
+
+.cc16:not(.cc16--has-image) .cc5-slide-image-container:has(.cc5-slide-image-empty) {
+    min-height: 0;
+    padding: var(--mds-spacing-md, 16px) var(--mds-spacing-xl, 32px) 0;
+    background: transparent;
+}
+
+.cc16:not(.cc16--has-image) .cc5-slide-image-empty {
+    display: flex;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+/* v16.0.1: the wrapper player5 puts round the picture had no height of its own, so the
+   absolutely placed picture inside it was 0px tall and only the slot's tint showed. */
+.cc16 .cc5-slide-image-wrapper {
+    position: absolute;
+    inset: 0;
 }
 
 .cc16 .cc5-slide-image-container img {
@@ -1588,7 +1622,7 @@
 .cc16 .cc5-prose-grid,
 .cc16 .cc5-prose-grid.cc5-step-grid {
     display: block;
-    max-width: 780px;
+    max-width: 1120px;
     margin: 0;
 }
 
@@ -1638,7 +1672,8 @@
 .cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header h4,
 .cc16 .cc5-slide-body .cc5-card .cc5-card-header h4 {
     margin: 0;
-    font-size: clamp(22px, 2.1vw, 30px);
+    /* !important: player5's `.cc5-player h4 { font-size: inherit !important }` otherwise wins. */
+    font-size: clamp(22px, 2.1vw, 30px) !important;
     line-height: 1.22;
     font-weight: 600;
     letter-spacing: -.02em;
@@ -4257,4 +4292,1630 @@
 
 .cc16--phone .cc16-q-rm-h {
     overflow-wrap: normal;
+}
+
+/* v16.0.1: designed text cards (traditional player only). Same words, same order:
+   the first sentence leads, the second paragraph's sentences sit in tiles. White
+   surfaces and light borders only, never a solid colour panel. */
+.cc16 .cc16-ds-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mds-spacing-sm, 12px);
+    margin: 0 0 var(--mds-spacing-lg, 20px);
+}
+
+.cc16 .cc16-ds-hero p {
+    margin: 0;
+}
+
+.cc16 .cc5-prose-card p.cc16-ds-lead {
+    font-size: 21px;
+    line-height: 32px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: var(--cc16-text);
+}
+
+.cc16 .cc5-prose-card .cc16-ds-body {
+    margin: 0 0 var(--mds-spacing-lg, 20px);
+    font-size: 17px;
+    line-height: 28px;
+    color: var(--cc16-text-subtle);
+}
+
+.cc16 .cc16-ds-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--mds-spacing-md, 16px);
+    margin: 0 0 var(--mds-spacing-lg, 20px);
+    padding-top: var(--mds-spacing-lg, 20px);
+    border-top: 1px solid var(--mds-border-subtle, #eceef1);
+}
+
+.cc16--phone .cc16-ds-tiles {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.cc16 .cc16-ds-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mds-spacing-sm, 12px);
+    padding: var(--mds-spacing-md, 16px);
+    border: 1px solid var(--mds-border-default, #e1e4e8);
+    border-radius: var(--mds-border-radius-lg, 12px);
+    background: var(--mds-bg-surface-default, #fff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+    transition: border-color 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc5-prose-card .cc16-ds-tile p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 25px;
+    color: var(--cc16-text);
+}
+
+.cc16 .cc16-ds-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid;
+    border-radius: var(--mds-border-radius-pill, 50rem);
+}
+
+.cc16 .cc16-ds-ico svg {
+    width: 20px;
+    height: 20px;
+}
+
+.cc16 .cc16-ds-blue .cc16-ds-ico {
+    color: #0f6cbf;
+    border-color: #d4e5f5;
+    background: #f3f8fd;
+}
+
+.cc16 .cc16-ds-green .cc16-ds-ico {
+    color: #357a32;
+    border-color: #cfe8d6;
+    background: #f2faf4;
+}
+
+.cc16 .cc16-ds-purple .cc16-ds-ico {
+    color: #6f42c1;
+    border-color: #e1d7f3;
+    background: #f8f5fd;
+}
+
+/* While narration reads a paragraph, its tiles lift instead of a background wash. */
+.cc16 .cc16-ds-tiles.cc5-para-focus,
+.cc16 .cc16-ds-hero.cc5-para-focus {
+    background: transparent;
+    box-shadow: none;
+    outline: 0;
+}
+
+.cc16 .cc16-ds-tiles.cc5-para-focus .cc16-ds-tile {
+    border-color: var(--cc16-accent);
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, .08);
+}
+
+.cc16[data-theme="dark"] .cc16-ds-tile {
+    background: var(--mds-bg-surface-default, #161a1f);
+    border-color: var(--mds-border-default, #2c333a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-ds-tile {
+        transition: none;
+    }
+}
+
+/* v16.0.1: the current screen's cards, listed under its menu row. */
+.cc16-m-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 8px 27px;
+    padding-left: 17px;
+    border-left: 2px solid var(--mds-border-interactive-secondary-default, #d5d9de);
+}
+
+.cc16-m-card {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--cc16-text-subtle);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 150ms, border-color 150ms;
+}
+
+.cc16-m-card:hover:not([aria-disabled="true"]) {
+    background: var(--cc16-strong-bg);
+}
+
+.cc16-m-card.is-cur {
+    border-color: var(--cc16-strong);
+    background: var(--mds-bg-surface-default, #fff);
+    color: var(--cc16-strong);
+    font-weight: 600;
+}
+
+.cc16-m-card[aria-disabled="true"] {
+    color: var(--cc16-text-muted);
+    cursor: default;
+}
+
+.cc16-m-cst {
+    display: inline-flex;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--cc16-strong);
+}
+
+.cc16-m-cst:empty::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--mds-border-interactive-secondary-default, #d5d9de);
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+
+.cc16-m-ct {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.cc16--phone .cc16-m-card {
+    min-height: 44px;
+}
+
+.cc16-m-card:focus-visible {
+    outline: 2px solid var(--cc16-strong);
+    outline-offset: 1px;
+}
+
+/* v16.0.1: on shorter screens the quote card gives its room to the contents list. */
+.cc16.cc16--short .cc16-m-quote {
+    display: none;
+}
+
+
+/* v16.0.1: the topic and screen are already named in the top bar, and every card carries
+   its own label, so the generic "Knowledge" header above them is dropped. */
+.cc16 .cc5-slide-body > .cc5-knowledge-header,
+.cc16 .cc5-slide-body .cc5-layer-header.cc5-knowledge-header {
+    display: none;
+}
+
+/* v16.0.1: every screen with more than one card is a drop-down of its cards. */
+.cc16-m-item {
+    position: relative;
+}
+
+.cc16-m-item.has-drop > .cc16-m-row {
+    padding-right: 48px;
+}
+
+.cc16-m-drop {
+    position: absolute;
+    top: 12px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mds-border-radius-pill, 50rem);
+    background: none;
+    color: var(--cc16-text-muted);
+    cursor: pointer;
+    transition: background 150ms, transform 200ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-m-drop:hover {
+    background: var(--cc16-strong-bg);
+    color: var(--cc16-text);
+}
+
+.cc16-m-drop:focus-visible {
+    outline: 2px solid var(--cc16-strong);
+    outline-offset: 1px;
+}
+
+.cc16-m-item.is-open > .cc16-m-drop {
+    transform: rotate(180deg);
+}
+
+/* v16.0.1: thin grey lines between screens and between topics, so the list reads in
+   clear blocks rather than one run of rows. */
+.cc16-m-item + .cc16-m-item {
+    border-top: 1px solid var(--mds-border-subtle, #eceef1);
+}
+
+.cc16-m-group + .cc16-m-group {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mds-border-default, #e1e4e8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-m-drop {
+        transition: none;
+    }
+}
+
+/* v16.0.1: captions switch. */
+.cc16 .cc16-cc {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.cc16 .cc16-cc[aria-pressed="true"] {
+    border: 1px solid var(--cc16-strong);
+    color: var(--cc16-strong);
+}
+
+/* v16.0.1: Moodle's own Previous / Next activity footer sat under the player's own Next,
+   so learners saw two Next buttons that did different things. While the player is open its
+   bottom bar is the only navigation; "Return to course" at the end leaves the activity. */
+body.cc16-page #sticky-footer,
+body.cc16-page .stickyfooter[data-region="sticky-footer"],
+body.cc16-page .activity-navigation {
+    display: none !important;
+}
+
+/* ==========================================================================
+   v16.0.1: MDS Premium layer for the traditional player.
+   One surface per screen, Noto Sans, MDS tokens, colour only where it carries
+   meaning (primary = where you are and the main action, success = good,
+   danger = mistakes and things to avoid). No gradients, accent borders or solid
+   panels. !important only where player5.css already uses it on the same
+   property, so this layer wins on specificity rather than by escalation.
+   ========================================================================== */
+.cc16 {
+    --cc16-font: var(--mds-font-family-base, "Noto Sans"), "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cc5-font-sans: var(--cc16-font);
+    --cc-font-sans: var(--cc16-font);
+    --cc16-tile-line: var(--mds-border-default, #e1e4e8);
+    --cc16-tile-sh: 0 1px 2px rgba(16, 24, 40, .06);
+    --cc16-primary-l: color-mix(in srgb, var(--cc16-strong) 10%, #fff);
+    --cc16-good: var(--mds-color-green-500, #357a32);
+    --cc16-good-l: #eef6ee;
+    --cc16-bad: var(--mds-color-red-500, #ca3120);
+    --cc16-bad-l: #fbeeec;
+    font-family: var(--cc16-font);
+}
+
+.cc16 .cc5-player,
+.cc16 .cc5-card,
+.cc16 .cc5-slide-body,
+.cc16 .cc5-slide-body :is(h1, h2, h3, h4, h5, h6, p, li, span, div, button, label, strong, em, small) {
+    font-family: var(--cc16-font) !important;
+}
+
+/* One surface: the stage is the page, the screen's content is a single white card. */
+.cc16 .cc16-stage {
+    padding: 24px 32px;
+    background: var(--mds-bg-surface-subtle, #f7f8fa);
+}
+
+.cc16 .cc16-screen {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.cc16 .cc16-screen-in {
+    padding: 0 2px 2px;
+}
+
+.cc16 .cc5-slide-content {
+    width: 100%;
+    max-width: 960px;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: var(--mds-bg-surface-default, #fff);
+    box-shadow: var(--cc16-tile-sh);
+}
+
+.cc16.cc16--has-image .cc5-slide-content {
+    max-width: 1240px;
+}
+
+.cc16 .cc5-slide-body {
+    padding: 32px 40px;
+}
+
+.cc16--phone .cc16-stage {
+    padding: 0;
+    background: var(--mds-bg-surface-default, #fff);
+}
+
+.cc16--phone .cc5-slide-content {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.cc16--phone .cc5-slide-body {
+    padding: 20px;
+}
+
+/* Cards sit flat on the surface: no box, no tint, no accent border of their own. */
+.cc16 .cc5-slide-body .cc5-card,
+.cc16 .cc5-slide-body .cc5-step-card,
+.cc16 .cc5-slide-body .cc5-prose-card,
+.cc16 .cc5-slide-body .cc5-decision-challenge {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-card::before,
+.cc16 .cc5-slide-body .cc5-card::after,
+.cc16 .cc5-slide-body .cc5-challenge-corner-accent.cc5-challenge-corner-accent {
+    display: none !important;
+}
+
+/* Eyebrow and title */
+.cc16 .cc5-slide-body .cc5-flow-badge.cc5-flow-badge {
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-flow-pill.cc5-flow-pill {
+    display: inline !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: .06em !important;
+    text-transform: uppercase !important;
+    color: var(--cc16-text-muted) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-flow-pill.cc5-flow-pill svg,
+.cc16 .cc5-slide-body .cc5-flow-pill.cc5-flow-pill i {
+    display: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-unified-title,
+.cc16 .cc5-slide-body .cc5-challenge-start-title,
+.cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header h4 {
+    margin: 0 0 20px !important;
+    font-size: 28px !important;
+    line-height: 36px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.01em !important;
+    text-align: left !important;
+    color: var(--cc16-text) !important;
+}
+
+.cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header {
+    align-items: center !important;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header::after,
+.cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header::before {
+    display: none !important;
+}
+
+.cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header h4.cc16-h {
+    margin: 0 !important;
+}
+
+.cc16--phone .cc5-slide-body .cc5-unified-title,
+.cc16--phone .cc5-prose-grid .cc5-prose-card .cc5-prose-header h4 {
+    font-size: 24px !important;
+    line-height: 32px !important;
+}
+
+.cc16 .cc5-prose-num {
+    width: 32px !important;
+    height: 32px !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+/* Tiles: scene parts, concept insights, chips, concept items */
+.cc16 .cc5-slide-body .cc5-scene-parts.cc5-scene-parts,
+.cc16 .cc5-slide-body .cc5-concept-insights.cc5-concept-insights,
+.cc16 .cc5-slide-body .cc5-insight-chips.cc5-insight-chips,
+.cc16 .cc5-slide-body .cc5-concept-items-grid.cc5-concept-items-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 0 16px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part.cc5-scene-part,
+.cc16 .cc5-slide-body .cc5-concept-insight.cc5-concept-insight,
+.cc16 .cc5-slide-body .cc5-insight-chip.cc5-insight-chip,
+.cc16 .cc5-slide-body .cc5-concept-item.cc5-concept-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: var(--mds-bg-surface-default, #fff) !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+    text-align: left !important;
+    transform: none;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part-icon.cc5-scene-part-icon,
+.cc16 .cc5-slide-body .cc5-ci-icon.cc5-ci-icon,
+.cc16 .cc5-slide-body .cc5-insight-icon.cc5-insight-icon,
+.cc16 .cc5-slide-body .cc5-concept-item-icon.cc5-concept-item-icon {
+    display: inline-flex !important;
+    flex: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part-icon.cc5-scene-part-icon svg,
+.cc16 .cc5-slide-body .cc5-ci-icon.cc5-ci-icon svg,
+.cc16 .cc5-slide-body .cc5-insight-icon.cc5-insight-icon svg,
+.cc16 .cc5-slide-body .cc5-concept-item-icon.cc5-concept-item-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part-body.cc5-scene-part-body,
+.cc16 .cc5-slide-body .cc5-ci-body.cc5-ci-body,
+.cc16 .cc5-slide-body .cc5-concept-item-body.cc5-concept-item-body {
+    min-width: 0;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part-title.cc5-scene-part-title,
+.cc16 .cc5-slide-body .cc5-ci-title.cc5-ci-title,
+.cc16 .cc5-slide-body .cc5-concept-item.cc5-concept-item h5 {
+    margin: 0 0 2px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    color: var(--cc16-text) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-part-text.cc5-scene-part-text,
+.cc16 .cc5-slide-body .cc5-ci-text.cc5-ci-text,
+.cc16 .cc5-slide-body .cc5-insight-chip.cc5-insight-chip p,
+.cc16 .cc5-slide-body .cc5-concept-item.cc5-concept-item p {
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+    font-weight: 400 !important;
+    color: var(--cc16-text-subtle) !important;
+}
+
+/* Steps read as a numbered list, not tiles. */
+.cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental .cc5-scene-part {
+    padding: 14px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--mds-border-subtle, #eceef1) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental .cc5-scene-part-title {
+    font-size: 16px !important;
+    line-height: 24px !important;
+}
+
+/* Callouts: highlight, legal link, key takeaway and friends are neutral boxes. */
+.cc16 .cc5-slide-body .cc5-scenario-highlight.cc5-scenario-highlight,
+.cc16 .cc5-slide-body .cc5-legal-link.cc5-legal-link,
+.cc16 .cc5-slide-body .accent-card.accent-card {
+    margin: 0 0 16px !important;
+    padding: 14px 16px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: var(--mds-bg-surface-default, #fff) !important;
+    box-shadow: none !important;
+    color: var(--cc16-text-subtle) !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-highlight.cc5-scenario-highlight::before,
+.cc16 .cc5-slide-body .accent-card.accent-card::before {
+    display: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-highlight.cc5-scenario-highlight span,
+.cc16 .cc5-slide-body .accent-card.accent-card p,
+.cc16 .cc5-slide-body .accent-card.accent-card span {
+    color: var(--cc16-text-subtle) !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+}
+
+.cc16 .cc5-slide-body .accent-card.accent-card :is(h4, h5, strong, .accent-title, .accent-label) {
+    color: var(--cc16-text) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.cc16 .cc5-slide-body .accent-card.accent-card svg,
+.cc16 .cc5-slide-body .cc5-legal-link-header.cc5-legal-link-header svg {
+    color: var(--cc16-strong) !important;
+    stroke: currentColor !important;
+}
+
+.cc16 .cc5-slide-body .cc5-legal-link-header.cc5-legal-link-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 0 6px !important;
+    padding: 0 !important;
+    background: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-legal-link-label.cc5-legal-link-label {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: .06em !important;
+    text-transform: uppercase !important;
+    color: var(--cc16-text-muted) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-legal-link-body.cc5-legal-link-body p {
+    margin: 0 0 4px !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+    color: var(--cc16-text-subtle) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-continuity-banner.cc5-continuity-banner {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    font-size: 14px !important;
+    font-style: normal !important;
+    color: var(--cc16-text-muted) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-continuity-banner.cc5-continuity-banner svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: var(--cc16-text-muted) !important;
+}
+
+/* Common mistakes: danger meaning, neutral tiles. */
+.cc16 .cc5-slide-body .cc5-mistakes-list.cc5-mistakes-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-item.cc5-mistake-item {
+    margin: 0 !important;
+    padding: 16px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: var(--mds-bg-surface-default, #fff) !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-header.cc5-mistake-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-icon.cc5-mistake-icon {
+    display: inline-flex !important;
+    flex: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: var(--cc16-bad-l) !important;
+    color: var(--cc16-bad) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-icon.cc5-mistake-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-text.cc5-mistake-text {
+    padding-top: 4px;
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 600 !important;
+    color: var(--cc16-text) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-mistake-consequence.cc5-mistake-consequence {
+    margin: 2px 0 0 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+    color: var(--cc16-text-subtle) !important;
+}
+
+/* Good and bad: success and danger columns. */
+.cc16 .cc5-slide-body .cc5-dos-donts.cc5-dos-donts {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+    gap: 12px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dos-column.cc5-dos-column,
+.cc16 .cc5-slide-body .cc5-donts-column.cc5-donts-column {
+    margin: 0 !important;
+    padding: 16px 16px 6px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: var(--mds-bg-surface-default, #fff) !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-column-header.cc5-column-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 0 6px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-column-header.cc5-column-header strong {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dos-header.cc5-dos-header,
+.cc16 .cc5-slide-body .cc5-dos-header.cc5-dos-header strong {
+    color: var(--cc16-good) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-donts-header.cc5-donts-header,
+.cc16 .cc5-slide-body .cc5-donts-header.cc5-donts-header strong {
+    color: var(--cc16-bad) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-column-header.cc5-column-header .cc5-list-icon {
+    display: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dos-list.cc5-dos-list,
+.cc16 .cc5-slide-body .cc5-donts-list.cc5-donts-list {
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-do-item.cc5-do-item,
+.cc16 .cc5-slide-body .cc5-dont-item.cc5-dont-item {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 10px 0 !important;
+    border: 0 !important;
+    border-top: 1px solid var(--mds-border-subtle, #eceef1) !important;
+    border-radius: 0 !important;
+    background: none !important;
+    font-size: 15px !important;
+    line-height: 23px !important;
+    color: var(--cc16-text) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-do-item.cc5-do-item .cc5-list-icon,
+.cc16 .cc5-slide-body .cc5-dont-item.cc5-dont-item .cc5-list-icon {
+    display: inline-flex !important;
+    flex: none !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin-top: 1px !important;
+    border-radius: 50% !important;
+}
+
+.cc16 .cc5-slide-body .cc5-do-item.cc5-do-item .cc5-list-icon {
+    background: var(--cc16-good-l) !important;
+    color: var(--cc16-good) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dont-item.cc5-dont-item .cc5-list-icon {
+    background: var(--cc16-bad-l) !important;
+    color: var(--cc16-bad) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-list-icon.cc5-list-icon svg {
+    width: 12px !important;
+    height: 12px !important;
+    color: inherit !important;
+    stroke: currentColor !important;
+}
+
+.cc16 .cc5-slide-body .cc5-do-benefit.cc5-do-benefit,
+.cc16 .cc5-slide-body .cc5-dont-consequence.cc5-dont-consequence {
+    display: block !important;
+    margin-top: 2px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: var(--cc16-text-muted) !important;
+}
+
+/* Challenge start: an MDS info alert and three numbered tiles. */
+.cc16 .cc5-slide-body .cc5-challenge-start-inner.cc5-challenge-start-inner {
+    align-items: stretch !important;
+    padding: 0 !important;
+    text-align: left !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-icon.cc5-challenge-start-icon,
+.cc16 .cc5-decision-challenge > .cc5-flow-badge,
+.cc16 .cc5-slide-body .cc5-challenge-head.cc5-challenge-head .cc5-flow-badge {
+    display: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-lead.cc5-challenge-start-lead {
+    margin: -12px 0 16px !important;
+    font-size: 16px !important;
+    line-height: 24px !important;
+    color: var(--cc16-text-subtle) !important;
+    text-align: left !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-requirement.cc5-challenge-start-requirement {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 0 16px !important;
+    padding: 12px 16px !important;
+    border: 1px solid color-mix(in srgb, var(--cc16-strong) 30%, #fff) !important;
+    border-radius: 8px !important;
+    background: var(--cc16-primary-l) !important;
+    color: color-mix(in srgb, var(--cc16-strong) 75%, #000) !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-pct.cc5-challenge-start-pct,
+.cc16 .cc5-slide-body .cc5-challenge-start-req-text.cc5-challenge-start-req-text {
+    font-size: 15px !important;
+    color: inherit !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-list.cc5-challenge-start-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+    gap: 12px !important;
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-item.cc5-challenge-start-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-height: 56px !important;
+    padding: 12px 16px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: var(--mds-bg-surface-default, #fff) !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-num.cc5-challenge-start-num {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-label.cc5-challenge-start-label {
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--cc16-text) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-next-btn.cc5-challenge-next-btn,
+.cc16 .cc5-slide-body .cc5-challenge-start-btn.cc5-challenge-start-btn,
+.cc16 .cc5-slide-body .cc5-challenge-continue-btn.cc5-challenge-continue-btn,
+.cc16 .cc5-slide-body .cc5-challenge-finish-btn.cc5-challenge-finish-btn,
+.cc16 .cc5-slide-body .cc5-quiz-next-q-btn.cc5-quiz-next-q-btn {
+    min-height: 42px !important;
+    padding: 0 20px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: var(--cc16-strong) !important;
+    color: #fff !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-retry-btn.cc5-challenge-retry-btn,
+.cc16 .cc5-slide-body .cc5-challenge-review-btn.cc5-challenge-review-btn {
+    min-height: 42px !important;
+    padding: 0 16px !important;
+    border: 1px solid var(--mds-border-interactive-secondary-default, #d5d9de) !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: var(--cc16-text) !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+}
+
+/* Quiz options inside the challenge: bordered rows with a clear selected state. */
+.cc16 .cc5-slide-body .cc5-dp-option.cc5-dp-option {
+    min-height: 48px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dp-option.cc5-dp-option:hover {
+    border-color: var(--mds-border-interactive-secondary-hover, #b9bfc6) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-dp-option-letter.cc5-dp-option-letter {
+    border-radius: 50% !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-panel-title-pill.cc5-panel-title-pill,
+.cc16 .cc5-slide-body .cc5-panel-badge.cc5-panel-badge {
+    padding: 2px 8px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: var(--mds-bg-surface-strong, #eef0f3) !important;
+    color: var(--cc16-text-subtle) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+/* ---- Lesson menu (v16.0.1): one highlight, one ring, nothing extra ---- */
+.cc16-m-head {
+    padding: 20px 12px 16px 20px;
+}
+
+.cc16-m-title {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    color: var(--cc16-text);
+}
+
+.cc16-m-slogan {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-m-prog {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding: 0 20px 20px;
+    border: 0;
+    border-bottom: 1px solid var(--mds-border-subtle, #eceef1);
+    border-radius: 0;
+    background: none;
+}
+
+.cc16-m-prog .cc16-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex: none;
+}
+
+.cc16-m-prog .cc16-ring svg {
+    width: 72px;
+    height: 72px;
+    transform: rotate(-90deg);
+}
+
+.cc16-ring-n {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--cc16-text);
+}
+
+.cc16-m-progt {
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--cc16-text-subtle);
+}
+
+.cc16-m-progt b {
+    font-weight: 600;
+    color: var(--cc16-text);
+}
+
+.cc16-ring-fg {
+    stroke-linecap: round;
+    transition: stroke-dashoffset .6s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-m-list {
+    padding: 12px 12px 16px;
+}
+
+.cc16-m-group,
+.cc16-m-group + .cc16-m-group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.cc16-m-ghead {
+    display: block;
+    padding: 16px 12px 6px;
+    background: none;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-m-item + .cc16-m-item {
+    border-top: 0;
+}
+
+.cc16-m-row {
+    gap: 12px;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+}
+
+.cc16-m-item.has-drop > .cc16-m-row {
+    padding-right: 44px;
+}
+
+.cc16-m-row::before,
+.cc16-m-row::after {
+    display: none !important;
+}
+
+.cc16-m-row[aria-current="step"],
+.cc16-m-row[aria-current="step"]:hover {
+    border: 0;
+    background: var(--cc16-primary-l);
+    box-shadow: none;
+}
+
+.cc16-m-row[aria-current="step"] .cc16-m-t > b {
+    font-weight: 600;
+    color: var(--cc16-strong);
+}
+
+.cc16-m-t > b {
+    font-size: 15px;
+    line-height: 21px;
+    font-weight: 400;
+    color: var(--cc16-text);
+}
+
+.cc16-m-row[aria-disabled="true"] .cc16-m-t > b {
+    color: var(--cc16-text-muted);
+}
+
+.cc16-m-sub {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-m-marks {
+    display: inline-flex;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-st {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--mds-border-interactive-secondary-default, #ced4da);
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: #fff;
+    color: var(--cc16-text-muted);
+    font-size: 10px;
+    box-shadow: none;
+}
+
+.cc16-st.is-done {
+    border: 0;
+    background: var(--cc16-good-l);
+    color: var(--cc16-good);
+}
+
+.cc16-st.is-cur {
+    border-color: var(--cc16-strong);
+}
+
+.cc16-st.is-cur i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cc16-strong);
+}
+
+.cc16-st.is-lock {
+    border: 0;
+    background: none;
+}
+
+.cc16-m-drop {
+    top: 6px;
+    right: 6px;
+}
+
+.cc16-m-cards {
+    gap: 0;
+    margin: 4px 0 8px 32px;
+    padding-left: 12px;
+    border-left: 0;
+}
+
+.cc16-m-card {
+    min-height: 32px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--cc16-text-subtle);
+    font-size: 14px;
+}
+
+.cc16-m-card.is-cur {
+    border: 0;
+    background: none;
+    color: var(--cc16-strong);
+    font-weight: 600;
+}
+
+.cc16-m-cst {
+    width: 16px;
+    color: var(--cc16-good);
+}
+
+.cc16-m-cst i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mds-border-interactive-secondary-default, #ced4da);
+}
+
+.cc16-m-cst i.is-here {
+    background: var(--cc16-strong);
+}
+
+.cc16-m-cst:empty::before {
+    display: none;
+}
+
+.cc16-m-quote {
+    display: none;
+}
+
+/* ---- Top bar: where you are, and a few quiet tools ---- */
+.cc16-top {
+    padding: 0 12px 0 32px;
+}
+
+.cc16-title b {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+}
+
+.cc16-prog {
+    display: none;
+}
+
+/* ---- Bottom bar ---- */
+.cc16-bar {
+    gap: 12px;
+    padding: 0 24px;
+    background: var(--mds-bg-surface-default, #fff);
+}
+
+.cc16 .cc16-cap {
+    font-size: 14px;
+    color: var(--cc16-text-subtle);
+}
+
+/* ---- Results ---- */
+.cc16 .cc16-layer > .cc16-pad {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 40px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--cc16-tile-sh);
+}
+
+.cc16 .cc16-fin2 .cc16-h2 {
+    margin: 0 0 20px;
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 600;
+}
+
+.cc16-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.cc16-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.cc16-stat b {
+    display: block;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--cc16-text);
+}
+
+.cc16-stat span {
+    font-size: 14px;
+    color: var(--cc16-text-muted);
+}
+
+.cc16-ring--stat {
+    width: 50px;
+    height: 50px;
+    flex: none;
+}
+
+.cc16-ring--stat svg {
+    width: 50px;
+    height: 50px;
+    transform: rotate(-90deg);
+}
+
+.cc16-ring--stat .cc16-ring-fg {
+    transition: stroke-dashoffset .9s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-fin-note {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--cc16-text-subtle);
+}
+
+/* ---- Toast: white, light border, from the corner ---- */
+.cc16 .cc16-toast {
+    border: 1px solid var(--cc16-tile-line);
+    background: #fff;
+    color: var(--cc16-text);
+    box-shadow: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06);
+}
+
+.cc16 .cc16-toast-ic {
+    background: var(--cc16-good-l);
+    color: var(--cc16-good);
+}
+
+/* ---- Loading: a soft outline of the player instead of a spinner ---- */
+.cc16-skel {
+    display: none;
+}
+
+.cc16--loading .cc16-skel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 40px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.cc16-skel i {
+    display: block;
+    height: 16px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 50%, #eef0f3 75%);
+    background-size: 200% 100%;
+    animation: cc16-shimmer 1.4s linear infinite;
+}
+
+.cc16-skel i:nth-child(1) {
+    width: 20%;
+    height: 12px;
+}
+
+.cc16-skel i:nth-child(2) {
+    width: 55%;
+    height: 28px;
+}
+
+.cc16-skel i:nth-child(3) {
+    width: 90%;
+}
+
+.cc16-skel i:nth-child(4) {
+    width: 80%;
+}
+
+.cc16-skel i:nth-child(5) {
+    width: 100%;
+    height: 96px;
+    margin-top: 8px;
+}
+
+@keyframes cc16-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* ---- Effects ---- */
+.cc16 .cc16-fx-enter {
+    animation: cc16-fx-enter .24s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+.cc16 .cc16-fx-enter :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column,
+.cc16-ds-tile, .cc5-challenge-start-item) {
+    animation: cc16-fx-enter .24s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+.cc16 .cc16-fx-enter :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc16-ds-tile,
+.cc5-challenge-start-item):nth-child(2) {
+    animation-delay: .1s;
+}
+
+.cc16 .cc16-fx-enter :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc16-ds-tile,
+.cc5-challenge-start-item):nth-child(3) {
+    animation-delay: .15s;
+}
+
+.cc16 .cc16-fx-enter :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc16-ds-tile,
+.cc5-challenge-start-item):nth-child(n+4) {
+    animation-delay: .2s;
+}
+
+@keyframes cc16-fx-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* A tick that has just been earned pops in once. */
+.cc16-st.is-done.is-new {
+    animation: cc16-fx-pop .32s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+@keyframes cc16-fx-pop {
+    from {
+        transform: scale(.4);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Next has just unlocked: one soft glow. */
+.cc16 .cc16-next.cc16-fx-ready {
+    animation: cc16-fx-ready 1.2s cubic-bezier(.2, 0, 0, 1) 1;
+}
+
+@keyframes cc16-fx-ready {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--cc16-strong) 45%, transparent);
+    }
+
+    100% {
+        box-shadow: 0 0 0 12px color-mix(in srgb, var(--cc16-strong) 0%, transparent);
+    }
+}
+
+/* The card being narrated lifts slightly. */
+.cc16 .cc5-prose-speaking :is(.cc5-scene-part, .cc5-concept-insight, .cc16-ds-tile) {
+    transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), border-color .2s;
+}
+
+.cc16 .cc5-para-focus .cc16-ds-tile,
+.cc16 .cc5-vo-speaking {
+    border-color: color-mix(in srgb, var(--cc16-strong) 40%, #fff) !important;
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, .08) !important;
+}
+
+/* Answers: a right answer's icon pops, a wrong one shakes gently. */
+.cc16 .cc16-fx-right > :first-child {
+    animation: cc16-fx-pop .36s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+.cc16 .cc16-fx-right {
+    position: relative;
+}
+
+.cc16 .cc16-fx-right::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 24px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow:
+        0 -18px 0 var(--cc16-good),
+        16px -9px 0 var(--cc16-strong),
+        16px 9px 0 var(--cc16-good),
+        0 18px 0 var(--cc16-strong),
+        -16px 9px 0 var(--cc16-good),
+        -16px -9px 0 var(--cc16-strong);
+    animation: cc16-fx-burst .5s ease-out both;
+}
+
+@keyframes cc16-fx-burst {
+    from {
+        opacity: 1;
+        transform: scale(.3);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1.4);
+    }
+}
+
+.cc16 .cc16-fx-wrong {
+    animation: cc16-fx-shake .32s ease-in-out 1;
+}
+
+@keyframes cc16-fx-shake {
+    0%,
+    100% {
+        transform: none;
+    }
+
+    25% {
+        transform: translateX(-2px);
+    }
+
+    75% {
+        transform: translateX(2px);
+    }
+}
+
+/* Glossary words: the underline grows on hover; the definition fades in. */
+.cc16 .cc16-gl {
+    text-decoration: none !important;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    transition: background-size .2s cubic-bezier(.2, 0, 0, 1), color .15s;
+    border-bottom: 1px dotted transparent;
+}
+
+.cc16 .cc16-gl:hover,
+.cc16 .cc16-gl[aria-expanded="true"] {
+    background-size: 100% 2px;
+    color: var(--cc16-strong);
+}
+
+.cc16 .cc16-glpop {
+    animation: cc16-fx-fade .18s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+@keyframes cc16-fx-fade {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Reduced motion and Calm mode: no movement at all. */
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-fx-enter,
+    .cc16 .cc16-fx-enter *,
+    .cc16-st.is-done.is-new,
+    .cc16 .cc16-next.cc16-fx-ready,
+    .cc16 .cc16-fx-right > :first-child,
+    .cc16 .cc16-fx-right::after,
+    .cc16 .cc16-fx-wrong,
+    .cc16 .cc16-glpop,
+    .cc16-skel i {
+        animation: none !important;
+    }
+
+    .cc16-ring-fg {
+        transition: none !important;
+    }
+}
+
+.cc16.cc16--calm .cc16-fx-enter,
+.cc16.cc16--calm .cc16-fx-enter *,
+.cc16.cc16--calm .cc16-st.is-done.is-new,
+.cc16.cc16--calm .cc16-next.cc16-fx-ready,
+.cc16.cc16--calm .cc16-fx-right > :first-child,
+.cc16.cc16--calm .cc16-fx-right::after,
+.cc16.cc16--calm .cc16-fx-wrong,
+.cc16.cc16--calm .cc16-glpop {
+    animation: none !important;
+}
+
+.cc16.cc16--calm .cc16-ring-fg {
+    transition: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-inner.cc5-challenge-start-inner,
+.cc16 .cc5-slide-body .cc5-challenge-start.cc5-challenge-start {
+    max-width: none !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-challenge-start-btn.cc5-challenge-start-btn {
+    align-self: flex-start !important;
+}
+
+.cc16 .cc16-layer {
+    width: 100%;
+}
+
+.cc16 .cc16-layer > .cc16-pad {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Focus moved to a card's heading for screen readers is not a keyboard target: no ring. */
+.cc16 [tabindex="-1"]:focus,
+.cc16 [tabindex="-1"]:focus-visible {
+    outline: 0 !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+}
+
+.cc16 .cc16-layer > .cc16-pad.cc16-fin2 {
+    flex: none;
+}
+
+/* Four parts read better as two rows of two than as three and one. */
+.cc16:not(.cc16--narrow) .cc5-slide-body :is(.cc5-scene-parts, .cc5-concept-insights):has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }

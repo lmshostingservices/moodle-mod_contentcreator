@@ -488,7 +488,16 @@ define([
      * v6.7.47: Show mini confetti for perfect activity completion
      */
 
+    /**
+     * v16.0.1: true once the traditional player is running. It celebrates once, when a whole
+     * topic is finished, so the per-activity and per-module confetti below stays quiet.
+     */
+    var cc16On = false;
+
     function showActivityConfetti() {
+        if (cc16On) {
+            return;
+        }
         var root = document.getElementById('contentcreator-app');
         if (!root) {
             return;
@@ -1546,6 +1555,8 @@ define([
         resolveScenePartIcon:   resolveScenePartIcon,
         formatText:             formatText,
         formatTextWithDocLinks: formatTextWithDocLinks,
+        // v16.0.1: keyword icon for a designed text tile.
+        getSmartIcon:           function(t) { return Player.prototype.getSmartIconForText(t); },
         // v15.4.6: the route the pack was built with, so a renderer can label a card in
         // its own register - see flowPill() in cc-card-slots.js. Read from the manifest
         // rather than from a module variable, for the reason recorded at the completion
@@ -3601,6 +3612,9 @@ define([
         
 
         showCompletionCelebration: function() {
+            if (cc16On) {
+                return;
+            }
             var root = document.getElementById('contentcreator-app');
             if (!root) {
                 return;
@@ -12073,6 +12087,9 @@ define([
         },
 
         _fireConfetti: function($container) {
+            if (cc16On) {
+                return;
+            }
             var colors = ['#f94144','#f3722c','#f8961e','#f9c74f','#90be6d','#43aa8b','#577590','#277da1'];
             var shapes = ['cc5-confetti-square','cc5-confetti-circle','cc5-confetti-strip'];
             for (var i = 0; i < 80; i++) {
@@ -20454,6 +20471,8 @@ define([
                 if (shellCfgEl) {
                     try {
                         shell = CcShell.mount(container, JSON.parse(shellCfgEl.textContent));
+                        CcCardSlots.setDesigned(!!shell);
+                        cc16On = !!shell;
                     } catch (shellErr) {
                         ccError('[CC] player shell could not start; using the classic layout', shellErr);
                         shell = null;
