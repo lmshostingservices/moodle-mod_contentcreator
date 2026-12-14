@@ -1,5 +1,19 @@
 # Changelog
 
+## 16.0.9 - 2026-12-14
+
+### Changed
+- Existing courses opened by a teacher now fill missing learning-slide pictures automatically when a topic already has its first picture. Automatic generation skips sections without a cost-free billing key.
+- Redundant “Key Takeaway” cards are no longer shown in the lesson player or lesson exports. Saved course content and existing voiceovers remain unchanged.
+- Long slide paragraphs now break visually after every two sentences without changing their words.
+- Legacy scene, competency and route cards receive the same staggered entrance animation as newer card layouts.
+
+### Fixed
+- Completed lesson cards can be reopened from the lesson menu.
+- Moving to another slide or card stops the current voiceover.
+
+Nothing to do after upgrading.
+
 ## 16.0.8 - 2026-12-14
 
 ### Fixed

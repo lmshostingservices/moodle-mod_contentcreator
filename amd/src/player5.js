@@ -1728,6 +1728,7 @@ define([
         // canEdit requires capability + edit mode ON (controls edit UI).
         // isTeacher requires capability only (controls voiceover playback/generation).
         this.isTeacher = config.isTeacher || false;
+        this._autoLegacyImageGenerationStarted = false;
         // Bring your own AI: which work runs on the site's own AI, so its buttons show no credit price.
         this.ownAi = config.ownAi || {};
         
@@ -4620,6 +4621,7 @@ define([
             html += '</div>'; // .cc5-player
             
             this.container.html(html);
+            this.breakLongParagraphs();
             this.initScrollReveal(); // v10.92: gentle rise-in animation for card elements
             // v15.3.0: arm the sequential reveal for THIS slide.
             //
@@ -4706,7 +4708,10 @@ define([
 
             // Target the individual card/item elements across all slide types
             var targets = Array.from(containerEl.querySelectorAll(
-                '.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-summary-item'
+                '.cc5-step-card, .cc5-card, .cc5-accent-card, .cc5-requirement-card, ' +
+                '.cc5-action-item, .cc5-standard-checklist > li, .cc5-scene-part, ' +
+                '.cc5-concept-insight, .cc5-mistake-item, .cc5-summary-item, ' +
+                '.cc5-good-bad-item, .cc5-flow-step'
             ));
             if (!targets.length) return;
 
@@ -4738,6 +4743,78 @@ define([
 
             targets.forEach(function(el) {
                 self._revealObserver.observe(el);
+            });
+        },
+
+        /**
+         * Add visual breathing room to long legacy paragraphs without changing their words
+         * or the saved manifest. Inline-marked paragraphs and activity text keep their
+         * original markup so links, emphasis and interaction content remain intact.
+         */
+        breakLongParagraphs: function() {
+            var body = this.container && this.container[0]
+                ? this.container[0].querySelector('.cc5-slide-body') : null;
+            if (!body) {
+                return;
+            }
+            Array.prototype.forEach.call(body.querySelectorAll('p'), function(paragraph) {
+                if (paragraph.children.length || paragraph.closest(
+                    '.cc5-activity, .cc5-prose-activities, .cc5-activity-intro'
+                )) {
+                    return;
+                }
+                var text = paragraph.textContent || '';
+                var sentenceEnds = [];
+                for (var i = 0; i < text.length; i++) {
+                    var mark = text.charAt(i);
+                    if (mark !== '.' && mark !== '!' && mark !== '?') {
+                        continue;
+                    }
+                    if (i + 1 < text.length && !/\s/.test(text.charAt(i + 1))) {
+                        continue;
+                    }
+                    if (mark === '.') {
+                        if (/\d\.\d/.test(text.slice(Math.max(0, i - 1), i + 2))) {
+                            continue;
+                        }
+                        var prefix = text.slice(Math.max(0, i - 5), i + 1).toLowerCase();
+                        if (/\b(?:e\.g|i\.e|mr|mrs|ms|dr|prof|etc)\.$/.test(prefix)) {
+                            continue;
+                        }
+                    }
+                    var next = i + 1;
+                    while (next < text.length && /\s/.test(text.charAt(next))) {
+                        next++;
+                    }
+                    if (next < text.length && !/[A-Z0-9“‘"'(]/.test(text.charAt(next))) {
+                        continue;
+                    }
+                    sentenceEnds.push(i + 1);
+                }
+                if (sentenceEnds.length < 4) {
+                    return;
+                }
+                var sentences = [];
+                var start = 0;
+                sentenceEnds.forEach(function(end) {
+                    var sentence = text.slice(start, end).trim();
+                    if (sentence) {
+                        sentences.push(sentence);
+                    }
+                    start = end;
+                });
+                var tail = text.slice(start).trim();
+                if (tail) {
+                    sentences.push(tail);
+                }
+                if (sentences.length < 4) {
+                    return;
+                }
+                var blocks = [];
+                for (var j = 0; j < sentences.length; j += 2) {
+                    blocks.push(sentences.slice(j, j + 2).join(' '));
+                }
+                paragraph.innerHTML = blocks.map(escapeHtml).join('<br><br> ');
             });
         },
 
@@ -5045,7 +5122,7 @@ define([
                 
                 // ===================================================================
                 // ACCENT CARDS (v6.6.70): Coloured cards for visual interest
-                // Green = Key Takeaway, Amber = Pro Tip, Blue = Key Info, Purple = Expert Insight
+                // Amber = Pro Tip, Blue = Key Info, Purple = Expert Insight
                 // ===================================================================
                 html += this.renderAccentCards(section, linkedDocsTracker);
                 
@@ -5062,7 +5139,9 @@ define([
                 // renders last regardless of the order the AI returned the JSON array.
                 // Does not mutate the stored section.cards[]  -  slice() first.
                 if (section.cards && section.cards.length > 0) {
-                    var _renderCards = section.cards.slice().sort(function(a, b) {
+                    var _renderCards = section.cards.filter(function(card) {
+                        return card && card.cardType !== 'key-takeaways';
+                    }).slice().sort(function(a, b) {
                         if (a.cardType === 'decision-point') return 1;
                         if (b.cardType === 'decision-point') return -1;
                         return 0;
@@ -5452,7 +5531,7 @@ define([
                         html += '</div>';
                         _stepGridClosed = true;
                     }
-                } else if (section.cardType) {
+                } else if (section.cardType && section.cardType !== 'key-takeaways') {
                     html += this.renderRouteCard(section);
                 }
                 
@@ -7822,10 +7901,6 @@ define([
                         lines.push('');
                     }
                     
-                    if (section.keyTakeaway) {
-                        lines.push((getLabel('keyTakeaway') || 'Key Takeaway') + ': ' + fixGrammar(section.keyTakeaway));
-                        lines.push('');
-                    }
                     if (section.proTip) {
                         lines.push((getLabel('proTip') || 'Pro Tip') + ': ' + fixGrammar(section.proTip));
                         lines.push('');
@@ -8280,7 +8355,6 @@ define([
                         
                         // Outcomes
                         if (act.finalOutcome) lines.push('  Outcome: ' + act.finalOutcome);
-                        if (act.learningTakeaway) lines.push('  Key Takeaway: ' + act.learningTakeaway);
                         
                         lines.push('');
                     }
@@ -8608,11 +8682,8 @@ define([
                         printHtml += '</dl></div>';
                     }
                     
-                    // v7.9.95: Accent Cards (keyTakeaway, proTip, keyInfo/didYouKnow, expertInsight)
-                    if (section.keyTakeaway) {
-                        printHtml += '<div class="accent-card accent-green"><h4>' + (getLabel('keyTakeaway') || 'Key Takeaway') + '</h4>';
-                        printHtml += '<p>' + escapeHtml(fixGrammar(section.keyTakeaway)) + '</p></div>';
-                    }
+                    // Section key takeaways are intentionally omitted from the learner export,
+                    // matching the player. The saved teacher content is not changed.
                     if (section.proTip) {
                         printHtml += '<div class="accent-card accent-amber"><h4>' + (getLabel('proTip') || 'Pro Tip') + '</h4>';
                         printHtml += '<p>' + escapeHtml(fixGrammar(section.proTip)) + '</p></div>';
@@ -9130,9 +9201,6 @@ define([
                         if (act.finalOutcome) {
                             printHtml += '<div class="outcome"><h4>' + getLabel('outcome') + '</h4><p>' + escapeHtml(fixGrammar(act.finalOutcome)) + '</p></div>';
                         }
-                        if (act.learningTakeaway) {
-                            printHtml += '<div class="outcome"><h4>' + getLabel('keyTakeaway') + '</h4><p>' + escapeHtml(fixGrammar(act.learningTakeaway)) + '</p></div>';
-                        }
                         
                         printHtml += '</div>';
                     }
@@ -9553,16 +9621,93 @@ define([
         },
 
         /**
-         * Bulk generate AI images for all slides without images (v7.2.44)
+         * Fill the missing images in an older course when a teacher opens it.
+         *
+         * Only topics that already contain at least one picture are eligible, and the
+         * automatic batch below skips sections without the free-first-image billing key.
+         * A short browser lock prevents two teacher tabs from starting the same batch.
          */
-        bulkGenerateImages: function() {
+        autoGenerateLegacyImages: function() {
+            if (!this.isTeacher || this._autoLegacyImageGenerationStarted) {
+                return;
+            }
+            var topics = this.manifest && this.manifest.topics || [];
+            var hasLegacyPattern = topics.some(function(topic) {
+                var learningSections = (topic.sections || []).filter(function(section) {
+                    return section && section.slideType !== 'activity';
+                });
+                var hasImage = learningSections.some(function(section) {
+                    return section.image && section.image.url &&
+                        section.image.url !== 'pregenerated' &&
+                        section.image.url.indexOf('data:') !== 0;
+                });
+                var hasMissing = learningSections.some(function(section) {
+                    return !(section.image && section.image.url &&
+                        section.image.url !== 'pregenerated' &&
+                        section.image.url.indexOf('data:') !== 0);
+                });
+                return hasImage && hasMissing;
+            });
+            if (!hasLegacyPattern) {
+                return;
+            }
+
+            var lockKey = 'cc5-auto-legacy-images-' + String(this.cmid);
+            var lockValue = String(Date.now());
+            try {
+                var existing = JSON.parse(window.localStorage.getItem(lockKey) || 'null');
+                if (existing && Date.now() - (+existing.startedAt || 0) < 15 * 60 * 1000) {
+                    return;
+                }
+                window.localStorage.setItem(lockKey, JSON.stringify({startedAt: Date.now(), token: lockValue}));
+            } catch (e) {
+                // Storage may be disabled; the instance guard below still prevents duplicates
+                // during this page view.
+                lockKey = '';
+            }
+
+            this._autoLegacyImageGenerationStarted = true;
+            this.bulkGenerateImages({
+                automatic: true,
+                legacyOnly: true,
+                onComplete: function() {
+                    if (!lockKey) {
+                        return;
+                    }
+                    try {
+                        var current = JSON.parse(window.localStorage.getItem(lockKey) || 'null');
+                        if (current && current.token === lockValue) {
+                            window.localStorage.removeItem(lockKey);
+                        }
+                    } catch (e) {
+                        // Ignore storage cleanup failures; the lock expires after 15 minutes.
+                    }
+                }
+            });
+        },
+
+        /**
+         * Bulk generate AI images for all slides without images (v7.2.44).
+         * The automatic legacy-course path only includes cost-free billing keys.
+         */
+        bulkGenerateImages: function(options) {
+            options = options || {};
             var self = this;
             var slidesToProcess = [];
+            var skippedNoBillingKey = 0;
             
             // Collect all learning slides without images
             var topics = this.manifest.topics || [];
             for (var i = 0; i < topics.length; i++) {
                 var sections = topics[i].sections || [];
+                var topicHasImage = sections.some(function(section) {
+                    return section && section.slideType !== 'activity' && section.image
+                        && section.image.url && section.image.url !== 'pregenerated'
+                        && section.image.url.indexOf('data:') !== 0;
+                });
+                if (options.legacyOnly && !topicHasImage) {
+                    continue;
+                }
                 for (var j = 0; j < sections.length; j++) {
                     var section = sections[j];
                     if (section.slideType !== 'activity') {
@@ -9570,6 +9715,10 @@ define([
                             && section.image.url !== 'pregenerated'
                             && section.image.url.indexOf('data:') !== 0;
                         if (!hasImage) {
+                            if (options.automatic && !section.billingKey) {
+                                skippedNoBillingKey++;
+                                continue;
+                            }
                             slidesToProcess.push({
                                 sectionId: section.id,
                                 topicId: topics[i].id,
@@ -9583,10 +9732,21 @@ define([
             }
             
             if (slidesToProcess.length === 0) {
-                Notification.addNotification({
-                    message: getLabel('allSlidesHaveImages'),
-                    type: 'info'
-                });
+                if (skippedNoBillingKey > 0) {
+                    Notification.addNotification({
+                        message: getLabel('autoLegacyImagesSkippedNoBilling')
+                            .replace('{count}', skippedNoBillingKey.toString()),
+                        type: 'info'
+                    });
+                } else {
+                    Notification.addNotification({
+                        message: getLabel('allSlidesHaveImages'),
+                        type: 'info'
+                    });
+                }
+                if (options.onComplete) {
+                    options.onComplete();
+                }
                 return;
             }
             
@@ -9610,11 +9770,18 @@ define([
                 if (currentIndex >= slidesToProcess.length) {
                     // All done
                     var message = getLabel('bulkImageComplete') + ' (' + successCount + '/' + slidesToProcess.length + ')';
+                    if (skippedNoBillingKey > 0) {
+                        message += ' ' + getLabel('autoLegacyImagesSkippedNoBilling')
+                            .replace('{count}', skippedNoBillingKey.toString());
+                    }
                     Notification.addNotification({
                         message: message,
                         type: successCount > 0 ? 'success' : 'error'
                     });
                     self.render();
+                    if (options.onComplete) {
+                        options.onComplete();
+                    }
                     return;
                 }
                 
@@ -20767,6 +20934,9 @@ define([
                         });
                         if (shell) {
                             shell.attach(window.CC5Player);
+                        }
+                        if (config.isTeacher && window.CC5Player.autoGenerateLegacyImages) {
+                            window.CC5Player.autoGenerateLegacyImages();
                         }
                     } else {
                         // v9.72 FIX: manifest.topics.length crashed with TypeError when manifest.topics

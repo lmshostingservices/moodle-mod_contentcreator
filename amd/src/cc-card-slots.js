@@ -2356,26 +2356,13 @@ define([], function() {
     }
 
     // ===========================================================================
-    // 24. ACCENT CARDS (keyTakeaway / proTip / keyInfo / expertInsight)
+    // 24. ACCENT CARDS (proTip / keyInfo / expertInsight)
     // Note: linkifyPdfSections is a no-op since v7.4.9; formatTextWithDocLinks
     //       is called directly here.
     // ===========================================================================
     function renderAccentCards(section, linkedDocsTracker) {
         var html = '';
         linkedDocsTracker = linkedDocsTracker || {};
-
-        // Green card: Key Takeaway
-        if (section.keyTakeaway) {
-            html += '<div class="cc5-accent-card cc5-accent-card-green">';
-            html += '<div class="cc5-accent-card-icon">';
-            html += '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>';
-            html += '</div>';
-            html += '<div class="cc5-accent-card-content">';
-            html += '<div class="cc5-accent-card-title">' + getLabel('keyTakeaway') + '</div>';
-            html += '<p class="cc5-accent-card-text">' + formatTextWithDocLinks(section.keyTakeaway, linkedDocsTracker) + '</p>';
-            html += '</div>';
-            html += '</div>';
-        }
 
         // Amber card: Pro Tip
         if (section.proTip) {

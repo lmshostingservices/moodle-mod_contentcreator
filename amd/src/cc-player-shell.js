@@ -1391,7 +1391,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var title = ((head && head.textContent) || (pill && pill.textContent) || S.cardN.replace('{$a}', k + 1)).trim();
                 var done = !!screenDone || k < ai || (k === ai && actsShown);
                 var here = k === view;
-                var open = k <= ai;
+                // A completed screen is reviewable in full. The cards after the last
+                // reached card are locked only while the learner is still progressing.
+                var open = !!screenDone || k <= ai;
                 h += '<button type="button" class="cc16-m-card' + (here ? ' is-cur' : '') + (done ? ' is-done' : '') + '"' +
                     ' data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true"') + '>' +
                     '<span class="cc16-m-cst" aria-hidden="true">' + (here ? '<span class="cc16-cdot is-here"></span>' : done ? fa('check') : '<span class="cc16-cdot"></span>') +
@@ -1931,6 +1933,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /** v16.0.1: open one of the current screen's cards (or its activities) from the menu. */
         showCard: function(which) {
+            this.pauseVoiceoverForNavigation();
             var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
             var act = grid ? grid.querySelector('.cc5-prose-active') : null;
             var ai = act ? +act.getAttribute('data-prose-index') : 0;
@@ -1959,6 +1962,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var self = this;
             this.scrollIntoPlace();
             if (f.kind === 'peek') {
+                this.pauseVoiceoverForNavigation();
                 var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
                 var active = grid ? +(grid.querySelector('.cc5-prose-active') || {getAttribute: function() {
                     return 0;
@@ -1984,6 +1988,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             if (f.kind === 'card' && !f.locked) {
+                this.pauseVoiceoverForNavigation();
                 if (f.el.disabled || f.el.classList.contains('cc5-prose-btn-locked')) {
                     f.el.disabled = false;
                     f.el.classList.remove('cc5-prose-btn-locked');
@@ -1996,6 +2001,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             if (f.kind === 'slide' && !f.locked && f.el) {
+                this.pauseVoiceoverForNavigation();
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
                 this.markSeen();
@@ -2010,11 +2016,32 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             if (f.kind === 'check' && this.state.kcIntro) {
+                this.pauseVoiceoverForNavigation();
                 this.startCheck();
                 return;
             }
             if (f.kind === 'check') {
+                this.pauseVoiceoverForNavigation();
                 this.nextQuestion();
+            }
+        },
+
+        /**
+         * Stop the current slide's narration before a learner changes screens or cards.
+         * Keep the audio position intact so returning to that slide can resume it.
+         */
+        pauseVoiceoverForNavigation: function() {
+            var p = this.player;
+            if (!p) {
+                return;
+            }
+            if (p.currentAudio && !p.currentAudio.paused) {
+                p.currentAudio.pause();
+            }
+            p._narrationActive = false;
+            if (p.container && typeof p.container.find === 'function') {
+                p.container.find('.cc5-voiceover-btn-large').removeClass('cc5-playing');
+                p.container.find('.cc5-voiceover-pause-btn').hide();
             }
         },
 
@@ -2185,6 +2212,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var ai = active ? +active.getAttribute('data-prose-index') : 0;
                 var cur = st.peek !== null ? st.peek : (acts ? ai + 1 : ai);
                 if (grid && cur > 0) {
+                    this.pauseVoiceoverForNavigation();
                     st.peek = cur - 1;
                     this.sync();
                     this.screenIn.scrollTop = 0;
@@ -2192,6 +2220,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
                 var realPrev = this.screenIn.querySelector('.cc5-slide-nav [data-action="prev"]');
                 if (realPrev && !realPrev.disabled && p.currentSlideIndex > 0) {
+                    this.pauseVoiceoverForNavigation();
                     realPrev.click();
                     return;
                 }
@@ -2206,6 +2235,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!it || (!force && !this.reachable(i, items, this.model.cur))) {
                 return;
             }
+            this.pauseVoiceoverForNavigation();
             var p = this.player;
             this.state.overlay = false;
             this.state.sheet = false;

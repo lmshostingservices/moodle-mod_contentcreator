@@ -384,9 +384,11 @@ async function settle(page) {
 (async function run() {
     // A pinned chromium may live under any of these; fall back to whatever playwright
     // manages itself. A missing browser SKIPS - it must never look like a pass.
-    const candidates = (fs.readdirSync('/opt/pw-browsers').filter(function(d) {
+    const pinnedBrowserDirs = fs.existsSync('/opt/pw-browsers')
+        ? fs.readdirSync('/opt/pw-browsers') : [];
+    const candidates = pinnedBrowserDirs.filter(function(d) {
         return /^chromium(-\d+)?$/.test(d);
-    }) || []).map(function(d) { return '/opt/pw-browsers/' + d + '/chrome-linux/chrome'; })
+    }).map(function(d) { return '/opt/pw-browsers/' + d + '/chrome-linux/chrome'; })
         .filter(function(p2) { return fs.existsSync(p2); });
     let browser = null;
     for (let i = 0; i < candidates.length && !browser; i++) {
