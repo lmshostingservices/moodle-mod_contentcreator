@@ -1430,6 +1430,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var h = '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm cc16-contents-btn" data-act="showMenu" ' +
                 'aria-label="' + esc(S.contentsNofM.replace('{$a->n}', dn).replace('{$a->m}', counted.length)) + '">' + fa('list-ul') +
                 ' <span class="cc16-hide-phone">' + esc(S.contents) + ' </span>' + dn + '/' + counted.length + '</button>' +
+                // v16.0.7: one click back to the welcome page from anywhere.
+                '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="home" aria-label="' + esc(S.welcome) +
+                '" title="' + esc(S.welcome) + '"' + (it.kind === 'start' ? ' aria-current="page"' : '') + '>' + fa('house') + '</button>' +
                 '<div class="cc16-title"><small>' + esc(eyebrow) + '</small><b>' + esc(title) + '</b></div>';
             if (x.glossary !== false && (this.extras.glossary || []).length) {
                 h += '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-hide-phone" data-act="gloss" aria-label="' +
@@ -3137,6 +3140,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         LS.set('collapsed', true);
                     }
                     this.mode();
+                    break;
+                case 'home':
+                    this.go(0, true);
                     break;
                 case 'showMenu':
                     if (cl.contains('cc16--phone')) {

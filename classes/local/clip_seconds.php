@@ -83,8 +83,8 @@ class clip_seconds {
         if (substr($bytes, 0, 4) === 'OggS') {
             return \mod_contentcreator\local\byok\media::ogg_seconds($bytes);
         }
-        if (substr($bytes, 0, 3) === 'ID3' || preg_match('/\.mp3$/i', $filename)
-                || (strlen($bytes) > 1 && ord($bytes[0]) === 0xFF && (ord($bytes[1]) & 0xE0) === 0xE0)) {
+        $framesync = strlen($bytes) > 1 && ord($bytes[0]) === 0xFF && (ord($bytes[1]) & 0xE0) === 0xE0;
+        if (substr($bytes, 0, 3) === 'ID3' || preg_match('/\.mp3$/i', $filename) || $framesync) {
             return self::mp3_seconds($bytes);
         }
         return 0.0;
