@@ -230,9 +230,9 @@ define([], function() {
                 var paras = cut ? [group.slice(0, cut).join(' '), group.slice(cut).join(' ')] : [tt];
                 html += '<div class="cc16-ds-tile cc16-ds-' + TILE_TONES[ti % TILE_TONES.length] + '">'
                      +  '<span class="cc16-ds-ico" aria-hidden="true">' + getIcon(getSmartIcon(tt)) + '</span>'
-                     +  paras.map(function(pt) {
+                     +  '<div class="cc16-ds-tile-copy">' + paras.map(function(pt) {
                          return '<p>' + escapeHtml(pt) + '</p>';
-                     }).join('') + '</div>';
+                     }).join('') + '</div></div>';
             });
             html += '</div>';
         });

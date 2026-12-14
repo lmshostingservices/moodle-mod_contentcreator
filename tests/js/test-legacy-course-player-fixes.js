@@ -23,6 +23,7 @@ const builderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'builder.js'), 
 const generatorSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'generator.js'), 'utf8');
 const manifestBuilderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'manifest.builder.js'), 'utf8');
 const playerCss = fs.readFileSync(path.join(ROOT, 'styles', 'player5.css'), 'utf8');
+const player16Css = fs.readFileSync(path.join(ROOT, 'styles', 'player16.css'), 'utf8');
 const cardSyncStart = playerSrc.indexOf('setupCardVoiceoverSync: function(audio, section) {');
 const voiceoverSyncStart = playerSrc.indexOf('setupVoiceoverSync: function(audio, section) {', cardSyncStart);
 const cardSyncSrc = playerSrc.slice(cardSyncStart, voiceoverSyncStart);
@@ -54,24 +55,69 @@ function extractMethod(source, name) {
 
 if (JSDOM && jqueryFactory) {
     const dom = new JSDOM('<div id="player"><div class="cc5-slide-body">' +
-        '<p id="long">First sentence. Second sentence! Third sentence? Fourth sentence.</p>' +
+        '<p id="long">First sentence explains how to prepare the materials before beginning the task, including any checks needed to confirm they are safe and ready. Second sentence identifies the correct equipment and explains how the learner can confirm that every item meets the required standard. Third sentence describes the actions that the learner should follow carefully and the order they should happen. Fourth sentence explains how to record the result, report a concern and make sure the next person understands what has happened.</p>' +
         '<p id="short">One. Two. Three.</p>' +
+        '<p id="medium">First, this is a long instruction with enough detail for a learner to understand the normal process, notice an important difference and apply the correct action when it matters in their work. Second, this additional sentence explains how to check the result, record the outcome and share it clearly with the next person who needs to continue the task.</p>' +
+        '<p id="cjk">' + ('学習者は安全な作業手順を確認し必要な道具を準備してから作業を始めます。'.repeat(2) +
+            '作業が終わったら結果を記録し問題があれば担当者に報告して次の対応を確認します。'.repeat(2)) + '</p>' +
         '<div class="cc5-activity"><p id="activity">One. Two. Three. Four.</p></div>' +
         '</div></div>');
     const $ = jqueryFactory(dom.window);
-    const escapeHtml = function(value) {
-        return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    };
-    const breakLongParagraphs = new Function('escapeHtml', 'return ' +
-        extractMethod(playerSrc, 'breakLongParagraphs'))(escapeHtml);
+    const breakLongParagraphs = new Function('return ' +
+        extractMethod(playerSrc, 'breakLongParagraphs'))();
     const original = dom.window.document.getElementById('long').textContent;
+    const mediumOriginal = dom.window.document.getElementById('medium').textContent;
+    const cjkOriginal = dom.window.document.getElementById('cjk').textContent;
     breakLongParagraphs.call({container: $(dom.window.document.getElementById('player'))});
     const long = dom.window.document.getElementById('long');
-    check('four-sentence paragraphs gain two visual breaks', long.querySelectorAll('br').length === 2);
-    check('the paragraph words and punctuation stay unchanged', long.textContent === original);
-    check('short paragraphs remain untouched', !dom.window.document.getElementById('short').querySelector('br'));
-    check('activity copy is not reformatted', !dom.window.document.getElementById('activity').querySelector('br'));
+    check('long legacy text becomes two separate paragraphs',
+        long.tagName === 'P' && long.nextElementSibling.tagName === 'P');
+    check('splitting preserves all original words, punctuation and spacing',
+        long.textContent + long.nextElementSibling.textContent === original);
+    check('short paragraphs remain untouched',
+        dom.window.document.getElementById('short').textContent === 'One. Two. Three.' &&
+            Array.from(dom.window.document.querySelector('.cc5-slide-body').children)
+                .filter(function(child) { return child.tagName === 'P'; }).length === 7);
+    const medium = dom.window.document.getElementById('medium');
+    check('two-sentence legacy blocks split when they are long enough to need it',
+        medium.nextElementSibling.tagName === 'P' &&
+            medium.textContent + medium.nextElementSibling.textContent === mediumOriginal);
+    const cjk = dom.window.document.getElementById('cjk');
+    check('long Japanese text also splits at sentence boundaries',
+        cjk.nextElementSibling.tagName === 'P' &&
+            cjk.textContent + cjk.nextElementSibling.textContent === cjkOriginal);
+    check('activity copy is not split into extra paragraphs',
+        dom.window.document.getElementById('activity').parentElement.querySelectorAll('p').length === 1);
+
+    let activityObserver;
+    dom.window.IntersectionObserver = function(callback) {
+        this.callback = callback;
+        this.observe = function() {};
+        this.disconnect = function() {};
+        activityObserver = this;
+    };
+    const activityDom = new JSDOM('<div id="player"><div class="cc5-slide-content">' +
+        '<div class="cc5-slide-image-container"></div><div class="cc5-slide-body">' +
+        '<div class="cc5-decision-challenge"></div></div></div></div>');
+    activityDom.window.IntersectionObserver = dom.window.IntersectionObserver;
+    const $activityDom = jqueryFactory(activityDom.window);
+    const observeActivity = new Function('return ' +
+        extractMethod(playerSrc, 'setupActivityImageVisibility'))();
+    const activityPlayer = {
+        container: $activityDom(activityDom.window.document.getElementById('player'))
+    };
+    observeActivity.call(activityPlayer);
+    const challenge = activityDom.window.document.querySelector('.cc5-decision-challenge');
+    const slide = challenge.closest('.cc5-slide-content');
+    const slideImage = slide.querySelector('.cc5-slide-image-container');
+    activityObserver.callback([{target: challenge, isIntersecting: true, intersectionRatio: 0.2}]);
+    check('the slide image is hidden while Challenge Mode is on screen',
+        slide.classList.contains('cc5-activity-in-view') &&
+            slideImage.getAttribute('aria-hidden') === 'true');
+    activityObserver.callback([{target: challenge, isIntersecting: false, intersectionRatio: 0}]);
+    check('the learning image returns when Challenge Mode leaves the screen',
+        !slide.classList.contains('cc5-activity-in-view') &&
+            !slideImage.hasAttribute('aria-hidden'));
 
     const cardRows = new Function('esc', 'fa', 'return ' + extractMethod(shellSrc, 'cardRows'))(
         function(value) { return String(value); },
@@ -120,6 +166,76 @@ pauseVoiceover.call({
 });
 check('navigation pauses active narration', paused);
 check('navigation clears the playing control state', removedPlayingClass && pauseControlHidden);
+let navigationPauseDelegated = false;
+pauseVoiceover.call({
+    player: {
+        pauseNarrationRun: function() { navigationPauseDelegated = true; },
+        currentAudio: {paused: false, pause: function() {}}
+    }
+});
+check('Next and left-menu navigation use the same narration pause handler',
+    navigationPauseDelegated);
+
+const pauseDom = new JSDOM('<div id="player"><button class="cc5-voiceover-btn-large cc5-playing cc5-loading" data-section-id="slide-1"></button>' +
+    '<button class="cc5-voiceover-pause-btn" data-section-id="slide-1" style="display:block"></button></div>');
+const $pauseDom = jqueryFactory(pauseDom.window);
+const pausePlayer = {
+    _narrationActive: true,
+    _narrationSectionId: 'slide-1',
+    _narrationToken: 10,
+    voiceoverLoading: {'slide-1': true},
+    currentAudio: null,
+    container: $pauseDom(pauseDom.window.document.getElementById('player'))
+};
+const pauseNarrationRun = new Function('$', 'return ' +
+    extractMethod(playerSrc, 'pauseNarrationRun'))(jqueryFactory(pauseDom.window));
+check('Play/Pause can stop a voiceover while its clip is still loading',
+    pauseNarrationRun.call(pausePlayer, 'slide-1') &&
+        pausePlayer._narrationActive === false &&
+        pausePlayer._narrationToken === 11 &&
+        !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing') &&
+        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
+        pausePlayer.voiceoverLoading['slide-1'] === true);
+pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.add('cc5-playing');
+pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
+const gapPlayer = {
+    _narrationActive: true,
+    _narrationSectionId: 'slide-1',
+    _narrationToken: 30,
+    voiceoverLoading: {},
+    currentAudio: null,
+    container: pausePlayer.container
+};
+check('Play/Pause also works between two card clips',
+    pauseNarrationRun.call(gapPlayer, 'slide-1') &&
+        gapPlayer._narrationActive === false &&
+        gapPlayer._narrationToken === 31 &&
+        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none');
+
+let activitySyncTornDown = false;
+const stopForActivity = new Function('return ' +
+    extractMethod(playerSrc, 'stopNarrationForActivities'))();
+pauseDom.window.document.querySelector('.cc5-voiceover-btn-large')
+    .classList.add('cc5-playing', 'cc5-loading');
+pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
+const activityStopPlayer = {
+    _narrationActive: true,
+    _narrationSectionId: 'slide-1',
+    _narrationToken: 20,
+    voiceoverLoading: {'slide-1': true},
+    currentAudio: null,
+    currentAudioSectionId: 'slide-1',
+    container: pausePlayer.container,
+    pauseNarrationRun: pauseNarrationRun,
+    teardownVoiceoverSync: function() { activitySyncTornDown = true; }
+};
+stopForActivity.call(activityStopPlayer);
+check('opening an Activity screen cancels pending narration and its timeline sync',
+    activityStopPlayer._narrationActive === false &&
+        activityStopPlayer._narrationToken === 21 &&
+        activitySyncTornDown &&
+        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
+        !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing'));
 
 const reachable = new Function('return ' + extractMethod(shellSrc, 'reachable'))();
 const masteryMenu = {
@@ -181,6 +297,8 @@ bulkImages.call({
 });
 check('automatic image generation includes missing legacy slides with a section ID',
     requestedSection === 'unkeyed' && completed);
+check('opening a teacher course starts the old-course image fill automatically',
+    /window\.CC5Player\.autoGenerateLegacyImages\(\)/.test(playerSrc));
 check('unkeyed legacy slides use the one-time free-first-image grant',
     requestedLegacyFreeFirst);
 check('missing section IDs and activity slides are excluded from automatic generation',
@@ -237,6 +355,30 @@ check('new learning slides always request an image, but activity slides do not',
 check('legacy course cards and list items are included in the stagger animation',
     playerSrc.includes('.cc5-card, .cc5-accent-card, .cc5-requirement-card') &&
         playerSrc.includes('.cc5-standard-checklist > li'));
+check('voiceover still steps through old cards when their saved setting disabled it',
+    /self\.oneCardAtATime\s*\|\|\s*self\.voiceoverEnabled/.test(playerSrc));
+check('old five-card lessons keep all cards the same width',
+    !playerCss.includes('.cc5-prose-grid > .cc5-prose-card:last-child:nth-child(odd)'));
+const designedTilesCssStart = player16Css.indexOf('.cc16 .cc16-ds-tiles {');
+const designedTilesCssEnd = player16Css.indexOf('.cc16 .cc5-prose-card .cc16-ds-tile p {', designedTilesCssStart);
+const designedTilesCss = player16Css.slice(designedTilesCssStart, designedTilesCssEnd);
+check('designed lesson cards use wide rows with text beside the icon',
+    designedTilesCss.includes('grid-template-columns: minmax(0, 1fr)') &&
+        designedTilesCss.includes('flex-direction: row') &&
+        cardSlotsSrc.includes('cc16-ds-tile-copy'));
+check('Challenge Mode Start does not shift its parent card on hover',
+    /\.cc5-card\.cc5-decision-challenge:hover\s*\{\s*transform:\s*none;/.test(playerCss));
+check('Challenge Mode removes the image column only while its activity screen is visible',
+    /cc5-activity-in-view/.test(playerSrc) &&
+        /cc5-slide-content\.cc5-activity-in-view/.test(player16Css));
+check('new-player topic celebrations do not place confetti over learning slides',
+    !/c\.className\s*=\s*'cc16-confetti'/.test(shellSrc));
+check('Activity completion keeps its confetti inside the completion screen',
+    /_fireConfetti: function\(\$container\)/.test(playerSrc) &&
+        !/if\s*\(cc16On\)\s*\{\s*return;/.test(playerSrc.slice(
+            playerSrc.indexOf('_fireConfetti: function($container)'),
+            playerSrc.indexOf('_fireConfetti: function($container)') + 250
+        )));
 check('section-level key takeaways are absent from the learner card renderer',
     !cardSlotsSrc.includes('section.keyTakeaway'));
 check('saved key-takeaway cards are filtered from both section card layouts',
@@ -246,6 +388,47 @@ check('named lesson cards reveal and scroll as the section voice reaches them',
     /var newCard = step > state\.maxRevealedStep/.test(cardSyncSrc) &&
         /self\.revealProseCard\(\$stepGrid, step, newCard\)/.test(cardSyncSrc) &&
         !/audio\.pause\(\)/.test(cardSyncSrc));
+const syncDom = new JSDOM('<div id="player"><div class="cc5-prose-grid cc5-step-grid" data-prose-seq>' +
+    '<article data-prose-index="0" data-vo-card="0" class="cc5-prose-card"><div class="cc5-flow-badge"></div></article>' +
+    '<article data-prose-index="1" data-vo-card="1" class="cc5-prose-card cc5-prose-hidden"><div class="cc5-flow-badge"></div></article>' +
+    '</div></div>');
+const $syncDom = jqueryFactory(syncDom.window);
+const syncCallbacks = {};
+const syncAudio = {
+    duration: 10,
+    currentTime: 0,
+    addEventListener: function(name, callback) { syncCallbacks[name] = callback; }
+};
+const setupCardSync = new Function('$', 'CcState', '_voWeight', 'CC_STEP_SEL', 'return ' +
+    extractMethod(playerSrc, 'setupCardVoiceoverSync'))(
+    $syncDom,
+    {buildCardVoiceoverSegments: function() {
+        return [
+            {cardIndex: 0, text: 'The first lesson card has an explanation.'},
+            {cardIndex: 1, text: 'The second lesson card has another explanation.'}
+        ];
+    }},
+    function(text) { return String(text).length; },
+    '[data-prose-index]'
+);
+const syncReveals = [];
+const syncPlayer = {
+    container: $syncDom(syncDom.window.document.getElementById('player')),
+    manifest: {},
+    revealProseCard: function(grid, index, isNew) {
+        syncReveals.push({index: index, isNew: isNew});
+        grid.find('[data-prose-index="' + index + '"]').removeClass('cc5-prose-hidden');
+    },
+    applyProseGate: function() {}
+};
+setupCardSync.call(syncPlayer, syncAudio, {id: 'slide-1', slideType: 'learning'});
+syncAudio.currentTime = 6;
+syncCallbacks.timeupdate();
+const secondSyncedCard = syncDom.window.document.querySelector('[data-vo-card="1"]');
+check('old card steps appear as the matching voiceover reaches them',
+    syncReveals.some(function(reveal) { return reveal.index === 1 && reveal.isNew; }) &&
+        !secondSyncedCard.classList.contains('cc5-prose-hidden') &&
+        secondSyncedCard.classList.contains('cc5-vo-speaking'));
 check('per-card voiceover reveals and plays the next lesson card automatically',
     /section\.slideType !== 'activity' && self\._narrationActive !== false/.test(playerSrc) &&
         /self\.revealProseCard\(\$nextGrid, _nextStep, true\)/.test(playerSrc) &&

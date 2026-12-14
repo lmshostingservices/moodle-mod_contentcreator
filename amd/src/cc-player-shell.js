@@ -2037,12 +2037,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!p) {
                 return;
             }
+            if (typeof p.pauseNarrationRun === 'function') {
+                p.pauseNarrationRun();
+                return;
+            }
             if (p.currentAudio && !p.currentAudio.paused) {
                 p.currentAudio.pause();
             }
             p._narrationActive = false;
+            p._narrationToken = (p._narrationToken || 0) + 1;
             if (p.container && typeof p.container.find === 'function') {
-                p.container.find('.cc5-voiceover-btn-large').removeClass('cc5-playing');
+                p.container.find('.cc5-voiceover-btn-large')
+                    .removeClass('cc5-playing cc5-loading cc5-attention');
                 p.container.find('.cc5-voiceover-pause-btn').hide();
             }
         },
@@ -3139,23 +3145,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.live(title);
                 return;
             }
-            var c = document.createElement('div');
-            c.className = 'cc16-confetti';
-            var cols = [getComputedStyle(this.root).getPropertyValue('--cc16-strong'), '#f0ad4e', '#0f6cbf', '#6f42c1', '#357a32'];
-            for (var k = 0; k < (big ? 120 : 60); k++) {
-                var i = document.createElement('i');
-                i.style.left = Math.random() * 100 + '%';
-                i.style.background = cols[k % cols.length];
-                i.style.setProperty('--dy', (300 + Math.random() * 500) + 'px');
-                i.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-                i.style.setProperty('--r', (Math.random() * 720) + 'deg');
-                i.style.animationDelay = Math.random() * 0.4 + 's';
-                c.appendChild(i);
-            }
-            this.root.appendChild(c);
-            window.setTimeout(function() {
-                c.remove();
-            }, 2600);
             self.live(title);
         },
 

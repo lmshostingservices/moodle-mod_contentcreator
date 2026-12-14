@@ -1549,10 +1549,10 @@
 }
 
 .cc16.cc16--has-image .cc5-slide-content {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
 
-.cc16.cc16--has-image.cc16--narrow .cc5-slide-content {
+.cc16.cc16--has-image.cc16--phone .cc5-slide-content {
     grid-template-columns: minmax(0, 1fr);
 }
 
@@ -4325,7 +4325,7 @@
 
 .cc16 .cc16-ds-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--mds-spacing-md, 16px);
     margin: 0 0 var(--mds-spacing-lg, 20px);
     padding-top: var(--mds-spacing-lg, 20px);
@@ -4338,8 +4338,9 @@
 
 .cc16 .cc16-ds-tile {
     display: flex;
-    flex-direction: column;
-    gap: var(--mds-spacing-sm, 12px);
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
     padding: var(--mds-spacing-md, 16px);
     border: 1px solid var(--cc16-line);
     border-radius: var(--mds-border-radius-lg, 12px);
@@ -4355,8 +4356,14 @@
     color: var(--cc16-text);
 }
 
+.cc16 .cc16-ds-tile-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .cc16 .cc16-ds-ico {
     display: inline-flex;
+    flex: 0 0 40px;
     align-items: center;
     justify-content: center;
     width: 40px;
@@ -4647,25 +4654,25 @@ body.cc16-page .activity-navigation {
 
 /* v16.0.3: with a picture the screen fills the stage, the picture becomes a tall frame and
    the text sits in the middle of the column beside it. */
-.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-content {
+.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-content {
     min-height: var(--cc16-stage-h, 640px);
 }
 
-.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-body {
+.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-body {
     align-self: center;
 }
 
-.cc16.cc16--has-image.cc16--short:not(.cc16--narrow) .cc5-slide-content {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+.cc16.cc16--has-image.cc16--short:not(.cc16--phone) .cc5-slide-content {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
 }
 
-.cc16.cc16--has-image:not(.cc16--narrow) .cc16-ds-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+.cc16.cc16--has-image:not(.cc16--phone) .cc16-ds-tiles {
+    grid-template-columns: minmax(0, 1fr);
 }
 
-.cc16.cc16--has-image.cc16--narrow .cc5-slide-image-container {
+.cc16.cc16--has-image.cc16--phone .cc5-slide-image-container {
     min-height: 0;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
 }
 
 .cc16 .cc5-slide-body {
@@ -6618,17 +6625,17 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     max-width: none !important;
 }
 
-/* A screen with a picture: the picture takes 45% of the width and the full height,
-   flush with the page edges. */
-.cc16.cc16--has-image:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
-    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr) !important;
+/* Desktop image slides use a vertical image column and a wider text column, flush with
+   the page edges. Keep this proportion for short and dense slides as well. */
+.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) !important;
 }
 
-.cc16.cc16--has-image.cc16--short:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
-    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr) !important;
+.cc16.cc16--has-image.cc16--short:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) !important;
 }
 
-.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container {
+.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-image-container {
     position: relative;
     align-self: stretch !important;
     height: auto !important;
@@ -6639,14 +6646,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* The picture fills its column without giving the column a height of its own, so the
    slide's text (not the picture) decides the height and the fit can shrink it. */
-.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container > .cc5-slide-image-wrapper {
+.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-image-container > .cc5-slide-image-wrapper {
     position: absolute !important;
     inset: 0;
     height: auto !important;
     min-height: 0 !important;
 }
 
-.cc16.cc16--has-image:not(.cc16--narrow) .cc5-slide-image-container .cc5-slide-image {
+.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-image-container .cc5-slide-image {
     width: 100% !important;
     height: 100% !important;
     max-height: none !important;
@@ -6930,6 +6937,39 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-screen-in .cc5-slide-body.cc5-slide-body {
     align-self: stretch !important;
+}
+
+/* Phones stack the image above the copy. Desktop and tablet widths keep the image column
+   narrow so the lesson text stays readable beside it. */
+.cc16.cc16--has-image.cc16--phone .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* A lesson image belongs to the learning part of a slide. When an inline
+   Challenge Mode screen is in view, remove the image column so the activity
+   has no picture and its controls can use the full width. */
+.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in
+.cc5-slide-content.cc5-slide-content.cc5-activity-in-view {
+    grid-template-columns: minmax(0, 0fr) minmax(0, 1fr) !important;
+}
+
+.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in
+.cc5-slide-content.cc5-activity-in-view > .cc5-slide-image-container {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden !important;
+}
+
+.cc16.cc16--has-image.cc16--phone .cc16-screen-in
+.cc5-slide-content.cc5-activity-in-view {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16--has-image.cc16--phone .cc16-screen-in
+.cc5-slide-content.cc5-activity-in-view > .cc5-slide-image-container {
+    display: none !important;
 }
 
 /* ---- v16.0.5 lesson menu: numbered topics on the grey skin ---------------------------- */
@@ -9046,6 +9086,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     gap: 8px;
 }
 
-.cc16.cc16--dense.cc16--has-image:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+.cc16.cc16--dense.cc16--has-image:not(.cc16--phone) .cc16-screen-in
+.cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
     grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) !important;
 }

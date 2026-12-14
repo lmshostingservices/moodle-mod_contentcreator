@@ -2372,6 +2372,12 @@ body.dark .cc5-player,
     transform: translateY(-2px);
 }
 
+/* The Challenge Mode card is an interactive screen, not a hover tile. Moving its
+   parent when Start is hovered makes the whole activity feel unstable. */
+.cc5-card.cc5-decision-challenge:hover {
+    transform: none;
+}
+
 .cc5-card-header {
     display: flex;
     align-items: center;
@@ -21069,20 +21075,8 @@ body.dark .cc5-lang-pill {
     margin-bottom: 0;
 }
 
-/* A saved v13.91 module has FIVE prose cards, and this release still renders those.
-   Without this the fifth sits half-width beside an empty cell.
-
-   :last-child and :nth-child are STRUCTURAL - they count elements regardless of
-   display:none, so this matches during the sequential reveal too, not just at the end.
-   That is safe only because the grid's children are exactly the prose cards and nothing
-   else: the decision-point is emitted after the grid closes, and _isProsePack rejects a
-   section containing anything but prose and decision-point cards. So :last-child is
-   always the FINAL prose card - the 5th on a legacy module (odd, spans, correct) and
-   the 4th on the current route (even, never matches, correct). Put anything else inside
-   .cc5-prose-grid and card 3 of 4 will span both columns mid-reveal. */
-.cc5-prose-grid > .cc5-prose-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-}
+/* Old five-card lessons keep the same card width as every other card. The final
+   card occupies one normal grid cell instead of stretching into a wide rectangle. */
 
 /* -- The four tones ------------------------------------------------------- */
 
@@ -21594,9 +21588,6 @@ body.dark .cc5-lang-pill {
     .cc5-prose-grid {
         grid-template-columns: 1fr;
         gap: var(--cc5-space-4);
-    }
-    .cc5-prose-grid > .cc5-prose-card:last-child:nth-child(odd) {
-        grid-column: auto;
     }
 }
 

@@ -4622,6 +4622,7 @@ define([
             
             this.container.html(html);
             this.breakLongParagraphs();
+            this.setupActivityImageVisibility();
             this.initScrollReveal(); // v10.92: gentle rise-in animation for card elements
             // v15.3.0: arm the sequential reveal for THIS slide.
             //
@@ -4767,10 +4768,12 @@ define([
                 var sentenceEnds = [];
                 for (var i = 0; i < text.length; i++) {
                     var mark = text.charAt(i);
-                    if (mark !== '.' && mark !== '!' && mark !== '?') {
+                    if (mark !== '.' && mark !== '!' && mark !== '?'
+                            && mark !== '。' && mark !== '！' && mark !== '？') {
                         continue;
                     }
-                    if (i + 1 < text.length && !/\s/.test(text.charAt(i + 1))) {
+                    var isCjkMark = mark === '。' || mark === '！' || mark === '？';
+                    if (i + 1 < text.length && !/\s/.test(text.charAt(i + 1)) && !isCjkMark) {
                         continue;
                     }
                     if (mark === '.') {
@@ -4786,35 +4789,104 @@ define([
                     while (next < text.length && /\s/.test(text.charAt(next))) {
                         next++;
                     }
-                    if (next < text.length && !/[A-Z0-9“‘"'(]/.test(text.charAt(next))) {
+                    if (next < text.length && /[a-z]/.test(text.charAt(next))) {
                         continue;
                     }
                     sentenceEnds.push(i + 1);
                 }
-                if (sentenceEnds.length < 4) {
+                // Keep short copy intact. CJK text has few or no spaces, so use a
+                // character-length floor as well as a word count.
+                var wordCount = (text.match(/\S+/g) || []).length;
+                var compactLength = text.replace(/\s/g, '').length;
+                if (sentenceEnds.length < 2 || (wordCount < 40 && compactLength < 120)) {
                     return;
                 }
-                var sentences = [];
-                var start = 0;
-                sentenceEnds.forEach(function(end) {
-                    var sentence = text.slice(start, end).trim();
-                    if (sentence) {
-                        sentences.push(sentence);
+                var splitAt = sentenceEnds[Math.floor(sentenceEnds.length / 2) - 1];
+                if (!splitAt || splitAt >= text.length) {
+                    return;
+                }
+                var first = paragraph.cloneNode(false);
+                var second = paragraph.cloneNode(false);
+                second.removeAttribute('id');
+                first.textContent = text.slice(0, splitAt);
+                second.textContent = text.slice(splitAt);
+                var fragment = paragraph.ownerDocument.createDocumentFragment();
+                fragment.appendChild(first);
+                fragment.appendChild(second);
+                paragraph.parentNode.replaceChild(fragment, paragraph);
+            });
+        },
+
+        /**
+         * Hide the learning image only while an inline Activity screen is in view.
+         * Learning content keeps its image; standalone Activity slides never render one.
+         * The image column collapses with CSS so an Activity screen does not retain a
+         * blank picture-sized gap.
+         */
+        setupActivityImageVisibility: function() {
+            var root = this.container && this.container[0];
+            if (!root) {
+                return;
+            }
+            if (this._activityImageObserver) {
+                this._activityImageObserver.disconnect();
+                this._activityImageObserver = null;
+            }
+            var challenges = root.querySelectorAll('.cc5-slide-content .cc5-decision-challenge');
+            if (!challenges.length) {
+                return;
+            }
+            var win = root.ownerDocument.defaultView;
+            var Observer = win && win.IntersectionObserver;
+            if (typeof Observer !== 'function') {
+                return;
+            }
+            var visibleChallenges = new Set();
+            var syncSlide = function(slide) {
+                if (!slide) {
+                    return;
+                }
+                var inActivity = Array.prototype.some.call(
+                    slide.querySelectorAll('.cc5-decision-challenge'),
+                    function(challenge) { return visibleChallenges.has(challenge); }
+                );
+                slide.classList.toggle('cc5-activity-in-view', inActivity);
+                var image = slide.querySelector('.cc5-slide-image-container');
+                if (image) {
+                    if (inActivity) {
+                        image.setAttribute('aria-hidden', 'true');
+                    } else {
+                        image.removeAttribute('aria-hidden');
                     }
-                    start = end;
+                }
+            };
+            var observer = new Observer(function(entries) {
+                var changedSlides = [];
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting && entry.intersectionRatio > 0) {
+                        visibleChallenges.add(entry.target);
+                    } else {
+                        visibleChallenges.delete(entry.target);
+                    }
+                    var slide = entry.target.closest('.cc5-slide-content');
+                    if (slide && changedSlides.indexOf(slide) === -1) {
+                        changedSlides.push(slide);
+                    }
                 });
-                var tail = text.slice(start).trim();
-                if (tail) {
-                    sentences.push(tail);
+                changedSlides.forEach(syncSlide);
+            }, {threshold: [0, 0.01]});
+            this._activityImageObserver = observer;
+            Array.prototype.forEach.call(challenges, function(challenge) {
+                observer.observe(challenge);
+                var rect = challenge.getBoundingClientRect();
+                var height = win.innerHeight || root.ownerDocument.documentElement.clientHeight;
+                var width = win.innerWidth || root.ownerDocument.documentElement.clientWidth;
+                var inView = rect.width > 0 && rect.height > 0 && rect.bottom > 0
+                    && rect.top < height && rect.right > 0 && rect.left < width;
+                if (inView) {
+                    visibleChallenges.add(challenge);
                 }
-                if (sentences.length < 4) {
-                    return;
-                }
-                var blocks = [];
-                for (var j = 0; j < sentences.length; j += 2) {
-                    blocks.push(sentences.slice(j, j + 2).join(' '));
-                }
-                paragraph.innerHTML = blocks.map(escapeHtml).join('<br><br> ');
+                syncSlide(challenge.closest('.cc5-slide-content'));
             });
         },
 
@@ -5444,7 +5516,10 @@ define([
                     var _steppable = _renderCards.filter(function(c) {
                         return c && c.cardType && c.cardType !== 'decision-point';
                     });
-                    var _isStepPack = self.oneCardAtATime && !_isProsePack && _steppable.length > 1;
+                    // Voiceover must reveal every card in sequence, including saved
+                    // courses whose older setting explicitly disabled one-card-at-a-time.
+                    var _isStepPack = (self.oneCardAtATime || self.voiceoverEnabled)
+                        && !_isProsePack && _steppable.length > 1;
                     var _stepHasActivities = _isStepPack && self.activitiesEnabled &&
                         _renderCards.some(function(c) { return c.cardType === 'decision-point'; });
                     var _stepSeq = 0;
@@ -6165,8 +6240,18 @@ define([
          * @return {void}
          */
         stopNarrationForActivities: function() {
-            this._narrationActive = false;
             try {
+                var narrationId = this._narrationSectionId || this.currentAudioSectionId || '';
+                if (typeof this.pauseNarrationRun === 'function') {
+                    this.pauseNarrationRun(narrationId);
+                } else {
+                    this._narrationActive = false;
+                    this._narrationToken = (this._narrationToken || 0) + 1;
+                    if (this.currentAudio && !this.currentAudio.paused) {
+                        this.currentAudio.pause();
+                    }
+                }
+                this.teardownVoiceoverSync();
                 var wasPlaying = !!(this.currentAudio && !this.currentAudio.paused);
                 if (wasPlaying) { this.currentAudio.pause(); }
 
@@ -12307,9 +12392,6 @@ define([
         },
 
         _fireConfetti: function($container) {
-            if (cc16On) {
-                return;
-            }
             var colors = ['#f94144','#f3722c','#f8961e','#f9c74f','#90be6d','#43aa8b','#577590','#277da1'];
             var shapes = ['cc5-confetti-square','cc5-confetti-circle','cc5-confetti-strip'];
             for (var i = 0; i < 80; i++) {
@@ -12720,19 +12802,7 @@ define([
                 e.preventDefault();
                 e.stopPropagation();
                 var sectionId = $(this).attr('data-section-id');
-                if (self.currentAudio && !self.currentAudio.paused) {
-                    self.currentAudio.pause();
-                    // v15.4.2: a pause from THIS control ends the run too.
-                    //
-                    // playVoiceover's own per-card pause branch clears the flag; this second
-                    // control did not, so pausing here and then pressing Next Card restarted
-                    // the voice on the new card - the one thing pause is supposed to prevent.
-                    // Two controls that both mean "stop talking" must leave the same state.
-                    self._narrationActive = false;
-                    var playBtn = self.container.find('.cc5-voiceover-btn-large[data-section-id="' + sectionId + '"]');
-                    playBtn.removeClass('cc5-playing');
-                    $(this).hide();
-                }
+                self.pauseNarrationRun(sectionId);
             });
             
             // Tutorial dismiss
@@ -18804,6 +18874,8 @@ define([
             // Card while card 2's TTS is in flight is still on the same section, so the
             // check passed and card 2's clip started talking over card 3.
             this._narrationToken = (this._narrationToken || 0) + 1;
+            this._narrationActive = true;
+            this._narrationSectionId = section.id;
 
             var audio = new Audio(url);
             this.currentAudio = audio;
@@ -18814,7 +18886,11 @@ define([
             var $grid = this.container.find('.cc5-prose-grid[data-prose-seq]').first();
             var $btn = this.container.find('.cc5-voiceover-btn-large[data-section-id="'
                 + String(section.id).replace(/"/g, '') + '"]');
+            var $pauseBtn = this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                + String(section.id).replace(/"/g, '') + '"]');
             var $card = this.container.find('[data-vo-card="' + cardIndex + '"]');
+            $btn.addClass('cc5-playing');
+            $pauseBtn.show();
             // The gate and the Next button are addressed by RENDER order
             // (data-prose-index); the clip is addressed by position in section.cards
             // (data-vo-card). They differ whenever the render sorts - decision-point is
@@ -18825,6 +18901,7 @@ define([
             if (isNaN(_step)) { _step = cardIndex; }
 
             audio.onplaying = function() {
+                if (self.currentAudio !== audio || self._narrationActive === false) { return; }
                 $btn.addClass('cc5-playing').removeClass('cc5-attention cc5-loading');
                 self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
                     + String(section.id).replace(/"/g, '') + '"]').show();
@@ -18854,13 +18931,14 @@ define([
             };
 
             audio.onended = function() {
+                if (self.currentAudio !== audio) { return; }
                 self.currentAudio = null;
                 self.currentAudioCardIndex = null;
                 $card.removeClass('cc5-vo-speaking cc5-prose-speaking');
                 self.container.find('[data-vo-accent]').removeClass('cc5-vo-speaking');
-                $btn.removeClass('cc5-playing');
-                self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
-                    + String(section.id).replace(/"/g, '') + '"]').hide();
+                if (self._narrationActive === false) {
+                    return;
+                }
                 // This card has been read in full, so open its gate before advancing.
                 if ($grid.length) { self.releaseCardGate($grid, _step); }
                 // Reveal the next lesson card when its clip starts. Activity slides are
@@ -18878,20 +18956,32 @@ define([
                         // Autoplay must not create a paid clip that the teacher has not
                         // requested. Leave the card visible and its Next Card button ready.
                         self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        $btn.removeClass('cc5-playing');
+                        $pauseBtn.hide();
                         if ($nextGrid.length && !isNaN(_nextStep)) {
                             self.releaseCardGate($nextGrid, _nextStep);
                         }
                         return;
                     }
                 }
+                self._narrationActive = false;
+                self._narrationSectionId = null;
+                $btn.removeClass('cc5-playing');
+                $pauseBtn.hide();
                 self.onCardNarrationEnded(section, cardIndex);
             };
 
             audio.onerror = function() {
-                ccWarn('[CC] card ' + cardIndex + ' narration failed to load  -  releasing the gate');
+                if (self.currentAudio !== audio) { return; }
                 self.currentAudio = null;
                 self.currentAudioCardIndex = null;
+                if (self._narrationActive === false) { return; }
+                ccWarn('[CC] card ' + cardIndex + ' narration failed to load  -  releasing the gate');
                 $btn.removeClass('cc5-playing cc5-loading cc5-attention');
+                $pauseBtn.hide();
+                self._narrationActive = false;
+                self._narrationSectionId = null;
                 // A clip that will not load must never lock a learner out of the rest of the
                 // slide. The gate opens all the way, exactly as the section-level error path
                 // has done since v13.94.8.
@@ -18902,9 +18992,16 @@ define([
             var _p = audio.play();
             if (_p && typeof _p.catch === 'function') {
                 _p.catch(function(e) {
+                    if (self.currentAudio !== audio) { return; }
                     ccError('[CC v' + CC_VERSION + '] card narration rejected | '
                         + e.name + ': ' + e.message);
+                    self.currentAudio = null;
+                    self.currentAudioCardIndex = null;
+                    if (self._narrationActive === false) { return; }
                     $btn.removeClass('cc5-playing cc5-loading cc5-attention');
+                    $pauseBtn.hide();
+                    self._narrationActive = false;
+                    self._narrationSectionId = null;
                     if ($grid.length) { self.applyProseGate($grid, 999); }
                 });
             }
@@ -18991,6 +19088,7 @@ define([
                 // Without this flag the voice stops after card one and never comes back,
                 // which is worse than the overrun it replaced.
                 this._narrationActive = true;
+                this._narrationSectionId = section.id;
                 this.playCardClip(section, cardIndex, _playable);
                 return true;
             }
@@ -19002,6 +19100,7 @@ define([
                 ccWarn('[CC] card ' + cardIndex + ' of section ' + section.id
                     + ' has a stale stamp - playing it as-is for the learner.');
                 this._narrationActive = true;
+                this._narrationSectionId = section.id;
                 this.playCardClip(section, cardIndex, _playable);
                 return true;
             }
@@ -19028,19 +19127,26 @@ define([
                 return false;
             }
             var key = String(section.id) + '_c' + cardIndex;
+            if (this._cardVoLoading && this._cardVoLoading[key]) {
+                // Keep a paused request from starting a second paid request. Its result
+                // will be stored; the learner can press Play when it is ready.
+                return true;
+            }
             this._narrationActive = true;
+            this._narrationSectionId = section.id;
             // Claim a token now so a request that outlives the learner's stay on this card
             // can tell. playCardClip takes the next one on every start, including the one
             // this request will make if it is still current when it resolves.
             this._narrationToken = (this._narrationToken || 0) + 1;
             var _tok = this._narrationToken;
-            if (this._cardVoLoading && this._cardVoLoading[key]) { return true; }
             if (!this._cardVoLoading) { this._cardVoLoading = {}; }
             this._cardVoLoading[key] = true;
 
             var $btn = this.container.find('.cc5-voiceover-btn-large[data-section-id="'
                 + String(section.id).replace(/"/g, '') + '"]');
-            $btn.addClass('cc5-loading');
+            $btn.addClass('cc5-loading cc5-playing');
+            this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                + String(section.id).replace(/"/g, '') + '"]').show();
 
             var formData = new FormData();
             formData.append('sesskey', Config.sesskey);
@@ -19097,6 +19203,13 @@ define([
                 clearTimeout(timer);
                 delete self._cardVoLoading[key];
                 $btn.removeClass('cc5-loading');
+                if (_tok === self._narrationToken) {
+                    self._narrationActive = false;
+                    self._narrationSectionId = null;
+                    $btn.removeClass('cc5-playing cc5-attention');
+                    self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                        + String(section.id).replace(/"/g, '') + '"]').hide();
+                }
                 ccError('[CC] on-demand narration for card ' + cardIndex + ' of '
                     + section.id + ' failed: ' + (err && err.message ? err.message : err));
                 var $grid = self.container.find('.cc5-prose-grid[data-prose-seq]').first();
@@ -19257,6 +19370,47 @@ define([
                 });
         },
 
+        /**
+         * Pause the current narration run, including a clip that is loading or the short
+         * gap between per-card clips. The request may finish and be cached, but its old
+         * token cannot start audio after the learner pauses or changes slides.
+         *
+         * @param {String} sectionId Optional section ID for the visible pause control.
+         * @return {Boolean} True when there was an active or pending run to stop.
+         */
+        pauseNarrationRun: function(sectionId) {
+            var id = String(sectionId || this._narrationSectionId
+                || this.currentAudioSectionId || '');
+            var hasRun = this._narrationActive === true || !!this.currentAudio
+                || !!(id && this.voiceoverLoading && this.voiceoverLoading[id]);
+            if (!hasRun) {
+                return false;
+            }
+            if (this.currentAudio && !this.currentAudio.paused) {
+                try { this.currentAudio.pause(); } catch (e) { /* already detached */ }
+            }
+            this._narrationActive = false;
+            this._narrationToken = (this._narrationToken || 0) + 1;
+            this._narrationPausedSectionId = id || null;
+            if (this.container && typeof this.container.find === 'function') {
+                var $play = this.container.find('.cc5-voiceover-btn-large');
+                var $pause = this.container.find('.cc5-voiceover-pause-btn');
+                if (id) {
+                    $play = $play.filter(function() {
+                        return $(this).attr('data-section-id') === id;
+                    });
+                    $pause = $pause.filter(function() {
+                        return $(this).attr('data-section-id') === id;
+                    });
+                }
+                $play.removeClass('cc5-playing cc5-loading cc5-attention');
+                $pause.hide();
+                this.container.find('.cc5-vo-speaking, .cc5-prose-speaking')
+                    .removeClass('cc5-vo-speaking cc5-prose-speaking');
+            }
+            return true;
+        },
+
         playVoiceover: function(sectionId) {
             
             // v7.9.1: Guard against undefined sectionId
@@ -19273,6 +19427,14 @@ define([
                 return;
             }
 
+            var _activeSectionId = String(this._narrationSectionId
+                || this.currentAudioSectionId || '');
+            if (this._narrationActive && (!_activeSectionId
+                    || _activeSectionId === String(sectionId))) {
+                this.pauseNarrationRun(sectionId);
+                return;
+            }
+
             // v15.4.0: a per-card section is played one card at a time.
             //
             // Everything below this point - the cache, the 230-second wait poll, the
@@ -19286,6 +19448,7 @@ define([
             // carry on from where it stopped.
             var _perCardSection = this.findSectionForNarration(sectionId);
             if (_perCardSection && this.sectionIsPerCard(_perCardSection)) {
+                var _pcSelf = this;
                 var _pcBtn = this.container.find('.cc5-voiceover-btn-large[data-section-id="'
                     + String(sectionId).replace(/"/g, '') + '"]');
                 if (this.currentAudio && !this.currentAudio.paused) {
@@ -19301,11 +19464,19 @@ define([
                 }
                 if (this.currentAudio && this.currentAudio.paused && this.currentAudio.currentTime > 0) {
                     this._narrationActive = true;
+                    this._narrationSectionId = sectionId;
                     var _pcResume = this.currentAudio.play();
                     if (_pcResume && typeof _pcResume.catch === 'function') {
-                        _pcResume.catch(function() { _pcBtn.removeClass('cc5-playing'); });
+                        _pcResume.catch(function() {
+                            _pcBtn.removeClass('cc5-playing');
+                            _pcSelf._narrationActive = false;
+                            _pcSelf.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                                + String(sectionId).replace(/"/g, '') + '"]').hide();
+                        });
                     }
                     _pcBtn.addClass('cc5-playing');
+                    this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                        + String(sectionId).replace(/"/g, '') + '"]').show();
                     return;
                 }
                 var _pcIdx = this.currentCardIndex();
@@ -19404,11 +19575,14 @@ define([
                 // nothing said to the learner. The initial-play path at ~14797 has handled
                 // this since v13.6; resume never did.
                 var _resumeSelf = this;
+                this._narrationActive = true;
+                this._narrationSectionId = sectionId;
                 var _resumePromise = this.currentAudio.play();
                 if (_resumePromise !== undefined) {
                     _resumePromise.catch(function(e) {
                         ccError('[CC v' + CC_VERSION + '] audio resume rejected | ' + e.name + ': ' + e.message);
                         btn.removeClass('cc5-playing cc5-loading cc5-attention');
+                        _resumeSelf._narrationActive = false;
                         _resumeSelf.container.find('.cc5-voiceover-pause-btn[data-section-id="' + sectionId + '"]').hide();
                         Notification.addNotification({
                             message: getLabel('audioBlocked'),
@@ -19699,9 +19873,22 @@ define([
 
             if (this.voiceoverLoading[sectionId]) {
                 ccWarn('[VOICEOVER v' + CC_VERSION + '] WAITING for in-progress load of section ' + sectionId + ' (230s timeout)');
-                btn.addClass('cc5-loading');
+                this._narrationActive = true;
+                this._narrationSectionId = sectionId;
+                this._narrationToken = (this._narrationToken || 0) + 1;
+                var _waitToken = this._narrationToken;
+                btn.addClass('cc5-loading cc5-playing');
+                this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                    + String(sectionId).replace(/"/g, '') + '"]').show();
                 var waitStartTime = Date.now();
                 var checkInterval = setInterval(function() {
+                    if (_waitToken !== self._narrationToken || self._narrationActive === false) {
+                        clearInterval(checkInterval);
+                        btn.removeClass('cc5-loading cc5-playing');
+                        self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                            + String(sectionId).replace(/"/g, '') + '"]').hide();
+                        return;
+                    }
                     // v12.13 FIX: Check voiceoverUrl FIRST  -  set by persistVoiceoverToFileStore
                     // after TTS completes, even when cache key differs from sectionId.
                     // v12.19 FIX: Also check _preloadFallbackUrl  -  saved by _teacherNeedsRegen
@@ -19712,7 +19899,8 @@ define([
                     if (_waitUrl && typeof _waitUrl === 'string' && _waitUrl.startsWith('http')) {
                         clearInterval(checkInterval);
                         delete self.voiceoverLoading[sectionId];
-                        btn.removeClass('cc5-loading');                        self.playCachedVoiceover(_waitUrl, btn, sectionId, section, true);
+                        btn.removeClass('cc5-loading');
+                        self.playCachedVoiceover(_waitUrl, btn, sectionId, section, true);
                         return;
                     }
                     // v12.13 FIX: Timeout raised from 30s to 90s.
@@ -19722,6 +19910,11 @@ define([
                         clearInterval(checkInterval);
                         delete self.voiceoverLoading[sectionId];
                         btn.removeClass('cc5-loading');
+                        btn.removeClass('cc5-playing');
+                        self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                            + String(sectionId).replace(/"/g, '') + '"]').hide();
                         Notification.addNotification({
                             message: getLabel('voTimedOut'),
                             type: 'warning'
@@ -19738,6 +19931,11 @@ define([
                         // instead of silently exiting with no audio.
                         clearInterval(checkInterval);
                         btn.removeClass('cc5-loading');
+                        btn.removeClass('cc5-playing');
+                        self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                            + String(sectionId).replace(/"/g, '') + '"]').hide();
                         self.playVoiceover(sectionId, btn);
                     }
                 }, 200);
@@ -19773,6 +19971,10 @@ define([
 
             // Mark as loading to prevent race conditions
             this.voiceoverLoading[sectionId] = true;
+            this._narrationActive = true;
+            this._narrationSectionId = sectionId;
+            this._narrationToken = (this._narrationToken || 0) + 1;
+            var _odToken = this._narrationToken;
             
             // v6.6.57: Only learning slides get voiceover (activity slides exit early above)
             var text = this.buildFullVoiceoverText(section);
@@ -19815,6 +20017,9 @@ define([
             // FIX-CC-TTS-CLIENT-DEADLINE (v13.95.1): raised to 300s to sit above the server's
             // 280s curl ceiling, so the browser never abandons a synthesis the vendor charges for.
             var _odTimeoutId = setTimeout(function() { _odAbortCtrl.abort(); }, 300000);
+            btn.addClass('cc5-playing');
+            this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                + String(sectionId).replace(/"/g, '') + '"]').show();
             CcState.fetchWithDeadline(ajaxUrl, {
                 method: 'POST',
                 body: formData,
@@ -19839,6 +20044,11 @@ define([
                     if (data.pending) {
                         delete self.voiceoverLoading[sectionId];
                         btn.removeClass('cc5-loading');
+                        btn.removeClass('cc5-playing');
+                        self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                            + String(sectionId).replace(/"/g, '') + '"]').hide();
                         ccWarn('[VOICEOVER v' + CC_VERSION + '] ON-DEMAND PENDING section ' + sectionId + ' | ' + _onDemandDur + 's  -  server busy (lock held by another process)');
                         Notification.addNotification({
                             message: getLabel('voStillGenerating'),
@@ -19875,10 +20085,25 @@ define([
                                 self.persistVoiceoverToFileStore(data.audioContent, data.audioType, _odSectionId, section);
                             }
                         }
-                        self.playCachedVoiceover(audioUrl, btn, sectionId, section);
+                        if (_odToken === self._narrationToken && self._narrationActive !== false) {
+                            self.playCachedVoiceover(audioUrl, btn, sectionId, section);
+                        } else if (_odToken === self._narrationToken || self._narrationActive === false) {
+                            self._narrationActive = false;
+                            self._narrationSectionId = null;
+                            btn.removeClass('cc5-playing cc5-attention');
+                            self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                                + String(sectionId).replace(/"/g, '') + '"]').hide();
+                        }
                     } else {
                         var errorMsg = data.error || 'Unknown TTS error';
                         var errorType = data.errorType || 'unknown';
+                        if (_odToken === self._narrationToken) {
+                            self._narrationActive = false;
+                            self._narrationSectionId = null;
+                            btn.removeClass('cc5-playing cc5-attention');
+                            self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                                + String(sectionId).replace(/"/g, '') + '"]').hide();
+                        }
                         ccError('[VOICEOVER v' + CC_VERSION + '] ON-DEMAND FAIL section ' + sectionId + ' | ' + _onDemandDur + 's | type: ' + errorType + ' | ' + errorMsg);
                         // v12.67 FIX-CC-MULTILANG-SENTINEL-RESTORE: playVoiceover deleted
                         // section.voiceoverUrl (the 'pregenerated' sentinel) before the fetch.
@@ -19902,6 +20127,13 @@ define([
                     var _onDemandNetDur = ((Date.now() - _onDemandStart) / 1000).toFixed(1);
                     delete self.voiceoverLoading[sectionId];
                     btn.removeClass('cc5-loading');
+                    if (_odToken === self._narrationToken) {
+                        self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        btn.removeClass('cc5-playing cc5-attention');
+                        self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                            + String(sectionId).replace(/"/g, '') + '"]').hide();
+                    }
                     // v12.67 FIX-CC-MULTILANG-SENTINEL-RESTORE: same as .then() else branch above —
                     // network errors (abort, timeout, connection drop) also delete the sentinel
                     // before this catch fires.  Restore it so the next Play click can retry
@@ -19952,12 +20184,21 @@ define([
                     + ' - learner is now on ' + _liveSection);
                 this.currentAudio = null;
                 this.currentAudioSectionId = null;
+                this._narrationActive = false;
+                this._narrationSectionId = null;
                 btn.removeClass('cc5-playing cc5-loading');
+                this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                    + String(sectionId).replace(/"/g, '') + '"]').hide();
                 return;
             }
 
+            this._narrationActive = true;
+            this._narrationSectionId = sectionId;
             this.currentAudio = new Audio(audioDataUrl);
             this.currentAudioSectionId = sectionId;
+            btn.addClass('cc5-playing').removeClass('cc5-loading cc5-attention');
+            this.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                + String(sectionId).replace(/"/g, '') + '"]').show();
             // v15.3.0: carry the learner's mute choice onto the new element.
             //
             // A fresh HTMLAudioElement is always muted=false, so without this the choice
@@ -19972,13 +20213,23 @@ define([
             this.setupVoiceoverSync(this.currentAudio, section);
 
             this.currentAudio.onplaying = function() {
+                if (self.currentAudio !== _playingAudio || self._narrationActive === false) { return; }
                 btn.addClass('cc5-playing').removeClass('cc5-attention');
                 var pauseBtn = self.container.find('.cc5-voiceover-pause-btn[data-section-id="' + sectionId + '"]');
                 pauseBtn.show();
                 self.container.find('.cc5-nav-chevron.cc5-next').addClass('cc5-disabled').prop('disabled', true);
             };
             
+            var _playingAudio = this.currentAudio;
             this.currentAudio.onended = function() {
+                if (self.currentAudio !== _playingAudio) { return; }
+                if (self._narrationActive === false) {
+                    if (self.currentAudio === _playingAudio) {
+                        self.currentAudio = null;
+                        self.currentAudioSectionId = null;
+                    }
+                    return;
+                }
                 btn.removeClass('cc5-playing');
                 var pauseBtn = self.container.find('.cc5-voiceover-pause-btn[data-section-id="' + sectionId + '"]');
                 pauseBtn.hide();
@@ -19999,6 +20250,8 @@ define([
                 }
                 self.currentAudio = null;
                 self.currentAudioSectionId = null;
+                self._narrationActive = false;
+                self._narrationSectionId = null;
                 self.voiceoverPlayed = true;
                 
                 var sections = self.getCurrentSections();
@@ -20045,10 +20298,14 @@ define([
             };
             
             this.currentAudio.onerror = function(e) {
+                if (self.currentAudio !== _playingAudio) { return; }
                 btn.removeClass('cc5-playing cc5-attention');
                 var pauseBtn = self.container.find('.cc5-voiceover-pause-btn[data-section-id="' + sectionId + '"]');
                 pauseBtn.hide();
                 self.currentAudioSectionId = null;
+                self.currentAudio = null;
+                self._narrationActive = false;
+                self._narrationSectionId = null;
                 // v13.94.6: enabling the chevron here was not enough to release the gate.
                 // canNavigateNext() still returns false while voiceoverPlayed is false, and
                 // updateActivityNavState() re-disables the button the moment the learner
@@ -20089,10 +20346,15 @@ define([
             var _playPromise = this.currentAudio.play();
             if (_playPromise !== undefined) {
                 _playPromise.catch(function(e) {
+                    if (self.currentAudio !== _playingAudio) { return; }
                     ccError('[CC v' + CC_VERSION + '] audio.play() rejected | sectionId=' + sectionId + ' | ' + e.name + ': ' + e.message);
                     btn.removeClass('cc5-playing cc5-loading cc5-attention');
+                    self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
+                        + String(sectionId).replace(/"/g, '') + '"]').hide();
                     self.currentAudio = null;
                     self.currentAudioSectionId = null;
+                    self._narrationActive = false;
+                    self._narrationSectionId = null;
                     Notification.addNotification({
                         message: getLabel('audioBlocked'),
                         type: 'warning'

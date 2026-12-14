@@ -1,5 +1,20 @@
 # Changelog
 
+## 16.0.10 - 2026-12-14
+
+### Changed
+- Desktop and tablet lesson slides use a narrow image column beside a wider text area; phones stack the image above the text.
+- Designed lesson cards now appear as wide horizontal rows, with the icon beside the text.
+- Long paragraphs in older lessons split for readability without changing saved course text, and legacy cards keep equal widths.
+- Older lessons reveal cards in sync with narration when voiceover is enabled.
+
+### Fixed
+- Play/Pause works while narration loads and between card clips. Moving to another card or slide stops the current audio.
+- Activity screens no longer show lesson images, and completion confetti stays on the Activity screen.
+- Hovering over the Challenge Mode Start button no longer shifts the page.
+
+Nothing to do after upgrading.
+
 ## 16.0.9 - 2026-12-14
 
 ### Changed
