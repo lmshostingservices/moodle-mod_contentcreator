@@ -7272,18 +7272,18 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     outline-offset: 2px;
 }
 
-.cc16.cc16 .cc16-bar .cc16-btn--secondary {
+.cc16.cc16 :is(.cc16-top, .cc16-bar) .cc16-btn--secondary {
     border: 1px solid rgba(255, 255, 255, .75) !important;
     background: transparent !important;
     box-shadow: none !important;
     color: #fff !important;
 }
 
-.cc16.cc16 .cc16-bar .cc16-btn--secondary:hover:not(:disabled) {
+.cc16.cc16 :is(.cc16-top, .cc16-bar) .cc16-btn--secondary:hover:not(:disabled) {
     background: rgba(255, 255, 255, .14) !important;
 }
 
-.cc16.cc16 .cc16-bar .cc16-btn--secondary * {
+.cc16.cc16 :is(.cc16-top, .cc16-bar) .cc16-btn--secondary * {
     color: #fff !important;
 }
 
