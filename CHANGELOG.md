@@ -1,5 +1,26 @@
 # Changelog
 
+## 16.0.7 - 2026-12-14
+
+### Added
+- **Welcome page.** Learners now start on a course overview: the course title, how many topics, how long it really takes and how many activities, a Start or Continue button, a "Listen to every voiceover" note on courses where Next waits for the narration, their progress and the time left. Each topic has its own card with its status (Done, Up next, Not started, Locked), time, slides, activity and, for VET courses, the PC, KE and PE it covers. A learner's first visit opens this page; returning learners carry on where they left off.
+- **Welcome in the lesson menu and a home button in the top bar**, so the overview can always be found again. Topic rows in the menu show their slides and time, and the progress block shows the time left.
+- **Behaviour settings in Teacher tools** (topic order, listening, timing, scores), which were only on the old overview page.
+
+### Changed
+- **Course time is the real narration time.** The estimate used a fixed formula (about 20 minutes a slide) that showed "3 hrs 30 min" for an hour-long course. It now adds up the actual length of every voiceover clip, measured from the stored audio, plus the words where a clip is missing, 2 minutes for each activity and 45 seconds for each knowledge-check question. Works for existing courses with no change to their content.
+- **Easier to read.** Every learner text size under 14 px is 1 px larger. Long slides first get tighter spacing and a wider text column, then shrink to no less than 90% (reading text 15 px or more); anything longer scrolls.
+- **Tiles come in one at a time** as the narration reaches them, and a long tile reads as two short paragraphs. The words are unchanged.
+- **Key takeaway** closes the slide, after the content it sums up, with the same round icon as the cards.
+- Learners only see "Topic" and "Slide": "screen" is gone from bookmarks, notes, editing and the transcript.
+- The Decision Challenge setting now reads "Show the end-of-topic challenge: a quiz, plus flip cards and a sort when content allows" (English).
+
+### Fixed
+- **The player shrank to about half height after the "Slide paused" popup** (when focus tracking is on and the learner leaves the tab) and stayed that way. It now keeps its full height. This affected 16.0.5 and 16.0.6.
+- Timed-reading courses no longer say "Listen to continue" when Next is waiting; they say "Take a moment to read".
+
+Nothing to do after upgrading.
+
 ## 16.0.6 - 2026-12-14
 
 ### Fixed
