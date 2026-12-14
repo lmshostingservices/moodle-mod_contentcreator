@@ -250,6 +250,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // to a finished topic is not congratulated again.
                 self.prevDone = null;
                 self.extrasReady = true;
+                // v16.0.7: the welcome page's course time includes the knowledge checks, which
+                // only arrive now; repaint it if that is what the learner is looking at.
+                var p = self.player;
+                if (p && p.currentView === 'topics' && (self.extras.questions || []).length && p.render) {
+                    p.render();
+                }
                 self.sync();
                 return null;
             }).catch(function() {
@@ -472,6 +478,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         attach: function(player) {
             var self = this;
             this.player = player;
+            // v16.0.7: the player's course time counts this shell's knowledge-check questions.
+            player.cc16Shell = this;
             // player5 brings a newly revealed card into view with scrollIntoView, written for a
             // page that scrolls. Inside the fixed player that would scroll the whole Moodle page
             // and push the player's own top bar under the site header, so for anything in the

@@ -203,6 +203,15 @@ $completion->update_state($cm, COMPLETION_VIEWED);
 // V16.0.0: the traditional player's page config. Left out (and the classic scrolling layout used)
 // when the site has switched back, or when the builder rather than the player is on this page.
 $showplayer = !($canmanage && (!$islocked || $editmode));
+// V16.0.7: the real length of every voiceover clip, so the course time is the sum of its narration.
+// A separate tag rather than a js_call_amd argument: a long course would pass Moodle's argument limit.
+if ($showplayer) {
+    echo html_writer::tag(
+        'script',
+        json_encode((object)\mod_contentcreator\local\clip_seconds::for_activity($context, (int)$cm->id), JSON_HEX_TAG),
+        ['type' => 'application/json', 'id' => 'cc-clip-seconds-' . (int)$cm->id]
+    );
+}
 if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
     $logo = $OUTPUT->get_compact_logo_url(300, 96) ?: $OUTPUT->get_logo_url(300, 96);
     $brand = (string)get_config('theme_' . $PAGE->theme->name, 'brandcolor');

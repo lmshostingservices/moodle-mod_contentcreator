@@ -54,9 +54,10 @@ define([
     'mod_contentcreator/cc-card-slots',
     'mod_contentcreator/cc-voiceover',
     'mod_contentcreator/cc-language-switcher',
-    'mod_contentcreator/cc-player-shell'
+    'mod_contentcreator/cc-player-shell',
+    'mod_contentcreator/cc-time-estimate'
 ], function($, Str, Ajax, Notification, Config, UI_LABELS, CcState, CcIcons, CcActivities, CcCardSlots, CcVoiceover, CcLangSwitcher,
-        CcShell) {
+        CcShell, CcTime) {
     'use strict';
 
     // v9.83 Phase-1: Version + logger from shared cc-state module (eliminates duplication with builder.js).
@@ -3509,6 +3510,48 @@ define([
         buildFullVoiceoverText: function(section) {
             return CcState.buildVoiceoverText(section, this.manifest);
         },
+        /**
+         * v16.0.7: how long the course takes, topic by topic, from the real length of its
+         * voiceover clips (measured on the server, see classes/local/clip_seconds.php), the
+         * words where a clip is not measured yet, and its activities and knowledge checks.
+         *
+         * @return {Object} See CcTime.estimate().
+         */
+        courseTime: function() {
+            var self = this;
+            if (this._clipSeconds === undefined) {
+                this._clipSeconds = {};
+                try {
+                    var el = document.getElementById('cc-clip-seconds-' + this.cmid);
+                    if (el) {
+                        this._clipSeconds = JSON.parse(el.textContent) || {};
+                    }
+                } catch (e) {
+                    this._clipSeconds = {};
+                }
+            }
+            var m = this.manifest || {};
+            var shell = this.cc16Shell && this.cc16Shell.extrasReady ? this.cc16Shell : null;
+            return CcTime.estimate(m.topics || [], {
+                voiced: !!(m.voiceSettings && m.voiceSettings.enabled !== false),
+                clips: this._clipSeconds,
+                text: function(s) {
+                    try {
+                        return self.buildFullVoiceoverText(s);
+                    } catch (e) {
+                        return '';
+                    }
+                },
+                questions: shell ? function(id) {
+                    return shell.checkQuestions(id).length;
+                } : null,
+                finalQuestions: shell ? shell.checkQuestions('__final__').length : 0,
+                speed: shell && shell.state ? (+shell.state.speed || 1) : 1,
+                isDone: function(id) {
+                    return self.isSectionComplete(id);
+                }
+            });
+        },
         getSmartIconForText: function(text) {
             if (!text) return 'check-circle';
             
@@ -4145,20 +4188,15 @@ define([
             html += CcLangSwitcher.renderLangSwitcherHtml(manifest, self.activeLang, getLabel);
 
             // Estimated time banner
-            var ccEtaSeconds = 0;
-            var ccTotalLearning = 0;
+            // v16.0.7: the sum of the course's real narration, not a fixed formula. See cc-time-estimate.js.
+            var ccTime = self.courseTime();
+            var ccEtaMinutes = CcTime.minutes(ccTime.seconds, true);
             var ccTotalActivities = 0;
-            var ccHasVoiceover = !!(manifest.voiceSettings && manifest.voiceSettings.enabled !== false);
-            topics.forEach(function(topic) {
-                var secs = topic.sections || [];
-                ccTotalLearning += secs.length;
-                secs.forEach(function(s) {
-                    if (s.activity && s.activity.activityType) ccTotalActivities++;
-                });
+            var ccTotalLearning = 0;
+            ccTime.topics.forEach(function(row) {
+                ccTotalActivities += row.activities;
+                ccTotalLearning += row.slides - row.activities;
             });
-            ccEtaSeconds = (topics.length * 60) + (ccTotalLearning * 1200) + (ccTotalActivities * 300);
-            if (ccHasVoiceover) ccEtaSeconds = Math.ceil(ccEtaSeconds * 1.3);
-            var ccEtaMinutes = Math.ceil(ccEtaSeconds / 60);
             var ccEtaTimeStr = ccEtaMinutes < 1 ? 'Under 1 minute' : (ccEtaMinutes === 1 ? '~1 minute' : (ccEtaMinutes < 60 ? '~' + ccEtaMinutes + ' minutes' : '~' + Math.floor(ccEtaMinutes / 60) + (Math.floor(ccEtaMinutes / 60) === 1 ? ' hr ' : ' hrs ') + (ccEtaMinutes % 60) + ' min'));
             var ccClockSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 

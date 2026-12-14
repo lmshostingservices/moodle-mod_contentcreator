@@ -37,6 +37,7 @@ $string['byokpaneltitle'] = 'Runs on your own AI';
 $string['byokpictures'] = 'Pictures';
 $string['byokwriting'] = 'Writing';
 $string['cachedef_byokjobs'] = 'Bring your own AI generation jobs and their results while a page waits for them';
+$string['cachedef_clipseconds'] = 'Length of each stored voiceover clip, used to work out how long a course takes';
 $string['cachedef_jobowner'] = 'Ownership records binding an asynchronous generation job to the user and activity it was issued to';
 $string['cachedef_ratelimit'] = 'Rate limit counters for AI generation requests';
 $string['cclabel_aboveTheLine'] = 'Above the Line';

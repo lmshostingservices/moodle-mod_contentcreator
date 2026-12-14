@@ -52,6 +52,14 @@ $definitions = [
         'ttl' => 7200,
     ],
 
+    // V16.0.7: seconds of audio in a stored voiceover clip, keyed by the file's content hash, so
+    // the learner page can add up real narration lengths and each file is read only once.
+    'clipseconds' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+    ],
+
     // Card writing running on the site's own AI (Bring your own AI): progress and result, polled by the page.
     'byokjobs' => [
         'mode' => cache_store::MODE_APPLICATION,
