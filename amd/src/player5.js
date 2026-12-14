@@ -1810,7 +1810,10 @@ define([
                 // is visible immediately on page load. Eliminates the blank initial state
                 // reported in SCORM contexts where the frame appeared empty until the user
                 // clicked a slide title from the left-hand TOC sidebar.
-                if (!cachedState) {
+                // v16.0.7: not in the v16 player. Its welcome page is the first thing a new learner
+                // sees (course, time, topics), so there is no blank state to skip; a returning
+                // learner still resumes from the saved session.
+                if (!cachedState && !cc16On) {
                     var _initTopics = this.manifest && this.manifest.topics;
                     if (_initTopics && _initTopics.length === 1 &&
                             _initTopics[0].sections && _initTopics[0].sections.length > 0) {
