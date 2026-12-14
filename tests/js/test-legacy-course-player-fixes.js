@@ -117,6 +117,24 @@ pauseVoiceover.call({
 check('navigation pauses active narration', paused);
 check('navigation clears the playing control state', removedPlayingClass && pauseControlHidden);
 
+const reachable = new Function('return ' + extractMethod(shellSrc, 'reachable'))();
+const masteryMenu = {
+    isStaff: function() { return false; },
+    mastery: function() { return true; },
+    isDone: function(item) { return item.completed === true; },
+    extras: {config: {linear: true}}
+};
+const masteryItems = [
+    {kind: 'start'},
+    {kind: 'check', topicId: 'topic-1', completed: false},
+    {kind: 'content', topicId: 'topic-2', completed: true},
+    {kind: 'content', topicId: 'topic-3', completed: false}
+];
+check('a ticked slide stays clickable when a mastery check blocks later progress',
+    reachable.call(masteryMenu, 2, masteryItems, 0));
+check('an unticked slide remains locked behind the mastery check',
+    !reachable.call(masteryMenu, 3, masteryItems, 0));
+
 const bulkImages = new Function(
     'Notification', 'getLabel', '$', 'setTimeout',
     'return ' + extractMethod(playerSrc, 'bulkGenerateImages')

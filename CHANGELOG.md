@@ -10,6 +10,7 @@
 
 ### Fixed
 - Completed lesson cards can be reopened from the lesson menu.
+- Ticked slides remain clickable for review even when a mastery check locks later progress.
 - Moving to another slide or card stops the current voiceover.
 
 Nothing to do after upgrading.

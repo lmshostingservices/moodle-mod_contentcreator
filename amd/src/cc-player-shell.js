@@ -812,7 +812,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         },
 
         reachable: function(i, items, cur) {
-            if (this.isStaff() || i <= cur) {
+            // A completed item is always available for review, even when a later
+            // mastery check blocks progress to unfinished items.
+            if (this.isStaff() || i <= cur || this.isDone(items[i], items)) {
                 return true;
             }
             if (this.mastery()) {
