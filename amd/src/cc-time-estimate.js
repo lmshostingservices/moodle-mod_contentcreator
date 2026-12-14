@@ -127,6 +127,22 @@ define([], function() {
     };
 
     /**
+     * Does the section end in something the learner does: the classic player's activity slide,
+     * or the v16 player's decision-point card.
+     *
+     * @param {Object} s
+     * @return {Boolean}
+     */
+    var hasActivity = function(s) {
+        if (s.activity && s.activity.activityType) {
+            return true;
+        }
+        return (s.cards || []).some(function(c) {
+            return c && c.cardType === 'decision-point';
+        });
+    };
+
+    /**
      * The whole course, topic by topic.
      *
      * @param {Array} topics manifest.topics
@@ -138,7 +154,8 @@ define([], function() {
      * @param {Number} [o.finalQuestions] Questions in the final check.
      * @param {Number} [o.speed] Learner's narration speed (1 = normal).
      * @param {Function} [o.isDone] slideId => true when the learner has finished that slide.
-     * @return {Object} {seconds, left, final, topics: [{id, seconds, left, slides, activities, questions, measured}]}
+     * @return {Object} {seconds, left, final, topics: [{id, seconds, left, slides, activities, questions, measured,
+     *     sections: [{id, seconds, activity, measured}]}]}
      */
     var estimate = function(topics, o) {
         o = o || {};
@@ -146,15 +163,19 @@ define([], function() {
         (topics || []).forEach(function(t) {
             var row = {id: t.id, seconds: 0, left: 0, slides: 0, activities: 0, questions: 0, measured: true};
             var sections = t.sections || t.subtopics || [];
+            row.sections = [];
             sections.forEach(function(s) {
                 var l = learningSeconds(s, o);
+                var sec = {id: s.id, seconds: l.seconds, activity: false, measured: l.measured};
                 row.slides++;
                 row.seconds += l.seconds;
                 row.measured = row.measured && (!o.voiced || l.measured);
                 if (!(o.isDone && o.isDone(s.id + '_learning'))) {
                     row.left += l.seconds;
                 }
-                if (s.activity && s.activity.activityType) {
+                if (hasActivity(s)) {
+                    sec.activity = true;
+                    sec.seconds += ACTIVITY_SECONDS;
                     row.slides++;
                     row.activities++;
                     row.seconds += ACTIVITY_SECONDS;
@@ -162,6 +183,7 @@ define([], function() {
                         row.left += ACTIVITY_SECONDS;
                     }
                 }
+                row.sections.push(sec);
             });
             row.questions = o.questions ? (o.questions(t.id) || 0) : 0;
             row.seconds += row.questions * QUESTION_SECONDS;
@@ -203,6 +225,7 @@ define([], function() {
         countWords: countWords,
         fileOf: fileOf,
         measuredSeconds: measuredSeconds,
+        hasActivity: hasActivity,
         estimate: estimate,
         minutes: minutes
     };

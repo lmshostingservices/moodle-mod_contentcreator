@@ -92,6 +92,15 @@ check('activity adds 2 min, question 45 s, final check counted',
 check('topic row counts slides incl. activity slide', e.topics[0].slides === 3 && e.topics[0].activities === 1);
 check('topic row counts questions', e.topics[0].questions === 4);
 
+// 7b. Per-section rows, and the v16 decision-point card counts as the activity.
+e = T.estimate([{id: 't1', sections: [
+    {id: 's1', script: words(150), cards: [{cardType: 'tiles'}, {cardType: 'decision-point'}]},
+    {id: 's2', script: words(300)}]}], {voiced: true, text: text});
+check('section rows carry their own time (decision point = +2 min)',
+    e.topics[0].sections.length === 2 && Math.abs(e.topics[0].sections[0].seconds - 180) < 0.01 &&
+    e.topics[0].sections[0].activity === true && Math.abs(e.topics[0].sections[1].seconds - 120) < 0.01,
+    JSON.stringify(e.topics[0].sections));
+
 // 8. Time left skips finished slides.
 e = T.estimate([{id: 't1', sections: [{id: 's1', script: words(150), activity: {activityType: 'mcq'}}, {id: 's2', script: words(150)}]}],
     {voiced: true, text: text, isDone: function(id) { return id === 's1_learning' || id === 's1_activity'; }});

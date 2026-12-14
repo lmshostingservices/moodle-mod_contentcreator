@@ -33,8 +33,9 @@
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mod_contentcreator/cc-sfx'],
-    function(Ajax, Notification, Q, Sfx) {
+define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mod_contentcreator/cc-sfx',
+    'mod_contentcreator/cc-time-estimate'],
+    function(Ajax, Notification, Q, Sfx, Time) {
     'use strict';
 
     var esc = Q.esc;
@@ -564,6 +565,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             window.addEventListener('scroll', function() {
                 self.avoidToggle();
             }, {passive: true});
+            // v16.0.7: the player may already have drawn its classic overview before this shell
+            // was attached; draw the welcome page in its place.
+            if (player.currentView === 'topics' && player.render) {
+                player.render();
+            }
         },
 
         onRender: function() {
@@ -1106,6 +1112,221 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return this.cardCount(it) + (this.hasActivity(it) ? 1 : 0);
         },
 
+        /* ------------------------------------------------------------------ */
+        /* v16.0.7: the welcome page                                           */
+        /* ------------------------------------------------------------------ */
+
+        /**
+         * How long each topic takes, from the player's course time (real narration lengths).
+         * Cached until the manifest, the check questions or the narration speed change.
+         *
+         * @return {Object} {bySection: {sectionId: seconds}, total, est}
+         */
+        times: function() {
+            var p = this.player;
+            if (!p || !p.courseTime) {
+                return {bySection: {}, total: 0, est: null};
+            }
+            var stamp = [this.extrasReady ? 1 : 0, this.state.speed, (this.extras.questions || []).length].join('|');
+            if (this.timeCache && this.timeCache.m === p.manifest && this.timeCache.stamp === stamp) {
+                return this.timeCache.v;
+            }
+            var est = p.courseTime();
+            var by = {};
+            est.topics.forEach(function(row) {
+                (row.sections || []).forEach(function(s) {
+                    by[String(s.id)] = s.seconds;
+                });
+            });
+            var v = {bySection: by, total: est.seconds, est: est};
+            this.timeCache = {m: p.manifest, stamp: stamp, v: v};
+            return v;
+        },
+
+        /** Seconds of one learner topic (a learning screen and its activity). */
+        topicSeconds: function(it) {
+            var sec = (this.sectionsOf(it.topicId) || [])[it.index] || {};
+            return this.times().bySection[String(sec.id)] || 0;
+        },
+
+        /** "7 min", "1 hr", "1 hr 5 min". */
+        fmtMin: function(seconds, isTotal) {
+            var S = this.S;
+            var m = Time.minutes(seconds, isTotal);
+            if (m < 60) {
+                return S.wlMin.replace('{$a}', m);
+            }
+            var h = Math.floor(m / 60);
+            var r = m % 60;
+            return r ? S.wlHrMin.replace('{$a->h}', h).replace('{$a->m}', r) : S.wlHr.replace('{$a}', h);
+        },
+
+        /** Seconds still to do: unfinished topics and unfinished knowledge checks. */
+        secondsLeft: function(items) {
+            var self = this;
+            var left = 0;
+            items.forEach(function(it) {
+                if (it.tn && !self.isDone(it, items)) {
+                    left += self.topicSeconds(it);
+                } else if (it.kind === 'check' && !self.isDone(it, items)) {
+                    left += (it.count || 0) * Time.QUESTION_SECONDS;
+                }
+            });
+            return left;
+        },
+
+        /** A section's PC, KE and PE codes, as {pc: [], ke: [], pe: []}. */
+        mapCodes: function(sec) {
+            var cm = sec.coversMappings || {};
+            var flat = function(list) {
+                var out = [];
+                (Array.isArray(list) ? list : []).forEach(function(x) {
+                    var v = String(x && typeof x === 'object' ? (x.code || x.id || x.number || '') : x).trim();
+                    if (v && out.indexOf(v) < 0) {
+                        out.push(v);
+                    }
+                });
+                return out;
+            };
+            var pc = this.sectionCodes(sec);
+            flat(cm.pc).forEach(function(v) {
+                if (pc.indexOf(v) < 0) {
+                    pc.push(v);
+                }
+            });
+            return {pc: pc, ke: flat(cm.ke), pe: flat(cm.pe)};
+        },
+
+        /**
+         * The welcome page: the course, how long it takes, what is next, and a card per topic.
+         * player5 puts this in its topics view when the v16 player is on.
+         *
+         * @return {String}
+         */
+        welcomeHtml: function() {
+            var self = this;
+            var S = this.S;
+            var p = this.player;
+            var items = this.items();
+            var tops = items.filter(function(x) {
+                return x.tn;
+            });
+            var t = this.times();
+            var doneN = tops.filter(function(x) {
+                return self.isDone(x, items);
+            }).length;
+            var acts = 0;
+            var mapped = false;
+            var cards = tops.map(function(it) {
+                var i = items.indexOf(it);
+                var sec = (self.sectionsOf(it.topicId) || [])[it.index] || {};
+                var codes = self.mapCodes(sec);
+                if (codes.pc.length || codes.ke.length || codes.pe.length) {
+                    mapped = true;
+                }
+                var hasAct = self.hasActivity(it);
+                if (hasAct) {
+                    acts++;
+                }
+                return {it: it, i: i, codes: codes, act: hasAct, slides: self.slidesIn(it), secs: self.topicSeconds(it),
+                    done: self.isDone(it, items), open: self.reachable(i, items, 0)};
+            });
+            // What the big button does: the first thing not yet done that the learner can open.
+            var next = null;
+            for (var k = 1; k < items.length; k++) {
+                if (items[k].kind !== 'finish' && !this.isDone(items[k], items) && this.reachable(k, items, 0)) {
+                    next = k;
+                    break;
+                }
+            }
+            var nextIt = next !== null ? items[next] : null;
+            var linear = items.some(function(x, i) {
+                return i > 0 && !self.reachable(i, items, 0);
+            }) || !!(this.extras.config || {}).linear;
+            var label;
+            if (!nextIt) {
+                label = S.reviewTopics;
+                next = tops.length ? items.indexOf(tops[0]) : 0;
+            } else if (nextIt.tn) {
+                label = (doneN ? S.wlContinueN : S.wlStartN).replace('{$a}', nextIt.tn);
+            } else {
+                label = S.continue + ': ' + nextIt.title;
+            }
+            var upNextKey = nextIt && nextIt.tn ? nextIt.key : null;
+            var avg = tops.length ? t.total / Math.max(1, tops.length) : 0;
+            var intro = (linear ? S.wlIntroOrder : S.wlIntroFree) + (avg ? ' ' + S.wlEachAbout.replace('{$a}', this.fmtMin(avg)) : '') +
+                (tops.length && acts * 2 >= tops.length ? ' ' + S.wlActivityNote : '');
+            var pct = tops.length ? Math.round(doneN / tops.length * 100) : 0;
+            var listen = p && p.voiceoverEnabled && p.progressionMode === 'voiceover';
+            var chip = function(icon, text) {
+                return '<span class="cc16-wl-chip">' + fa(icon) + esc(text) + '</span>';
+            };
+
+            var h = '<div class="cc16-wl">';
+            h += '<div class="cc16-wl-head"><section class="cc16-wl-hero" aria-labelledby="cc16-wl-h1">';
+            h += '<div class="cc16-eyebrow">' + esc(S.welcome) + '</div>';
+            h += '<h1 id="cc16-wl-h1" class="cc16-wl-h1">' + esc(this.cfg.activityName || S.welcome) + '</h1>';
+            h += '<div class="cc16-wl-chips">' + chip('list-ul', tops.length === 1 ? S.wlOneTopic : S.wlNTopics.replace('{$a}', tops.length));
+            if (t.total) {
+                h += chip('clock', S.wlAbout.replace('{$a}', this.fmtMin(t.total, true)));
+            }
+            if (acts) {
+                h += chip('star', acts === 1 ? S.wlOneActivity : S.wlNActivities.replace('{$a}', acts));
+            }
+            h += '</div><p class="cc16-wl-intro">' + esc(intro) + '</p>';
+            h += '<div class="cc16-wl-cta"><button type="button" class="cc16-btn cc16-btn--primary cc16-btn--lg" data-go="' + next + '">' +
+                esc(label) + ' ' + fa('arrow-right') + '</button></div></section>';
+            h += '<aside class="cc16-wl-side">';
+            if (listen) {
+                h += '<div class="cc16-wl-listen"><span class="cc16-wl-listen-i" aria-hidden="true">' + fa('volume-high') + '</span>' +
+                    '<div><b>' + esc(S.wlListenTitle) + '</b><span>' + esc(S.wlListenBody) + '</span></div></div>';
+            }
+            h += '<div class="cc16-wl-prog"><div class="cc16-wl-prog-t"><b>' + esc(S.wlYourProgress) + '</b><span>' +
+                esc(S.nOfMTopics.replace('{$a->n}', doneN).replace('{$a->m}', tops.length)) + '</span></div>' +
+                '<div class="cc16-wl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
+                '" aria-label="' + esc(S.wlYourProgress) + '"><i style="width:' + pct + '%"></i></div>';
+            if (doneN && t.total) {
+                h += '<span class="cc16-wl-left">' + esc(S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items)))) + '</span>';
+            }
+            h += '</div></aside></div>';
+
+            h += '<div class="cc16-wl-sh"><h2>' + esc(S.screens) + '</h2><span>' + esc(mapped ? S.wlTopicsHelpMap : S.wlTopicsHelp) +
+                '</span></div><ol class="cc16-wl-grid">';
+            cards.forEach(function(c) {
+                var it = c.it;
+                var isNext = it.key === upNextKey;
+                var state = c.done ? 'done' : isNext ? 'next' : !c.open ? 'lock' : 'todo';
+                var status = c.done ? S.done : isNext ? S.wlUpNext : !c.open ? S.locked : S.wlNotStarted;
+                var badge = c.done ? fa('check') : !c.open ? fa('lock') : esc(String(it.tn));
+                var meta = '';
+                if (c.secs) {
+                    meta += '<span>' + fa('clock', 'regular') + esc(self.fmtMin(c.secs)) + '</span>';
+                }
+                meta += '<span>' + fa('display') + esc(c.slides === 1 ? S.wlOneSlide : S.nCards.replace('{$a}', c.slides)) + '</span>';
+                if (c.act) {
+                    meta += '<span>' + fa('star', 'regular') + esc(S.wlOneActivity) + '</span>';
+                }
+                var tags = '';
+                [['pc', S.wlPc, S.wlPcFull], ['ke', S.wlKe, S.wlKeFull], ['pe', S.wlPe, S.wlPeFull]].forEach(function(m) {
+                    if (c.codes[m[0]].length) {
+                        tags += '<span class="cc16-wl-tag" title="' + esc(m[2]) + '"><abbr title="' + esc(m[2]) + '">' + esc(m[1]) +
+                            '</abbr> ' + esc(c.codes[m[0]].join(', ')) + '</span>';
+                    }
+                });
+                h += '<li class="cc16-wl-card is-' + state + '"><button type="button" class="cc16-wl-cardbtn" data-go="' + c.i + '"' +
+                    (c.open ? '' : ' aria-disabled="true"') + '>' +
+                    '<span class="cc16-wl-ctop"><span class="cc16-wl-num" aria-hidden="true">' + badge + '</span>' +
+                    '<span class="cc16-wl-status">' + esc(status) + '</span></span>' +
+                    '<span class="cc16-wl-title">' + esc(it.title) + '</span>' +
+                    '<span class="cc16-wl-meta">' + meta + '</span>' +
+                    (tags ? '<span class="cc16-wl-tags">' + tags + '</span>' : '') +
+                    '<span class="cc16-wl-cbar" aria-hidden="true"><i style="width:' + (c.done ? 100 : 0) + '%"></i></span>' +
+                    '</button></li>';
+            });
+            h += '</ol></div>';
+            return h;
+        },
+
         /** v16.0.5: which slide of the topic on screen is showing, as {n, m}, or null. */
         slidePos: function() {
             var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
@@ -1273,7 +1494,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 fa('xmark') + '</button></div>';
             h += '<div class="cc16-m-prog"><div class="cc16-ring" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) +
                 '">' + this.ring(last, 33, 6) + '<b class="cc16-ring-n">' + last + '%</b></div><div class="cc16-m-progt"><b>' +
-                esc(S.nOfMTopics.replace('{$a->n}', dn).replace('{$a->m}', tops.length)) + '</b><span>' + esc(S.complete) +
+                esc(S.nOfMTopics.replace('{$a->n}', dn).replace('{$a->m}', tops.length) + ' ' + S.complete) + '</b><span>' +
+                esc(this.times().total ? S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items))) : '') +
                 '</span></div></div>';
             h += '<div class="cc16-m-list cc16-m-list--v5">';
             // v16.0.5 lesson menu: numbered topics (each learning screen), the current one opened
@@ -1284,6 +1506,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var pos = this.slidePos();
             items.forEach(function(it, i) {
                 if (it.kind === 'start') {
+                    // v16.0.7: the welcome page is the first row, so it can always be found again.
+                    var atStart = i === cur;
+                    h += '<div class="cc16-m-group"><div class="cc16-m-item is-start' + (atStart ? ' is-cur' : '') + '">' +
+                        '<button type="button" class="cc16-m-row" data-go="' + i + '"' + (atStart ? ' aria-current="step"' : '') + '>' +
+                        '<span class="cc16-m-num is-start' + (atStart ? ' is-cur' : '') + '" aria-hidden="true">' + fa('house') + '</span>' +
+                        '<span class="cc16-m-t"><b>' + esc(S.welcome) + '</b><span class="cc16-m-sub">' + esc(S.wlCourseOverview) +
+                        '</span></span></button></div></div>';
                     return;
                 }
                 if (it.group !== g) {
@@ -1318,8 +1547,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     } else if (done) {
                         // The green tick says it; screen readers hear "Done" from the row's label.
                         meta = '';
-                    } else if (n > 1) {
-                        meta = S.nCards.replace('{$a}', n);
+                    } else {
+                        // v16.0.7: slides and time, as on the welcome page.
+                        var tsec = self.topicSeconds(it);
+                        meta = (n === 1 ? S.wlOneSlide : S.nCards.replace('{$a}', n)) + (tsec ? ' · ' + self.fmtMin(tsec) : '');
                     }
                 } else if (it.kind === 'check') {
                     meta = S.nQuestions.replace('{$a}', it.count);
@@ -1412,7 +1643,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }).length;
             var groupName = topic && this.topics().length > 1 ? (topic.title || '') : '';
             var eyebrow = it.tn ? S.topicNofM.replace('{$a->n}', it.tn).replace('{$a->m}', tTotal) + (groupName ? ' · ' + groupName : '') :
-                (it.kind === 'check' && it.topicId === '__final__' ? S.finalCheck : (groupName || this.cfg.activityName || ''));
+                (it.kind === 'start' ? S.welcome : it.kind === 'check' && it.topicId === '__final__' ? S.finalCheck :
+                (groupName || this.cfg.activityName || ''));
             var title = it.kind === 'start' ? (this.cfg.activityName || S.welcome) : it.title;
             if ((it.kind === 'content' || it.kind === 'activity') && this.inReview(it.topicId)) {
                 eyebrow += ' · ' + S.reviewing;

@@ -4177,6 +4177,16 @@ define([
                 html += '</div>';
             }
             
+            // v16.0.7: in the v16 player the welcome page replaces this overview. The teacher
+            // buttons above it are kept (their clicks are delegated from the container).
+            if (cc16On && this.cc16Shell && this.cc16Shell.welcomeHtml) {
+                var _tnAt = html.indexOf('<div class="cc5-teacher-nav">');
+                var _teacher = _tnAt > -1 ? '<div class="cc16-wl-teacher">' + html.slice(_tnAt) + '</div>' : '';
+                this.container.html('<div class="cc5-player cc16-wl-host" role="region" aria-label="' +
+                    escapeHtml(getLabel('contentPlayer')) + '">' + _teacher + this.cc16Shell.welcomeHtml() + '</div>');
+                return;
+            }
+
             html += '<div class="cc5-progress-badge">';
             html += '<span class="cc5-progress-text">' + getLabel('progressStatus') + '</span>';
             html += '<span class="cc5-progress-value">' + this.calculateOverallProgress() + '%</span>';
