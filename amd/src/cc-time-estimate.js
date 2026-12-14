@@ -200,20 +200,15 @@ define([], function() {
     };
 
     /**
-     * Minutes to show. A topic rounds to the nearest minute; a course total rounds to the
-     * nearest 5 minutes once it is past 10, because "About 1 hr 5 min" reads truer than
-     * "About 1 hr 3 min" for something that is an estimate either way. Never 0.
+     * Minutes to show, to the nearest minute and never 0. The course total and the time left
+     * round the same way, so a learner who has not started sees the same figure in both
+     * (rounding the total to 5 minutes showed "About 20 min" beside "About 18 min left").
      *
      * @param {Number} seconds
-     * @param {Boolean} [isTotal]
      * @return {Number}
      */
-    var minutes = function(seconds, isTotal) {
-        var m = Math.round((seconds || 0) / 60);
-        if (isTotal && m > 10) {
-            m = Math.round(m / 5) * 5;
-        }
-        return Math.max(1, m);
+    var minutes = function(seconds) {
+        return Math.max(1, Math.round((seconds || 0) / 60));
     };
 
     return {

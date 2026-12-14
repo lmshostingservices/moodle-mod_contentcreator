@@ -113,7 +113,7 @@ check('1.5x narration shortens voiced time', Math.abs(e.seconds - 80) < 0.01, St
 
 // 10. Rounding.
 check('topic rounds to nearest minute', T.minutes(7 * 60 + 29) === 7 && T.minutes(7 * 60 + 31) === 8);
-check('total over 10 min rounds to 5', T.minutes(63 * 60, true) === 65 && T.minutes(62 * 60, true) === 60);
+check('total rounds to the minute, like time left', T.minutes(63 * 60 + 20, true) === 63 && T.minutes(63 * 60 + 40) === 64);
 check('never 0 minutes', T.minutes(5) === 1);
 
 // 11. The old formula is gone from player5.
