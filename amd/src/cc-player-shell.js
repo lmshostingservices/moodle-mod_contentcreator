@@ -1737,6 +1737,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (st.peek !== null) {
                 return {kind: 'peek'};
             }
+            // v16.0.7: a timed-reading course holds the learner on a timer, not the narration, so
+            // it never says "Listen to continue".
+            var listenGate = p.voiceoverEnabled && !p.voiceoverMuted && p.progressionMode !== 'timed';
             if (grid && active && !actsShown) {
                 var btn = active.querySelector('.cc5-prose-next-btn');
                 if (btn && !btn.classList.contains('cc5-prose-btn-used')) {
@@ -1746,7 +1749,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         lockedCard = false;
                     }
                     return {kind: 'card', el: btn, locked: lockedCard,
-                        reason: lockedCard ? (p.voiceoverEnabled && !p.voiceoverMuted ? S.gateListen : S.gateRead) : '',
+                        reason: lockedCard ? (listenGate ? S.gateListen : S.gateRead) : '',
                         label: btn.getAttribute('data-prose-next') === 'activities' ? S.toActivity : S.next};
                 }
             }
@@ -1756,7 +1759,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var reason = '';
             if (lockedSlide) {
                 reason = actsShown || (sections[p.currentSlideIndex] || {}).slideType === 'activity' ? S.gateActivity :
-                    (p.voiceoverEnabled && !p.voiceoverMuted ? S.gateListen : S.gateRead);
+                    (listenGate ? S.gateListen : S.gateRead);
             }
             return {kind: 'slide', el: realNext, locked: lockedSlide, reason: reason, last: last,
                 label: last ? S.finishTopic : S.next};
