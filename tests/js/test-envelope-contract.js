@@ -74,6 +74,26 @@ function ok(condition, label, detail) {
 const ROUTES = ['vet', 'workplace', 'university', 'pd', 'general', 'policy', 'topicstext'];
 const CONTEXT = {country: 'AU', language: 'en-AU', spelling: 'en-AU'};
 
+console.log('new slide takeaway removal');
+const newSection = {
+    id: 'new-slide',
+    keyTakeaway: 'Do not keep this section field.',
+    cards: [
+        {cardType: 'hook-scenario', keyTakeaway: 'Do not keep this card field.', bodyText: 'Lesson content.'},
+        {cardType: 'key-takeaways', paragraphs: ['This card should not be saved.']},
+        {cardType: 'concept-explainer', bodyText: 'Keep this lesson card.', takeaway: 'Do not keep this alias.'}
+    ]
+};
+const cleanedSection = Generator.stripGeneratedTakeaways(newSection);
+ok(!cleanedSection.keyTakeaway && cleanedSection.cards.length === 2,
+    'new sections omit takeaway fields and standalone takeaway cards');
+ok(!cleanedSection.cards[0].keyTakeaway && !cleanedSection.cards[1].takeaway
+        && cleanedSection.cards[0].bodyText === 'Lesson content.'
+        && cleanedSection.cards[1].bodyText === 'Keep this lesson card.',
+    'new lesson cards keep their content but omit takeaway text');
+ok(newSection.keyTakeaway && newSection.cards.length === 3,
+    'the cleanup does not alter its input or saved course data');
+
 console.log('envelope contract');
 console.log('');
 console.log('1. Every route defines where the label goes');

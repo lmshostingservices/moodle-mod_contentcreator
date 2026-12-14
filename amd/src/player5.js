@@ -6171,9 +6171,7 @@ define([
                 if (wasPlaying) { this.currentAudio.pause(); }
 
                 // Whether or not it was playing, clear the "this card is being read"
-                // state. A parked narration leaves the speaking classes on the last card
-                // it read, and leaving them lit under an open activity block says the
-                // voice is still on that card.
+                // state before the learner moves into an activity.
                 if (this.container && this.container.length) {
                     var sid = this.currentAudioSectionId || '';
                     if (sid) {
@@ -6190,10 +6188,6 @@ define([
                     this.container.find('.cc5-prose-next-btn').removeClass('cc5-prose-btn-ready');
                 }
 
-                // The sync must not resume on its own. `parked` is what tells onPause
-                // that a pause was deliberate; leaving it set from an earlier boundary
-                // park would let the next tick treat this as a park to be released.
-                if (this._proseSync) { this._proseSync.parked = false; }
             } catch (e) {
                 ccWarn('[CC] could not stop the narration for the activities: '
                     + (e && e.message ? e.message : e));
@@ -6587,7 +6581,8 @@ define([
          */
         setupCardVoiceoverSync: function(audio, section) {
             var self = this;
-            if (!audio || !section || !CcState.buildCardVoiceoverSegments) { return; }
+            if (!audio || !section || section.slideType === 'activity'
+                    || !CcState.buildCardVoiceoverSegments) { return; }
 
             var segments = CcState.buildCardVoiceoverSegments(section, this.manifest);
             if (!segments.length) { return; }
@@ -6668,28 +6663,8 @@ define([
                 return isNaN(n) ? -1 : n;
             };
 
-            // v15.3.4: the narration STOPS at the end of each card and waits.
-            //
-            // As first built, the reveal followed the audio: the section is one continuous
-            // file, and crossing into card 2's narration revealed card 2. That is right for
-            // Topics-and-Text, where the whole section is read as one piece of prose, and
-            // wrong for what one-card-at-a-time is for. It meant the voice ran straight on
-            // through every card while the learner was still reading the first one, and the
-            // Next Card button was decoration - the pack advanced itself.
-            //
-            // "That way we focus the student's attention one card at a time" only works if
-            // the card in front of them is the only thing happening. So the playhead is
-            // parked at the boundary instead: paused, rewound to the start of the next
-            // card's narration so nothing is missed, and left for the learner. Clicking
-            // Next reveals that card and presses play.
-            // v15.3.6c: seed from what is ALREADY on screen, not from zero.
-            //
-            // Hard-coding 0 deadlocked the narration for any learner who stepped through
-            // the cards before pressing play: every Next button was already spent, so the
-            // park had nothing to release it, and no control on the slide could resume the
-            // audio. `ended` never fired either, so the section could never be marked
-            // complete. Reading the highest revealed card means the narration picks up
-            // where the learner actually is.
+            // Start from the highest card already visible. As the voice reaches each
+            // later card, reveal it and let the same recording continue.
             state.maxRevealedStep = 0;
             if (stepping) {
                 $stepGrid.find(CC_STEP_SEL).each(function() {
@@ -6710,78 +6685,16 @@ define([
                 var step = stepIndexOf(seg.cardIndex);
                 if (step < 0) { return; }
 
-                if (step > state.maxRevealedStep) {
-                    // The narration has run past the card on screen. Park it.
-                    try {
-                        if (!state.bounds && typeof state.computeBounds === 'function') {
-                            state.bounds = state.computeBounds();
-                        }
-                        // v15.3.7 FIX-CC-PARK-FIRST-UNHEARD: park at the FIRST unheard
-                        // boundary, not wherever this tick happened to land.
-                        //
-                        // A tick is not guaranteed to arrive on the segment immediately
-                        // after the frontier. timeupdate fires roughly four times a
-                        // second, but it does not fire in a backgrounded tab, and a seek
-                        // moves the playhead in one jump - so `idx` can be several
-                        // segments past `state.maxRevealedStep`. Using bounds[idx - 1]
-                        // then rewinds to the start of the segment we landed on, which is
-                        // AFTER the narration for every card in between. The learner
-                        // clicks Next, card N+1 is revealed, and the audio plays card
-                        // N+3's words over it; the narration for N+1 and N+2 is never
-                        // heard by anyone.
-                        //
-                        // Scan forward from the start instead and stop at the first
-                        // segment that belongs to a card past the frontier. That segment
-                        // is where the learner's next click must resume.
-                        var parkIdx = idx;
-                        for (var pi = 0; pi <= idx; pi++) {
-                            var pseg = state.segments[pi];
-                            if (!pseg) { continue; }
-                            var pstep = stepIndexOf(pseg.cardIndex);
-                            if (pstep >= 0 && pstep > state.maxRevealedStep) {
-                                parkIdx = pi;
-                                break;
-                            }
-                        }
-                        var startAt = (parkIdx === 0 || !state.bounds) ? 0 : state.bounds[parkIdx - 1];
-                        if (isFinite(startAt) && startAt >= 0) {
-                            // Rewind BEFORE pausing: a pause handler that repainted from
-                            // currentTime would otherwise see the overshoot.
-                            audio.currentTime = startAt;
-                        }
-                        // lastSeg is left one behind the parked segment so that when the
-                        // learner resumes, the next tick re-enters it and marks it speaking
-                        // rather than treating it as already played.
-                        state.lastSeg = parkIdx - 1;
-                        // v15.3.6: tell onPause this is a deliberate park, not the learner
-                        // hitting pause. pause() QUEUES its event, so onPause runs after
-                        // mark() returns and would strip the "ready" class set below -
-                        // leaving the learner with a parked narration and no signal that
-                        // the Next button is now the thing to press.
-                        state.parked = true;
-                        audio.pause();
-                    } catch (e) {
-                        ccWarn('[CC] could not park the narration at the card boundary: '
-                            + (e && e.message ? e.message : e));
-                    }
-                    // The card they are ON stays the speaking one until they advance.
-                    $cards.removeClass('cc5-vo-speaking');
-                    $stepGrid.find(CC_STEP_SEL + '[data-prose-index="' + state.maxRevealedStep + '"]')
-                        .find('.cc5-prose-next-btn:not(.cc5-prose-btn-used):not(.cc5-prose-btn-dwell)')
-                        .addClass('cc5-prose-btn-ready');
-                    // Everything up to and including the card just read is unlocked.
-                    self.applyProseGate($stepGrid, state.maxRevealedStep);
-                    return;
-                }
-
-                self.revealProseCard($stepGrid, step, false);
+                var newCard = step > state.maxRevealedStep;
+                if (newCard) { state.maxRevealedStep = step; }
+                self.revealProseCard($stepGrid, step, newCard);
                 $stepGrid.find(CC_STEP_SEL).removeClass('cc5-prose-speaking');
                 $active.addClass('cc5-prose-speaking');
                 $stepGrid.find('.cc5-prose-next-btn').removeClass('cc5-prose-btn-ready');
                 $active.find('.cc5-prose-next-btn:not(.cc5-prose-btn-used):not(.cc5-prose-btn-dwell)')
                        .addClass('cc5-prose-btn-ready');
-                // Reaching a segment on step N means every card before it has been read
-                // in full, so N-1 is the highest the learner may advance past by hand.
+                // Keep manual progression available only for cards whose narration has
+                // already begun, while the voice reveals the current card automatically.
                 self.applyProseGate($stepGrid, step - 1);
             };
 
@@ -6800,27 +6713,11 @@ define([
             };
             state.onPause = function() {
                 $cards.removeClass('cc5-vo-speaking cc5-prose-speaking');
-                // v15.3.6: a parked narration keeps its nudge - see the note in mark().
-                if (stepping && !state.parked) {
+                if (stepping) {
                     $stepGrid.find('.cc5-prose-next-btn').removeClass('cc5-prose-btn-ready');
                 }
             };
             state.onPlay  = function() {
-                // v15.3.6b: the park is over the moment audio plays again, however it was
-                // resumed. Clearing it only in the Next handler meant a learner who pressed
-                // the player's own play control left `parked` true forever, and their next
-                // pause kept the Next button pulsing while nothing was being read - exactly
-                // what v13.92's onPause exists to prevent.
-                //
-                // v15.3.6c: and step FORWARD off the park before marking. The park left
-                // lastSeg one behind deliberately, so that resuming re-enters the parked
-                // segment - but mark() runs first, and marking lastSeg re-revealed and
-                // re-highlighted the card the learner had just left. The green speaker and
-                // the focus ring jumped backwards for a beat on every advance.
-                if (state.parked) {
-                    state.parked = false;
-                    state.lastSeg = Math.min(state.lastSeg + 1, state.segments.length - 1);
-                }
                 mark(state.lastSeg);
             };
 
@@ -12514,13 +12411,8 @@ define([
                     // button that has just been disabled - which drops focus to <body> and
                     // loses their place entirely. The card is given tabindex="-1" so it can
                     // receive focus without becoming a tab stop of its own.
-                    // v15.4.0: on a per-card section there is nothing parked to release.
-                    //
-                    // The previous card's clip ended on its own, or the learner pressed
-                    // Next before it did - either way it is stopped here and the new card's
-                    // clip is started from its beginning. No seek, no park, no playhead
-                    // arithmetic: the boundary between two cards is the boundary between
-                    // two files.
+                    // For per-card audio, stop the current clip and start the selected
+                    // card's clip from the beginning.
                     //
                     // Only when narration was already playing or the learner is in a mode
                     // that expects it. Pressing Next on a silent slide must stay silent.
@@ -12562,25 +12454,15 @@ define([
                     }
                     // NOT an early return. The focus move below is how a keyboard learner
                     // keeps their place when the button they just pressed is disabled, and
-                    // skipping it on the per-card path would drop focus to <body>. Only the
-                    // park-release and the seek are per-card irrelevant, and they are the
-                    // two guarded by this flag.
+                    // skipping it on the per-card path would drop focus to <body>. Section
+                    // audio resume and seeking are handled separately from per-card clips.
                     var _perCardHandled = !!(_pcSection && self.sectionIsPerCard(_pcSection));
-                    // v15.3.4: release the narration that was parked at this boundary.
-                    //
-                    // setupCardVoiceoverSync pauses the audio when it reaches the end of the
-                    // card on screen and rewinds it to the start of the next card, so the
-                    // playhead is already in the right place - all that is needed is to
-                    // record that this card may now be shown and press play. Done before the
-                    // seek below, because seekProseNarrationToCard only ever jumps FORWARD
-                    // and would treat an already-parked playhead as nothing to do.
+                    // If the learner paused section audio before pressing Next, resume it
+                    // from the selected card.
                     var _sync = _perCardHandled ? null : self._proseSync;
                     if (_sync && typeof _sync.maxRevealedStep === 'number'
                         && _targetCard > _sync.maxRevealedStep) {
                         _sync.maxRevealedStep = _targetCard;
-                        // `parked` is cleared by onPlay, which fires on every resume however
-                        // it was triggered. Clearing it here as well would hide the park
-                        // from onPlay and reintroduce the backwards jump described there.
                         var _a = self.currentAudio;
                         if (_a && _a.paused) {
                             var _p = _a.play();
@@ -18640,10 +18522,9 @@ define([
         // card's narration - not a computed boundary, the actual end of the audio. The
         // reveal, the Next Card unlock and the completion gate all key off that.
         //
-        // The slide's Play button plays the card the learner is on. When that clip ends
-        // the narration STOPS and the Next Card button lights up, which is the behaviour
-        // v15.3.4 asked for and could only approximate: "that way we focus the student's
-        // attention one card at a time".
+        // The slide's Play button starts the current card. When its clip ends, the player
+        // reveals the next lesson card and starts that card's clip. A separate Activity
+        // slide is not part of this sequence.
         // ===================================================================
 
         /**
@@ -18711,12 +18592,10 @@ define([
         },
 
         /**
-         * v15.4.2: is the card grid on screen revealed one card at a time?
+         * Is this card grid set to reveal one card at a time?
          *
-         * Per-card narration behaves differently in the two layouts and the difference is
-         * not a setting to be read but a fact about what was rendered: when the cards are
-         * stepped, each clip ends and the learner presses Next Card; when they are all on
-         * screen at once there is no Next Card to press, so the clips chain.
+         * The wrapper is a fact about the rendered layout. When present, voiceover reveals
+         * each card as it starts; without it, all cards remain visible.
          *
          * @return {Boolean} True when the rendered cards carry step indexes.
          */
@@ -18761,7 +18640,26 @@ define([
         firstNarratedCard: function(section) {
             var parts = [];
             try { parts = CcState.cardNarrationParts(section, this.manifest) || []; } catch (e) { parts = []; }
+            for (var i = 0; i < parts.length; i++) {
+                if (this.isNarratedCardRendered(parts[i].cardIndex)) { return parts[i].cardIndex; }
+            }
             return parts.length ? parts[0].cardIndex : -1;
+        },
+
+        /**
+         * Whether a narrated card has a visible card wrapper in the current lesson.
+         *
+         * Hidden legacy card types, such as saved Key Takeaways cards, are not rendered.
+         * The player must not start a clip for a card the learner cannot see.
+         *
+         * @param {Number} cardIndex Index into section.cards.
+         * @return {Boolean} True when the card is rendered or the legacy layout has no wrappers.
+         */
+        isNarratedCardRendered: function(cardIndex) {
+            if (!this.container || !this.container.length) { return true; }
+            var $cards = this.container.find('[data-vo-card]');
+            if (!$cards.length) { return true; }
+            return $cards.filter('[data-vo-card="' + cardIndex + '"]').length > 0;
         },
 
         /**
@@ -18775,7 +18673,10 @@ define([
             var parts = [];
             try { parts = CcState.cardNarrationParts(section, this.manifest) || []; } catch (e) { parts = []; }
             for (var i = 0; i < parts.length; i++) {
-                if (parts[i].cardIndex > cardIndex) { return parts[i].cardIndex; }
+                if (parts[i].cardIndex > cardIndex
+                        && this.isNarratedCardRendered(parts[i].cardIndex)) {
+                    return parts[i].cardIndex;
+                }
             }
             return null;
         },
@@ -18837,6 +18738,31 @@ define([
                     + ': ' + (e && e.message ? e.message : e));
             }
             return null;
+        },
+
+        /**
+         * Start an already prepared card clip without generating or replacing audio.
+         *
+         * @param {Object} section   The manifest section.
+         * @param {Number} cardIndex Index into section.cards.
+         * @return {Boolean} True when a saved clip started or was retrieved from cache.
+         */
+        playPreparedCardNarration: function(section, cardIndex) {
+            if (!this.voiceoverEnabled || !section) { return false; }
+            var card = (section.cards || [])[cardIndex];
+            var url = card && typeof card.voiceoverUrl === 'string' ? card.voiceoverUrl : '';
+            if (url.indexOf('http') === 0 || url.indexOf('data:') === 0) {
+                this._narrationActive = true;
+                this.playCardClip(section, cardIndex, url);
+                return true;
+            }
+            // This marker means the teacher already created the clip and the server file
+            // store holds it. playCardNarration retrieves the cached file without provider
+            // generation or another charge.
+            if (url === 'pregenerated') {
+                return this.playCardNarration(section, cardIndex);
+            }
+            return false;
         },
 
         /**
@@ -18935,21 +18861,26 @@ define([
                 $btn.removeClass('cc5-playing');
                 self.container.find('.cc5-voiceover-pause-btn[data-section-id="'
                     + String(section.id).replace(/"/g, '') + '"]').hide();
-                // This card has been read in full, so its Next Card button is now the thing
-                // to press - and the gate opens as far as this card and no further.
+                // This card has been read in full, so open its gate before advancing.
                 if ($grid.length) { self.releaseCardGate($grid, _step); }
-                // v15.4.2: when the cards are NOT stepped, chain to the next one.
-                //
-                // On a stepped grid the learner presses Next Card and that handler starts
-                // the next clip. With "one card at a time" off there is no Next Card button
-                // at all, so the run stopped dead after the first card and the rest of the
-                // slide was silent - the whole-section narration those packs used to get,
-                // lost. Chaining here restores it, one clip at a time, and stops the moment
-                // the learner pauses.
-                if (!self.sectionIsStepped() && self._narrationActive !== false) {
+                // Reveal the next lesson card when its clip starts. Activity slides are
+                // separate and stay outside this card sequence.
+                if (section.slideType !== 'activity' && self._narrationActive !== false) {
                     var _next = self.nextNarratedCard(section, cardIndex);
                     if (_next !== null) {
-                        self.playCardNarration(section, _next);
+                        var $nextCard = self.container.find('[data-vo-card="' + _next + '"]').first();
+                        var $nextGrid = $nextCard.closest('.cc5-prose-grid[data-prose-seq]');
+                        var _nextStep = parseInt($nextCard.attr('data-prose-index'), 10);
+                        if ($nextGrid.length && !isNaN(_nextStep)) {
+                            self.revealProseCard($nextGrid, _nextStep, true);
+                        }
+                        if (self.playPreparedCardNarration(section, _next)) { return; }
+                        // Autoplay must not create a paid clip that the teacher has not
+                        // requested. Leave the card visible and its Next Card button ready.
+                        self._narrationActive = false;
+                        if ($nextGrid.length && !isNaN(_nextStep)) {
+                            self.releaseCardGate($nextGrid, _nextStep);
+                        }
                         return;
                     }
                 }
@@ -18994,6 +18925,12 @@ define([
             var parts = [];
             try { parts = CcState.cardNarrationParts(section, this.manifest) || []; } catch (e) { parts = []; }
             var last = parts.length ? parts[parts.length - 1].cardIndex : cardIndex;
+            for (var i = parts.length - 1; i >= 0; i--) {
+                if (this.isNarratedCardRendered(parts[i].cardIndex)) {
+                    last = parts[i].cardIndex;
+                    break;
+                }
+            }
             if (cardIndex !== last) { return; }
 
             this.voiceoverPlayed = true;

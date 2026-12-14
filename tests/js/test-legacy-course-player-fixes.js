@@ -22,6 +22,10 @@ const cardSlotsSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'cc-card-slot
 const builderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'builder.js'), 'utf8');
 const generatorSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'generator.js'), 'utf8');
 const manifestBuilderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'manifest.builder.js'), 'utf8');
+const playerCss = fs.readFileSync(path.join(ROOT, 'styles', 'player5.css'), 'utf8');
+const cardSyncStart = playerSrc.indexOf('setupCardVoiceoverSync: function(audio, section) {');
+const voiceoverSyncStart = playerSrc.indexOf('setupVoiceoverSync: function(audio, section) {', cardSyncStart);
+const cardSyncSrc = playerSrc.slice(cardSyncStart, voiceoverSyncStart);
 let failures = 0;
 let checks = 0;
 
@@ -238,6 +242,24 @@ check('section-level key takeaways are absent from the learner card renderer',
 check('saved key-takeaway cards are filtered from both section card layouts',
     /card\.cardType !== 'key-takeaways'/.test(playerSrc) &&
         /section\.cardType !== 'key-takeaways'/.test(playerSrc));
+check('named lesson cards reveal and scroll as the section voice reaches them',
+    /var newCard = step > state\.maxRevealedStep/.test(cardSyncSrc) &&
+        /self\.revealProseCard\(\$stepGrid, step, newCard\)/.test(cardSyncSrc) &&
+        !/audio\.pause\(\)/.test(cardSyncSrc));
+check('per-card voiceover reveals and plays the next lesson card automatically',
+    /section\.slideType !== 'activity' && self\._narrationActive !== false/.test(playerSrc) &&
+        /self\.revealProseCard\(\$nextGrid, _nextStep, true\)/.test(playerSrc) &&
+        /self\.playPreparedCardNarration\(section, _next\)/.test(playerSrc));
+check('automatic card playback uses saved audio without generating paid replacements',
+    /playPreparedCardNarration: function\(section, cardIndex\)/.test(playerSrc) &&
+        /url === 'pregenerated'/.test(playerSrc) &&
+        /Autoplay must not create a paid clip/.test(playerSrc));
+check('separate Activity slides stay out of card voiceover animation',
+    /section\.slideType === 'activity'/.test(cardSyncSrc) &&
+        playerCss.includes('.cc5-prose-grid.cc5-step-grid > .cc5-step-card {\n    animation: cc5-prose-rise'));
+check('hidden saved takeaway cards are skipped by per-card voiceover',
+    /isNarratedCardRendered: function\(cardIndex\)/.test(playerSrc) &&
+        /this\.isNarratedCardRendered\(parts\[i\]\.cardIndex\)/.test(playerSrc));
 
 console.log('\n' + (checks - failures) + '/' + checks + ' passed');
 process.exit(failures ? 1 : 0);

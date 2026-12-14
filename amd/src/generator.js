@@ -7349,6 +7349,39 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
     //   - regenerateFailedOnly: if true, skip slides with generated:true
     //   - existingManifest: the saved manifest with generated content to preserve
     // ===================================================================
+    /**
+     * Remove the no-longer-used takeaway fields from newly generated learner content.
+     *
+     * This runs only when content is generated; simply opening a saved course does not
+     * alter it. The player omits standalone key-takeaways cards, so filtering them here
+     * prevents newly generated manifests from storing a card learners never see.
+     *
+     * @param {Object} section A newly generated section.
+     * @return {Object} A copy without takeaway fields or cards.
+     */
+    const stripGeneratedTakeaways = function(section) {
+        if (!section || typeof section !== 'object') { return section; }
+        const cleaned = Object.assign({}, section);
+        ['keyTakeaway', 'key_takeaway', 'takeaway'].forEach(function(key) {
+            delete cleaned[key];
+        });
+        if (Array.isArray(cleaned.cards)) {
+            cleaned.cards = cleaned.cards
+                .filter(function(card) {
+                    return !card || card.cardType !== 'key-takeaways';
+                })
+                .map(function(card) {
+                    if (!card || typeof card !== 'object') { return card; }
+                    const withoutTakeaway = Object.assign({}, card);
+                    ['keyTakeaway', 'key_takeaway', 'takeaway'].forEach(function(key) {
+                        delete withoutTakeaway[key];
+                    });
+                    return withoutTakeaway;
+                });
+        }
+        return cleaned;
+    };
+
     const generate = async(plannedManifest, cmid, progressCallback, options = {}) => {
         ccDiag('===========================================================');
         ccDiag('GENERATE() ENTRY POINT | v' + CC_VERSION);
@@ -7818,7 +7851,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                 firstCard.pcStatement || firstCard.frameworkSteps?.length ||
                 firstCard.applications?.length || firstCard.pitfallItems?.length
             );
-            return {
+            return stripGeneratedTakeaways({
                 ...baseSection,
                 description: firstCard.description || section.description || '',
                 voiceoverText: _fcHasStructure ? '' : (firstCard.voiceoverText || ''),
@@ -7829,7 +7862,6 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                 doList: firstCard.positiveList || firstCard.doList || [],
                 dontList: firstCard.negativeList || firstCard.dontList || [],
                 terminology: firstCard.terminology || [],
-                keyTakeaway: firstCard.keyTakeaway || '',
                 proTip: firstCard.proTip || '',
                 keyInfo: firstCard.keyInfo || '',
                 expertInsight: firstCard.expertInsight || '',
@@ -7837,7 +7869,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                 image: isActivitySection ? null : topicImage,
                 generated: !(needsCards && learningCards && learningCards.length > 0 && learningCards.every(c => c.failed)),
                 generatedAt: Date.now()
-            };
+            });
         };
 
         const allJobs = [];
@@ -8222,6 +8254,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
         // v13.75: exposed so the vendor-schema aliasing can be verified directly
         // against real API payloads. Not used by the plugin at runtime.
         normalizeCardSchema: normalizeCardSchema,
+        stripGeneratedTakeaways: stripGeneratedTakeaways,
         // v15.5.0: exported so the suite can assert the envelope contract directly -
         // that a labelled block carries its label through, that an unlabelled one still
         // parses, and that a heading line above the JSON (what a model produced when the
