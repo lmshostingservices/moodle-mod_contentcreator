@@ -172,7 +172,7 @@ define([
         'msgfetchedfromtga', 'msgunitcoverhint', 'msggeneratingtopicstructure',
         'msgproposedstructure', 'msgcustomizelook', 'msgslideheadercolor',
         'msgprimarycolorhint', 'msgnovoiceoverhint', 'msgadditionallanguages',
-        'msgadditionallangshint', 'msgaddimageshint', 'msgapplyimagesall',
+        'msgadditionallangshint', 'msgaddimageshint', 'msgapplyimagesall', 'msgimagesrequired',
         'msgdecisionchallenge', 'msgincludedecision', 'msgnochallengehint',
         'msgrequirecorrect', 'msgrequirecorrecthint', 'msgdisabled',
         'msgselectindustries', 'msgselectsectors', 'msgmultiindustryhint',
@@ -527,8 +527,9 @@ define([
         msgnovoiceoverhint: 'When disabled, slides will not have AI voiceovers',
         msgadditionallanguages: 'Additional Student Languages',
         msgadditionallangshint: 'Students can switch between the primary language above and any language selected here. Full content and voiceover will be generated in each selected language.',
-        msgaddimageshint: 'Add professional AI-generated images to learning slides',
-        msgapplyimagesall: 'Apply AI Images to All Slides',
+        msgaddimageshint: 'Every learning slide gets an AI-generated image. Activity slides do not.',
+        msgapplyimagesall: 'Images on learning slides',
+        msgimagesrequired: 'Required',
         msgdecisionchallenge: 'Decision Challenge Activities',
         msgincludedecision: 'Include Decision Challenge',
         msgnochallengehint: 'When disabled, content will be delivered without interactive challenge activities',
@@ -871,7 +872,7 @@ define([
         msgvoicefirmdirect: 'Firm &amp; Direct',
         msgvoiceoverlanguage: 'Voiceover Language',
         msgcreditnote: '<strong>Note:</strong> Primary language costs 50 credits per subtopic. Each additional language costs 50 credits per subtopic (translation pass). A full set of slides and voiceovers is created for each language selected. The credit estimate above updates automatically as you select languages.',
-        msgimagecredits: 'When enabled, AI will generate images for each learning slide (5 credits per image)',
+        msgimagecredits: 'The first image on each slide is included. Replacing it costs 5 credits.',
         msgchallengehint: 'Include the end-of-topic challenge: a quiz, plus flip cards and a category sort when the topic has enough content',
         msgfreenavigation: 'Free Navigation',
         msgtimedreading: 'Timed Reading',
@@ -8628,10 +8629,10 @@ define([
                         <label class="cc-form-label">${s('msgapplyimagesall')}</label>
                         <div class="cc-toggle-row">
                             <label class="cc-toggle" data-testid="toggle-images">
-                                <input type="checkbox" id="cc-images-enabled" checked>
+                                <input type="checkbox" id="cc-images-enabled" checked disabled aria-readonly="true">
                                 <span class="cc-toggle-slider"></span>
                             </label>
-                            <span class="cc-toggle-label" id="cc-images-status">${s('msgenabled')}</span>
+                            <span class="cc-toggle-label" id="cc-images-status">${s('msgimagesrequired')}</span>
                         </div>
                         <p class="cc-form-hint-sm">${s('msgimagecredits')}</p>
                         <p class="cc-form-hint-sm cc-tip-box" style="margin-top: 8px; background: var(--cc-bg-secondary, #f1f5f9); padding: 8px 12px; border-radius: 6px;">
@@ -9447,20 +9448,11 @@ define([
         }
         syncAdditionalLangFilter();
 
-        // Images enable/disable toggle (v6.6.68)
+        // Images are mandatory on learning slides (activity slides are excluded).
         const imagesToggle = container.querySelector('#cc-images-enabled');
-        const imagesStatus = container.querySelector('#cc-images-status');
-        
         if (imagesToggle) {
-            imagesToggle.addEventListener('change', (e) => {
-                const isEnabled = e.target.checked;
-                
-                // Update status label
-                if (imagesStatus) {
-                    imagesStatus.textContent = isEnabled ? 'Enabled' : 'Disabled';
-                }
-                
-            });
+            imagesToggle.checked = true;
+            imagesToggle.disabled = true;
         }
 
         // Activities enable/disable toggle (v11.11)
@@ -12323,8 +12315,7 @@ define([
                 '| additionalLangs (' + additionalLangs.length + '):', additionalLangs.map(function(l) { return l.code; }).join(', ') || '(none)');
 
             // v6.6.68: Gather images settings
-            const imagesCheckbox = document.getElementById('cc-images-enabled');
-            const imagesEnabled = imagesCheckbox?.checked ?? true;
+            const imagesEnabled = true;
             
             // v11.11: Gather activities settings
             const activitiesCheckbox = document.getElementById('cc-activities-enabled');

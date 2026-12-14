@@ -1123,6 +1123,7 @@ $string['msghowstep3'] = 'AI builds your slides with text, images, voiceover, an
 $string['msghowtopaste'] = 'How to paste your subtopics';
 $string['msgimagecredits'] = 'Included free with every screen. Regenerating a picture later costs 5 credits.';
 $string['msgimages'] = 'Images';
+$string['msgimagesrequired'] = 'Required';
 $string['msgimportantonetopic'] = '<strong>Important:</strong> Each Content Creator activity is designed for <strong>one major topic only</strong>. For effective learning, place revision activities between your topics  -  use <strong>AI Learning Activities</strong>, <strong>AI Video Activity</strong>, <strong>AI Knowledge Check</strong>, or <strong>AI Essay Maker</strong> to reinforce understanding before students move to the next topic.';
 $string['msgincludedecision'] = 'Include Decision Challenge';
 $string['msginductionsafety'] = 'Induction, safety &amp; policy training';

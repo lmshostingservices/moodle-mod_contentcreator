@@ -7388,12 +7388,9 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
             plannedManifest.context = { language: voiceLanguage };
         }
         
-        // v7.4.7: Check if image generation is enabled (v6.6.68 setting)
-        // v7.5.13: Enhanced debugging for image generation setting
-        
-        const imageGenEnabled = plannedManifest.imageSettings?.enabled === true || 
-                                plannedManifest.settings?.generateImages === true ||
-                                plannedManifest.context?.generateImages === true;
+        // v16.0.9: Images are required on every learning slide. Activity slides
+        // are filtered at the per-section image stage below.
+        const imageGenEnabled = true;
         
         // v11.11: Activities setting  -  when false, decision-point cards are excluded
         const activitiesEnabled = plannedManifest.activitySettings?.enabled !== false;
@@ -7533,7 +7530,9 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
             // with one failed section: the run started regenerating all of them.
             // The two lists must stay identical; tests/js/test-regen-failed-scope.js checks it.
             const needsCards = !(regenerateFailedOnly && existingSection?.cards && existingSection.cards.length >= expectedCardCount && !existingSection.cards.some(c => c.failed));
-            const needsImage = imageGenEnabled && !(regenerateFailedOnly && existingSection?.image?.url);
+            const isActivitySection = section?.slideType === 'activity';
+            const needsImage = imageGenEnabled && !isActivitySection
+                && !(regenerateFailedOnly && existingSection?.image?.url);
 
             // -----------------------------------------------------------------
             // BUG-IMAGE-CONTEXT (v9.97): When cards and image are generated
@@ -7562,7 +7561,8 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
             // -----------------------------------------------------------------
 
             let learningCards = needsCards ? null : (existingSection?.cards || null);
-            let topicImage    = (imageGenEnabled && !needsImage) ? (existingSection?.image || null) : null;
+            let topicImage    = (!isActivitySection && imageGenEnabled && !needsImage)
+                ? (existingSection?.image || null) : null;
 
             if (needsCards) {
                 // v10.26: ChatGPT fast-parse bypass  -  try before any AI call
@@ -7773,6 +7773,8 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                     topicImage = null;
                     reportStage(section, jobIdx, 'image', 'failed');
                 }
+            } else if (isActivitySection) {
+                reportStage(section, jobIdx, 'image', 'skipped');
             } else if (imageGenEnabled) {
                 ccDiag('generate() SKIPPING image for "' + (section?.title || '') + '" (already exists)');
                 reportStage(section, jobIdx, 'image', 'ok');
@@ -7832,7 +7834,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                 keyInfo: firstCard.keyInfo || '',
                 expertInsight: firstCard.expertInsight || '',
                 cards: learningCards,
-                image: topicImage,
+                image: isActivitySection ? null : topicImage,
                 generated: !(needsCards && learningCards && learningCards.length > 0 && learningCards.every(c => c.failed)),
                 generatedAt: Date.now()
             };

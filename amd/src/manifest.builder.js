@@ -145,7 +145,7 @@ define(['mod_contentcreator/planner', 'mod_contentcreator/generator', 'mod_conte
     const MANIFEST_SETTINGS = {
         settings: function() { return { progressionMode: 'free', slideDuration: 10, topicNavMode: 'free' }; },
         voiceSettings: function() { return { enabled: true, gender: 'female', language: 'en-AU' }; },
-        imageSettings: function() { return { enabled: false }; },
+        imageSettings: function() { return { enabled: true }; },
         activitySettings: function() { return { enabled: true }; },
         appearanceSettings: function() { return { headerColor: null }; },
         // The Policy & Compliance identity strip - which document this course teaches,
@@ -193,6 +193,9 @@ define(['mod_contentcreator/planner', 'mod_contentcreator/generator', 'mod_conte
             // { enabled: false } survives, and only a missing or null input falls back.
             planned[key] = inputs[key] || MANIFEST_SETTINGS[key]();
         });
+        // v16.0.9: every new learning slide must have an image; the wizard's
+        // disabled control is backed by this manifest-level guarantee.
+        planned.imageSettings = Object.assign({}, planned.imageSettings || {}, {enabled: true});
         return planned;
     };
 

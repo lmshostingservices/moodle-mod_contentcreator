@@ -19,6 +19,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const shellSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'cc-player-shell.js'), 'utf8');
 const playerSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'player5.js'), 'utf8');
 const cardSlotsSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'cc-card-slots.js'), 'utf8');
+const builderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'builder.js'), 'utf8');
+const generatorSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'generator.js'), 'utf8');
+const manifestBuilderSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'manifest.builder.js'), 'utf8');
 let failures = 0;
 let checks = 0;
 
@@ -200,6 +203,15 @@ check('existing billing keys are preserved for the normal first-image grant',
 check('only the automatic legacy path substitutes a stable key for an unkeyed slide',
     /subtopicKey:\s*section\.billingKey\s*\|\|\s*\(options\.legacyFreeFirst\s*\?\s*this\.legacyFirstImageBillingKey\(section\)\s*:\s*''\)/.test(playerSrc) &&
         /legacyFreeFirst:\s*!!\(options\.automatic && !section\.billingKey\)/.test(playerSrc));
+check('new lessons require images and the wizard cannot turn them off',
+    /<input type="checkbox" id="cc-images-enabled" checked disabled/.test(builderSrc) &&
+        /const imagesEnabled = true;/.test(builderSrc) &&
+        /imageSettings: function\(\) \{ return \{ enabled: true \}; \}/.test(manifestBuilderSrc) &&
+        /planned\.imageSettings = Object\.assign\(\{\}, planned\.imageSettings \|\| \{\}, \{enabled: true\}\)/.test(manifestBuilderSrc));
+check('new learning slides always request an image, but activity slides do not',
+    /const imageGenEnabled = true;/.test(generatorSrc) &&
+        /const needsImage = imageGenEnabled && !isActivitySection/.test(generatorSrc) &&
+        /image: isActivitySection \? null : topicImage/.test(generatorSrc));
 check('legacy course cards and list items are included in the stagger animation',
     playerSrc.includes('.cc5-card, .cc5-accent-card, .cc5-requirement-card') &&
         playerSrc.includes('.cc5-standard-checklist > li'));
