@@ -341,7 +341,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (!pin || pin === document.body) {
                     break;
                 }
-                var hb = pin.getBoundingClientRect().bottom;
+                // v16.0.7: a pinned element taller than half the window is an overlay (the
+                // "Slide paused" focus popup's backdrop, a Moodle modal), not a header. Taking
+                // it for one shrank the player to half height, and it stayed that way after the
+                // popup closed.
+                var pr = pin.getBoundingClientRect();
+                if (pr.height > window.innerHeight / 2) {
+                    break;
+                }
+                var hb = pr.bottom;
                 if (hb <= top + 1) {
                     break;
                 }
