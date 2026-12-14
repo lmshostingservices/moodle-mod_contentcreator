@@ -5,6 +5,7 @@
 ### Changed
 - Desktop and tablet lesson slides use a narrow image column beside a wider text area; phones stack the image above the text.
 - Designed lesson cards now appear as wide horizontal rows, with the icon beside the text.
+- Older standalone Activity slides now open with a matching v16 start screen and use the same v16 card, button, and typography styling as newer courses.
 - Long paragraphs in older lessons split for readability without changing saved course text, and legacy cards keep equal widths.
 - Older lessons reveal cards in sync with narration when voiceover is enabled.
 

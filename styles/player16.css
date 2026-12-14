@@ -9164,3 +9164,468 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-label {
     font-size: 18px !important;
 }
+
+/* ---- v16.0.10 standalone Activity slides: matching v16 start screen + full restyle ---- */
+.cc16 .cc16-act-shell {
+    width: 100%;
+    max-width: none;
+}
+
+.cc16 .cc16-act-start {
+    display: flex;
+    width: 100%;
+}
+
+.cc16 .cc16-act-shell.cc16-act-started > .cc16-act-start {
+    display: none !important;
+}
+
+.cc16 .cc16-act-shell:not(.cc16-act-started) > .cc16-act-body {
+    display: none !important;
+}
+
+.cc16 .cc16-act-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+/* Replace the old yellow amber intro box with a clean, compact v16 callout. */
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-activity-intro {
+    padding: 14px 20px !important;
+    background: var(--cc16-primary-l) !important;
+    border: 1px solid color-mix(in srgb, var(--cc16-strong) 24%, var(--cc16-line)) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-activity-context {
+    color: var(--cc16-text) !important;
+}
+
+/* Shared container and header across all 6 legacy activity types. */
+.cc16 .cc5-slide-body .cc5-activity-section {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-activity-header {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px 14px !important;
+    margin: 0 0 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+.cc16 .cc5-slide-body .cc5-activity-header .cc5-layer-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 32px !important;
+    padding: 0 14px !important;
+    border: 1px solid color-mix(in srgb, var(--cc16-strong) 28%, var(--cc16-line)) !important;
+    border-radius: 999px !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: .02em !important;
+    text-transform: uppercase !important;
+}
+
+.cc16 .cc5-slide-body .cc5-activity-header .cc5-layer-badge svg {
+    width: 16px !important;
+    height: 16px !important;
+    stroke: currentColor !important;
+}
+
+.cc16 .cc5-slide-body .cc5-activity-progress {
+    margin-left: auto !important;
+    padding: 4px 12px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 999px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text-subtle) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-activity-title {
+    flex: 1 0 100% !important;
+    margin: 4px 0 0 !important;
+    color: var(--cc16-text) !important;
+    font-size: 28px !important;
+    line-height: 36px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.01em !important;
+}
+
+/* Scenario intro, situation, case description, reflection/escalation intro cards. */
+.cc16 .cc5-slide-body :is(
+    .cc5-scenario-intro,
+    .cc5-response-situation,
+    .cc5-case-description,
+    .cc5-sequence-context,
+    .cc5-escalation-intro,
+    .cc5-reflection-intro
+) {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+    margin: 0 0 20px !important;
+    padding: 20px 24px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 12px !important;
+    background: var(--cc16-tint) !important;
+    color: var(--cc16-text) !important;
+    box-shadow: none !important;
+    font-size: 17px !important;
+    line-height: 1.6 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-case-description {
+    flex-direction: column !important;
+    border-color: var(--cc16-c-orange-b) !important;
+    background: var(--cc16-c-orange-l) !important;
+}
+
+.cc16 .cc5-slide-body :is(
+    .cc5-scenario-intro p,
+    .cc5-response-situation p,
+    .cc5-case-description p,
+    .cc5-sequence-context p,
+    .cc5-escalation-intro p,
+    .cc5-reflection-intro p
+) {
+    margin: 0 !important;
+    color: var(--cc16-text) !important;
+    font-size: 17px !important;
+    line-height: 1.6 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-think-first-prompt,
+.cc16 .cc5-slide-body .cc5-instruction {
+    margin: 0 0 16px !important;
+    padding: 14px 18px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text-subtle) !important;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+}
+
+/* Legends (Best Response & Escalation). */
+.cc16 .cc5-slide-body :is(.cc5-classification-legend, .cc5-decision-legend) {
+    margin: 0 0 20px !important;
+    padding: 16px 20px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 12px !important;
+    background: var(--cc16-surface) !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body :is(.cc5-classification-legend, .cc5-decision-legend) .cc5-legend-title {
+    margin: 0 0 12px !important;
+    color: var(--cc16-text) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+}
+
+/* Primary item cards across all 6 activity types. */
+.cc16 .cc5-slide-body :is(
+    .cc5-decision-point,
+    .cc5-response-item,
+    .cc5-analysis-item,
+    .cc5-situation-item,
+    .cc5-reflection-item
+) {
+    margin: 0 0 16px !important;
+    padding: 22px 24px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 12px !important;
+    background: var(--cc16-surface) !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+}
+
+.cc16 .cc5-slide-body :is(
+    .cc5-point-situation,
+    .cc5-response-text,
+    .cc5-q-text,
+    .cc5-situation-text,
+    .cc5-prompt-text
+) {
+    color: var(--cc16-text) !important;
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+    font-weight: 600 !important;
+}
+
+/* Scenario Branching option rows match v16 choice cards. */
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-options {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin-top: 16px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-height: 58px !important;
+    padding: 16px 20px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+    font-size: 17px !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+    transition: border-color .15s ease, background-color .15s ease !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option:hover:not(:disabled) {
+    border-color: var(--cc16-strong) !important;
+    background: var(--cc16-primary-l) !important;
+    transform: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option-letter {
+    display: inline-flex !important;
+    flex: 0 0 32px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option-text {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    color: var(--cc16-text) !important;
+    font-size: 17px !important;
+    line-height: 1.5 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option.cc5-correct,
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option.cc5-show-correct {
+    border-color: var(--cc16-c-green-b) !important;
+    background: var(--cc16-c-green-l) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option.cc5-incorrect {
+    border-color: #f3b4b4 !important;
+    background: #fef2f2 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-option-feedback {
+    flex: 1 0 100% !important;
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+}
+
+/* Task Sequencing rows and reorder controls. */
+.cc16 .cc5-slide-body .cc5-sequence-steps {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    margin: 0 0 20px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-sequence-step {
+    min-height: 64px !important;
+    padding: 16px 20px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-surface) !important;
+    box-shadow: var(--cc16-tile-sh) !important;
+}
+
+.cc16 .cc5-slide-body .cc5-sequence-step .cc5-step-number {
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    font-weight: 600 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-sequence-step .cc5-step-text {
+    color: var(--cc16-text) !important;
+    font-size: 17px !important;
+    line-height: 1.5 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-step-reorder-btns button {
+    width: 40px !important;
+    height: 40px !important;
+    border: 1px solid var(--cc16-ctl) !important;
+    border-radius: 8px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+}
+
+/* Escalation decision buttons. */
+.cc16 .cc5-slide-body .cc5-situation-options {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+    gap: 10px !important;
+    margin-top: 16px !important;
+}
+
+.cc16 .cc5-slide-body .cc5-decision-btn {
+    min-height: 48px !important;
+    padding: 10px 16px !important;
+    border: 1px solid var(--cc16-tile-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body .cc5-decision-btn:hover,
+.cc16 .cc5-slide-body .cc5-decision-btn.cc5-selected {
+    border-color: var(--cc16-strong) !important;
+    background: var(--cc16-primary-l) !important;
+    color: var(--cc16-strong) !important;
+    transform: none !important;
+}
+
+/* What Went Wrong & Micro-Reflection disclosures and textarea. */
+.cc16 .cc5-slide-body :is(details.cc5-model-answer, details.cc5-example-response) {
+    margin-top: 14px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-tint) !important;
+    overflow: hidden !important;
+}
+
+.cc16 .cc5-slide-body :is(details.cc5-model-answer, details.cc5-example-response) > summary {
+    min-height: 46px !important;
+    padding: 12px 16px !important;
+    color: var(--cc16-strong) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+}
+
+.cc16 .cc5-slide-body :is(.cc5-answer-content, .cc5-example-content) {
+    padding: 14px 18px !important;
+    border-top: 1px solid var(--cc16-line) !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-reflection-input {
+    width: 100% !important;
+    margin-top: 14px !important;
+    padding: 14px 16px !important;
+    border: 1px solid var(--cc16-ctl) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+}
+
+.cc16 .cc5-slide-body .cc5-reflection-input:focus {
+    border-color: var(--cc16-strong) !important;
+    outline: 2px solid color-mix(in srgb, var(--cc16-strong) 25%, transparent) !important;
+    outline-offset: 0 !important;
+}
+
+/* Primary and secondary action buttons inside legacy activities. */
+.cc16 .cc5-slide-body :is(.cc5-reveal-btn, .cc5-check-sequence-btn) {
+    min-height: 46px !important;
+    padding: 0 22px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: var(--cc16-strong) !important;
+    color: #fff !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important;
+}
+
+.cc16 .cc5-slide-body :is(.cc5-reset-sequence-btn, .cc5-try-again-btn) {
+    min-height: 46px !important;
+    padding: 0 18px !important;
+    border: 1px solid var(--cc16-ctl) !important;
+    border-radius: 8px !important;
+    background: var(--cc16-surface) !important;
+    color: var(--cc16-text) !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+
+/* Score summaries, unlock hints, and outcomes. */
+.cc16 .cc5-slide-body :is(
+    .cc5-activity-score,
+    .cc5-best-response-score,
+    .cc5-what-went-wrong-score,
+    .cc5-escalation-score
+) {
+    padding: 20px 24px !important;
+    border: 1px solid var(--cc16-c-green-b) !important;
+    border-radius: 12px !important;
+    background: var(--cc16-c-green-l) !important;
+    color: var(--cc16-text) !important;
+    box-shadow: none !important;
+}
+
+.cc16 .cc5-slide-body :is(.cc5-activity-instruction, .cc5-reflection-requirement) {
+    padding: 12px 16px !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 10px !important;
+    background: var(--cc16-tint) !important;
+    color: var(--cc16-text-subtle) !important;
+    font-size: 15px !important;
+}
+
+.cc16.cc16--phone .cc5-slide-body .cc5-activity-title {
+    font-size: 22px !important;
+    line-height: 30px !important;
+}
+
+.cc16.cc16--phone .cc16-act-start .cc16-kci-h {
+    font-size: 28px !important;
+    line-height: 36px !important;
+}
+
+.cc16.cc16--phone .cc5-slide-body :is(
+    .cc5-decision-point,
+    .cc5-response-item,
+    .cc5-analysis-item,
+    .cc5-situation-item,
+    .cc5-reflection-item
+) {
+    padding: 16px !important;
+}
+
+.cc16.mds-dark .cc5-slide-body .cc5-scenario-branching .cc5-option.cc5-incorrect {
+    border-color: rgba(248, 113, 113, .45) !important;
+    background: rgba(127, 29, 29, .28) !important;
+}

@@ -391,6 +391,21 @@ check('image-free Activity slides use the full stage with readable text and spac
         /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-activity-context[\s\S]*?font-size:\s*18px/.test(player16Css) &&
         /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-challenge-start-item[\s\S]*?min-height:\s*96px/.test(player16Css) &&
         /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-challenge-start-label[\s\S]*?font-size:\s*20px/.test(player16Css));
+const activitiesSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'cc-activities.js'), 'utf8');
+check('older standalone Activity slides render a matching v16 start screen',
+    /function renderActivityStartScreen\(activity,\s*opts\)/.test(activitiesSrc) &&
+        activitiesSrc.includes('cc16-kci cc16-act-start') &&
+        activitiesSrc.includes('data-action="start-legacy-activity"') &&
+        playerSrc.includes('CcActivities.renderActivityStartScreen(section.activity') &&
+        playerSrc.includes('[data-action="start-legacy-activity"]') &&
+        shellSrc.includes("kind: 'actStart'"));
+check('older standalone Activity slide types use v16 card, button and start-screen styles',
+    playerCss.includes('.cc16-act-start') &&
+        player16Css.includes('.cc16 .cc16-act-shell.cc16-act-started > .cc16-act-start') &&
+        player16Css.includes('.cc16 .cc5-slide-body .cc5-scenario-branching .cc5-option') &&
+        player16Css.includes('.cc16 .cc5-slide-body .cc5-sequence-step') &&
+        player16Css.includes('.cc16 .cc5-slide-body .cc5-decision-btn') &&
+        player16Css.includes('.cc16 .cc5-slide-body .cc5-reflection-input'));
 check('Challenge Mode Start does not shift its parent card on hover',
     /\.cc5-card\.cc5-decision-challenge:hover\s*\{\s*transform:\s*none;/.test(playerCss));
 check('Challenge Mode removes the image column only while its activity screen is visible',

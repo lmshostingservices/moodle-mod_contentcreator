@@ -685,6 +685,104 @@ define([], function() {
         return html;
     }
 
+    // ===========================================================================
+    // 8. V16 MATCHING START SCREEN FOR STANDALONE ACTIVITY SLIDES
+    // ===========================================================================
+    /**
+     * Render a v16-styled start screen for standalone Activity slides so older
+     * courses share the same start-screen look and feel as v16 Knowledge Checks.
+     * Hidden in classic mode via CSS; shown and activated inside the v16 shell.
+     *
+     * @param {Object} activity The section.activity payload.
+     * @param {Object} [opts]   Optional display context ({ topicTitle, slideTitle, requireFullScore }).
+     * @return {string} HTML string.
+     */
+    function renderActivityStartScreen(activity, opts) {
+        opts = opts || {};
+        var type = (activity && activity.activityType) || 'legacy';
+        var meta = {
+            'scenario-branching': {
+                label: getLabel('decisionActivity'),
+                desc: getLabel('voActivity_scenarioBranching'),
+                tone: 'blue',
+                count: (activity && activity.decisionPoints && activity.decisionPoints.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>'
+            },
+            'best-response': {
+                label: getLabel('responseAnalysis'),
+                desc: getLabel('voActivity_bestResponse'),
+                tone: 'green',
+                count: (activity && activity.responses && activity.responses.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+            },
+            'what-went-wrong': {
+                label: getLabel('caseAnalysis'),
+                desc: getLabel('voActivity_whatWentWrong'),
+                tone: 'orange',
+                count: (activity && activity.analysisQuestions && activity.analysisQuestions.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+            },
+            'task-sequencing': {
+                label: getLabel('processSequencing'),
+                desc: getLabel('voActivity_taskSequencing'),
+                tone: 'purple',
+                count: (activity && activity.steps && activity.steps.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>'
+            },
+            'escalation-decision': {
+                label: getLabel('escalationDecisions'),
+                desc: getLabel('voActivity_escalation'),
+                tone: 'cyan',
+                count: (activity && activity.situations && activity.situations.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+            },
+            'micro-reflection': {
+                label: getLabel('reflection'),
+                desc: getLabel('voActivity_reflection'),
+                tone: 'pink',
+                count: (activity && activity.reflectionPrompts && activity.reflectionPrompts.length) || 0,
+                icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+            }
+        }[type] || {
+            label: getLabel('practiceActivity'),
+            desc: getLabel('voActivity_default'),
+            tone: 'blue',
+            count: 0,
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>'
+        };
+
+        var eyebrow = (opts.topicTitle ? opts.topicTitle + ' · ' : '') + getLabel('practiceActivity');
+        var heading = (activity && activity.title) || opts.slideTitle || meta.label;
+        var lead = (activity && activity.instruction) || meta.desc;
+        var startText = getLabel('startActivities') || getLabel('startNow') || 'Start Activity';
+
+        var html = '<div class="cc16-kci cc16-act-start" data-activity-type="' + escapeHtml(type) + '">';
+        html += '<div class="cc16-eyebrow">' + escapeHtml(eyebrow) + '</div>';
+        html += '<h2 class="cc16-kci-h">' + escapeHtml(fixGrammar(heading)) + '</h2>';
+        if (lead) {
+            html += '<p class="cc16-kci-lead">' + escapeHtml(fixGrammar(lead)) + '</p>';
+        }
+        html += '<div class="cc16-kci-chips">';
+        html += '<span>' + escapeHtml(meta.label) + '</span>';
+        if (opts.requireFullScore) {
+            html += '<span>' + escapeHtml(getLabel('perfectScoreRequired')) + '</span>';
+        }
+        html += '</div>';
+        html += '<ol class="cc16-kci-list">';
+        html += '<li class="cc16-kci-q cc16-tone-' + meta.tone + '">';
+        html += '<span class="cc16-kci-n">' + (meta.count > 0 ? meta.count : 1) + '</span>';
+        html += '<span class="cc16-kci-ic" aria-hidden="true">' + meta.icon + '</span>';
+        html += '<span class="cc16-kci-t"><b>' + escapeHtml(meta.label) + '</b><span>' + escapeHtml(meta.desc) + '</span></span>';
+        html += '</li>';
+        html += '</ol>';
+        html += '<button type="button" class="cc16-btn cc16-btn--primary cc16-btn--lg cc16-kci-go" data-action="start-legacy-activity">';
+        html += '<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+        html += '<span>' + escapeHtml(startText) + '</span>';
+        html += '</button>';
+        html += '</div>';
+        return html;
+    }
+
     return {
         init: init,
         renderScenarioBranchingActivity: renderScenarioBranchingActivity,
@@ -693,6 +791,7 @@ define([], function() {
         renderSequencingActivity:        renderSequencingActivity,
         renderEscalationActivity:        renderEscalationActivity,
         renderReflectionActivity:        renderReflectionActivity,
-        renderLegacyActivity:            renderLegacyActivity
+        renderLegacyActivity:            renderLegacyActivity,
+        renderActivityStartScreen:       renderActivityStartScreen
     };
 });

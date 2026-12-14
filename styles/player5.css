@@ -23815,3 +23815,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-sort-retry-prompt,
 @media (prefers-reduced-motion: reduce) {
     .cc5-player .cc5-dp-option.cc5-dp-tried { transition: none; }
 }
+/* v16.0.10: Standalone activity start screen is shown only inside the v16 shell. */
+.cc16-act-start {
+    display: none;
+}

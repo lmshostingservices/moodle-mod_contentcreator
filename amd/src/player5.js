@@ -5618,10 +5618,21 @@ define([
                 }
                 
                 // ===================================================================
-                // ACTIVITY SLIDE: Show only the interactive activity
+                // ACTIVITY SLIDE: Show matching v16 start screen + interactive activity
                 // v6.6.96: Show activity instruction instead of generic "Apply what you learned"
                 // ===================================================================
-                
+                if (section.activity) {
+                    var actSlideId = section.slideId || section.id;
+                    var actAlreadyDone = this.isSectionComplete(actSlideId);
+                    html += '<div class="cc16-act-shell' + (actAlreadyDone ? ' cc16-act-started' : '') + '">';
+                    html += CcActivities.renderActivityStartScreen(section.activity, {
+                        topicTitle: topic && topic.title,
+                        slideTitle: section.title,
+                        requireFullScore: !!this.requireFullScore
+                    });
+                    html += '<div class="cc16-act-body">';
+                }
+
                 // Show activity instruction if available, otherwise skip the intro
                 if (section.activity && section.activity.instruction) {
                     html += '<div class="cc5-activity-intro">';
@@ -5637,6 +5648,11 @@ define([
                     // an activity-type slide — fall back to legacy renderer so the slide
                     // is not blank (shows "Complete the activity" placeholder instead).
                     html += this.renderLegacyActivity(section.activity);
+                }
+
+                if (section.activity) {
+                    html += '</div>'; // .cc16-act-body
+                    html += '</div>'; // .cc16-act-shell
                 }
             }
             
@@ -15172,6 +15188,24 @@ define([
             
             // v6.5.22: Escalation Decision Activity button clicks
             // v6.6.63: Enhanced with progress tracking and score summary
+            this.container.on('click', '[data-action="start-legacy-activity"]', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var $shell = $(this).closest('.cc16-act-shell');
+                if (!$shell.length) {
+                    return;
+                }
+                $shell.addClass('cc16-act-started');
+                var $stage = $shell.closest('.cc16-screen-in');
+                if ($stage.length) {
+                    $stage[0].scrollTop = 0;
+                }
+                var $first = $shell.find('.cc16-act-body button:not(:disabled), .cc16-act-body textarea, .cc16-act-body summary').first();
+                if ($first.length) {
+                    $first[0].focus();
+                }
+            });
+
             this.container.on('click', '.cc5-decision-btn', function(e) {
                 e.preventDefault();
                 e.stopPropagation();

@@ -1753,6 +1753,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (st.peek !== null) {
                 return {kind: 'peek'};
             }
+            var actStart = this.screenIn.querySelector('.cc16-act-shell:not(.cc16-act-started) [data-action="start-legacy-activity"]');
+            if (actStart) {
+                return {kind: 'actStart', el: actStart, locked: false, reason: '', label: S.kcIntroStartShort};
+            }
             // v16.0.7: a timed-reading course holds the learner on a timer, not the narration, so
             // it never says "Listen to continue".
             var listenGate = p.voiceoverEnabled && !p.voiceoverMuted && p.progressionMode !== 'timed';
@@ -1832,7 +1836,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         nextLabel = S.knowledgeCheck;
                     }
                 }
-            } else if (f.kind === 'start' || f.kind === 'repeat') {
+            } else if (f.kind === 'start' || f.kind === 'repeat' || f.kind === 'actStart') {
                 nextLabel = f.label;
             } else if (f.kind === 'check' && this.state.kcIntro) {
                 nextLabel = S.kcIntroStartShort;
@@ -1987,6 +1991,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     }
                 }
                 this.go(1);
+                return;
+            }
+            if (f.kind === 'actStart' && f.el) {
+                this.pauseVoiceoverForNavigation();
+                f.el.click();
+                this.sync();
                 return;
             }
             if (f.kind === 'card' && !f.locked) {
