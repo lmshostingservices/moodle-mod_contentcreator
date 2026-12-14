@@ -9623,8 +9623,9 @@ define([
         /**
          * Fill the missing images in an older course when a teacher opens it.
          *
-         * Only topics that already contain at least one picture are eligible, and the
-         * automatic batch below skips sections without the free-first-image billing key.
+         * Only topics that already contain at least one picture are eligible. A stable
+         * billing identity makes the first image for each legacy section free while the
+         * server's existing grant makes later attempts use the normal repeat tariff.
          * A short browser lock prevents two teacher tabs from starting the same batch.
          */
         autoGenerateLegacyImages: function() {
@@ -9688,13 +9689,13 @@ define([
 
         /**
          * Bulk generate AI images for all slides without images (v7.2.44).
-         * The automatic legacy-course path only includes cost-free billing keys.
+         * Legacy auto-fill uses a stable key so only each section's first image is free.
          */
         bulkGenerateImages: function(options) {
             options = options || {};
             var self = this;
             var slidesToProcess = [];
-            var skippedNoBillingKey = 0;
+            var skippedNoSectionId = 0;
             
             // Collect all learning slides without images
             var topics = this.manifest.topics || [];
@@ -9715,8 +9716,8 @@ define([
                             && section.image.url !== 'pregenerated'
                             && section.image.url.indexOf('data:') !== 0;
                         if (!hasImage) {
-                            if (options.automatic && !section.billingKey) {
-                                skippedNoBillingKey++;
+                            if (options.automatic && !section.id) {
+                                skippedNoSectionId++;
                                 continue;
                             }
                             slidesToProcess.push({
@@ -9724,7 +9725,8 @@ define([
                                 topicId: topics[i].id,
                                 topicIndex: i,
                                 sectionIndex: j,
-                                title: section.title
+                                title: section.title,
+                                legacyFreeFirst: !!(options.automatic && !section.billingKey)
                             });
                         }
                     }
@@ -9732,10 +9734,10 @@ define([
             }
             
             if (slidesToProcess.length === 0) {
-                if (skippedNoBillingKey > 0) {
+                if (skippedNoSectionId > 0) {
                     Notification.addNotification({
-                        message: getLabel('autoLegacyImagesSkippedNoBilling')
-                            .replace('{count}', skippedNoBillingKey.toString()),
+                        message: getLabel('autoLegacyImagesSkippedNoSectionId')
+                            .replace('{count}', skippedNoSectionId.toString()),
                         type: 'info'
                     });
                 } else {
@@ -9770,9 +9772,9 @@ define([
                 if (currentIndex >= slidesToProcess.length) {
                     // All done
                     var message = getLabel('bulkImageComplete') + ' (' + successCount + '/' + slidesToProcess.length + ')';
-                    if (skippedNoBillingKey > 0) {
-                        message += ' ' + getLabel('autoLegacyImagesSkippedNoBilling')
-                            .replace('{count}', skippedNoBillingKey.toString());
+                    if (skippedNoSectionId > 0) {
+                        message += ' ' + getLabel('autoLegacyImagesSkippedNoSectionId')
+                            .replace('{count}', skippedNoSectionId.toString());
                     }
                     Notification.addNotification({
                         message: message,
@@ -9806,7 +9808,7 @@ define([
                     }
                     // Small delay between requests
                     setTimeout(processNext, 1000);
-                });
+                }, {legacyFreeFirst: slide.legacyFreeFirst});
             }
             
             processNext();
@@ -10328,7 +10330,23 @@ define([
         /**
          * Generate image for bulk operation (v7.2.44) - simplified version with callback
          */
-        generateSlideImageBulk: function(sectionId, callback) {
+        legacyFirstImageBillingKey: function(section) {
+            if (section && section.billingKey) {
+                return String(section.billingKey);
+            }
+            var cmid = String(this.cmid || '').replace(/[^0-9]/g, '');
+            var id = String(section && section.id || '')
+                .replace(/[^a-zA-Z0-9_-]/g, '').replace(/-/g, '_');
+            if (!cmid || !id) {
+                return '';
+            }
+            // Keep this deterministic and do not save it into the manifest: the central
+            // billing grant makes the first image free and every later attempt chargeable.
+            return 'cc_legacy_' + cmid + '_' + id;
+        },
+
+        generateSlideImageBulk: function(sectionId, callback, options) {
+            options = options || {};
             var self = this;
             var sectionData = this.findSectionById(sectionId);
             if (!sectionData) {
@@ -10396,7 +10414,8 @@ define([
                 // FIX-CC-SUBTOPIC-BILLING-KEY (v13.95.2): the bulk route sends no
                 // isRegeneration flag, so without these the vendor cannot tell a first fill
                 // from a second sweep over the same deck.
-                subtopicKey: section.billingKey || '',
+                subtopicKey: section.billingKey ||
+                    (options.legacyFreeFirst ? this.legacyFirstImageBillingKey(section) : ''),
                 sectionId: String(section.id || ''),
                 slideTitle: section.title,
                 slideDescription: _slideDesc,

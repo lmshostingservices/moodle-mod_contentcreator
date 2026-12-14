@@ -6,7 +6,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const {JSDOM} = require('jsdom');
+let JSDOM;
+let jqueryFactory;
+try {
+    JSDOM = require('jsdom').JSDOM;
+    jqueryFactory = require('jquery');
+} catch (error) {
+    console.log('SKIP: jsdom/jquery not installed - DOM assertions not run');
+}
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const shellSrc = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'cc-player-shell.js'), 'utf8');
@@ -38,40 +45,44 @@ function extractMethod(source, name) {
     return source.slice(start + name.length + 2, end + '\n        }'.length);
 }
 
-const dom = new JSDOM('<div id="player"><div class="cc5-slide-body">' +
-    '<p id="long">First sentence. Second sentence! Third sentence? Fourth sentence.</p>' +
-    '<p id="short">One. Two. Three.</p>' +
-    '<div class="cc5-activity"><p id="activity">One. Two. Three. Four.</p></div>' +
-    '</div></div>');
-const $ = require('jquery')(dom.window);
-const escapeHtml = function(value) {
-    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-};
-const breakLongParagraphs = new Function('escapeHtml', 'return ' +
-    extractMethod(playerSrc, 'breakLongParagraphs'))(escapeHtml);
-const original = dom.window.document.getElementById('long').textContent;
-breakLongParagraphs.call({container: $('#player')});
-const long = dom.window.document.getElementById('long');
-check('four-sentence paragraphs gain two visual breaks', long.querySelectorAll('br').length === 2);
-check('the paragraph words and punctuation stay unchanged', long.textContent === original);
-check('short paragraphs remain untouched', !dom.window.document.getElementById('short').querySelector('br'));
-check('activity copy is not reformatted', !dom.window.document.getElementById('activity').querySelector('br'));
+if (JSDOM && jqueryFactory) {
+    const dom = new JSDOM('<div id="player"><div class="cc5-slide-body">' +
+        '<p id="long">First sentence. Second sentence! Third sentence? Fourth sentence.</p>' +
+        '<p id="short">One. Two. Three.</p>' +
+        '<div class="cc5-activity"><p id="activity">One. Two. Three. Four.</p></div>' +
+        '</div></div>');
+    const $ = jqueryFactory(dom.window);
+    const escapeHtml = function(value) {
+        return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    };
+    const breakLongParagraphs = new Function('escapeHtml', 'return ' +
+        extractMethod(playerSrc, 'breakLongParagraphs'))(escapeHtml);
+    const original = dom.window.document.getElementById('long').textContent;
+    breakLongParagraphs.call({container: $(dom.window.document.getElementById('player'))});
+    const long = dom.window.document.getElementById('long');
+    check('four-sentence paragraphs gain two visual breaks', long.querySelectorAll('br').length === 2);
+    check('the paragraph words and punctuation stay unchanged', long.textContent === original);
+    check('short paragraphs remain untouched', !dom.window.document.getElementById('short').querySelector('br'));
+    check('activity copy is not reformatted', !dom.window.document.getElementById('activity').querySelector('br'));
 
-const cardRows = new Function('esc', 'fa', 'return ' + extractMethod(shellSrc, 'cardRows'))(
-    function(value) { return String(value); },
-    function() { return '<svg aria-hidden="true"></svg>'; }
-);
-const menuDom = new JSDOM('<div id="screen"><div class="cc5-prose-grid" data-prose-seq="1">' +
-    '<div data-prose-index="0" class="cc5-prose-active"><h4>First</h4></div>' +
-    '<div data-prose-index="1"><h4>Second</h4></div></div></div>');
-const menu = cardRows.call({
-    S: {cardsOnScreen: 'Cards', cardN: 'Card {$a}', done: 'Done', youAreHere: 'Here', locked: 'Locked'},
-    screenIn: menuDom.window.document.getElementById('screen'),
-    state: {peek: null}
-}, true);
-check('finished screen cards are open from the menu',
-    /data-card="1"(?![^>]*aria-disabled)/.test(menu));
+    const cardRows = new Function('esc', 'fa', 'return ' + extractMethod(shellSrc, 'cardRows'))(
+        function(value) { return String(value); },
+        function() { return '<svg aria-hidden="true"></svg>'; }
+    );
+    const menuDom = new JSDOM('<div id="screen"><div class="cc5-prose-grid" data-prose-seq="1">' +
+        '<div data-prose-index="0" class="cc5-prose-active"><h4>First</h4></div>' +
+        '<div data-prose-index="1"><h4>Second</h4></div></div></div>');
+    const menu = cardRows.call({
+        S: {cardsOnScreen: 'Cards', cardN: 'Card {$a}', done: 'Done', youAreHere: 'Here', locked: 'Locked'},
+        screenIn: menuDom.window.document.getElementById('screen'),
+        state: {peek: null}
+    }, true);
+    check('finished screen cards are open from the menu',
+        /data-card="1"(?![^>]*aria-disabled)/.test(menu));
+} else {
+    console.log('SKIP: jsdom/jquery not installed - paragraph and menu DOM assertions not run');
+}
 
 let paused = false;
 let removedPlayingClass = false;
@@ -109,28 +120,32 @@ const bulkImages = new Function(
 )(
     {addNotification: function() {}},
     function(key) {
-        return key === 'autoLegacyImagesSkippedNoBilling'
-            ? '{count} skipped without a free billing key.'
+        return key === 'autoLegacyImagesSkippedNoSectionId'
+            ? '{count} skipped because section ID is missing.'
             : key;
     },
     function() { return {remove: function() {}}; },
     function(callback) { callback(); }
 );
 let requestedSection = '';
+let requestedLegacyFreeFirst = false;
 let completed = false;
 const imageManifest = {
     topics: [{
         id: 'topic-1',
         sections: [
             {id: 'pictured', slideType: 'learning', image: {url: '/pictured.png'}},
-            {id: 'unkeyed', slideType: 'learning'}
+            {id: 'unkeyed', slideType: 'learning'},
+            {slideType: 'learning'},
+            {id: 'activity', slideType: 'activity'}
         ]
     }]
 };
 bulkImages.call({
     manifest: imageManifest,
-    generateSlideImageBulk: function(id, callback) {
+    generateSlideImageBulk: function(id, callback, options) {
         requestedSection = id;
+        requestedLegacyFreeFirst = !!options.legacyFreeFirst;
         callback(true);
     },
     render: function() {}
@@ -139,8 +154,12 @@ bulkImages.call({
     legacyOnly: true,
     onComplete: function() { completed = true; }
 });
-check('automatic image generation skips missing cost-free billing keys',
-    requestedSection === '' && completed);
+check('automatic image generation includes missing legacy slides with a section ID',
+    requestedSection === 'unkeyed' && completed);
+check('unkeyed legacy slides use the one-time free-first-image grant',
+    requestedLegacyFreeFirst);
+check('missing section IDs and activity slides are excluded from automatic generation',
+    requestedSection !== 'activity' && requestedSection !== undefined);
 
 let keyedRequest = '';
 bulkImages.call({
@@ -166,6 +185,21 @@ check('activity slides stay out of automatic image generation',
     keyedRequest !== 'activity');
 check('activity slide markup remains excluded from the lesson-image renderer',
     /if\s*\(!isActivitySlide\)\s*\{\s*var sectionImage\s*=\s*section\.image/.test(playerSrc));
+
+const legacyKey = new Function('return ' +
+    extractMethod(playerSrc, 'legacyFirstImageBillingKey'))();
+const firstLegacyKey = legacyKey.call({cmid: 42}, {id: 'slide-3'});
+const repeatedLegacyKey = legacyKey.call({cmid: 42}, {id: 'slide-3'});
+check('legacy free-image billing keys stay stable for the same course slide',
+    firstLegacyKey === repeatedLegacyKey);
+check('legacy billing keys are unique to the course module and slide',
+    firstLegacyKey === 'cc_legacy_42_slide_3' &&
+        legacyKey.call({cmid: 42}, {id: 'slide-4'}) !== firstLegacyKey);
+check('existing billing keys are preserved for the normal first-image grant',
+    legacyKey.call({cmid: 42}, {id: 'slide-3', billingKey: 'existing-key'}) === 'existing-key');
+check('only the automatic legacy path substitutes a stable key for an unkeyed slide',
+    /subtopicKey:\s*section\.billingKey\s*\|\|\s*\(options\.legacyFreeFirst\s*\?\s*this\.legacyFirstImageBillingKey\(section\)\s*:\s*''\)/.test(playerSrc) &&
+        /legacyFreeFirst:\s*!!\(options\.automatic && !section\.billingKey\)/.test(playerSrc));
 check('legacy course cards and list items are included in the stagger animation',
     playerSrc.includes('.cc5-card, .cc5-accent-card, .cc5-requirement-card') &&
         playerSrc.includes('.cc5-standard-checklist > li'));

@@ -17,7 +17,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const {JSDOM} = require('jsdom');
+let JSDOM;
+let jqueryFactory;
+try {
+    JSDOM = require('jsdom').JSDOM;
+    jqueryFactory = require('jquery');
+} catch (error) {
+    console.log('SKIP: jsdom/jquery not installed - runtime assertions not run');
+}
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const src = fs.readFileSync(path.join(ROOT, 'amd', 'src', 'player5.js'), 'utf8');
@@ -41,36 +48,38 @@ check('player5 defines staggerTiles', start > -1);
 const end = src.indexOf('\n        },\n', start);
 const body = src.slice(start + 'staggerTiles: '.length, end + '\n        }'.length);
 
-const dom = new JSDOM('<div id="g"><div data-prose-index="0">' +
-    '<div class="cc5-prose-para" data-para-index="0">Lead</div>' +
-    '<div class="cc5-prose-para cc16-ds-tiles" data-para-index="1">' +
-    ['a', 'b', 'c', 'd'].map(function(c) {
-        return '<div class="cc16-ds-tile">' + c.repeat(100) + '</div>';
-    }).join('') + '</div></div></div>');
-const $ = require('jquery')(dom.window);
-// eslint-disable-next-line no-new-func
-const staggerTiles = new Function('$', 'CC_STEP_SEL', 'return ' + body)($, '[data-prose-index]');
+if (JSDOM && jqueryFactory) {
+    const dom = new JSDOM('<div id="g"><div data-prose-index="0">' +
+        '<div class="cc5-prose-para" data-para-index="0">Lead</div>' +
+        '<div class="cc5-prose-para cc16-ds-tiles" data-para-index="1">' +
+        ['a', 'b', 'c', 'd'].map(function(c) {
+            return '<div class="cc16-ds-tile">' + c.repeat(100) + '</div>';
+        }).join('') + '</div></div></div>');
+    const $ = jqueryFactory(dom.window);
+    // eslint-disable-next-line no-new-func
+    const staggerTiles = new Function('$', 'CC_STEP_SEL', 'return ' + body)($, '[data-prose-index]');
 
-const state = {
-    $grid: $('#g'),
-    segments: [{kind: 'para', cardIndex: 0, paraIndex: 0}, {kind: 'para', cardIndex: 0, paraIndex: 1}],
-    bounds: [10, 30]
-};
-const shown = function(t, idx, all) {
-    staggerTiles(state, t, idx, all);
-    return dom.window.document.querySelectorAll('.cc16-ds-tile:not(.cc16-tile-wait)').length;
-};
+    const state = {
+        $grid: $('#g'),
+        segments: [{kind: 'para', cardIndex: 0, paraIndex: 0}, {kind: 'para', cardIndex: 0, paraIndex: 1}],
+        bounds: [10, 30]
+    };
+    const shown = function(t, idx, all) {
+        staggerTiles(state, t, idx, all);
+        return dom.window.document.querySelectorAll('.cc16-ds-tile:not(.cc16-tile-wait)').length;
+    };
 
-console.log('tile stagger');
-check('before the voice reaches the tiles: none shown', shown(5, 0, false) === 0);
-check('as the tile paragraph starts: first tile', shown(10, 1, false) === 1);
-check('quarter way: second tile', shown(15, 1, false) === 2);
-check('three quarters: all four', shown(25, 1, false) === 4);
-check('narration ended or failed: all shown', shown(0, 0, true) === 4);
-check('no timing known: all shown', (function() {
-    state.bounds = null;
-    return shown(0, 0, false) === 4;
-})());
+    console.log('tile stagger');
+    check('before the voice reaches the tiles: none shown', shown(5, 0, false) === 0);
+    check('as the tile paragraph starts: first tile', shown(10, 1, false) === 1);
+    check('quarter way: second tile', shown(15, 1, false) === 2);
+    check('three quarters: all four', shown(25, 1, false) === 4);
+    check('narration ended or failed: all shown', shown(0, 0, true) === 4);
+    check('no timing known: all shown', (function() {
+        state.bounds = null;
+        return shown(0, 0, false) === 4;
+    })());
+}
 
 console.log('\n' + (checks - failures) + '/' + checks + ' passed');
 process.exit(failures ? 1 : 0);

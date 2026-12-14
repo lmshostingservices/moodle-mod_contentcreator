@@ -345,7 +345,7 @@ define([], function() {
             bulkImageGenerating: 'Generating images for all slides...',
             bulkImageComplete: 'All images generated successfully',
             bulkImageProgress: 'Generating image {current} of {total}...',
-            autoLegacyImagesSkippedNoBilling: '{count} images were skipped because their cost-free billing key is missing.',
+            autoLegacyImagesSkippedNoSectionId: '{count} images were skipped because their section identifier is missing.',
             slidesWithoutImages: '{count} slides need images',
             applyVoiceoverToAllSlides: 'Apply voiceover to all slides',
             applyVoiceoverToAllSlidesDesc: 'Generate AI voiceover for all learning slides without voiceover',

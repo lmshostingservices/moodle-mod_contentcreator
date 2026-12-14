@@ -29,7 +29,13 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const playwright = require('playwright');
+let playwright;
+try {
+    playwright = require('playwright');
+} catch (error) {
+    console.log('SKIP: playwright not installed - browser runtime checks not run');
+    process.exit(0);
+}
 
 const root = path.join(__dirname, '..', '..');
 const builder = fs.readFileSync(path.join(root, 'amd', 'src', 'builder.js'), 'utf8');
