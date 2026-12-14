@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.0.8 - 2026-12-14
+
+### Fixed
+- **The course time on the welcome page and the time left in the lesson menu now agree.** 16.0.7 rounded the course total to the nearest 5 minutes but the time left to the nearest minute, so a learner who had not started could see "About 20 min" beside "About 18 min left". Both now round to the nearest minute.
+
+Nothing to do after upgrading.
+
 ## 16.0.7 - 2026-12-14
 
 ### Added
