@@ -223,9 +223,16 @@ define([], function() {
             html += '<div class="cc5-prose-para cc16-ds-tiles cc16-ds-n' + tiles.length + '" data-para-index="' + pi + '">';
             tiles.forEach(function(group, ti) {
                 var tt = group.join(' ');
+                // v16.0.7: a long tile (three or more sentences, or over about 40 words) reads as
+                // two short paragraphs rather than one block. The words are unchanged.
+                var words = tt.split(/\s+/).length;
+                var cut = group.length >= 2 && (group.length >= 3 || words > 40) ? Math.ceil(group.length / 2) : 0;
+                var paras = cut ? [group.slice(0, cut).join(' '), group.slice(cut).join(' ')] : [tt];
                 html += '<div class="cc16-ds-tile cc16-ds-' + TILE_TONES[ti % TILE_TONES.length] + '">'
                      +  '<span class="cc16-ds-ico" aria-hidden="true">' + getIcon(getSmartIcon(tt)) + '</span>'
-                     +  '<p>' + escapeHtml(tt) + '</p></div>';
+                     +  paras.map(function(pt) {
+                         return '<p>' + escapeHtml(pt) + '</p>';
+                     }).join('') + '</div>';
             });
             html += '</div>';
         });

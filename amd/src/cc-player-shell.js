@@ -885,7 +885,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /**
          * v16.0.5: the page fills the stage, and a card that would run below the fold has its
-         * type stepped down until it fits (never below 70%). Phones scroll instead.
+         * type stepped down until it fits (never below 90%). Phones and very long slides scroll instead.
          */
         autoFit: function() {
             var sc = this.screenIn;
@@ -900,6 +900,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (fresh) {
                 this.fitKey = key;
                 this.setFit(1);
+                // v16.0.7: a new screen starts with the normal spacing; it is tightened below if it needs room.
+                if (this.dense) {
+                    this.dense = false;
+                    this.root.classList.remove('cc16--dense');
+                }
             }
             if (phone || this.state.layer) {
                 return;
@@ -936,8 +941,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     }
                 }
             }
+            // v16.0.7: a long slide gets room before its type is touched: tighter padding and gaps and a
+            // wider text column (the picture narrows), so the words stay the size they were designed at.
+            if (!this.dense && sc.scrollHeight > sc.clientHeight + 2) {
+                this.dense = true;
+                this.root.classList.add('cc16--dense');
+            }
+            // v16.0.7: never below 90% (reading text 15 px or more); anything longer scrolls.
             var v = this.fitv || 1;
-            for (var i = 0; i < 14 && v > 0.7 && sc.scrollHeight > sc.clientHeight + 2; i++) {
+            for (var i = 0; i < 14 && v > 0.9 && sc.scrollHeight > sc.clientHeight + 2; i++) {
                 v = Math.round((v - 0.05) * 100) / 100;
                 this.setFit(v);
             }

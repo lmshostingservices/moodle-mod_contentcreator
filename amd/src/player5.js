@@ -6194,6 +6194,62 @@ define([
         },
 
         /**
+         * v16.0.7: bring the tiles of a card in one at a time, as the narration reaches them.
+         *
+         * A paragraph that was split into tiles (four boxes at once) gave the learner nothing to
+         * follow. Its narration window is shared out between its tiles by the length of their
+         * text, and a tile shows when the voice is about to read it. Tiles keep their space (they
+         * are only faded), so nothing jumps. Everything shows when the narration ends or fails,
+         * and when there is no narration at all.
+         *
+         * @param {Object}  state Narration sync state.
+         * @param {Number}  t     Playhead, seconds.
+         * @param {Number}  idx   Index of the segment being read.
+         * @param {Boolean} all   Show every tile.
+         * @return {void}
+         */
+        staggerTiles: function(state, t, idx, all) {
+            var bounds = state.bounds || (state.computeBounds ? state.computeBounds() : null);
+            state.$grid.find('.cc5-prose-para.cc16-ds-tiles').each(function() {
+                var $para = $(this);
+                var $tiles = $para.children('.cc16-ds-tile');
+                var shown = $tiles.length;
+                if (!all && bounds) {
+                    var card = parseInt($para.closest(CC_STEP_SEL).attr('data-prose-index'), 10);
+                    var para = parseInt($para.attr('data-para-index'), 10);
+                    var si = -1;
+                    for (var i = 0; i < state.segments.length; i++) {
+                        var sg = state.segments[i];
+                        if (sg.kind === 'para' && sg.cardIndex === card && sg.paraIndex === para) {
+                            si = i;
+                            break;
+                        }
+                    }
+                    if (si > idx) {
+                        shown = 0;
+                    } else if (si === idx) {
+                        var from = si > 0 ? bounds[si - 1] : 0;
+                        var span = Math.max(0.1, bounds[si] - from);
+                        var frac = Math.max(0, Math.min(1, (t + 0.3 - from) / span));
+                        var w = $tiles.map(function() {
+                            return Math.max(1, $(this).text().length);
+                        }).get();
+                        var total = w.reduce(function(a, b) { return a + b; }, 0);
+                        var before = 0;
+                        shown = 0;
+                        for (var k = 0; k < w.length; k++) {
+                            if (before / total <= frac) { shown = k + 1; }
+                            before += w[k];
+                        }
+                    }
+                }
+                $tiles.each(function(k) {
+                    $(this).toggleClass('cc16-tile-wait', k >= Math.max(shown, 0));
+                });
+            });
+        },
+
+        /**
          * Lift the paragraph currently being narrated.
          *
          * @param {Object} $grid     jQuery wrapper for .cc5-prose-grid.
@@ -6862,12 +6918,14 @@ define([
             // only by navigating away. Audio that cannot play cannot be listened to.
             state.onError = function() {
                 ccWarn('[CC] section narration failed to load - releasing the reveal gate');
+                self.staggerTiles(state, 0, 0, true);
                 self.applyProseGate($grid, state.segments.length);
             };
 
             // Once the section has been narrated to the end every card has been read, so
             // nothing stays gated - and the greyed "listen to unlock" pills go away.
             state.onEnded = function() {
+                self.staggerTiles(state, 0, 0, true);
                 self.applyProseGate($grid, state.segments.length);
             };
 
@@ -6885,6 +6943,8 @@ define([
                 var t = audio.currentTime;
                 var idx = 0;
                 while (idx < state.bounds.length - 1 && t > state.bounds[idx]) { idx++; }
+                // v16.0.7: the tiles of a card come in one by one as the voice reaches each.
+                self.staggerTiles(state, t, idx, false);
                 if (idx === state.lastSeg) { return; }
                 state.lastSeg = idx;
                 var seg = state.segments[idx];
@@ -6945,6 +7005,8 @@ define([
             audio.addEventListener('ended', state.onEnded);
             audio.addEventListener('error', state.onError);
             this._proseSync = state;
+            // v16.0.7: only the first tile of each card shows until the voice reaches the others.
+            this.staggerTiles(state, 0, 0, false);
 
             // Card 1 is on screen from the start; mark it active so it reads as the
             // one in play rather than as one of four identical cards.

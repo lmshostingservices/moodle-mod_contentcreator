@@ -253,7 +253,7 @@
     border-radius: 99px;
     background: var(--cc16-strong);
     color: #fff;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 18px;
     font-weight: 600;
     font-style: normal;
@@ -267,7 +267,7 @@
     min-height: 24px;
     padding: 0 10px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .01em;
@@ -317,7 +317,7 @@
     min-height: 26px;
     padding: 0 10px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     font-weight: 600;
     letter-spacing: 0;
@@ -501,7 +501,7 @@
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 0 8px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -522,7 +522,7 @@
 }
 
 .cc16-small {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -607,7 +607,7 @@
 
 .cc16-title small {
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -652,7 +652,7 @@
 }
 
 .cc16-prog span {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     font-weight: 600;
     color: var(--cc16-text-muted);
@@ -827,7 +827,7 @@
 }
 
 .cc16-time {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
     font-variant-numeric: tabular-nums;
@@ -853,7 +853,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
     white-space: nowrap;
@@ -998,7 +998,7 @@
 }
 
 .cc16-ring-lbl small {
-    font-size: 10.5px;
+    font-size: 11.5px;
     line-height: 14px;
     color: var(--cc16-text-muted);
 }
@@ -1028,7 +1028,7 @@
     display: flex;
     justify-content: space-between;
     gap: 8px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
 }
 
@@ -1086,13 +1086,13 @@
 }
 
 .cc16-m-ghead > b {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     font-weight: 600;
 }
 
 .cc16-m-ghead > span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--cc16-text-muted);
     font-variant-numeric: tabular-nums;
@@ -1177,7 +1177,7 @@
     border: 2px solid var(--cc16-ctl-hover);
     border-radius: 99px;
     background: var(--cc16-surface);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--cc16-text-muted);
 }
 
@@ -1238,7 +1238,7 @@
 .cc16-m-marks {
     display: inline-flex;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     color: #d99a1e;
 }
 
@@ -1247,7 +1247,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     color: var(--cc16-text-muted);
 }
@@ -1262,7 +1262,7 @@
 .cc16-m-sub .cc16-badge {
     min-height: 20px;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .cc16-m-quote {
@@ -1282,7 +1282,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .08em;
@@ -1299,7 +1299,7 @@
 }
 
 .cc16-m-quote small {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--cc16-text-muted);
 }
 
@@ -1359,7 +1359,7 @@
     inset: 0;
     display: grid;
     place-items: center;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -1387,7 +1387,7 @@
     background: var(--cc16-surface);
     color: var(--cc16-text-muted);
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -1909,7 +1909,7 @@
     padding: 6px 0;
     border-bottom: 1px solid var(--cc16-line-subtle);
     background: var(--cc16-surface);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .06em;
     color: var(--cc16-text-muted);
@@ -1930,7 +1930,7 @@
 }
 
 .cc16-gl-item b i {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--cc16-green);
 }
 
@@ -1984,7 +1984,7 @@
 .cc16-note-status {
     min-height: 16px;
     margin-top: 6px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     color: var(--cc16-text-muted);
 }
@@ -1993,7 +1993,7 @@
     display: flex;
     justify-content: space-between;
     margin: 16px 0 8px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -2132,7 +2132,7 @@
 
 .cc16-opt-row--sw small {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -2162,7 +2162,7 @@
     box-shadow: 0 2px 0 var(--cc16-line);
     color: var(--cc16-text);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -2210,7 +2210,7 @@
 
 .cc16-menu-list small {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -2276,7 +2276,7 @@
 }
 
 .cc16-toast small {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--cc16-text-muted);
 }
 
@@ -2412,7 +2412,7 @@
     border: 2px solid var(--cc16-ctl-hover);
     border-radius: 99px;
     color: transparent;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .cc16-q-opt--sq .cc16-q-mk {
@@ -2651,7 +2651,7 @@
     height: 28px;
     border-radius: 99px;
     background: var(--cc16-strong-bg);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -2835,7 +2835,7 @@
     box-shadow: var(--cc16-sh-md);
     color: #fff;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     transform: translate(-50%, -50%);
@@ -2863,7 +2863,7 @@
     border-radius: 6px;
     background: rgba(16, 20, 24, .85);
     color: #fff;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     transform: translateX(-50%);
@@ -2912,7 +2912,7 @@
     border-radius: 6px;
     background: var(--cc16-ok-bg);
     color: var(--cc16-ok-text);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 22px;
     text-align: center;
@@ -2949,7 +2949,7 @@
     align-items: center;
     justify-content: center;
     min-height: 32px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     text-align: center;
@@ -2968,7 +2968,7 @@
     border-radius: 6px;
     color: rgba(0, 0, 0, .72);
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
@@ -3001,7 +3001,7 @@
 
 .cc16-q-rm-axis {
     grid-column: 2 / -1;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     text-align: center;
     color: var(--cc16-text-subtle);
@@ -3073,7 +3073,7 @@
     padding: 4px 10px;
     border-radius: 6px;
     background: var(--cc16-strong-bg);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
 }
 
@@ -3159,7 +3159,7 @@
 
 .cc16-table thead th {
     background: var(--cc16-subtle);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -3226,7 +3226,7 @@
 .cc16-tabs .cc16-badge {
     min-height: 20px;
     padding: 0 7px;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .cc16-grid2 {
@@ -3345,7 +3345,7 @@
 .cc16-qt small {
     display: block;
     margin-top: 2px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -3353,7 +3353,7 @@
 .cc16-qt-fam {
     display: block;
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -3372,7 +3372,7 @@
     border-radius: 5px;
     background: var(--cc16-surface);
     color: transparent;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .cc16-qt[aria-checked="true"] {
@@ -3425,7 +3425,7 @@
 
 .cc16-choice small {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -3458,7 +3458,7 @@
 }
 
 .cc16-ctab thead th {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -3524,7 +3524,7 @@
 }
 
 .cc16-lx-eyebrow {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -3576,7 +3576,7 @@
     gap: 8px;
     padding: 6px 10px;
     border-bottom: 1px solid var(--cc16-line-subtle);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
 }
 
@@ -3603,7 +3603,7 @@
 
 .cc16-sw-row small {
     display: block;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -3682,7 +3682,7 @@
 }
 
 .cc16-gtab th {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -3735,7 +3735,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -3771,7 +3771,7 @@
     grid-template-columns: 64px minmax(0, 1fr) 64px;
     gap: 2px 12px;
     align-items: center;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
 }
 
@@ -3784,7 +3784,7 @@
 
 .cc16-pcbar .cc16-desc {
     overflow: hidden;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -3830,7 +3830,7 @@
     flex-wrap: wrap;
     gap: 16px;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--cc16-text-muted);
 }
 
@@ -3883,7 +3883,7 @@
 
 .cc16-hq-item p {
     margin: 0;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 19px;
     color: var(--cc16-text-muted);
 }
@@ -3921,7 +3921,7 @@
 
 .cc16-funnel small,
 .cc16-funnel-x span {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--cc16-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -3970,7 +3970,7 @@
 }
 
 .cc16-ltab th {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -4017,7 +4017,7 @@
 
 .cc16-mini-prog span {
     width: 40px;
-    font-size: 13px;
+    font-size: 14px;
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -4033,7 +4033,7 @@
     border-radius: 99px;
     background: var(--cc16-bad-bg);
     color: var(--cc16-bad-text);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -4150,7 +4150,7 @@
 }
 
 .cc16--phone .cc16-q-rm-h {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 12px;
     overflow-wrap: anywhere;
     hyphens: auto;
@@ -4159,7 +4159,7 @@
 .cc16--phone .cc16-q-rm-c {
     min-width: 0;
     padding: 0;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: -.01em;
     overflow-wrap: anywhere;
 }
@@ -4215,7 +4215,7 @@
 }
 
 .cc16-th-sort i {
-    font-size: 10px;
+    font-size: 11px;
     opacity: .6;
 }
 
@@ -4246,7 +4246,7 @@
     padding: 0 6px;
     border-radius: 99px;
     background: var(--cc16-strong-bg);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 18px;
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -4258,7 +4258,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: 12px;
     text-align: center;
 }
 
@@ -4461,7 +4461,7 @@
 .cc16-m-cst {
     display: inline-flex;
     justify-content: center;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--cc16-strong);
 }
 
@@ -4564,7 +4564,7 @@
 
 /* v16.0.1: captions switch. */
 .cc16 .cc16-cc {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: .04em;
 }
@@ -4719,7 +4719,7 @@ body.cc16-page .activity-navigation {
     border-radius: 0 !important;
     background: none !important;
     box-shadow: none !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     line-height: 16px !important;
     font-weight: 600 !important;
     letter-spacing: .06em !important;
@@ -4939,7 +4939,7 @@ body.cc16-page .activity-navigation {
 }
 
 .cc16 .cc5-slide-body .cc5-legal-link-label.cc5-legal-link-label {
-    font-size: 12px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
     letter-spacing: .06em !important;
     text-transform: uppercase !important;
@@ -5210,7 +5210,7 @@ body.cc16-page .activity-navigation {
     border-radius: 50% !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
-    font-size: 13px !important;
+    font-size: 14px !important;
     font-weight: 600 !important;
 }
 
@@ -5274,7 +5274,7 @@ body.cc16-page .activity-navigation {
     border-radius: 6px !important;
     background: var(--cc16-strong-bg) !important;
     color: var(--cc16-text-subtle) !important;
-    font-size: 12px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
 }
 
@@ -5368,7 +5368,7 @@ body.cc16-page .activity-navigation {
     display: block;
     padding: 16px 12px 6px;
     background: none;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -5422,7 +5422,7 @@ body.cc16-page .activity-navigation {
 }
 
 .cc16-m-sub {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-muted);
 }
@@ -5430,7 +5430,7 @@ body.cc16-page .activity-navigation {
 .cc16-m-marks {
     display: inline-flex;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--cc16-text-muted);
 }
 
@@ -5446,7 +5446,7 @@ body.cc16-page .activity-navigation {
     box-sizing: border-box;
     background: var(--cc16-surface);
     color: var(--cc16-text-muted);
-    font-size: 10px;
+    font-size: 11px;
     box-shadow: none;
 }
 
@@ -6078,7 +6078,7 @@ body.cc16-page .activity-navigation {
     border-radius: 50%;
     background: var(--cc16-strong-bg);
     color: var(--cc16-text-subtle);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -6094,7 +6094,7 @@ body.cc16-page .activity-navigation {
 
 .cc16-m-gcount {
     flex: none;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--cc16-text-muted);
@@ -6213,7 +6213,7 @@ body.cc16-page:has(.cc16.cc16--phone) .drawer-toggles .drawer-left-toggle {
 .cc16-stuck {
     display: block;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     color: var(--cc16-text-muted, #6a737b);
 }
@@ -6233,7 +6233,7 @@ body.cc16-page:has(.cc16.cc16--phone) .drawer-toggles .drawer-left-toggle {
 }
 
 .cc16--phone .cc16-repeat .cc16-stat span {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
 }
 
@@ -6946,7 +6946,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-m-list--v5 .cc16-m-sect {
     margin: 16px 8px 6px;
     color: var(--cc16-text-muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .04em;
@@ -7005,7 +7005,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: 999px;
     background: var(--cc16-surface);
     color: var(--cc16-text-subtle);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -7014,7 +7014,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-m-num .fa,
 .cc16 .cc16-m-num svg,
 .cc16 .cc16-m-num i {
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .cc16 .cc16-m-num.is-cur {
@@ -7063,7 +7063,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-m-list--v5 .cc16-m-sub {
     color: var(--cc16-text-muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
 }
 
@@ -7093,7 +7093,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     top: 16px;
     right: 14px;
     color: var(--cc16-text-muted);
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
@@ -7114,7 +7114,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 32px;
     padding: 6px 8px !important;
     border-radius: 6px !important;
-    font-size: 13px !important;
+    font-size: 14px !important;
     line-height: 18px !important;
 }
 
@@ -7652,7 +7652,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: 999px;
     background: var(--cc16-surface);
     color: var(--tone);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -7902,7 +7902,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-shadow: none !important;
     transform: none !important;
     color: var(--cc16-text-muted);
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -8839,7 +8839,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16 .cc16-wl-status {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -8884,7 +8884,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-wl-meta i {
     color: var(--cc16-text-muted);
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .cc16 .cc16-wl-tags {
@@ -8904,7 +8904,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border: 1px solid var(--cc16-line);
     border-radius: 6px;
     background: var(--cc16-subtle);
-    font-size: 13px;
+    font-size: 14px;
     line-height: 18px;
     color: var(--cc16-text-subtle);
 }
@@ -8955,4 +8955,97 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16--phone .cc16-wl-title {
     min-height: 0;
+}
+
+/* v16.0.7: the tiles of a card come in one at a time as the narration reaches them. They keep their
+   space (only faded), so the slide does not jump. */
+.cc16 .cc16-ds-tile {
+    transition: opacity .45s cubic-bezier(.2, 0, 0, 1), transform .45s cubic-bezier(.2, 0, 0, 1),
+        border-color 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc16-ds-tile.cc16-tile-wait {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-ds-tile.cc16-tile-wait {
+        transform: none;
+    }
+}
+
+.cc16.cc16--calm .cc16-ds-tile.cc16-tile-wait {
+    transform: none;
+}
+
+/* v16.0.7: a long tile is two short paragraphs with a gap between them. */
+.cc16 .cc16-ds-tile p + p {
+    margin-top: 10px;
+}
+
+/* v16.0.7: the key takeaway, tip and info icons match the card icons: 40 px round, outlined. */
+.cc16.cc16 .cc5-slide-body .cc5-accent-card .cc5-accent-card-icon {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--cc16-c-green-b);
+    border-radius: var(--mds-border-radius-pill, 50rem);
+    background: var(--cc16-surface);
+    color: var(--cc16-c-green);
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-accent-card .cc5-accent-card-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-accent-card-blue .cc5-accent-card-icon {
+    border-color: var(--cc16-c-blue-b);
+    color: var(--cc16-c-blue);
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-accent-card-purple .cc5-accent-card-icon {
+    border-color: var(--cc16-c-purple-b);
+    color: var(--cc16-c-purple);
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-accent-card-amber .cc5-accent-card-icon {
+    border-color: var(--cc16-c-orange-b);
+    color: var(--cc16-c-orange);
+}
+
+/* v16.0.7: the key takeaway, tip and info cards close the slide, after the content they sum up. */
+.cc16.cc16 .cc5-slide-body > .cc5-accent-cards,
+.cc16.cc16 .cc5-slide-body > .cc5-accent-card {
+    order: 90;
+}
+
+/* ---- v16.0.7 dense screens: a long slide gets room before its type shrinks ------------- */
+.cc16.cc16--dense .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    padding: 24px 40px !important;
+}
+
+.cc16.cc16.cc16--dense .cc5-slide-body :is(.cc5-unified-title.cc5-unified-title, .cc5-prose-header h4.cc16-h.cc16-h) {
+    margin: 0 0 10px !important;
+}
+
+.cc16.cc16.cc16--dense .cc5-slide-body :is(.cc16-ds-tiles, .cc5-prose-para.cc16-ds-tiles) {
+    gap: 14px !important;
+    margin-bottom: 14px !important;
+    padding-top: 14px !important;
+}
+
+.cc16.cc16.cc16--dense .cc5-slide-body :is(
+    .cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column
+) {
+    padding: 14px 16px !important;
+}
+
+.cc16.cc16.cc16--dense .cc5-slide-body .cc16-ds-tile {
+    gap: 8px;
+}
+
+.cc16.cc16--dense.cc16--has-image:not(.cc16--narrow) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) !important;
 }
