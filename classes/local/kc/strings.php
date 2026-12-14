@@ -41,6 +41,8 @@ class strings {
             'answers' => 'p16_answers',
             'appearance' => 'p16_appearance',
             'back' => 'p16_back',
+            'behaviourSettings' => 'p16_behavioursettings',
+            'behaviourSettingsHelp' => 'p16_behavioursettingshelp',
             'blurb_category_sort' => 'p16_blurb_category_sort',
             'blurb_drag_words' => 'p16_blurb_drag_words',
             'blurb_dropdown_gaps' => 'p16_blurb_dropdown_gaps',

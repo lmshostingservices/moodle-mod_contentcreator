@@ -3011,6 +3011,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     esc(S.classInsights) + '</b><small>' + esc(S.classInsightsHelp) + '</small></span></a>' : '') +
                     (this.cfg.urls.builder ? '<a href="' + esc(this.cfg.urls.builder) + '">' + fa('wand-magic-sparkles') + '<span><b>' +
                     esc(S.openBuilder) + '</b><small>' + esc(S.openBuilderHelp) + '</small></span></a>' : '') +
+                    // v16.0.7: the lesson's behaviour settings (listening, timing, scores, topic order),
+                    // which until now were only on the classic overview page.
+                    (this.cfg.canManage && this.player && this.player.showSettingsModal ? '<button type="button" data-act="behaviour">' +
+                    fa('sliders') + '<span><b>' + esc(S.behaviourSettings) + '</b><small>' + esc(S.behaviourSettingsHelp) +
+                    '</small></span></button>' : '') +
                     (!editBtn && this.cfg.canManage ? '<p class="cc16-small">' + esc(S.turnEditingOn) + '</p>' : '') + '</div>';
             }
             var d = document.createElement('div');
@@ -3322,6 +3327,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.state.pop = null;
                     this.pop();
                     this.top();
+                    break;
+                case 'behaviour':
+                    this.state.pop = null;
+                    this.pop();
+                    this.player.showSettingsModal();
                     break;
                 case 'editScreen':
                     var eb = this.screenIn.querySelector('.cc5-edit-slide-btn');
