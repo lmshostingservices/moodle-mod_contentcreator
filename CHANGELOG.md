@@ -10,7 +10,9 @@
 
 ### Fixed
 - Play/Pause works while narration loads and between card clips. Moving to another card or slide stops the current audio.
+- Back uses the player’s previous-slide state instead of clicking a hidden navigation control.
 - Activity screens no longer show lesson images, and completion confetti stays on the Activity screen.
+- Image-free Activity slides use the full slide area with larger text and spacing.
 - Hovering over the Challenge Mode Start button no longer shifts the page.
 
 Nothing to do after upgrading.

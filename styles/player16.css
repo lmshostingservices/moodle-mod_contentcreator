@@ -9090,3 +9090,77 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
     grid-template-columns: minmax(0, 34fr) minmax(0, 66fr) !important;
 }
+
+/* Standalone Activity slides have no image. Use the whole stage for their instructions
+   and activity cards, with readable type and enough spacing to fill the screen. */
+.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in
+.cc5-slide-content.cc5-slide-content[data-slide-type="activity"],
+.cc16.cc16--dense.cc16--has-image:not(.cc16--phone) .cc16-screen-in
+.cc5-slide-content.cc5-slide-content[data-slide-type="activity"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] > .cc5-slide-body {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    padding: clamp(24px, 3.5vw, 48px) !important;
+    justify-content: center;
+    gap: 24px;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-activity-intro {
+    width: 100%;
+    margin: 0 0 4px !important;
+    padding: 24px 28px !important;
+    text-align: left;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-activity-context,
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-dp-option {
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-lead {
+    margin: 0 0 20px !important;
+    font-size: 22px !important;
+    line-height: 1.4 !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-label {
+    font-size: 20px !important;
+    line-height: 1.45 !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-item {
+    min-height: 96px !important;
+    padding: 22px 24px !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-dp-option {
+    min-height: 64px !important;
+    padding: 18px 24px !important;
+}
+
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-btn,
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-next-btn,
+.cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-continue-btn {
+    min-height: 52px !important;
+    padding: 0 24px !important;
+    font-size: 17px !important;
+}
+
+.cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-slide-body {
+    gap: 18px;
+    padding: 20px !important;
+}
+
+.cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-item {
+    min-height: 72px !important;
+    padding: 16px 18px !important;
+}
+
+.cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-label {
+    font-size: 18px !important;
+}

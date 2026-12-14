@@ -2226,6 +2226,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.screenIn.scrollTop = 0;
                     return;
                 }
+                // Use the player's slide index directly. The classic previous button is
+                // hidden by the new shell; depending on theme/browser, clicking that hidden
+                // control can fail to repaint the stage and leave a blank screen.
+                if (p.currentSlideIndex > 0 && typeof p.navigateToSlide === 'function') {
+                    this.pauseVoiceoverForNavigation();
+                    p.navigateToSlide(p.currentSlideIndex - 1);
+                    this.sync();
+                    return;
+                }
                 var realPrev = this.screenIn.querySelector('.cc5-slide-nav [data-action="prev"]');
                 if (realPrev && !realPrev.disabled && p.currentSlideIndex > 0) {
                     this.pauseVoiceoverForNavigation();

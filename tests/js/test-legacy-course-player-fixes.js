@@ -366,6 +366,31 @@ check('designed lesson cards use wide rows with text beside the icon',
     designedTilesCss.includes('grid-template-columns: minmax(0, 1fr)') &&
         designedTilesCss.includes('flex-direction: row') &&
         cardSlotsSrc.includes('cc16-ds-tile-copy'));
+const previousMethod = new Function('return ' + extractMethod(shellSrc, 'prev'))();
+let previousSlideIndex = null;
+let previousSyncCount = 0;
+const previousShell = {
+    player: {
+        currentView: 'slides',
+        currentSlideIndex: 1,
+        navigateToSlide: function(index) { previousSlideIndex = index; }
+    },
+    state: {layer: null, peek: null},
+    screenIn: {querySelector: function() { return null; }, scrollTop: 0},
+    pauseVoiceoverForNavigation: function() {},
+    sync: function() { previousSyncCount++; },
+    model: {cur: 2, items: [{}, {}, {}]},
+    go: function() {}
+};
+previousMethod.call(previousShell);
+check('Back navigates to the previous slide without clicking the hidden player control',
+    previousSlideIndex === 0 && previousSyncCount === 1);
+check('image-free Activity slides use the full stage with readable text and spacing',
+    /cc5-slide-content\.cc5-slide-content\[data-slide-type="activity"\][\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)\s*!important/.test(player16Css) &&
+        /cc5-slide-content\[data-slide-type="activity"\]\s*>\s*\.cc5-slide-body[\s\S]*?padding:\s*clamp\(24px,\s*3\.5vw,\s*48px\)/.test(player16Css) &&
+        /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-activity-context[\s\S]*?font-size:\s*18px/.test(player16Css) &&
+        /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-challenge-start-item[\s\S]*?min-height:\s*96px/.test(player16Css) &&
+        /cc5-slide-content\[data-slide-type="activity"\].*?\.cc5-challenge-start-label[\s\S]*?font-size:\s*20px/.test(player16Css));
 check('Challenge Mode Start does not shift its parent card on hover',
     /\.cc5-card\.cc5-decision-challenge:hover\s*\{\s*transform:\s*none;/.test(playerCss));
 check('Challenge Mode removes the image column only while its activity screen is visible',
