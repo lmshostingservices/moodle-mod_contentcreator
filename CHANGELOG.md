@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.0.6 - 2026-12-14
+
+### Fixed
+- **The "Contents" button in the player's top bar was invisible** (white text on a white button) when the lesson menu is a slim strip or a phone sheet. It now has a transparent background with a white border and white text, like the other top-bar buttons.
+
 ## 16.0.5 - 2026-12-13
 
 ### Changed
