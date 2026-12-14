@@ -464,7 +464,7 @@ define([], function() {
             voiceoverEnabled: 'Voiceover Enabled',
             voiceoverEnabledDesc: 'Play audio narration on learning slides',
             activitiesEnabled: 'Include Decision Challenge',
-            activitiesEnabledDesc: 'Show the 3-activity challenge (quiz, flip cards, category sort) at the end of each topic',
+            activitiesEnabledDesc: 'Show the end-of-topic challenge: a quiz, plus flip cards and a sort when content allows',
             quizVoiceEnabled: 'Quiz Voiceover',
             quizVoiceEnabledDesc: 'Read the feedback aloud when students answer, in the voice you chose',
             questionsReadAloud: 'Feedback is read aloud',

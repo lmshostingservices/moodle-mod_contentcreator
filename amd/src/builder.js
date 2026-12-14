@@ -872,7 +872,7 @@ define([
         msgvoiceoverlanguage: 'Voiceover Language',
         msgcreditnote: '<strong>Note:</strong> Primary language costs 50 credits per subtopic. Each additional language costs 50 credits per subtopic (translation pass). A full set of slides and voiceovers is created for each language selected. The credit estimate above updates automatically as you select languages.',
         msgimagecredits: 'When enabled, AI will generate images for each learning slide (5 credits per image)',
-        msgchallengehint: 'Include the 3-activity challenge (quiz, flip cards, category sort) at the end of each topic',
+        msgchallengehint: 'Include the end-of-topic challenge: a quiz, plus flip cards and a category sort when the topic has enough content',
         msgfreenavigation: 'Free Navigation',
         msgtimedreading: 'Timed Reading',
         msgmustlisten: 'Must Listen',
