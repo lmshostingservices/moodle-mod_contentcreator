@@ -10052,3 +10052,106 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin-top: 10px;
     padding: 10px 14px;
 }
+
+/* ---- 16.0.12 round 2 ----------------------------------------------------------------------- */
+/* Icon and heading on one line, text underneath: scene parts and key ideas. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part.cc5-scene-part,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insight.cc5-concept-insight {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    align-items: center !important;
+    column-gap: 12px !important;
+    row-gap: 8px !important;
+    padding: 14px 18px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part-body,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-body {
+    display: contents !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part-icon,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-icon {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part-title,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-title {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part-text,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(3) {
+    flex-direction: initial !important;
+    padding: 14px 18px !important;
+}
+
+/* Mistakes: the two column names sit once above the cards. */
+.cc16 .cc16-mist-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6a737b;
+}
+
+.cc16 .cc16-mist-head span:first-child {
+    color: var(--lx-red-t);
+}
+
+.cc16 .cc16-mist-head span:last-child {
+    color: var(--lx-yel-t);
+}
+
+.cc16.cc16--phone .cc16-mist-head {
+    display: none;
+}
+
+/* On the job: everything left aligned, the colours do the separating. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(even) {
+    align-self: stretch !important;
+    flex-direction: row !important;
+    border-radius: 12px !important;
+    text-align: left !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(odd) {
+    background: var(--lx-blue-l) !important;
+    border-color: var(--lx-blue-b) !important;
+    box-shadow: none !important;
+}
+
+/* A slide with a lot of words gives up its picture and uses the whole width. */
+.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-image-container {
+    display: none !important;
+}
+
+.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16--text-heavy .cc5-slide-image-container {
+    display: none !important;
+}
+
+.cc16.cc16.cc16.cc16--text-heavy .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16.cc16--text-heavy .cc16-screen-in .cc5-slide-content .cc5-slide-body.cc5-slide-body {
+    grid-column: 1 !important;
+}

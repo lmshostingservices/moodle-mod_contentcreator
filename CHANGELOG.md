@@ -5,6 +5,8 @@
 ### Changed
 - Every kind of lesson slide now has its own layout, built around what it says: the scene hook, key ideas, numbered steps, the on-the-job scenario as a conversation, mistakes next to what follows from them, and good against bad. Every slide keeps the 9:16 picture on the left and opens with the same title.
 - Fullscreen is now the same layout as the normal view, enlarged to the screen, instead of a different arrangement. Older courses use the new layouts too, with their text unchanged, and anything longer than the screen scrolls inside the text column.
+- A slide with a lot of words (more than about 560 characters on the card on screen) gives up its picture so the text gets the full width and fits without scrolling. Text is never changed or removed, and short slides keep their picture.
+- The mistakes slide names its two columns once above the cards, and the on-the-job cards are all left aligned.
 - Spacing, type sizes and colours follow the Moodle Design System more closely.
 
 ### Fixed

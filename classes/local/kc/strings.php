@@ -43,6 +43,8 @@ class strings {
             'back' => 'p16_back',
             'behaviourSettings' => 'p16_behavioursettings',
             'scrollMore' => 'p16_scrollmore',
+            'colMistake' => 'p16_colmistake',
+            'colHappens' => 'p16_colhappens',
             'behaviourSettingsHelp' => 'p16_behavioursettingshelp',
             'blurb_category_sort' => 'p16_blurb_category_sort',
             'blurb_drag_words' => 'p16_blurb_drag_words',

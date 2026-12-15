@@ -889,6 +889,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.stageClasses();
+            this.mistakeHead();
+            this.textHeavy();
             this.scrollCue();
             this.tidyCards();
             this.enterEffect();
@@ -1048,6 +1050,42 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * before the player had a fixed frame), show a soft "more below" cue at the bottom edge
          * until the learner has scrolled to the end, so nobody misses the last card.
          */
+        /**
+         * v16.0.12: the mistakes card names its two columns once, above the cards, so each card
+         * does not have to say "Mistake" and "What happens" again.
+         */
+        mistakeHead: function() {
+            var list = this.screenIn && this.screenIn.querySelector('.cc5-mistakes-card .cc5-mistakes-list');
+            if (!list || list.previousElementSibling && list.previousElementSibling.classList.contains('cc16-mist-head')) {
+                return;
+            }
+            var h = document.createElement('div');
+            h.className = 'cc16-mist-head';
+            h.setAttribute('aria-hidden', 'true');
+            h.innerHTML = '<span>' + esc(this.S.colMistake || 'Mistake') + '</span><span></span><span>' +
+                esc(this.S.colHappens || 'What happens') + '</span>';
+            list.parentNode.insertBefore(h, list);
+        },
+
+        /**
+         * v16.0.12: a slide with a lot of words gives up its picture, so the text gets the whole
+         * width and fits without scrolling. Layout only: no words are changed or removed.
+         */
+        textHeavy: function() {
+            // Only the card on screen counts: the body also holds the section's other cards.
+            var card = this.screenIn && (this.screenIn.querySelector('.cc5-prose-active .cc5-card') ||
+                this.screenIn.querySelector('.cc5-slide-body .cc5-card'));
+            var n = card ? (card.textContent || '').replace(/\s+/g, ' ').trim().length : 0;
+            if (card && card.closest('.cc5-prose-activities')) {
+                n = 0;
+            }
+            this.root.classList.toggle('cc16--text-heavy', n > this.heavyAt);
+            if (n > this.heavyAt) {
+                // The player already knows how to lay out a screen without a picture.
+                this.root.classList.remove('cc16--has-image');
+            }
+        },
+
         scrollCue: function() {
             var sc = this.screenIn;
             var stage = sc && sc.parentNode;
@@ -1077,6 +1115,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 10;
             cue.classList.toggle('is-on', more && !this.root.classList.contains('cc16--layer'));
         },
+
+        heavyAt: 560,
 
         stageClasses: function() {
             var cl = this.root.classList;
