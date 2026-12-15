@@ -2373,9 +2373,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var opt = fb.closest('.cc5-dp-option');
                 var rt = opt && opt.querySelector('.cc5-dp-result-text');
                 var good = !!rt && /^\s*correct/i.test(rt.textContent);
-                html = '<div class="cc16-fb-in' + (good ? ' is-good' : ' is-bad') + '">' + fb.innerHTML + '</div>';
+                var fbText = fb.textContent.trim().replace(/^\s*(correct|incorrect|not quite)[.!:]?\s*/i, '');
+                html = '<div class="cc16-fb-in' + (good ? ' is-good' : ' is-bad') + '"><div class="cc16-fb-head"><span class="cc16-fb-badge">' +
+                    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
+                    'stroke-linejoin="round" aria-hidden="true">' + (good ? '<path d="M5 13l4 4L19 7"/>' : '<path d="M6 6l12 12M18 6L6 18"/>') +
+                    '</svg></span><b>' + esc(good ? (this.S.fbRight || 'Correct') : (this.S.fbWrong || 'Not quite')) + '</b></div>' +
+                    (fbText ? '<p>' + esc(fbText) + '</p>' : '') + '</div>';
             } else {
-                html = '<div class="cc16-fb-empty">' + esc(this.S.fbHint || 'Choose an answer. Your feedback and result appear here.') + '</div>';
+                html = '<div class="cc16-fb-empty">' + esc(this.S.fbHint || 'Choose an answer to see your feedback.') + '</div>';
             }
             if (panel.getAttribute('data-h') !== html) {
                 panel.setAttribute('data-h', html);

@@ -55,9 +55,10 @@ define([
     'mod_contentcreator/cc-voiceover',
     'mod_contentcreator/cc-language-switcher',
     'mod_contentcreator/cc-player-shell',
-    'mod_contentcreator/cc-time-estimate'
+    'mod_contentcreator/cc-time-estimate',
+    'mod_contentcreator/cc-sfx'
 ], function($, Str, Ajax, Notification, Config, UI_LABELS, CcState, CcIcons, CcActivities, CcCardSlots, CcVoiceover, CcLangSwitcher,
-        CcShell, CcTime) {
+        CcShell, CcTime, Sfx) {
     'use strict';
 
     // v9.83 Phase-1: Version + logger from shared cc-state module (eliminates duplication with builder.js).
@@ -161,6 +162,8 @@ define([
      * Uses a single short click sound appropriate for ticking boxes
      */
     function playTickSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('tick'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         
@@ -232,6 +235,8 @@ define([
      * A filtered noise burst that sounds like flipping a physical card.
      */
     function playFlipSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('pick'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -259,6 +264,8 @@ define([
      * v11.10: Play a soft drop "thunk" when a sort item lands in a column.
      */
     function playSortDropSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('drop'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -282,6 +289,8 @@ define([
      * 5-note ascending major arpeggio with harmonics.
      */
     function playChallengeCompleteSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('perfect'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -344,6 +353,8 @@ define([
      * v11.10: Play a subtle "pop" when the Next button becomes enabled.
      */
     function playUnlockSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('next'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -368,6 +379,8 @@ define([
      * this is a shorter, softer "ding-ding" for a single correct option pick.
      */
     function playDecisionCorrectSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('correct'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -397,6 +410,8 @@ define([
      * Gentle and non-harsh  -  signals "not quite" without being alarming.
      */
     function playDecisionIncorrectSound() {
+        // v16.0.15: one shared sound set for every activity, old and new courses.
+        if (Sfx) { Sfx.play('wrong'); return; }
         var ctx = getAudioContext();
         if (!ctx) return;
         if (ctx.state === 'suspended') { ctx.resume(); }
@@ -13130,6 +13145,16 @@ define([
             // On first click: marks chosen option correct/incorrect, reveals feedback,
             // locks the card. Wrong answer also reveals the Try Again button.
             // Keyboard: Enter/Space activate.
+            // v16.0.15: soft hover and pick sounds on every activity control.
+            $(document).on('mouseenter', '.cc5-dp-option, .cc5-sort-draggable, .cc5-sort-tap, .cc5-flip-card', function() {
+                if (Sfx) { Sfx.play('hover'); }
+            });
+            $(document).on('pointerdown', '.cc5-sort-draggable', function() {
+                if (Sfx) { Sfx.play('pick'); }
+            });
+            $(document).on('click', '.cc5-dp-option', function() {
+                if (Sfx) { Sfx.play('select'); }
+            });
             $(document).on('click keydown', '.cc5-dp-option', function(e) {
                 if (e.type === 'keydown' && e.which !== 13 && e.which !== 32) return;
                 var $option  = $(this);

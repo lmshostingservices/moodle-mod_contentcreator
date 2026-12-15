@@ -107,19 +107,32 @@ define([], function() {
                     tone(1400, 0.02, 0.05, {gain: 0.025});
                     break;
                 case 'correct':
-                    chord([660, 880, 1100], 0.07, 0.16);
+                    chord([659, 880, 1318], 0.07, 0.35, 'triangle', 0.09);
+                    break;
+                case 'streak':
+                    chord([880, 1108, 1318, 1760], 0.05, 0.25, 'triangle', 0.07);
+                    break;
+                case 'perfect':
+                    chord([523, 659, 784, 1046, 1318, 1568], 0.09, 0.8, 'triangle', 0.09);
+                    setTimeout(function() {
+                        chord([1046, 1318, 1568, 2093], 0.06, 0.9, 'sine', 0.06);
+                    }, 650);
+                    break;
+                case 'tick':
+                    tone(1200, 0, 0.025, {gain: 0.04});
                     break;
                 case 'partial':
                     chord([660, 784], 0.09, 0.16);
                     break;
                 case 'wrong':
-                    tone(300, 0, 0.18, {type: 'sawtooth', gain: 0.05, glide: 190});
+                    tone(330, 0, 0.18, {type: 'sine', gain: 0.09, glide: 220});
+                    tone(247, 0.12, 0.22, {type: 'sine', gain: 0.07, glide: 196});
                     break;
                 case 'next':
                     tone(600, 0, 0.06, {gain: 0.05, glide: 900});
                     break;
                 case 'complete':
-                    chord([523, 659, 784, 1047], 0.09, 0.28);
+                    chord([523, 659, 784, 1046], 0.11, 0.6, 'triangle', 0.09);
                     break;
                 default:
                     break;

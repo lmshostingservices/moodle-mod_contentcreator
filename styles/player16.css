@@ -10898,3 +10898,67 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-block-size: 0 !important;
     overflow: hidden;
 }
+
+/* v16.0.15: the feedback is a compact card that fits its words, with a ringed badge, not a tall empty box. */
+.cc16.cc16.cc16:not(.cc16--phone) .cc5-decision-challenge .cc5-quiz-question.cc5-active > .cc16-fb {
+    align-self: start;
+    justify-content: flex-start;
+    padding: 16px 20px;
+    font-size: 16px;
+    line-height: 1.55;
+    min-block-size: 0;
+}
+
+.cc16 .cc16-fb-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+}
+
+.cc16 .cc16-fb-head b {
+    font-weight: 600;
+}
+
+.cc16 .cc16-fb-badge {
+    inline-size: 36px;
+    block-size: 36px;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    box-shadow: 0 0 0 4px rgba(53, 122, 50, .12);
+}
+
+.cc16 .cc16-fb-in.is-bad .cc16-fb-badge {
+    box-shadow: 0 0 0 4px rgba(202, 49, 32, .12);
+}
+
+.cc16 .cc16-fb-in p {
+    margin: 10px 0 0;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.cc16 .cc16-fb-empty {
+    font-size: 15px;
+    text-align: start;
+}
+
+/* The tick and cross on each answer get the same ring. */
+.cc16.cc16.cc16 .cc5-dp-option .cc5-dp-result-icon {
+    inline-size: 28px;
+    block-size: 28px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    background: #fff;
+}
+
+.cc16.cc16.cc16 .cc5-dp-option .cc5-dp-result-icon svg {
+    inline-size: 14px;
+    block-size: 14px;
+    stroke-width: 3;
+}
