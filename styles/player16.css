@@ -11331,3 +11331,41 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     inline-size: 100% !important;
     justify-self: stretch !important;
 }
+
+/* v16.0.18: mapping pills in the header: PC blue, KE purple, PE green. At most three. */
+.cc16 .cc16-maps {
+    display: flex;
+    gap: 8px;
+    margin-inline-start: auto;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.cc16 .cc16-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--map-c);
+    box-shadow: inset 0 0 0 1.5px var(--map-c);
+}
+
+.cc16 .cc16-map b { font-weight: 700; }
+.cc16 .cc16-map--pc { --map-c: #0f6cbf; }
+.cc16 .cc16-map--ke { --map-c: #6f42c1; }
+.cc16 .cc16-map--pe { --map-c: #357a32; }
+
+.cc16.cc16--phone .cc16-maps { display: none; }
+
+.cc16.cc16.cc16 .cc16-top .cc16-maps .cc16-map,
+.cc16.cc16.cc16 .cc16-top .cc16-maps .cc16-map b {
+    color: var(--map-c) !important;
+    -webkit-text-fill-color: var(--map-c);
+    opacity: 1 !important;
+}

@@ -1703,6 +1703,36 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return left;
         },
 
+        /**
+         * v16.0.18: up to three mapping pills in the header (PC, KE, PE) saying what this slide is mapped to.
+         * Each pill lists its codes (first two, then +N); the full list and meaning are in the tooltip.
+         *
+         * @param {Object} it The current item.
+         * @return {String}
+         */
+        mapPills: function(it) {
+            if (!it || !it.topicId) {
+                return '';
+            }
+            var sec = (this.sectionsOf(it.topicId) || [])[it.index];
+            if (!sec) {
+                return '';
+            }
+            var codes = this.mapCodes(sec);
+            var defs = [['pc', 'PC', 'Performance criteria'], ['ke', 'KE', 'Knowledge evidence'], ['pe', 'PE', 'Performance evidence']];
+            var out = '';
+            defs.forEach(function(d) {
+                var list = codes[d[0]] || [];
+                if (!list.length) {
+                    return;
+                }
+                var shown = list.slice(0, 2).join(', ') + (list.length > 2 ? ' +' + (list.length - 2) : '');
+                out += '<span class="cc16-map cc16-map--' + d[0] + '" tabindex="0" title="' + esc(d[2] + ': ' + list.join(', ')) +
+                    '" aria-label="' + esc(d[2] + ': ' + list.join(', ')) + '"><b>' + d[1] + '</b> ' + esc(shown) + '</span>';
+            });
+            return out ? '<div class="cc16-maps">' + out + '</div>' : '';
+        },
+
         /** A section's PC, KE and PE codes, as {pc: [], ke: [], pe: []}. */
         mapCodes: function(sec) {
             var cm = sec.coversMappings || {};
@@ -2205,7 +2235,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // v16.0.7: one click back to the welcome page from anywhere.
                 '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="home" aria-label="' + esc(S.welcome) +
                 '" title="' + esc(S.welcome) + '"' + (it.kind === 'start' ? ' aria-current="page"' : '') + '>' + fa('house') + '</button>' +
-                '<div class="cc16-title"><small>' + esc(eyebrow) + '</small><b>' + esc(title) + '</b></div>';
+                '<div class="cc16-title"><small>' + esc(eyebrow) + '</small><b>' + esc(title) + '</b></div>' + this.mapPills(it);
             if (x.glossary !== false && (this.extras.glossary || []).length) {
                 h += '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-hide-phone" data-act="gloss" aria-label="' +
                     esc(S.glossary) + '" title="' + esc(S.glossary) + ' (G)" aria-expanded="' + (this.state.drawer === 'gloss') + '">' +
