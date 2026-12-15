@@ -11507,3 +11507,122 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     white-space: nowrap;
     font-size: 14px;
 }
+
+/* Risk matrix: the question and the two scales on the left, the grid on the right. */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 24px;
+        row-gap: 12px;
+        align-items: start;
+    }
+
+    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) .cc16-q-rm-wrap {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+    }
+
+    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) > :not(.cc16-q-rm-wrap) {
+        grid-column: 1;
+    }
+}
+
+.cc16.cc16.cc16 .cc16-q-rm-seg {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cc16.cc16.cc16 .cc16-q-rm-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Keep pictures, cards and banks inside the stage. */
+.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-card, .cc16-q-swipe) {
+    max-block-size: 220px;
+}
+
+.cc16.cc16.cc16 .cc16-q-body :is(svg, .cc16-q-img) {
+    max-block-size: 260px;
+    inline-size: auto;
+    max-inline-size: 100%;
+    margin-inline: auto;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-pad {
+    padding-bottom: 16px !important;
+    gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-scroll {
+    gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-pad-head {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-qdots {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px !important;
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-rm-opt {
+    min-block-size: 42px;
+    padding-inline: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-rm-c {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-rm-wrap .cc16-q-rm-result {
+    font-size: 16px;
+    margin: 8px 0 0;
+}
+
+.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-pin, .cc16-q-chip.cc16-piece) {
+    min-block-size: 42px;
+    min-inline-size: 42px;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-scroll > .cc16-q-prompt {
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-pad > .cc16-pad-head {
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-pad-head .cc16-qdots {
+    flex-wrap: wrap !important;
+    max-inline-size: 100%;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-scroll > .cc16-q-fb:empty {
+    display: none;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-rm-opt {
+    min-block-size: 42px !important;
+    block-size: auto !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-rm-haz, .cc16-q-rm-risk) {
+    padding: 8px 14px;
+    margin: 0;
+}
