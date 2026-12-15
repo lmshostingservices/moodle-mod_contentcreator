@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.0.19 (2026-12-15)
+
+- Extra knowledge-check questions are now billed by the number of questions generated: the first 3 per topic are free (0 credits) and each extra is 2 credits. The plugin sends the question count with each request. Needs the LMS Labs billing update, which is live.
+
 ## 16.0.18 (2026-12-15)
 
 - Slides: 24px between everything, equal card padding, cards that float up whole on entrance (no blur or text effects), a circled tick and cross on Do and Avoid, and What to Avoid now shows its text on old courses. Common missteps is 2 x 2 tiles with the red mistake over the green better move. Fullscreen scales the slide up to 1.6 times.
