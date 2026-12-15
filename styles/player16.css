@@ -12036,3 +12036,67 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-block-size: 32px;
     font-size: 14px;
 }
+
+/* Phone: knowledge check stays readable and compact. */
+@media (max-width: 640px) {
+    .cc16.cc16.cc16.cc16 .cc16-qdots {
+        display: none !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-imgs {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-imgs .cc16-q-img {
+        min-block-size: 0 !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-imgs .cc16-q-img > :is(img, .cc16-q-img-ph) {
+        aspect-ratio: 4 / 3;
+        block-size: auto !important;
+        max-block-size: 120px;
+        inline-size: 100%;
+        object-fit: cover;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        align-content: center !important;
+        block-size: auto !important;
+        padding: 8px 10px !important;
+        gap: 8px;
+        min-block-size: 56px !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item > .cc16-q-ord-txt {
+        flex: 1 1 0 !important;
+        order: 3;
+        min-inline-size: 0 !important;
+        inline-size: auto !important;
+        max-inline-size: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item > .cc16-q-ord-grip {
+        order: 1;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item > .cc16-q-ord-n {
+        order: 2;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item > button {
+        order: 4;
+        margin: 0 !important;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-q-ord-item > .cc16-q-ord-grip {
+        display: none !important;
+    }
+}
