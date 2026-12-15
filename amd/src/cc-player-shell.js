@@ -144,6 +144,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         // v16.0.3: topics a learner is going over again ("must pass each topic"), with the
         // screens seen and questions answered in this round.
         this.rounds = LS.get('rounds:' + this.cmid + ':' + (cfg.userid || 0)) || {};
+        // A teacher sent this learner back through a topic: start a fresh round with the screens unseen.
+        var sb = this;
+        (cfg.sendBack || []).forEach(function(tid) {
+            var old = sb.rounds[tid];
+            sb.rounds[tid] = {n: (old && old.n ? old.n : 1) + 1, seen: {}, answered: {}, sentBack: true};
+        });
+        if ((cfg.sendBack || []).length) {
+            LS.set('rounds:' + this.cmid + ':' + (cfg.userid || 0), this.rounds);
+        }
         this.qrender = null;
         this.build($container);
     };

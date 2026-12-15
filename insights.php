@@ -42,6 +42,20 @@ $PAGE->set_context($context);
 $PAGE->set_secondary_active_tab('contentcreatorinsights');
 $PAGE->activityheader->disable();
 
+// Send a learner back through a topic (one-shot flag read by view.php the next time they open the activity).
+$sbuser = optional_param('sendback', 0, PARAM_INT);
+$sbtopic = optional_param('topic', '', PARAM_ALPHANUMEXT);
+if ($sbuser && $sbtopic !== '' && confirm_sesskey()) {
+    require_capability('mod/contentcreator:review', $context);
+    if (is_enrolled($context, $sbuser, '', true)) {
+        $key = 'contentcreator_sendback_' . $cm->id;
+        $now = array_filter(explode(',', (string)get_user_preferences($key, '', $sbuser)));
+        $now[] = $sbtopic;
+        set_user_preference($key, implode(',', array_unique($now)), $sbuser);
+        redirect($url, get_string('ins_sentback', 'mod_contentcreator'), null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+}
+
 $groupid = groups_get_activity_group($cm, true) ?: 0;
 $data = \mod_contentcreator\local\kc\insights::build($contentcreator, $cm, $context, (int)$groupid);
 $str = function ($k, $a = null) {
@@ -222,7 +236,12 @@ foreach ($data['learners'] as $l) {
     $stuckhtml = '';
     foreach ($l['stuck'] as $x) {
         $stuckhtml .= '<small class="cc16-stuck">' . s($str('stucktopic', (object)['n' => $x['tries'],
-            't' => $topictitles[$x['topicid']] ?? ''])) . '</small>';
+            't' => $topictitles[$x['topicid']] ?? ''])) . '</small>' .
+            '<form method="post" action="' . $url->out(false) . '" class="cc16-sendback">' .
+            '<input type="hidden" name="sesskey" value="' . sesskey() . '">' .
+            '<input type="hidden" name="sendback" value="' . (int)$l['user']->id . '">' .
+            '<input type="hidden" name="topic" value="' . s($x['topicid']) . '">' .
+            '<button type="submit" class="cc16-btn cc16-btn--sm">' . s($str('sendback')) . '</button></form>';
     }
     $o .= '<tr data-name="' . s(core_text::strtolower($l['name'])) . '" data-progress="' . $l['progress'] . '" data-score="' .
         ($l['score'] === null ? -1 : $l['score']) . '" data-days="' . ($l['days'] === null ? 9999 : $l['days']) .

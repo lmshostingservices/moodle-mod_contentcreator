@@ -215,6 +215,12 @@ if ($showplayer) {
 if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
     $logo = $OUTPUT->get_compact_logo_url(300, 96) ?: $OUTPUT->get_logo_url(300, 96);
     $brand = (string)get_config('theme_' . $PAGE->theme->name, 'brandcolor');
+    // A teacher can send this learner back through a topic; the flag is read once, then cleared.
+    $sbkey = 'contentcreator_sendback_' . $cm->id;
+    $sendback = array_values(array_filter(explode(',', (string)get_user_preferences($sbkey, ''))));
+    if ($sendback) {
+        unset_user_preference($sbkey);
+    }
     $shellcfg = [
         'cmid' => (int)$cm->id,
         'strings' => \mod_contentcreator\local\kc\strings::resolve(\mod_contentcreator\local\kc\strings::player_ids()),
@@ -225,6 +231,7 @@ if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
         'brandcolour' => preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '',
         'isStaff' => (bool)$isstaff,
         'userid' => (int)$USER->id,
+        'sendBack' => $sendback,
         'canManage' => (bool)$canmanage,
         'canReview' => (bool)$canreview,
         'defaults' => \mod_contentcreator\local\kc\store::defaults(),

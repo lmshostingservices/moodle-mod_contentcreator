@@ -150,9 +150,10 @@ class insights {
             natsort($missed);
             $last = $lastactive[$u->id] ?? 0;
             $days = $last ? (int)floor(($now - $last) / DAYSECS) : null;
-            // With "must pass each topic" on (v16.0.3), a learner who has gone round a topic
-            // three times without passing it is flagged for the trainer.
+            // With "must pass each topic" on (v16.0.3), a learner who has used all the tries the
+            // teacher allows (default three) without passing it is flagged for the trainer.
             $stuck = [];
+            $stucktries = max(1, (int)($cfg['attempts'] ?? self::STUCKTRIES));
             if (!empty($cfg['mastery'])) {
                 $bytopic = [];
                 foreach ($latest[$u->id] ?? [] as $qid => $f) {
@@ -164,7 +165,7 @@ class insights {
                     $bytopic[$tid]['n'] = max($bytopic[$tid]['n'] ?? 0, $tries[$u->id][$qid] ?? 1);
                 }
                 foreach ($bytopic as $tid => $v) {
-                    if ($v['n'] >= self::STUCKTRIES && array_sum($v['f']) / count($v['f']) * 100 < $pass) {
+                    if ($v['n'] >= $stucktries && array_sum($v['f']) / count($v['f']) * 100 < $pass) {
                         $stuck[] = ['topicid' => $tid, 'tries' => $v['n']];
                     }
                 }

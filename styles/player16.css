@@ -12026,3 +12026,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-card-t { font-size: 20px; line-height: 28px; }
+
+/* Class insights: send a stuck learner back through a topic. */
+.cc16-sendback {
+    margin: 8px 0 0;
+}
+
+.cc16-sendback .cc16-btn {
+    min-block-size: 32px;
+    font-size: 14px;
+}
