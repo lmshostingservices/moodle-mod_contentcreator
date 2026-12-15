@@ -12100,3 +12100,23 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         display: none !important;
     }
 }
+
+/* Common missteps: 2 x 2 tiles, red mistake stacked over green better move, sized to their text. */
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: auto !important;
+    gap: var(--cc16-gap, 24px) !important;
+    align-items: stretch !important;
+    align-content: start !important;
+    flex: 0 0 auto !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item.cc5-mistake-item {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-content: start;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half {
+    padding: 14px 18px !important;
+}
