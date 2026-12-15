@@ -983,8 +983,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (kids.length) {
                     var h = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
                     var room = sc.clientHeight - 96;
-                    var cap = document.fullscreenElement === this.root ? 1.1 : 1.3;
-                    var grow = h > 0 ? Math.min(cap, Math.floor(room / h * 0.88 * 20) / 20) : 1;
+                    var cap = document.fullscreenElement === this.root ? 1.6 : 1.3;
+                    var grow = h > 0 ? Math.min(cap, Math.floor(room / h * 0.94 * 20) / 20) : 1;
                     if (grow > 1) {
                         this.setFit(grow);
                     }
