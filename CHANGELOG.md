@@ -4,6 +4,8 @@
 
 ### Fixed
 - A screen the learner has already finished (green tick) can now be stepped through again: Next and the cards are no longer locked behind the narration a second time, including when going back from the menu or with Back.
+- The Pro Tip, key info and expert insight cards are no longer shown to learners, which frees space on every screen.
+- Older lessons' Scene and step cards are now compact full-width rows, so 22 of 23 screens in a test legacy course fit a 1366x768 laptop without scrolling.
 - Slides taller than the screen (mostly older courses) now show a soft "Scroll for more" cue over the text column until the learner reaches the end, so the last card is never missed.
 
 ## 16.0.10 - 2026-12-14

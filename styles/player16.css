@@ -9675,3 +9675,23 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         transition: none;
     }
 }
+
+/* v16.0.11: every multi-part card (scene setting, handle it, on the job) reads as wide rows,
+   one under the other, with the icon beside the words. Tall tiles squeezed beside the picture
+   pushed content past the bottom bar on laptop screens. */
+.cc16.cc16 .cc5-slide-body .cc5-scene-parts.cc5-scene-parts {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+}
+
+.cc16.cc16 .cc5-slide-body .cc5-scene-parts.cc5-scene-parts .cc5-scene-part.cc5-scene-part {
+    padding: 10px 14px !important;
+    align-items: center !important;
+}
+
+/* v16.0.11: the tip, key info and expert cards are not shown to learners (they took 80 to 124 px
+   on every slide, like the key takeaway). The text stays in the course. */
+.cc16 .cc5-slide-body .cc5-accent-cards {
+    display: none !important;
+}
