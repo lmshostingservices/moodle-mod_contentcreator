@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.0.16 (2026-12-15)
+
+- Every activity, in old and new courses, now shares one sound set: soft hover and pick-up, select, drop, correct, wrong, a streak chime, a flip sound and a finish chime.
+- A run of right answers in a quiz shows a "2 in a row" chip with the streak chime; a right answer pops and a wrong one shakes. Confetti now plays on a pass in the new player too.
+- Flip & Learn fits the screen with every card reachable (scrolling is off), as clean white cards with a round icon; the insight shows on the card.
+- Category Sort is two drop zones above and one item card below, with white buttons and a snap when an item lands.
+
 ## 16.0.15 (2026-12-15)
 
 - The picture is a standard 9:16 portrait, as tall as the slide, on every slide with a picture.
