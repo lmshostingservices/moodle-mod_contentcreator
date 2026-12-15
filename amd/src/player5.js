@@ -5129,6 +5129,12 @@ define([
                 // ===================================================================
                 var positiveItems = section.positiveList || section.doList || [];
                 var negativeItems = section.negativeList || section.dontList || [];
+                // v16.0.12: an item with no text is not drawn (it showed as an empty tick or cross row).
+                var cc12Keep = function(it) {
+                    return typeof it === 'string' ? it.trim() !== '' : !!it;
+                };
+                positiveItems = positiveItems.filter(cc12Keep);
+                negativeItems = negativeItems.filter(cc12Keep);
                 // v13.94.3: section.contrastType was never written by anything - see
                 // CcState.sectionContrastType(). This resolved to 'dos-donts' always.
                 var contrastType = CcState.sectionContrastType(section);

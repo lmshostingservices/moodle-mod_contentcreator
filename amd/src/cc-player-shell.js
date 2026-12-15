@@ -236,6 +236,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             document.addEventListener('fullscreenchange', function() {
                 root.classList.toggle('cc16--fullscreen', document.fullscreenElement === root);
                 self.fit();
+                self.mode();
                 self.top();
             });
             this.paintChrome();
@@ -386,8 +387,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         /** Make the player fill the visible band, so the whole frame is above the fold. */
         fit: function() {
             var b = this.band();
-            var h = document.fullscreenElement === this.root ? window.innerHeight :
-                Math.max(420, Math.floor(b.bottom - b.top - 24));
+            var fs = document.fullscreenElement === this.root;
+            var h;
+            if (fs) {
+                // v16.0.12: fullscreen is the normal layout, expanded. The player is laid out at a
+                // 1280px reference width and the whole thing is scaled up to the screen, so
+                // nothing is rearranged, only enlarged. A screen narrower than the reference is
+                // not shrunk (readability); it uses its own size.
+                var k = Math.max(1, window.innerWidth / 1280);
+                this.root.style.zoom = k > 1 ? String(k) : '';
+                this.root.style.width = k > 1 ? (window.innerWidth / k) + 'px' : '';
+                h = Math.floor(window.innerHeight / k);
+            } else {
+                this.root.style.zoom = '';
+                this.root.style.width = '';
+                h = Math.max(420, Math.floor(b.bottom - b.top - 24));
+            }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
             this.frameh = h;
             this.root.classList.toggle('cc16--short', h < 800);

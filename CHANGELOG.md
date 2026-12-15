@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.0.12 - 2026-12-15
+
+### Changed
+- Every kind of lesson slide now has its own layout, built around what it says: the scene hook, key ideas, numbered steps, the on-the-job scenario as a conversation, mistakes next to what follows from them, and good against bad. Every slide keeps the 9:16 picture on the left and opens with the same title.
+- Fullscreen is now the same layout as the normal view, enlarged to the screen, instead of a different arrangement. Older courses use the new layouts too, with their text unchanged, and anything longer than the screen scrolls inside the text column.
+- Spacing, type sizes and colours follow the Moodle Design System more closely.
+
+### Fixed
+- Empty tick or cross rows are no longer drawn in the good-against-bad summary.
+
+Nothing to do after upgrading.
+
 ## 16.0.11 - 2026-12-15
 
 ### Fixed

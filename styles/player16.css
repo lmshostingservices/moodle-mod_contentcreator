@@ -9695,3 +9695,340 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-slide-body .cc5-accent-cards {
     display: none !important;
 }
+
+/* ==== v16.0.12: one distinct layout per slide type (MDS Premium base) ======================
+   Every content slide keeps the 9:16 picture column on the left. The text column holds a layout
+   designed for what the slide says: scene hook, key ideas, steps, scenario, mistakes, summary.
+   Layout only: no saved text is changed. */
+.cc16 {
+    --lx-blue: #0f6cbf;
+    --lx-blue-l: rgba(15, 108, 191, .08);
+    --lx-blue-b: rgba(15, 108, 191, .28);
+    --lx-blue-t: #0b559a;
+    --lx-green: #357a32;
+    --lx-green-l: rgba(53, 122, 50, .08);
+    --lx-green-b: rgba(53, 122, 50, .3);
+    --lx-green-t: #2b6228;
+    --lx-red: #ca3120;
+    --lx-red-l: rgba(202, 49, 32, .07);
+    --lx-red-b: rgba(202, 49, 32, .3);
+    --lx-red-t: #a52618;
+    --lx-yel-l: rgba(240, 173, 78, .14);
+    --lx-yel-b: rgba(240, 173, 78, .5);
+    --lx-yel-t: #7a4f10;
+    --lx-line: #e1e4e8;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-card .cc5-unified-title {
+    margin: 0 0 16px !important;
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+    letter-spacing: -.02em !important;
+    text-align: left !important;
+    color: #1d2125 !important;
+}
+
+/* The pill and the continuity banner are dropped so every slide opens with the same title. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-card > .cc5-flow-badge,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-continuity-banner {
+    display: none !important;
+}
+
+/* The summary has no heading of its own: its pill takes the title's place and style. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-flow-badge {
+    display: block !important;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-flow-badge .cc5-flow-pill {
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+    letter-spacing: -.02em !important;
+    text-transform: none !important;
+    color: #1d2125 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-card {
+    align-self: flex-start;
+}
+
+/* 1. Scene hook: situation and pressure side by side, the question as the highlighted close. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts.cc5-scene-parts {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part.cc5-scene-part {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    padding: 16px 18px !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--lx-line) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(3) {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    padding: 18px 22px !important;
+    background: var(--lx-blue-l) !important;
+    border-color: var(--lx-blue-b) !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part:nth-child(3) .cc5-scene-part-text {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #1d2125;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part:nth-child(2) .cc5-scene-part-icon {
+    background: var(--lx-yel-l);
+    color: var(--lx-yel-t);
+}
+
+/* 2. Key ideas: a glossary, the idea on the left and what it means on the right. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insights.cc5-concept-insights {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insight.cc5-concept-insight {
+    display: grid !important;
+    grid-template-columns: 150px minmax(0, 1fr) !important;
+    align-items: start !important;
+    gap: 16px !important;
+    padding: 16px 18px !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--lx-line) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+
+/* 3. Steps: a numbered path with a joining line. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-parts.cc5-scene-parts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    position: relative;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-part.cc5-scene-part {
+    position: relative;
+    padding: 12px 18px !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--lx-line) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-part-icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--lx-blue);
+    color: #fff;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-part:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 36px;
+    top: 48px;
+    bottom: -14px;
+    width: 2px;
+    background: var(--lx-line);
+}
+
+/* 4. Scenario: a conversation, the outcome as a closing strip. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-parts.cc5-scene-parts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part {
+    width: 86%;
+    padding: 14px 18px !important;
+    border-radius: 4px 12px 12px 12px !important;
+    background: #fff !important;
+    border: 1px solid var(--lx-line) !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(even) {
+    align-self: flex-end;
+    flex-direction: row-reverse !important;
+    border-radius: 12px 4px 12px 12px !important;
+    background: var(--lx-green-l) !important;
+    border-color: var(--lx-green-b) !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scenario-highlight {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--lx-green-l);
+    border: 1px solid var(--lx-green-b);
+    color: var(--lx-green-t);
+}
+
+/* 5. Mistakes: the mistake and what follows from it, side by side. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-card .cc5-mistakes-list.cc5-mistakes-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-card .cc5-mistake-item.cc5-mistake-item {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-header {
+    padding: 14px 16px !important;
+    border-radius: 12px !important;
+    background: var(--lx-red-l) !important;
+    border: 1px solid var(--lx-red-b) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-text {
+    color: var(--lx-red-t);
+    font-weight: 600;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence {
+    grid-column: 3;
+    margin: 0 !important;
+    padding: 14px 16px !important;
+    border-radius: 12px !important;
+    background: var(--lx-yel-l) !important;
+    border: 1px solid var(--lx-yel-b) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence p {
+    margin: 0;
+    color: #1d2125;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence::before {
+    content: "\2192";
+    position: absolute;
+    margin-left: -26px;
+    color: #6a737b;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence {
+    position: relative;
+}
+
+/* 6. Summary: good against bad, two clear panels. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card .cc5-dos-donts.cc5-dos-donts {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-dos-column,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-donts-column {
+    padding: 18px 16px !important;
+    border-radius: 12px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-dos-column {
+    background: var(--lx-green-l) !important;
+    border: 1px solid var(--lx-green-b) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-donts-column {
+    background: var(--lx-red-l) !important;
+    border: 1px solid var(--lx-red-b) !important;
+}
+
+/* Every slide opens at the same height with the same title, whatever the content. */
+.cc16.cc16.cc16 .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    padding-top: 32px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-part:not(:last-child)::after {
+    display: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insight.cc5-concept-insight {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+}
+
+/* Key ideas: icon beside the idea's name, its meaning underneath. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insight.cc5-concept-insight {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-body {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-body {
+    display: block !important;
+}
+
+/* Phones: the side-by-side layouts stack. */
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts.cc5-scene-parts,
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-competency-summary-card .cc5-dos-donts.cc5-dos-donts {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistakes-card .cc5-mistake-item.cc5-mistake-item {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence.cc5-mistake-consequence {
+    grid-column: 1;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence::before {
+    display: none;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part {
+    width: 100%;
+}
