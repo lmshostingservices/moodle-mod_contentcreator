@@ -11369,3 +11369,141 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     -webkit-text-fill-color: var(--map-c);
     opacity: 1 !important;
 }
+
+/* ==== v16.0.18: knowledge check, MDS Premium =================================================
+   One finish for all 20 question types: Noto Sans, MDS control heights (32/42/48), 8/12px radii,
+   soft shadows, a 3px focus halo, 24px spacing, nothing below the fold. The page fits the stage,
+   so the Check answer button is always on screen. */
+.cc16.cc16.cc16 .cc16-layer .cc16-pad {
+    padding: 24px 32px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-pad-head {
+    margin: 0 !important;
+    gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-q-prompt {
+    margin: 0 !important;
+    font-size: calc(24px * var(--cc16-qfit, 1)) !important;
+    line-height: 1.35 !important;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--mds-text-default, #1d2125);
+}
+
+.cc16.cc16.cc16 .cc16-q-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.cc16.cc16.cc16 .cc16-q-foot {
+    margin-top: auto !important;
+    padding-top: 8px;
+    gap: 12px;
+    align-items: center;
+}
+
+.cc16.cc16.cc16 .cc16-q-hint {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* Answer cards. */
+.cc16.cc16.cc16 .cc16-q-opt {
+    min-block-size: 48px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid #d5d9de;
+    background: #fff;
+    font-size: 16px;
+    line-height: 24px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+    transition: box-shadow .15s cubic-bezier(.2, 0, 0, 1), border-color .15s cubic-bezier(.2, 0, 0, 1), transform .15s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16.cc16.cc16 .cc16-q-opt:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #b9bfc6;
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, .1);
+}
+
+.cc16.cc16.cc16 .cc16-q-opt:focus-visible,
+.cc16.cc16.cc16 .cc16-q-body :is(button, select, input):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, .22);
+}
+
+/* Every control in a question is at least 42px tall and 16px, never 38/13/14. */
+.cc16.cc16.cc16 .cc16-q-body :is(button, select, input[type="text"], input[type="number"]) {
+    min-block-size: 42px;
+    font-size: 16px;
+    border-radius: 8px;
+}
+
+.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-chip, .cc16-q-seg button, .cc16-q-row button) {
+    min-inline-size: 64px;
+    padding-inline: 16px;
+}
+
+.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-bank-items, .cc16-q-deck) {
+    gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-pin-label, .cc16-q-tally, .cc16-q-note, .cc16-q-rm-lab, .cc16-q-slider-scale) {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* A short list of cards sits in two columns when there is room, so it fills the width. */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-opts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+/* The question page starts straight under the bar; the bottom bar shows one hint, not two. */
+.cc16.cc16.cc16 .cc16-layer.cc16-layer {
+    padding-top: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-pad {
+    padding-top: 20px !important;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-pad-head {
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cc16.cc16.cc16:not(.cc16--phone) .cc16-cap--hint {
+    display: none !important;
+}
+
+.cc16.cc16.cc16 .cc16-gate {
+    white-space: nowrap;
+    font-size: 14px;
+}
