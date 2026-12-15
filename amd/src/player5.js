@@ -7678,6 +7678,25 @@ define([
          * Mark section as complete
          */
         markSectionComplete: function(sectionId) {
+            // v16.0.15: a slide that carries the Quiz / Flip & Learn / Category Sort challenge is not
+            // complete until that challenge is passed. Narration ending, the 15 second timer and Next
+            // used to tick it off after a single wrong answer, so "all complete" showed too early.
+            try {
+                var guardSections = this.getCurrentSections ? this.getCurrentSections() : null;
+                var guardSection = guardSections ? guardSections[this.currentSlideIndex] : null;
+                if (guardSection && !this.editMode && !this.canEdit &&
+                        sectionId === (guardSection.slideId || guardSection.id)) {
+                    var $guardCh = this.container.find('.cc5-decision-challenge').first();
+                    if ($guardCh.length) {
+                        var guardBase = $guardCh.closest('.cc5-slide-content').attr('data-section-id');
+                        var guardRec = (this.progress.sections || {})[guardBase] || {};
+                        var guardPrev = (this.progress.sections || {})[sectionId] || {};
+                        if (!guardRec.challengeComplete && !guardPrev.complete) {
+                            return;
+                        }
+                    }
+                }
+            } catch (guardErr) { /* never block progress on the guard itself */ }
             if (!this.progress.sections[sectionId]) {
                 this.progress.sections[sectionId] = {};
             }
@@ -12459,6 +12478,11 @@ define([
                         }
                         self.progress.sections[challengeSectionId].challengeComplete = true;
                         self.saveProgress();
+                        // v16.0.15: the challenge is passed, so the slide can now count as complete.
+                        var _csecs = self.getCurrentSections();
+                        var _csec = _csecs[self.currentSlideIndex];
+                        if (_csec) { self.markSectionComplete(_csec.slideId || _csec.id); }
+                        setTimeout(function() { self.updateActivityNavState(); }, 50);
                     }
                 } else {
                     setTimeout(function() { playDecisionCorrectSound(); }, 300);
