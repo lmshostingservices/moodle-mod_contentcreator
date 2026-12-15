@@ -10348,7 +10348,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    The picture stays as a slim portrait on the left; the text gets the rest of the width. A
    slide whose picture has not made it (or a phone) still uses the full width. */
 .cc16.cc16.cc16.cc16--slim:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
-    grid-template-columns: clamp(180px, 13vw, 260px) minmax(0, 1fr) !important;
+    grid-template-columns: clamp(260px, 22vw, 440px) minmax(0, 1fr) !important;
 }
 
 .cc16.cc16.cc16.cc16--slim:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
@@ -10455,4 +10455,108 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         animation: none;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-accent) 25%, transparent);
     }
+}
+
+/* v16.0.15: room below the menu list, so the topic being played can glide all the way to the top. */
+.cc16-m-list.cc16-m-list::after {
+    content: '';
+    display: block;
+    block-size: 60vh;
+}
+
+/* ==== v16.0.15: a mistake is one card: the heading, then what happens. No arrow, no empty box. == */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-list .cc5-mistake-item.cc5-mistake-item {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: var(--cc16-surface) !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--cc16-sh-xs) !important;
+    overflow: hidden;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item.cc5-mistake-item::before,
+.cc16.cc16.cc16 .cc5-mistake-item.cc5-mistake-item::after,
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence::before,
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-arrow {
+    display: none !important;
+    content: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-header.cc5-mistake-header {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-right: 1px solid var(--cc16-line-subtle) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence.cc5-mistake-consequence {
+    padding: 16px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: block !important;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence p {
+    margin: 0 0 8px !important;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence p:last-child {
+    margin-bottom: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-mist-head.cc16-mist-head {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr) !important;
+    gap: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-mist-head > span {
+    padding-inline: 16px;
+}
+
+.cc16.cc16.cc16 .cc16-mist-head > span:nth-child(2) {
+    display: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence,
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence p {
+    text-align: left !important;
+}
+
+/* ==== v16.0.15: the picture is a standard 9:16 portrait, as tall as the slide, on every slide. == */
+.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-content > .cc5-slide-image-container {
+    display: block !important;
+    aspect-ratio: 9 / 16 !important;
+    block-size: 100% !important;
+    inline-size: auto !important;
+    max-block-size: 100% !important;
+    overflow: hidden;
+}
+
+.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-content > .cc5-slide-image-container img {
+    inline-size: 100% !important;
+    block-size: 100% !important;
+    object-fit: cover !important;
+}
+
+.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
+    grid-column: 2 !important;
 }

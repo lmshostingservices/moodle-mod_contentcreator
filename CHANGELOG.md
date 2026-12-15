@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.0.15 (unreleased)
+
+- The picture is a standard 9:16 portrait, as tall as the slide, on every slide with a picture.
+- Each mistake is one card: the mistake heading on the left, what happens on the right. The arrow and the empty box are gone.
+- Cards not yet reached stay hidden while the narration plays, and appear as it reaches them (also after seeking).
+- The left menu has room below it, so the topic being played can reach the top.
+
 ## 16.0.14 (2026-12-15)
 
 - Cards inside a slide now arrive one at a time and are timed to the narration (each card's share of the slide's voiceover, by word count). They work on old courses as they are, with no regeneration needed.

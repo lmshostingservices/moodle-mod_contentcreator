@@ -1183,10 +1183,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     while (idx < units.length - 1 && f >= starts[idx + 1]) {
                         idx++;
                     }
-                    while (st.shown <= idx) {
-                        show(st.shown);
-                        st.shown++;
-                    }
+                    // Cards not yet reached stay out of sight; cards reached come in. Seeking works the same way.
+                    units.forEach(function(u, k) {
+                        var waiting = u.classList.contains('cc16-sub-wait');
+                        if (k <= idx && waiting) {
+                            show(k);
+                        } else if (k > idx && !waiting) {
+                            u.classList.remove('cc16-sub-in');
+                            u.classList.add('cc16-sub-wait');
+                        }
+                    });
+                    st.shown = idx + 1;
                     mark(idx);
                 } else {
                     mark(-1);
