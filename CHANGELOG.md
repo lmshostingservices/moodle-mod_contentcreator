@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.0.13 - 2026-12-15
+
+### Changed
+- The voiceover no longer reads the Key Takeaway, Pro Tip, Key Information or Expert Insight. Those cards were already hidden from learners, so the audio was speaking text nobody could see. The text stays in the course and in the teacher editor.
+
+### Old courses
+- Nothing changes for learners: they keep hearing the audio already made. When a teacher opens an old course the player sees the narration has changed and regenerates the voiceover for free, and the new audio leaves those lines out.
+
 ## 16.0.12 - 2026-12-15
 
 ### Changed

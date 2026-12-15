@@ -71,7 +71,7 @@ define([], function() {
     // so that never fired either.
     //
     // CHECK THIS ON EVERY RELEASE: it must match $plugin->release in version.php exactly.
-    var CC_VERSION = '16.0.12';
+    var CC_VERSION = '16.0.13';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was
@@ -887,13 +887,11 @@ define([], function() {
             // v13.94.3: spoken prefix, was English-only. keyTerms already exists.
             if (voTermParts.length) parts.push(_lbl('keyTerms', 'Key Terms') + '. ' + voTermParts.join('. '));
         }
-        // v13.94.3: four spoken prefixes, all English literals in the audio
-        // script. Every one of these keys already existed in translations.js and
-        // was simply never read here.
-        if (section.keyTakeaway) parts.push(_lbl('keyTakeaway', 'Key Takeaway') + '. ' + _fg(section.keyTakeaway));
-        if (section.proTip) parts.push(_lbl('proTip', 'Pro Tip') + '. ' + _fg(section.proTip));
-        if (section.keyInfo || section.didYouKnow) parts.push(_lbl('keyInfo', 'Key Information') + '. ' + _fg(section.keyInfo || section.didYouKnow));
-        if (section.expertInsight) parts.push(_lbl('expertInsight', 'Expert Insight') + '. ' + _fg(section.expertInsight));
+        // v16.0.13: the Key Takeaway, Pro Tip, Key Information and Expert Insight cards are no
+        // longer shown to learners (they took 80 to 124 px on every slide), so they are no longer
+        // spoken either. The text stays in the saved course and in the teacher editor. Audio made
+        // before this release still contains them until a teacher opens the course and the
+        // voiceover is regenerated.
         if (section.scenario) {
             var scenario = section.scenario;
             var scenTitle = scenario.title || scenario.scenarioTitle;
