@@ -11100,3 +11100,25 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 .cc5-prose-activities > .cc5-decision-challenge { inline-size: 100%; max-inline-size: none; box-sizing: border-box; }
 .cc16.cc16 .cc5-sort-tap, .cc16.cc16 .cc5-sort-tap-good, .cc16.cc16 .cc5-sort-tap-bad { background: #fff !important; color: #1d2125 !important; border-color: #d5d9de !important; }
 .cc16.cc16 .cc5-sort-tap:hover, .cc16.cc16 .cc5-sort-tap:focus, .cc16.cc16 .cc5-sort-tap:active { background: #f7f8fa !important; color: #1d2125 !important; border-color: #b9bfc6 !important; }
+
+/* v16.0.17: results screen, MDS Premium: one centred card, ringed score, trophy badge. */
+.cc16 .cc5-challenge-complete:not(.cc5-hidden) {
+    display: grid; justify-items: center; align-content: center; gap: 12px; flex: 1 1 0; min-block-size: 0;
+    padding: 16px; position: relative; text-align: center;
+}
+.cc16 .cc5-challenge-score-ring { position: relative; inline-size: 128px; block-size: 128px; margin: 0; display: grid; place-items: center; }
+.cc16 .cc5-challenge-score-ring .cc5-score-svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.cc16 .cc5-score-track { fill: none; stroke: #e9ecef; stroke-width: 8; }
+.cc16 .cc5-score-fill { fill: none; stroke: #357a32; stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(53, 122, 50, .35)); }
+.cc16 .cc5-challenge-percentage { position: relative; font-size: 32px; line-height: 40px; font-weight: 700; color: #1d2125; margin: 0; }
+.cc16 .cc5-complete-trophy {
+    order: -1; inline-size: 56px; block-size: 56px; display: grid; place-items: center; border-radius: 999px;
+    background: #fff; box-shadow: inset 0 0 0 2px rgba(240, 173, 78, .6), 0 8px 24px -8px rgba(240, 173, 78, .55), 0 0 0 6px rgba(240, 173, 78, .14);
+    animation: cc16-trophy-pop .7s cubic-bezier(.16, 1, .3, 1);
+}
+.cc16 .cc5-complete-trophy svg { inline-size: 32px; block-size: 32px; }
+@keyframes cc16-trophy-pop { from { opacity: 0; transform: scale(.5) rotate(-12deg); } to { opacity: 1; transform: none; } }
+.cc16 .cc5-challenge-result-text { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+.cc16 .cc5-challenge-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.cc16 .cc5-challenge-actions button { min-block-size: 42px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .cc16 .cc5-complete-trophy { animation: none; } }

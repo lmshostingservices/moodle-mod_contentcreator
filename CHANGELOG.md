@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.0.17 (2026-12-15)
+
+- The player no longer runs past the bottom of the window when the theme puts a breadcrumb row above it and the page cannot scroll any further: the frame is trimmed so the Back and Next bar is always on screen.
+- Results screen: one centred card with a ringed score, a trophy badge and a pop.
+
 ## 16.0.16 (2026-12-15)
 
 - Every activity, in old and new courses, now shares one sound set: soft hover and pick-up, select, drop, correct, wrong, a streak chime, a flip sound and a finish chime.

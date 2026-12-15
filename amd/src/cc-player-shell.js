@@ -404,6 +404,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 h = Math.max(420, Math.floor(b.bottom - b.top - 24));
             }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
+            if (!fs) {
+                // v16.0.17: when the page cannot scroll the player up under the header (a theme's
+                // breadcrumb row sits above it and the page is no taller than the player), the
+                // frame would run past the fold. Measure where it really ends and trim it.
+                var rr0 = this.root.getBoundingClientRect();
+                var over = Math.ceil(rr0.bottom - (b.bottom - 8));
+                if (over > 0 && rr0.top > b.top + 13) {
+                    h = Math.max(420, h - over);
+                    this.root.style.setProperty('--cc16-frame-h', h + 'px');
+                }
+            }
             this.frameh = h;
             this.root.classList.toggle('cc16--short', h < 800);
             this.navh = b.top;
