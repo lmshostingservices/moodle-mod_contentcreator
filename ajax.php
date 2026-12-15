@@ -1005,6 +1005,12 @@ try {
 
         // Translation passes cost 50 credits per section, primary generation costs 1.
         $creditsforaction = (strpos($slidetype, 'ml_translate_') === 0) ? 50 : 1;
+        // Knowledge check questions: 3 per topic are free, each further question costs 2 credits whatever its type.
+        // The count comes from the teacher's browser, so it is only used to price the call, never to unlock one.
+        if ($slidetype === 'cc_extras_questions') {
+            $qcount = max(0, min(60, optional_param('qcount', 0, PARAM_INT)));
+            $creditsforaction = max(0, $qcount - 3) * 2;
+        }
 
         $payload = [
             'siteId' => $siteid,

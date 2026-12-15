@@ -192,6 +192,19 @@ function(Ajax, Notification, Config, Q, CcState) {
         },
 
         /** Every planned question: which criterion or topic, and which type. */
+        /** v16.0.18: 3 questions per topic are free; each one after that costs 2 credits, whatever its type. */
+        extras: function(slots) {
+            var per = {};
+            slots.forEach(function(s) {
+                per[s.topicid || ''] = (per[s.topicid || ''] || 0) + 1;
+            });
+            var n = 0;
+            Object.keys(per).forEach(function(k) {
+                n += Math.max(0, per[k] - 3);
+            });
+            return {n: n, credits: n * 2};
+        },
+
         plan: function() {
             var self = this;
             var types = this.cfg.types.slice();
@@ -337,6 +350,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                     '<div class="cc16-alert cc16-alert--warning" style="margin-top:8px;font-size:13px;line-height:18px">' +
                     fa('triangle-exclamation') + '<div>' + esc(S.pcsUncovered.replace('{$a}', total - covered)) + '</div></div>' : '');
             }
+            var cost = this.extras(slots);
+            h += '<div class="cc16-sum-row"><span>' + esc(S.costRow) + '</span><span>' + cost.credits + '</span></div>' +
+                '<div class="cc16-small">' + esc(cost.n ? S.costExtra.replace('{$a->n}', cost.n).replace('{$a->c}', cost.credits) :
+                S.costNote) + '</div>';
             h += '<div class="cc16-sum-row"><span>' + esc(S.typesInUse) + '</span><span>' + Math.min(sel.length, slots.length) +
                 '</span></div><div class="cc16-sum-row"><span>' + esc(S.placement) + '</span><span>' + esc(place) + '</span></div>' +
                 '<div class="cc16-sum-row"><span>' + esc(S.passMark) + '</span><span>' + this.cfg.passmark + '%</span></div>' +
@@ -590,7 +607,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 }).join('\n') + '\n\n<content>\n' + ((topic && topic.text) || this.topics.map(function(t) {
                     return t.text;
                 }).join('\n')) + '\n</content>';
-            return this.ask(user, topic ? topic.title : '').then(function(data) {
+            return this.ask(user, topic ? topic.title : '', slots.length).then(function(data) {
                 return (data.questions || []).map(function(q) {
                     var codes = (q.mapping || []).map(function(c) {
                         return String(c).replace(/^PC\s*/i, '');
@@ -601,13 +618,15 @@ function(Ajax, Notification, Config, Q, CcState) {
         },
 
         /** Send one prompt to the question writer and return its parsed JSON. */
-        ask: function(user, label) {
+        ask: function(user, label, qcount) {
             var S = this.S;
             var fd = new FormData();
             fd.append('action', 'generate_slide');
             fd.append('sesskey', Config.sesskey);
             fd.append('cmid', this.cmid);
             fd.append('slidetype', 'cc_extras_questions');
+            // The server works out the credits from this count: 3 free per topic, then 2 each.
+            fd.append('qcount', String(qcount || 0));
             fd.append('route', 'general');
             fd.append('language', this.language || 'en-AU');
             fd.append('systemprompt', SYSTEM);
