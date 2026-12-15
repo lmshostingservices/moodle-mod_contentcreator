@@ -10141,23 +10141,23 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 /* A slide with a lot of words gives up its picture and uses the whole width. */
-.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-image-container {
+.cc16.cc16--text-heavy:not(.cc16--slim):not(.cc16--phone) .cc5-slide-image-container {
     display: none !important;
 }
 
-.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content.cc5-slide-content {
+.cc16.cc16--text-heavy:not(.cc16--slim):not(.cc16--phone) .cc5-slide-content.cc5-slide-content {
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
-.cc16.cc16--text-heavy .cc5-slide-image-container {
+.cc16.cc16--text-heavy:not(.cc16--slim) .cc5-slide-image-container {
     display: none !important;
 }
 
-.cc16.cc16.cc16.cc16--text-heavy .cc16-screen-in .cc5-slide-content.cc5-slide-content {
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--slim) .cc16-screen-in .cc5-slide-content.cc5-slide-content {
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
-.cc16.cc16.cc16.cc16--text-heavy .cc16-screen-in .cc5-slide-content .cc5-slide-body.cc5-slide-body {
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--slim) .cc16-screen-in .cc5-slide-content .cc5-slide-body.cc5-slide-body {
     grid-column: 1 !important;
 }
 
@@ -10331,15 +10331,128 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* v16.0.13: the text-heavy layout stands on its own. A picture that finishes loading after the
    slide has been measured can put the picture class back; the text still takes the full width. */
-.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view),
-.cc16.cc16.cc16.cc16--text-heavy.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--slim):not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view),
+.cc16.cc16.cc16.cc16--text-heavy.cc16--has-image:not(.cc16--slim):not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
-.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content > .cc5-slide-image-container {
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--slim):not(.cc16--phone) .cc5-slide-content > .cc5-slide-image-container {
     display: none !important;
 }
 
-.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--slim):not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
     grid-column: 1 !important;
+}
+
+/* ==== v16.0.14: a long slide keeps its picture, narrower =====================================
+   The picture stays as a slim portrait on the left; the text gets the rest of the width. A
+   slide whose picture has not made it (or a phone) still uses the full width. */
+.cc16.cc16.cc16.cc16--slim:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
+    grid-template-columns: clamp(180px, 13vw, 260px) minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16.cc16--slim:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
+    grid-column: 2 !important;
+}
+
+/* ==== v16.0.14: one card at a time, and a voice-bars badge on the card being read ============ */
+.cc16 .cc16-sub-wait {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateY(14px) !important;
+}
+
+.cc16 .cc16-sub-in {
+    animation: cc16-sub-in .5s var(--cc16-ease) both;
+}
+
+@keyframes cc16-sub-in {
+    from { opacity: 0; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: none; }
+}
+
+.cc16--calm .cc16-sub-in {
+    animation: cc16-calm-fade .4s linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-sub-in {
+        animation: cc16-calm-fade .4s linear both;
+    }
+}
+
+.cc16 .cc16-sub-has {
+    position: relative;
+}
+
+.cc16 .cc16-sub-now {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cc16-accent) 35%, transparent), var(--cc16-sh-sm) !important;
+    transition: box-shadow .3s var(--cc16-ease);
+}
+
+.cc16-eq {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    inline-size: 22px;
+    block-size: 18px;
+    pointer-events: none;
+}
+
+.cc16-eq i {
+    flex: 1;
+    min-block-size: 4px;
+    border-radius: 2px;
+    background: var(--cc16-accent);
+    transform-origin: bottom;
+    animation: cc16-eq 0.9s ease-in-out infinite;
+}
+
+.cc16-eq i:nth-child(1) { animation-delay: -.2s; block-size: 60%; }
+.cc16-eq i:nth-child(2) { animation-delay: -.5s; block-size: 100%; }
+.cc16-eq i:nth-child(3) { animation-delay: -.1s; block-size: 75%; }
+.cc16-eq i:nth-child(4) { animation-delay: -.7s; block-size: 90%; }
+
+@keyframes cc16-eq {
+    0%, 100% { transform: scaleY(.35); }
+    50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-eq i { animation: none; }
+}
+
+/* v16.0.14: the icon of the card being read pulses very gently. */
+.cc16 .cc16-sub-now .cc5-scene-part-icon,
+.cc16 .cc16-sub-now .cc5-ci-icon,
+.cc16 .cc16-sub-now .cc5-mistake-icon,
+.cc16 .cc16-sub-now .cc5-list-icon {
+    border-radius: 50%;
+    animation: cc16-icon-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes cc16-icon-pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--cc16-accent) 30%, transparent);
+    }
+
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--cc16-accent) 0%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-sub-now .cc5-scene-part-icon,
+    .cc16 .cc16-sub-now .cc5-ci-icon,
+    .cc16 .cc16-sub-now .cc5-mistake-icon,
+    .cc16 .cc16-sub-now .cc5-list-icon {
+        animation: none;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-accent) 25%, transparent);
+    }
 }

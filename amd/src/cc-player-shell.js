@@ -894,6 +894,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.scrollCue();
             this.tidyCards();
             this.enterEffect();
+            this.subCards();
             this.menu();
             this.top();
             this.bar();
@@ -1068,6 +1069,137 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         },
 
         /**
+         * v16.0.14: the small cards inside a slide (scene parts, insights, mistakes, do and don't
+         * columns) arrive one at a time, in step with the narration, and the one being read carries
+         * a small voice-bars badge. Nothing is rewritten: it only controls when each card shows.
+         * The time for each card is its share of the slide's narration, by word count, so it works
+         * on old audio (one clip per topic) as well as on per-card clips.
+         */
+        subSel: '.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column',
+
+        subStop: function() {
+            if (this.subTimer) {
+                clearInterval(this.subTimer);
+                this.subTimer = null;
+            }
+            this.subFor = null;
+            this.subU = null;
+        },
+
+        subCards: function() {
+            var self = this;
+            var scope = this.state.layer ? null : this.state.peek !== null ?
+                this.screenIn.querySelector('[data-cc16-peek]') :
+                (this.screenIn.querySelector('.cc5-prose-active') || this.screenIn.querySelector('.cc5-slide-body'));
+            if (!scope || this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)')) {
+                this.subStop();
+                return;
+            }
+            if (scope === this.subFor) {
+                return;
+            }
+            this.subStop();
+            var units = Array.prototype.slice.call(scope.querySelectorAll(this.subSel)).filter(function(u) {
+                return u.offsetHeight > 0 && !u.closest('.cc5-prose-hidden');
+            });
+            if (!units.length) {
+                return;
+            }
+            var words = units.map(function(u) {
+                return Math.max(8, (u.textContent || '').trim().split(/\s+/).length);
+            });
+            var sum = words.reduce(function(a, b) {
+                return a + b;
+            }, 0);
+            var starts = [];
+            var acc = 0;
+            words.forEach(function(w) {
+                starts.push(acc / sum);
+                acc += w;
+            });
+            var st = {units: units, starts: starts, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
+            this.subFor = scope;
+            this.subU = st;
+            // A card looked back at (peek) shows whole.
+            var whole = this.state.peek !== null;
+            units.forEach(function(u, i) {
+                u.classList.add('cc16-sub-has');
+                if (!whole && i > 0) {
+                    u.classList.add('cc16-sub-wait');
+                }
+            });
+            st.shown = whole ? units.length : 1;
+            var show = function(i) {
+                var u = units[i];
+                u.classList.remove('cc16-sub-wait');
+                u.classList.remove('cc16-sub-in');
+                void u.offsetWidth;
+                u.classList.add('cc16-sub-in');
+            };
+            if (!whole) {
+                units[0].classList.add('cc16-sub-in');
+            }
+            var mark = function(idx) {
+                if (idx === st.now) {
+                    return;
+                }
+                st.now = idx;
+                units.forEach(function(u, i) {
+                    u.classList.toggle('cc16-sub-now', i === idx);
+                });
+                if (st.eq && st.eq.parentNode) {
+                    st.eq.parentNode.removeChild(st.eq);
+                }
+                st.eq = null;
+                if (idx >= 0) {
+                    st.eq = document.createElement('span');
+                    st.eq.className = 'cc16-eq';
+                    st.eq.setAttribute('aria-hidden', 'true');
+                    st.eq.innerHTML = '<i></i><i></i><i></i><i></i>';
+                    units[idx].appendChild(st.eq);
+                }
+            };
+            this.subTimer = setInterval(function() {
+                var ps = self.player && self.player._proseSync;
+                var a = ps && ps.audio;
+                var playing = !!a && !a.paused && !a.ended && a.currentTime > 0;
+                if (playing) {
+                    var t = a.currentTime;
+                    var s0 = 0;
+                    var s1 = a.duration;
+                    if (ps.bounds && ps.bounds.length && ps.lastSeg !== undefined && ps.lastSeg >= 0 &&
+                        ps.bounds[ps.lastSeg] > 0) {
+                        s0 = ps.lastSeg > 0 ? ps.bounds[ps.lastSeg - 1] : 0;
+                        s1 = ps.bounds[ps.lastSeg];
+                    }
+                    if (!(s1 > s0) || !isFinite(s1) || t < s0 - 1 || t > s1 + 1) {
+                        // No usable window: read the card at about 2.4 words a second from when it appeared.
+                        s0 = st.win !== null && st.win !== undefined ? st.win : t;
+                        st.win = s0;
+                        s1 = s0 + sum / 2.4;
+                    }
+                    var f = Math.min(0.999, Math.max(0, (t - s0) / (s1 - s0)));
+                    var idx = 0;
+                    while (idx < units.length - 1 && f >= starts[idx + 1]) {
+                        idx++;
+                    }
+                    while (st.shown <= idx) {
+                        show(st.shown);
+                        st.shown++;
+                    }
+                    mark(idx);
+                } else {
+                    mark(-1);
+                    // Nobody is listening: the cards still arrive one by one, a beat apart.
+                    if (st.shown < units.length && Date.now() - st.born > 900 + (st.shown - 1) * 450) {
+                        show(st.shown);
+                        st.shown++;
+                    }
+                }
+            }, 150);
+        },
+
+        /**
          * v16.0.12: a slide with a lot of words gives up its picture, so the text gets the whole
          * width and fits without scrolling. Layout only: no words are changed or removed.
          */
@@ -1079,8 +1211,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (card && card.closest('.cc5-prose-activities')) {
                 n = 0;
             }
-            this.root.classList.toggle('cc16--text-heavy', n > this.heavyAt);
-            if (n > this.heavyAt) {
+            var heavy = n > this.heavyAt;
+            this.root.classList.toggle('cc16--text-heavy', heavy);
+            // v16.0.14: a long slide keeps its picture, as a slim portrait; only a slide with no usable
+            // picture gives up the column.
+            var slim = heavy && this.imageReady();
+            this.root.classList.toggle('cc16--slim', slim);
+            if (heavy && !slim) {
                 // The player already knows how to lay out a screen without a picture.
                 this.root.classList.remove('cc16--has-image');
             }
@@ -1234,7 +1371,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!img.cc16Wait) {
                 img.cc16Wait = true;
                 var again = function() {
-                    self.root.classList.toggle('cc16--has-image', self.imageReady());
+                    var ok = self.imageReady();
+                    self.root.classList.toggle('cc16--has-image', ok);
+                    self.root.classList.toggle('cc16--slim', ok && self.root.classList.contains('cc16--text-heavy'));
                 };
                 img.addEventListener('load', again);
                 img.addEventListener('error', again);
@@ -1771,13 +1910,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             var row = list.querySelector('[aria-current]');
             if (row && list.clientHeight) {
+                // v16.0.14: when the topic being played changes, its heading glides to the top of the menu
+                // instead of sitting wherever it happened to be. Scrolling by hand is left alone between changes.
+                var curKey = row.getAttribute('data-go');
+                var grp = row.closest('.cc16-m-group');
                 var lr = list.getBoundingClientRect();
                 var rr = row.getBoundingClientRect();
-                if (rr.top < lr.top + 40 || rr.bottom > lr.bottom - 8) {
-                    // Bring the current row in with its topic heading, as the lesson-menu spec asks.
-                    var grp = row.closest('.cc16-m-group');
-                    var gr = grp ? grp.getBoundingClientRect() : null;
-                    list.scrollTop += gr && rr.bottom - gr.top < lr.height - 16 ? gr.top - lr.top - 4 : rr.top - lr.top - 96;
+                var changed = this.menuCurKey !== curKey;
+                this.menuCurKey = curKey;
+                if (grp && (changed || rr.top < lr.top + 40 || rr.bottom > lr.bottom - 8)) {
+                    var target = list.scrollTop + grp.getBoundingClientRect().top - lr.top - 4;
+                    var calm = this.root.classList.contains('cc16--calm') ||
+                        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+                    if (changed && !calm && list.scrollTo && sc !== null) {
+                        list.scrollTo({top: Math.max(0, target), behavior: 'smooth'});
+                    } else {
+                        list.scrollTop = Math.max(0, target);
+                    }
                 }
             }
             // The strip: a mini ring and a dot per screen.

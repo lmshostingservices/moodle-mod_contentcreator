@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.0.14 (2026-12-15)
+
+- Cards inside a slide now arrive one at a time and are timed to the narration (each card's share of the slide's voiceover, by word count). They work on old courses as they are, with no regeneration needed.
+- The card being read carries a small animated voice-bars badge and its icon pulses gently. Reduce motion turns the movement off.
+- The left menu now glides so the topic being played sits at the top.
+- A long slide keeps its picture, as a slim portrait on the left, instead of dropping it.
+
 ## 16.0.13 - 2026-12-15
 
 ### Changed
