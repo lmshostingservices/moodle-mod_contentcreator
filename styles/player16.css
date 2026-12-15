@@ -10701,3 +10701,9 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence * {
     text-align: start !important;
 }
+
+/* v16.0.15: a card opened from the menu, the dots or Back must show. The "only the active card" rule
+   was out-ranking the peek rule, so those slides opened blank beside the picture. */
+.cc16.cc16.cc16.cc16--peek.cc16--slides .cc5-prose-grid > [data-prose-index][data-cc16-peek] {
+    display: block !important;
+}
