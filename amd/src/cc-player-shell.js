@@ -2286,7 +2286,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return {kind: 'finish'};
             }
             if (st.layer === 'repeat') {
-                return {kind: 'repeat', label: S.repeatGo};
+                return {kind: 'repeat', label: this.triesRemain(st.layerTopic) ? S.tryAgainGo : S.repeatGo};
             }
             if (p.currentView !== 'slides') {
                 return {kind: 'start', label: p.calculateOverallProgress() > 0 ? S.continue : S.start};
@@ -2717,6 +2717,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var pass = (this.extras.config || {}).passmark || 80;
             var score = this.topicScore(tid) || 0;
             var tryn = this.nextTry(tid);
+            // v16.0.18: N tries at the questions, then back through the topic, then N tries again.
+            var maxTries = Math.max(1, (this.extras.config || {}).attempts || 3);
+            var usedTries = tryn - 1;
+            var again = usedTries % maxTries !== 0;
+            var left = maxTries - (usedTries % maxTries);
             var weak = {};
             qs.forEach(function(q) {
                 var a = self.answers[q.id];
@@ -2741,8 +2746,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return '<div class="cc16-stat"><div><b>' + esc(v) + '</b><span>' + esc(label) + '</span></div></div>';
             };
             this.layer.innerHTML = '<div class="cc16-pad cc16-repeat"><div class="cc16-eyebrow">' + esc(S.knowledgeCheck) +
-                (topic ? ' · ' + esc(topic) : '') + '</div><h2 class="cc16-h2">' + esc(S.repeatHead) + '</h2>' +
-                '<p class="cc16-lead">' + esc(S.repeatBody.replace('{$a->score}', score).replace('{$a->pass}', pass)) + '</p>' +
+                (topic ? ' · ' + esc(topic) : '') + '</div><h2 class="cc16-h2">' + esc(again ? S.tryAgainHead : S.repeatHead) + '</h2>' +
+                '<p class="cc16-lead">' + esc((again ? S.tryAgainBody : S.backBody).replace('{$a->score}', score)
+                    .replace('{$a->pass}', pass).replace('{$a->left}', left).replace(/\{\$a->n\}/g, maxTries)) + '</p>' +
                 '<div class="cc16-stats">' + stat(score + '%', S.score) + stat(pass + '%', S.passMarkLabel) +
                 stat(String(tryn), S.nextTry) + '</div>' +
                 (crit.length ? '<h3 class="cc16-h3">' + esc(S.repeatFocus) + '</h3><ul class="cc16-focus">' +
@@ -2750,8 +2756,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     return '<li><span class="cc16-pc">' + (c.kind === 'pc' ? 'PC ' : '') + esc(c.code) + '</span><span>' +
                         esc(c.text) + '</span></li>';
                 }).join('') + '</ul>' : '') +
-                (tryn > 3 ? '<div class="cc16-alert cc16-alert--info">' + fa('circle-info') + '<div>' + esc(S.repeatTrainer) +
+                (tryn > maxTries ? '<div class="cc16-alert cc16-alert--info">' + fa('circle-info') + '<div>' + esc(S.repeatTrainer) +
                 '</div></div>' : '') + '</div>';
+        },
+
+        /** v16.0.18: are there tries left before the learner goes back through the topic? */
+        triesRemain: function(tid) {
+            var n = Math.max(1, (this.extras.config || {}).attempts || 3);
+            return (this.nextTry(tid) - 1) % n !== 0;
         },
 
         openRepeat: function(tid) {
@@ -2764,7 +2776,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         startRepeat: function(tid) {
             var self = this;
             var n = this.nextTry(tid);
-            this.rounds[tid] = {n: n, seen: {}, answered: {}};
+            var again = this.triesRemain(tid);
+            var seenAll = {};
+            if (again) {
+                // A retry straight at the questions: the topic's screens stay counted as seen.
+                this.items().forEach(function(it) {
+                    if (String(it.topicId) === String(tid)) {
+                        seenAll[it.key] = true;
+                    }
+                });
+            }
+            this.rounds[tid] = {n: n, seen: seenAll, answered: {}};
             this.saveRounds();
             this.checkQuestions(tid).forEach(function(q) {
                 if (self.answers[q.id] && !self.answers[q.id].previous && q.attempt) {
@@ -2773,6 +2795,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
                 delete self.answers[q.id];
             });
+            if (again) {
+                this.state.qi = 0;
+                this.state.kcIntro = false;
+                this.state.layerTopic = tid;
+                this.state.layer = 'check';
+                this.renderCheck();
+                this.openLayer('check');
+                return;
+            }
             this.state.layer = null;
             this.armed = true;
             this.lastAct = Date.now();

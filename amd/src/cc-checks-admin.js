@@ -307,7 +307,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                         esc(c[2]) + '</small></span></button>';
                 }).join('') + '</div><div class="cc16-range"><b>' + esc(S.passMark) + '</b><output>' + this.cfg.passmark +
                 '%</output><input type="range" min="50" max="100" step="5" value="' + this.cfg.passmark + '" data-pass="1" ' +
-                'aria-label="' + esc(S.passMark) + '"></div>' + this.sw('enabled', S.enabled, S.enabledHelp) +
+                'aria-label="' + esc(S.passMark) + '"></div>' + (this.cfg.mastery ? '<div class="cc16-range"><b>' + esc(S.attempts) +
+                '</b><output>' + this.cfg.attempts + '</output><input type="range" min="1" max="10" step="1" value="' +
+                this.cfg.attempts + '" data-attempts="1" aria-label="' + esc(S.attempts) + '"></div><p class="cc16-help">' +
+                esc(S.attemptsHelp) + '</p>' : '') + this.sw('enabled', S.enabled, S.enabledHelp) +
                 this.sw('shuffle', S.shuffle, S.shuffleHelp) + this.sw('retry', S.retry, S.retryHelp) +
                 this.sw('mastery', S.mastery, S.masteryHelp) +
                 this.sw('hints', S.hints, S.hintsHelp) + '</section></div>';
@@ -754,6 +757,11 @@ function(Ajax, Notification, Config, Q, CcState) {
 
         onInput: function(e, committed) {
             var t = e.target;
+            if (t.hasAttribute('data-attempts')) {
+                this.cfg.attempts = +t.value;
+                t.previousElementSibling.textContent = t.value;
+                return;
+            }
             if (t.hasAttribute('data-pass')) {
                 this.cfg.passmark = +t.value;
                 t.previousElementSibling.textContent = t.value + '%';

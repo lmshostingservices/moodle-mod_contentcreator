@@ -47,6 +47,8 @@ class store {
             'counts' => (object)[],
             'place' => 'topic',
             'passmark' => 80,
+            // Tries at a topic's questions before the learner goes back through the topic (v16.0.18).
+            'attempts' => 3,
             'shuffle' => true,
             'retrybank' => false,
             'hints' => true,
@@ -107,6 +109,7 @@ class store {
         $out['counts'] = (object)$counts;
         $out['place'] = in_array($cfg['place'] ?? '', ['topic', 'final', 'both'], true) ? $cfg['place'] : $d['place'];
         $out['passmark'] = max(0, min(100, (int)($cfg['passmark'] ?? 80)));
+        $out['attempts'] = max(1, min(10, (int)($cfg['attempts'] ?? 3)));
         foreach (
             ['shuffle', 'retrybank', 'hints', 'retry', 'mastery', 'linear', 'gatenarration', 'celebrate', 'quote',
                 'captions', 'glossary', 'notes'] as $k
