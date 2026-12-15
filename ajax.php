@@ -1009,9 +1009,8 @@ try {
         // The count comes from the teacher's browser, so it is only used to price the call, never to unlock one.
         if ($slidetype === 'cc_extras_questions') {
             $qcount = max(0, min(60, optional_param('qcount', 0, PARAM_INT)));
-            // The vendor route rejects creditsToUse below 1 (checked against live, 15 Dec 2026), so until it
-            // accepts 0 for this content type the free three are sent as 1 and the vendor must not charge them.
-            $creditsforaction = max(1, max(0, $qcount - 3) * 2);
+            // Needs the vendor change that accepts 0 for this content type and reads questionCount (16.0.19).
+            $creditsforaction = max(0, $qcount - 3) * 2;
         }
 
         $payload = [
@@ -1025,6 +1024,10 @@ try {
             'creditsToUse' => $creditsforaction,
             'subtopicKey' => $subtopickey,
         ];
+        if ($slidetype === 'cc_extras_questions') {
+            // The vendor prices a batch from its size and the topic's free allowance, not from creditsToUse alone.
+            $payload['questionCount'] = $qcount;
+        }
         $result = $byoktext ? \mod_contentcreator\byok::prompt($payload)
             : mod_contentcreator_api_call($apibaseurl . '/api/moodle/content-creator/prompt', $payload);
 
