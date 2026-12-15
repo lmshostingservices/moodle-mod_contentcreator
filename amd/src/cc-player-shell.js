@@ -245,12 +245,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             document.addEventListener('fullscreenchange', function() {
                 var on = document.fullscreenElement === root;
                 root.classList.toggle('cc16--fullscreen', on);
-                // The contents list folds away in fullscreen, so the lesson gets the whole screen; it
-                // goes back to what it was on leaving.
-                if (on) {
-                    self.fsWasCollapsed = self.state.collapsed;
-                    self.state.collapsed = true;
-                } else if (self.fsWasCollapsed !== undefined) {
+                // v16.0.20: fullscreen is the normal view scaled up in ratio, so the contents list stays as it was.
+                if (!on && self.fsWasCollapsed !== undefined) {
                     self.state.collapsed = self.fsWasCollapsed;
                     self.fsWasCollapsed = undefined;
                 }
@@ -409,14 +405,25 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fs = document.fullscreenElement === this.root;
             var h;
             if (fs) {
-                // v16.0.18: fullscreen is the real screen at normal text size. It used to scale a 1280px
-                // layout up by the screen width, which made the text too big and the frame too short.
-                this.root.style.zoom = '';
-                this.root.style.width = '100vw';
-                h = Math.floor(window.innerHeight);
+                // v16.0.20: fullscreen is the normal view scaled up in ratio: the same width AND height it had on the
+                // page, zoomed to the screen and centred, so every slide breaks exactly as it does in the normal view.
+                var nw = Math.max(640, this.normalW || 1280);
+                var nh = Math.max(420, this.normalH || 700);
+                var z = Math.max(0.5, Math.min(window.innerWidth / nw, window.innerHeight / nh));
+                // The browser forces a fullscreen element to 100% x 100%, so the player is held to its normal
+                // size and centred with padding instead.
+                this.root.style.zoom = String(z);
+                this.root.style.boxSizing = 'border-box';
+                this.root.style.padding = Math.max(0, (window.innerHeight / z - nh) / 2) + 'px ' +
+                    Math.max(0, (window.innerWidth / z - nw) / 2) + 'px';
+                this.root.style.background = '#111';
+                h = nh;
             } else {
                 this.root.style.zoom = '';
                 this.root.style.width = '';
+                this.root.style.boxSizing = '';
+                this.root.style.padding = '';
+                this.root.style.background = '';
                 h = Math.max(420, Math.floor(b.bottom - b.top - 24));
             }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
@@ -983,22 +990,38 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (kids.length) {
                     var h = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
                     var room = sc.clientHeight - 96;
-                    var cap = document.fullscreenElement === this.root ? 1.6 : 1.3;
+                    var cap = 1.3;
                     var grow = h > 0 ? Math.min(cap, Math.floor(room / h * 0.94 * 20) / 20) : 1;
                     if (grow > 1) {
                         this.setFit(grow);
                     }
                 }
             }
+            var over = function() {
+                return sc.scrollHeight > sc.clientHeight + 2 || (body && body.scrollHeight > body.clientHeight + 2);
+            };
             // v16.0.7: a long slide gets room before its type is touched: tighter padding and gaps and a
             // wider text column (the picture narrows), so the words stay the size they were designed at.
-            if (!this.dense && sc.scrollHeight > sc.clientHeight + 2) {
+            if (!this.dense && over()) {
                 this.dense = true;
                 this.root.classList.add('cc16--dense');
             }
+            // v16.0.20: a slide that still does not fit gives up its picture before its type is touched, so the
+            // words get the whole width. Layout only: nothing is trimmed, whatever the length.
+            if (fresh && this.nopic) {
+                this.nopic = false;
+                this.textHeavy();
+                this.root.classList.toggle('cc16--has-image', this.imageReady());
+            }
+            if (!this.nopic && this.dense && over() &&
+                    this.root.classList.contains('cc16--has-image')) {
+                this.nopic = true;
+                this.root.classList.add('cc16--text-heavy');
+                this.root.classList.remove('cc16--slim', 'cc16--has-image');
+            }
             // v16.0.7: never below 90% (reading text 15 px or more); anything longer scrolls.
             var v = this.fitv || 1;
-            for (var i = 0; i < 14 && v > 0.9 && sc.scrollHeight > sc.clientHeight + 2; i++) {
+            for (var i = 0; i < 14 && v > 0.9 && over(); i++) {
                 v = Math.round((v - 0.05) * 100) / 100;
                 this.setFit(v);
             }
@@ -1569,6 +1592,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * cards get the full width instead. A broken picture is dropped for learners.
          */
         imageReady: function() {
+            if (this.nopic) {
+                return false;
+            }
             var self = this;
             var box = this.screenIn.querySelector('.cc5-slide-image-container');
             var img = box && box.querySelector('img');
@@ -2759,7 +2785,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 '<p class="cc16-lead">' + esc((again ? S.tryAgainBody : S.backBody).replace('{$a->score}', score)
                     .replace('{$a->pass}', pass).replace('{$a->left}', left).replace(/\{\$a->n\}/g, maxTries)) + '</p>' +
                 '<div class="cc16-stats">' + stat(score + '%', S.score) + stat(pass + '%', S.passMarkLabel) +
-                stat(String(tryn), S.nextTry) + '</div>' +
+                stat(String(((tryn - 1) % maxTries) + 1) + ' / ' + maxTries, S.nextTry) + '</div>' +
                 (crit.length ? '<h3 class="cc16-h3">' + esc(S.repeatFocus) + '</h3><ul class="cc16-focus">' +
                 crit.map(function(c) {
                     return '<li><span class="cc16-pc">' + (c.kind === 'pc' ? 'PC ' : '') + esc(c.code) + '</span><span>' +
@@ -3997,6 +4023,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     if (document.fullscreenElement) {
                         document.exitFullscreen();
                     } else {
+                        this.normalW = Math.floor(this.root.getBoundingClientRect().width);
+                        this.normalH = Math.floor(this.frameh || this.root.getBoundingClientRect().height);
                         this.root.requestFullscreen().catch(function() {
                             return null;
                         });

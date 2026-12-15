@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.0.20 (2026-12-15)
+
+- A story slide with four parts no longer cuts off its last card: if the slide still does not fit, the picture gives way so the text gets the full width, and the four parts sit 2 x 2 in equal-height cards. Nothing is trimmed, however long the text.
+- Fullscreen is now exactly the normal view scaled up in ratio (same layout, same line breaks), centred on the screen, with the contents list kept as it was.
+- Mastery tries: the "Next try" box shows the position in the cycle (2 / 3), not a running total.
+
 ## 16.0.19 (2026-12-15)
 
 - Extra knowledge-check questions are now billed by the number of questions generated: the first 3 per topic are free (0 credits) and each extra is 2 credits. The plugin sends the question count with each request. Needs the LMS Labs billing update, which is live.

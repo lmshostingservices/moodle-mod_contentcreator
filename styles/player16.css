@@ -12120,3 +12120,22 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half {
     padding: 14px 18px !important;
 }
+
+/* 16.0.20: a four-part story slide that does not fit puts its last two parts side by side (2 x 2). */
+.cc16.cc16.cc16.cc16--dense .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook:has(> .cc5-scene-part:nth-child(4):last-child) > .cc5-scene-part:nth-child(n+3) {
+    grid-column: auto !important;
+}
+
+/* 16.0.20: cards in one row are the same height, so a longer card does not leave a ragged gap beside it. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook {
+    align-items: stretch !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook > .cc5-scene-part {
+    align-self: stretch;
+    align-content: start !important;
+}
+
+/* 16.0.20: cards in one row are the same height; the picture is what gives way when a slide is long. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook { align-items: stretch !important; }
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook > .cc5-scene-part { align-self: stretch; align-content: start !important; }
