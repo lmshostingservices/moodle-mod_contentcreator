@@ -10833,3 +10833,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 8px 0 0 !important;
     padding: 8px 12px !important;
 }
+
+/* v16.0.15: the small bars beside the slide title are gone; the card being read has its own indicator. */
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-prose-speaking, .cc5-vo-speaking) :is(.cc5-unified-title, h4.cc16-h)::after,
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-unified-title, h4.cc16-h)::after {
+    content: none !important;
+    display: none !important;
+}
