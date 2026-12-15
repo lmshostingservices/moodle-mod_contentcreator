@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.0.21 (2026-12-16)
+
+- Welcome page: the course title, its chips and the Continue button sit in one compact card beside a progress card with a ring, so the topics start much higher on the screen. Tidy on tablets and phones too.
+
 ## 16.0.20 (2026-12-15)
 
 - A story slide with four parts no longer cuts off its last card: if the slide still does not fit, the picture gives way so the text gets the full width, and the four parts sit 2 x 2 in equal-height cards. Nothing is trimmed, however long the text.

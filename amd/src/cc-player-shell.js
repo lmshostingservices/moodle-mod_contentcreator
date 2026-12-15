@@ -1874,13 +1874,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 h += '<div class="cc16-wl-listen"><span class="cc16-wl-listen-i" aria-hidden="true">' + fa('volume-high') + '</span>' +
                     '<div><b>' + esc(S.wlListenTitle) + '</b><span>' + esc(S.wlListenBody) + '</span></div></div>';
             }
-            h += '<div class="cc16-wl-prog"><div class="cc16-wl-prog-t"><b>' + esc(S.wlYourProgress) + '</b><span>' +
+            h += '<div class="cc16-wl-prog"><div class="cc16-wl-ring" style="--p:' + pct + '" aria-hidden="true"><b>' + pct + '%</b></div>' +
+                '<div class="cc16-wl-prog-b"><div class="cc16-wl-prog-t"><b>' + esc(S.wlYourProgress) + '</b><span>' +
                 esc(S.nOfMTopics.replace('{$a->n}', doneN).replace('{$a->m}', tops.length)) + '</span></div>' +
                 '<div class="cc16-wl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
                 '" aria-label="' + esc(S.wlYourProgress) + '"><i style="width:' + pct + '%"></i></div>';
             if (doneN && t.total) {
                 h += '<span class="cc16-wl-left">' + esc(S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items)))) + '</span>';
             }
+            h += '</div>';
             h += '</div></aside></div>';
 
             h += '<div class="cc16-wl-sh"><h2>' + esc(S.screens) + '</h2><span>' + esc(mapped ? S.wlTopicsHelpMap : S.wlTopicsHelp) +

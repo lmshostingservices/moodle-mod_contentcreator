@@ -12139,3 +12139,43 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 /* 16.0.20: cards in one row are the same height; the picture is what gives way when a slide is long. */
 .cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook { align-items: stretch !important; }
 .cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-parts-hook > .cc5-scene-part { align-self: stretch; align-content: start !important; }
+
+/* 16.0.21: the welcome page uses its space. Hero and progress sit in one tight band, the topics start straight under it. */
+.cc16.cc16.cc16 .cc16-wl { gap: 24px; padding: 24px 32px 32px; }
+.cc16.cc16.cc16 .cc16-wl-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: stretch; }
+.cc16.cc16.cc16 .cc16-wl-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 8px;
+    align-content: center; align-items: center; padding: 24px 28px; flex: none;
+}
+.cc16.cc16.cc16 .cc16-wl-hero > * { grid-column: 1; margin: 0; }
+.cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-cta { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+.cc16.cc16.cc16 .cc16-wl-side { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px; flex: none; }
+.cc16.cc16.cc16 .cc16-wl-prog { display: flex; align-items: center; gap: 20px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.cc16.cc16.cc16 .cc16-wl-ring {
+    flex: none; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; position: relative;
+    background: conic-gradient(var(--cc16-accent) calc(var(--p) * 1%), var(--cc16-line) 0);
+}
+.cc16.cc16.cc16 .cc16-wl-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--cc16-surface); }
+.cc16.cc16.cc16 .cc16-wl-ring b { position: relative; font-size: 20px; font-weight: 700; color: var(--cc16-text); }
+.cc16.cc16.cc16 .cc16-wl-prog-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cc16.cc16.cc16 .cc16-wl-sh { margin: 0; }
+.cc16.cc16.cc16.cc16--phone .cc16-wl-head, .cc16.cc16.cc16.cc16--mid .cc16-wl-head { grid-template-columns: minmax(0, 1fr); }
+.cc16.cc16.cc16.cc16--phone .cc16-wl-hero { grid-template-columns: minmax(0, 1fr); }
+.cc16.cc16.cc16.cc16--phone .cc16-wl-hero > .cc16-wl-cta { grid-column: 1; grid-row: auto; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-h1 { font-size: 32px; line-height: 1.2; margin: 0; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-intro { max-width: none; margin: 0; }
+.cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-cta { grid-column: 2; grid-row: 3; align-self: center; }
+.cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-intro { grid-column: 1 / -1; grid-row: 4; }
+.cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-h1 { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc16.cc16.cc16.cc16--phone .cc16-wl-hero > .cc16-wl-h1 { white-space: normal; }
+.cc16.cc16.cc16.cc16--phone .cc16-wl-hero > .cc16-wl-intro { grid-row: auto; }
+.cc16.cc16.cc16 .cc16-wl-head { grid-template-columns: minmax(0, 1fr) 320px; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-chips { flex-wrap: nowrap; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-chip { white-space: nowrap; }
+.cc16.cc16.cc16 .cc16-wl-prog { flex-direction: column; text-align: center; gap: 12px; }
+.cc16.cc16.cc16 .cc16-wl-prog-b { width: 100%; align-items: stretch; }
+.cc16.cc16.cc16.cc16--mid .cc16-wl-hero .cc16-wl-chips, .cc16.cc16.cc16.cc16--phone .cc16-wl-hero .cc16-wl-chips { flex-wrap: wrap; }
+.cc16.cc16.cc16.cc16--mid .cc16-wl-side, .cc16.cc16.cc16.cc16--phone .cc16-wl-side { padding: 16px 24px; }
+.cc16.cc16.cc16.cc16--mid .cc16-wl-prog, .cc16.cc16.cc16.cc16--phone .cc16-wl-prog { flex-direction: row; text-align: left; gap: 20px; }
+.cc16.cc16.cc16.cc16--mid .cc16-wl-ring, .cc16.cc16.cc16.cc16--phone .cc16-wl-ring { width: 72px; height: 72px; }
