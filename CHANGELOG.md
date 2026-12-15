@@ -10,6 +10,8 @@
 - Click a card on screen to hear its narration again. Only the card's saved clip is played, so it never spends credits.
 - The picture eases in slowly while a card is being read. With Reduce motion on, cards fade in and the picture stays still.
 
+- Fixed on older courses: a card with more than one paragraph no longer prints the paragraphs on top of each other, and a long card that loses its picture now always gets the full width, even if the picture finishes loading afterwards.
+
 ### Old courses
 - Nothing changes for learners: they keep hearing the audio already made. When a teacher opens an old course the player sees the narration has changed and regenerates the voiceover for free, and the new audio leaves those lines out.
 

@@ -10087,8 +10087,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part-text,
 .cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight .cc5-ci-text {
     grid-column: 1 / -1;
-    grid-row: 2;
+    grid-row: auto;
     margin: 0 !important;
+}
+
+/* A part may hold more than one paragraph: each follows the one above, none sits on another. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part:nth-child(n+3) {
+    grid-column: 1 / -1;
 }
 
 .cc16.cc16.cc16 .cc5-slide-body .cc5-hook-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(3) {
@@ -10322,4 +10327,19 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         transform: none !important;
         transition: none !important;
     }
+}
+
+/* v16.0.13: the text-heavy layout stands on its own. A picture that finishes loading after the
+   slide has been measured can put the picture class back; the text still takes the full width. */
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view),
+.cc16.cc16.cc16.cc16--text-heavy.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content.cc5-slide-content:not(.cc5-activity-in-view) {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content > .cc5-slide-image-container {
+    display: none !important;
+}
+
+.cc16.cc16.cc16.cc16--text-heavy:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
+    grid-column: 1 !important;
 }
