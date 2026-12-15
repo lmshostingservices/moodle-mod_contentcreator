@@ -2343,7 +2343,48 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return sentences[Math.min(sentences.length - 1, Math.floor(frac * sentences.length))].trim();
         },
 
+        /**
+         * v16.0.15: the question and its answers sit on the left; the feedback the learner is given and
+         * the result sit on the right. player5 puts the feedback inside the chosen answer, so it is
+         * mirrored into a panel beside the question.
+         */
+        quizFb: function() {
+            var q = this.screenIn && this.screenIn.querySelector('.cc5-quiz-question.cc5-active');
+            if (!q || this.root.classList.contains('cc16--phone')) {
+                return;
+            }
+            var panel = q.querySelector(':scope > .cc16-fb');
+            if (!panel) {
+                panel = document.createElement('aside');
+                panel.className = 'cc16-fb';
+                panel.setAttribute('aria-live', 'polite');
+                q.appendChild(panel);
+            }
+            var chosen = q.querySelector('.cc5-dp-option.cc5-selected, .cc5-dp-option.cc5-correct, .cc5-dp-option.cc5-incorrect, ' +
+                '.cc5-dp-option.cc5-wrong, .cc5-dp-option.cc5-chosen');
+            var fb = null;
+            q.querySelectorAll('.cc5-dp-feedback').forEach(function(f) {
+                if (!fb && f.style.display !== 'none' && f.offsetParent !== null || (!fb && f.textContent.trim() && f.style.display === 'block')) {
+                    fb = f;
+                }
+            });
+            var html = '';
+            if (fb && fb.textContent.trim()) {
+                var opt = fb.closest('.cc5-dp-option');
+                var rt = opt && opt.querySelector('.cc5-dp-result-text');
+                var good = !!rt && /^\s*correct/i.test(rt.textContent);
+                html = '<div class="cc16-fb-in' + (good ? ' is-good' : ' is-bad') + '">' + fb.innerHTML + '</div>';
+            } else {
+                html = '<div class="cc16-fb-empty">' + esc(this.S.fbHint || 'Choose an answer. Your feedback and result appear here.') + '</div>';
+            }
+            if (panel.getAttribute('data-h') !== html) {
+                panel.setAttribute('data-h', html);
+                panel.innerHTML = html;
+            }
+        },
+
         tickAudio: function() {
+            this.quizFb();
             var p = this.player;
             if (!p) {
                 return;
