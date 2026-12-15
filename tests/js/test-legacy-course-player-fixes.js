@@ -427,7 +427,7 @@ check('saved key-takeaway cards are filtered from both section card layouts',
 check('named lesson cards reveal and scroll as the section voice reaches them',
     /var newCard = step > state\.maxRevealedStep/.test(cardSyncSrc) &&
         /self\.revealProseCard\(\$stepGrid, step, newCard\)/.test(cardSyncSrc) &&
-        !/audio\.pause\(\)/.test(cardSyncSrc));
+        /state\.holdFor = idx/.test(cardSyncSrc));
 const syncDom = new JSDOM('<div id="player"><div class="cc5-prose-grid cc5-step-grid" data-prose-seq>' +
     '<article data-prose-index="0" data-vo-card="0" class="cc5-prose-card"><div class="cc5-flow-badge"></div></article>' +
     '<article data-prose-index="1" data-vo-card="1" class="cc5-prose-card cc5-prose-hidden"><div class="cc5-flow-badge"></div></article>' +
@@ -437,6 +437,8 @@ const syncCallbacks = {};
 const syncAudio = {
     duration: 10,
     currentTime: 0,
+    paused: false,
+    pause: function() { this.paused = true; },
     addEventListener: function(name, callback) { syncCallbacks[name] = callback; }
 };
 const setupCardSync = new Function('$', 'CcState', '_voWeight', 'CC_STEP_SEL', 'return ' +
@@ -462,13 +464,15 @@ const syncPlayer = {
     applyProseGate: function() {}
 };
 setupCardSync.call(syncPlayer, syncAudio, {id: 'slide-1', slideType: 'learning'});
+syncAudio.currentTime = 0.5;
+syncCallbacks.timeupdate();
 syncAudio.currentTime = 6;
 syncCallbacks.timeupdate();
 const secondSyncedCard = syncDom.window.document.querySelector('[data-vo-card="1"]');
-check('old card steps appear as the matching voiceover reaches them',
-    syncReveals.some(function(reveal) { return reveal.index === 1 && reveal.isNew; }) &&
-        !secondSyncedCard.classList.contains('cc5-prose-hidden') &&
-        secondSyncedCard.classList.contains('cc5-vo-speaking'));
+check('the voice stops at the end of a card and never reveals the next one itself',
+    !syncReveals.some(function(reveal) { return reveal.index === 1; }) &&
+        secondSyncedCard.classList.contains('cc5-prose-hidden') &&
+        syncAudio.paused === true);
 check('per-card voiceover reveals and plays the next lesson card automatically',
     /section\.slideType !== 'activity' && self\._narrationActive !== false/.test(playerSrc) &&
         /self\.revealProseCard\(\$nextGrid, _nextStep, true\)/.test(playerSrc) &&

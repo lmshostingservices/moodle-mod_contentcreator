@@ -10363,7 +10363,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16 .cc16-sub-in {
-    animation: cc16-sub-in .5s var(--cc16-ease) both;
+    animation: cc16-sub-in .5s var(--cc16-ease) backwards;
 }
 
 @keyframes cc16-sub-in {
@@ -10372,12 +10372,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16--calm .cc16-sub-in {
-    animation: cc16-calm-fade .4s linear both;
+    animation: cc16-calm-fade .4s linear backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .cc16 .cc16-sub-in {
-        animation: cc16-calm-fade .4s linear both;
+        animation: cc16-calm-fade .4s linear backwards;
     }
 }
 
@@ -10586,4 +10586,113 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-sequence-step .cc16-eq {
     top: 8px;
     right: 8px;
+}
+
+/* ==== v16.0.15: the card being read lifts a little and takes a light grey shade. ============== */
+.cc16 .cc16-sub-has {
+    transition: transform .4s var(--cc16-ease), box-shadow .4s var(--cc16-ease);
+}
+
+.cc16.cc16 .cc16-sub-has.cc16-sub-now {
+    transform: translateY(-3px);
+    background-image: linear-gradient(rgba(29, 33, 37, .045), rgba(29, 33, 37, .045)) !important;
+    box-shadow: var(--cc16-sh-md) !important;
+}
+
+.cc16.cc16 .cc5-do-item.cc16-sub-has.cc16-sub-now,
+.cc16.cc16 .cc5-dont-item.cc16-sub-has.cc16-sub-now,
+.cc16.cc16 .cc5-checklist-checkbox.cc16-sub-has.cc16-sub-now,
+.cc16.cc16 .cc5-sequence-step.cc16-sub-has.cc16-sub-now {
+    background: rgba(29, 33, 37, .045) !important;
+    box-shadow: none !important;
+}
+
+.cc16--calm .cc16-sub-has,
+.cc16--calm .cc16-sub-has.cc16-sub-now {
+    transition: none;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-sub-has,
+    .cc16.cc16 .cc16-sub-has.cc16-sub-now {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* v16.0.15: the card entrance is the one above; older entrance animations must not hold a card still. */
+.cc16.cc16.cc16 .cc16-sub-has:not(.cc16-sub-in) {
+    animation: none !important;
+}
+
+.cc16.cc16.cc16 .cc16-sub-has.cc16-sub-in {
+    animation: cc16-sub-in .5s var(--cc16-ease) backwards !important;
+}
+
+.cc16.cc16.cc16.cc16--calm .cc16-sub-has.cc16-sub-in {
+    animation: cc16-calm-fade .4s linear backwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16 .cc16-sub-has.cc16-sub-in {
+        animation: cc16-calm-fade .4s linear backwards !important;
+    }
+}
+
+/* v16.0.15: a smooth, unhurried slide up for each card; the voice follows the swish. */
+@keyframes cc16-sub-in {
+    0% { opacity: 0; transform: translateY(36px); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+}
+
+.cc16.cc16.cc16 .cc16-sub-has.cc16-sub-in {
+    animation: cc16-sub-in .85s cubic-bezier(.16, 1, .3, 1) backwards !important;
+}
+
+/* No "Scroll for more" prompt: every slide is written to fit above the fold. */
+.cc16 :is(.cc5-scroll-hint, .cc5-scroll-more, .cc5-scroll-indicator, [class*="scroll-more"], [class*="scroll-hint"]) {
+    display: none !important;
+}
+.cc16 .cc16-more { display: none !important; }
+
+/* v16.0.15: no scrolling on a slide. Content is written and checked to fit; phones keep scrolling. */
+.cc16.cc16:not(.cc16--phone) .cc16-screen-in {
+    overflow: hidden !important;
+}
+
+/* v16.0.15: the good and avoid lists get proper badges: a ringed circle with a soft tint, not a bare tick or cross. */
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item) .cc5-list-icon.cc5-list-icon {
+    inline-size: 32px;
+    block-size: 32px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    box-shadow: 0 0 0 4px rgba(53, 122, 50, .12), 0 2px 6px rgba(16, 24, 40, .12);
+    transition: transform .3s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-do-item .cc5-list-icon.cc5-list-icon {
+    color: #357a32;
+    background: radial-gradient(circle at 30% 25%, #ffffff 0, #e3f2e2 100%);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dont-item .cc5-list-icon.cc5-list-icon {
+    color: #ca3120;
+    background: radial-gradient(circle at 30% 25%, #ffffff 0, #fbe4e1 100%);
+    box-shadow: 0 0 0 4px rgba(202, 49, 32, .12), 0 2px 6px rgba(16, 24, 40, .12);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item) .cc5-list-icon.cc5-list-icon svg {
+    inline-size: 16px;
+    block-size: 16px;
+    stroke-width: 3;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item).cc16-sub-now .cc5-list-icon.cc5-list-icon {
+    transform: scale(1.12);
 }

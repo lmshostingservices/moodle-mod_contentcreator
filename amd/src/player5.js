@@ -6536,10 +6536,19 @@ define([
                 // Only ever jump FORWARD. If the narration is already past this card the
                 // learner has heard it, and yanking the audio backwards would replay
                 // content they have moved on from.
-                if (startAt <= audio.currentTime) { return; }
+                if (startAt <= audio.currentTime) {
+                    if (sync.holdFor !== null && sync.holdFor !== undefined && audio.paused) {
+                        sync.holdFor = null;
+                        sync.lastSeg = Math.max(-1, target - 1);
+                        var rp = audio.play();
+                        if (rp && typeof rp.catch === 'function') { rp.catch(function() { /* ignore */ }); }
+                    }
+                    return;
+                }
 
                 audio.currentTime = startAt;
                 sync.lastSeg = target - 1;   // let the next tick re-enter the target segment
+                sync.holdFor = null;
                 if (audio.paused) {
                     var p = audio.play();
                     if (p && typeof p.catch === 'function') {
@@ -6824,6 +6833,27 @@ define([
                 var idx = 0;
                 while (idx < state.bounds.length - 1 && t > state.bounds[idx]) { idx++; }
                 if (idx === state.lastSeg) { return; }
+                // v16.0.15: the voice never moves the learner to the next card. When the clip
+                // reaches a card that is not on screen yet, it stops at the end of the card being
+                // read and waits; the learner's Next button reveals the card and resumes the voice.
+                if (stepping && idx > state.lastSeg && state.lastSeg >= 0) {
+                    var nextStep = stepIndexOf(state.segments[idx] ? state.segments[idx].cardIndex : -1);
+                    var shownMax = -1;
+                    $stepGrid.find(CC_STEP_SEL).each(function() {
+                        var $c = $(this);
+                        var n = parseInt($c.attr('data-prose-index'), 10);
+                        if (!$c.hasClass('cc5-prose-hidden') && !isNaN(n) && n > shownMax) { shownMax = n; }
+                    });
+                    if (nextStep > shownMax) {
+                        state.holdFor = idx;
+                        try { audio.pause(); } catch (e) { /* ignore */ }
+                        var edge = state.bounds[idx - 1];
+                        if (isFinite(edge) && audio.currentTime > edge) { audio.currentTime = edge; }
+                        self.applyProseGate($stepGrid, nextStep - 1);
+                        return;
+                    }
+                }
+                state.holdFor = null;
                 state.lastSeg = idx;
                 mark(idx);
             };
@@ -7038,8 +7068,27 @@ define([
                 // v16.0.7: the tiles of a card come in one by one as the voice reaches each.
                 self.staggerTiles(state, t, idx, false);
                 if (idx === state.lastSeg) { return; }
-                state.lastSeg = idx;
                 var seg = state.segments[idx];
+                // v16.0.15: the voice never moves the learner to the next card. At the end of the
+                // card being read it stops and waits; Next reveals the card and resumes the voice.
+                if (seg && state.lastSeg >= 0 && idx > state.lastSeg) {
+                    var shownMax = -1;
+                    $grid.find(CC_STEP_SEL).each(function() {
+                        var $c = $(this);
+                        var n = parseInt($c.attr('data-prose-index'), 10);
+                        if (!$c.hasClass('cc5-prose-hidden') && !isNaN(n) && n > shownMax) { shownMax = n; }
+                    });
+                    if (seg.cardIndex > shownMax && shownMax >= 0) {
+                        state.holdFor = idx;
+                        try { audio.pause(); } catch (e) { /* ignore */ }
+                        var edge = state.bounds[idx - 1];
+                        if (isFinite(edge) && audio.currentTime > edge) { audio.currentTime = edge; }
+                        self.applyProseGate($grid, seg.cardIndex - 1);
+                        return;
+                    }
+                }
+                state.holdFor = null;
+                state.lastSeg = idx;
                 if (!seg) { return; }
                 self.revealProseCard($grid, seg.cardIndex, false);
                 self.focusProseParagraph($grid, seg.cardIndex, seg.kind === 'para' ? seg.paraIndex : -1);

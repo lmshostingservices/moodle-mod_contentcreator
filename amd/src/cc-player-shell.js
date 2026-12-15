@@ -1079,6 +1079,51 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         subLeaf: '.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step',
         subIcon: '.cc5-scene-part-icon, .cc5-ci-icon, .cc5-mistake-icon, .cc5-list-icon, .cc5-checkbox-indicator',
 
+        /** v16.0.15: a light swish as a new card slides in. Quiet, short, and silent when motion is reduced. */
+        swish: function() {
+            try {
+                if (this.player && this.player.voiceoverEnabled === false) {
+                    return;
+                }
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) {
+                    return;
+                }
+                var ctx = this.swishCtx || (this.swishCtx = new AC());
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+                var now = ctx.currentTime;
+                var len = Math.floor(ctx.sampleRate * 0.45);
+                var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                var d = buf.getChannelData(0);
+                for (var k = 0; k < len; k++) {
+                    d[k] = Math.random() * 2 - 1;
+                }
+                var src = ctx.createBufferSource();
+                src.buffer = buf;
+                var bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.Q.value = 0.9;
+                bp.frequency.setValueAtTime(500, now);
+                bp.frequency.exponentialRampToValueAtTime(3200, now + 0.38);
+                var g = ctx.createGain();
+                g.gain.setValueAtTime(0.0001, now);
+                g.gain.exponentialRampToValueAtTime(0.07, now + 0.12);
+                g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+                src.connect(bp);
+                bp.connect(g);
+                g.connect(ctx.destination);
+                src.start(now);
+                src.stop(now + 0.45);
+            } catch (e) {
+                // Sound is a nicety; never break the lesson over it.
+            }
+        },
+
         subStop: function() {
             if (this.subTimer) {
                 clearInterval(this.subTimer);
@@ -1160,6 +1205,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             };
             var show = function(i) {
                 var s = steps[i];
+                if (i > 0 || st.started) {
+                    self.swish();
+                }
                 showBox(s.box);
                 s.el.classList.remove('cc16-sub-wait');
                 s.el.classList.remove('cc16-sub-in');
@@ -1221,6 +1269,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var a = ps && ps.audio;
                 var playing = !!a && !a.paused && !a.ended && a.currentTime > 0;
                 if (playing) {
+                    st.started = true;
                     var t = a.currentTime;
                     var s0 = 0;
                     var s1 = a.duration;
@@ -1254,7 +1303,21 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     mark(idx);
                 } else {
                     mark(-1);
-                    // Nobody is listening: the steps still arrive one by one, a beat apart.
+                    if (st.started && !(a && a.ended)) {
+                        // Paused (a tab switch, the Pause button): everything stays exactly as it was.
+                        return;
+                    }
+                    if (a && a.ended && st.started) {
+                        // The narration finished: nothing is left hidden.
+                        for (var q = 0; q < steps.length; q++) {
+                            if (steps[q].el.classList.contains('cc16-sub-wait')) {
+                                show(q);
+                            }
+                        }
+                        st.shown = steps.length;
+                        return;
+                    }
+                    // Nobody has started the narration: the steps arrive one by one, a beat apart.
                     if (st.shown < steps.length && Date.now() - st.born > 900 + (st.shown - 1) * 450) {
                         show(st.shown);
                         st.shown++;
@@ -1346,6 +1409,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     '" data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true" tabindex="-1"') +
                     ' aria-label="' + esc(S.cardN.replace('{$a}', k + 1)) + '"></button>';
             });
+            if (acts) {
+                // v16.0.15: the activity is the last screen of the topic, so it has its own dot.
+                var ao = actsShown || ai >= cards.length - 1;
+                h += '<button type="button" class="cc16-cd cc16-cd--act' + (view === -1 ? ' is-cur' : '') + '" data-card="acts"' +
+                    (view === -1 ? ' aria-current="true"' : '') + (ao ? '' : ' aria-disabled="true" tabindex="-1"') +
+                    ' aria-label="' + esc(S.kindActivity) + '"></button>';
+            }
             return h + '</div>';
         },
 
