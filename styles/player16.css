@@ -10696,3 +10696,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item).cc16-sub-now .cc5-list-icon.cc5-list-icon {
     transform: scale(1.12);
 }
+
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence,
+.cc16.cc16.cc16 .cc5-mistake-item .cc5-mistake-consequence * {
+    text-align: start !important;
+}
