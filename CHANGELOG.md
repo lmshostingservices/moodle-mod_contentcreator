@@ -5,6 +5,11 @@
 ### Changed
 - The voiceover no longer reads the Key Takeaway, Pro Tip, Key Information or Expert Insight. Those cards were already hidden from learners, so the audio was speaking text nobody could see. The text stays in the course and in the teacher editor.
 
+- One gap on every slide: 16px from the slide edge to the picture, from the picture to the cards, from the cards to the right edge, at the top and bottom, and between every card.
+- A dot for each card in the footer shows which card is being read; click a read card's dot to go back to it.
+- Click a card on screen to hear its narration again. Only the card's saved clip is played, so it never spends credits.
+- The picture eases in slowly while a card is being read. With Reduce motion on, cards fade in and the picture stays still.
+
 ### Old courses
 - Nothing changes for learners: they keep hearing the audio already made. When a teacher opens an old course the player sees the narration has changed and regenerates the voiceover for free, and the new audio leaves those lines out.
 

@@ -10220,3 +10220,106 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-width: 0 !important;
     box-sizing: border-box;
 }
+
+/* v16.0.13: card dots in the footer. One dot per card: filled when read, ringed when on screen. */
+.cc16 .cc16-cds {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0;
+}
+
+.cc16 .cc16-cd {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 32px;
+    block-size: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.cc16 .cc16-cd::before {
+    content: "";
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .32);
+    transition: transform .2s cubic-bezier(.2, 0, 0, 1), background-color .2s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc16-cd.is-done::before {
+    background: #fff;
+    opacity: .7;
+}
+
+.cc16 .cc16-cd.is-cur::before {
+    background: #fff;
+    opacity: 1;
+    transform: scale(1.4);
+}
+
+.cc16 .cc16-cd[aria-disabled="true"] {
+    cursor: default;
+}
+
+.cc16 .cc16-cd:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+    border-radius: 8px;
+}
+
+.cc16.cc16--phone .cc16-cds {
+    display: none;
+}
+
+/* Click a card to hear it again. */
+.cc16 .cc5-slide-body .cc5-prose-active [data-vo-card],
+.cc16 .cc5-slide-body [data-cc16-peek] [data-vo-card] {
+    cursor: pointer;
+}
+
+/* The picture eases in slowly while a card is being read, and settles when it stops. */
+.cc16 .cc5-slide-image-container img {
+    transform: scale(1);
+    transition: transform .8s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc5-slide-content:has(.cc5-vo-speaking) .cc5-slide-image-container img {
+    transform: scale(1.05);
+    transition: transform 24s linear;
+}
+
+@keyframes cc16-calm-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Reduce motion: cards fade in, they do not slide, and the picture stays still. */
+.cc16.cc16.cc16.cc16--calm .cc16-fx-enter {
+    animation: cc16-calm-fade .2s ease both !important;
+}
+
+.cc16.cc16.cc16.cc16--calm .cc5-slide-content .cc5-slide-image-container img {
+    transform: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16 .cc16-fx-enter {
+        animation: cc16-calm-fade .2s ease both !important;
+    }
+
+    .cc16.cc16.cc16 .cc5-slide-content .cc5-slide-image-container img {
+        transform: none !important;
+        transition: none !important;
+    }
+}

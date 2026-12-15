@@ -1751,6 +1751,7 @@ $string['p16_repeatfocus'] = 'Look closely at';
 $string['p16_repeatgo'] = 'Go over the topic again';
 $string['p16_repeathead'] = 'Let\'s go over this topic again';
 $string['p16_repeattrainer'] = 'Your trainer can see how you are going and may get in touch to help.';
+$string['p16_replaycard'] = 'Click to hear this card again';
 $string['p16_returntocourse'] = 'Return to course';
 $string['p16_reviewing'] = 'Going over again';
 $string['p16_reviewtopics'] = 'Review the topics';

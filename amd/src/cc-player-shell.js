@@ -1116,6 +1116,72 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             cue.classList.toggle('is-on', more && !this.root.classList.contains('cc16--layer'));
         },
 
+        /**
+         * v16.0.13: one dot for each card on the slide, in the footer. Filled for cards already
+         * read, ringed for the one on screen, and a tap on a read card brings it back (the same
+         * route as the menu's card list). Nothing here changes any text.
+         */
+        dots: function() {
+            var grid = this.screenIn && this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
+            if (!grid || this.state.layer) {
+                return '';
+            }
+            var cards = grid.querySelectorAll(':scope > [data-prose-index]');
+            if (cards.length < 2) {
+                return '';
+            }
+            var S = this.S;
+            var act = grid.querySelector('.cc5-prose-active');
+            var ai = act ? +act.getAttribute('data-prose-index') : 0;
+            var acts = this.screenIn.querySelector('.cc5-prose-activities');
+            var actsShown = !!acts && !acts.classList.contains('cc5-prose-hidden');
+            var view = this.state.peek !== null ? this.state.peek : (actsShown ? -1 : ai);
+            var h = '<div class="cc16-cds" role="group" aria-label="' + esc(S.cardsOnScreen) + '">';
+            cards.forEach(function(c) {
+                var k = +c.getAttribute('data-prose-index');
+                var here = k === view;
+                var open = k <= ai;
+                h += '<button type="button" class="cc16-cd' + (here ? ' is-cur' : '') + (k < ai || (k === ai && actsShown) ? ' is-done' : '') +
+                    '" data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true" tabindex="-1"') +
+                    ' aria-label="' + esc(S.cardN.replace('{$a}', k + 1)) + '"></button>';
+            });
+            return h + '</div>';
+        },
+
+        /**
+         * v16.0.13: click a card that is on screen to hear it again. Only the card's own saved
+         * clip is played; nothing is generated, so it can never spend credits.
+         */
+        replayCard: function(ev) {
+            var t = ev.target;
+            if (!t || !t.closest || !this.screenIn || this.state.layer) {
+                return;
+            }
+            if (t.closest('a, button, input, select, textarea, label, summary, [role="button"], .cc5-prose-activities')) {
+                return;
+            }
+            var sel = window.getSelection && window.getSelection();
+            if (sel && String(sel).length) {
+                return;
+            }
+            var vo = t.closest('[data-vo-card]');
+            var p = this.player;
+            if (!vo || !this.screenIn.contains(vo) || !p || !p.voiceoverEnabled || p.voiceoverMuted ||
+                !vo.closest('.cc5-prose-active, [data-cc16-peek]')) {
+                return;
+            }
+            var btn = this.screenIn.querySelector('.cc5-voiceover-btn-large[data-section-id]');
+            var section = btn && p.findSectionForNarration ? p.findSectionForNarration(btn.getAttribute('data-section-id')) : null;
+            var idx = parseInt(vo.getAttribute('data-vo-card'), 10);
+            if (section && !isNaN(idx) && p.playPreparedCardNarration) {
+                p.playPreparedCardNarration(section, idx);
+                var self = this;
+                window.setTimeout(function() {
+                    self.bar();
+                }, 150);
+            }
+        },
+
         heavyAt: 560,
 
         stageClasses: function() {
@@ -1887,7 +1953,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var it = this.model.items[this.model.cur];
             var h = '<button type="button" class="cc16-btn cc16-btn--secondary cc16-prev" data-act="prev"' +
                 (this.model.cur === 0 && !this.state.layer ? ' disabled' : '') + '>' + fa('chevron-left') + '<span>' + esc(S.back) +
-                '</span></button><div class="cc16-narr">';
+                '</span></button>' + this.dots() + '<div class="cc16-narr">';
             var learning = p.currentView === 'slides' && !this.state.layer && it.kind === 'content';
             if (learning && p.voiceoverEnabled) {
                 var a = p.currentAudio;
@@ -3388,6 +3454,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             var card = t.closest('[data-card]');
+            if (!card) {
+                this.replayCard(e);
+            }
             if (card && this.root.contains(card)) {
                 if (card.getAttribute('aria-disabled') !== 'true') {
                     this.showCard(card.getAttribute('data-card'));

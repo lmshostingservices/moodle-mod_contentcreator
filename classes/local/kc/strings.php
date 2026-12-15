@@ -42,6 +42,7 @@ class strings {
             'appearance' => 'p16_appearance',
             'back' => 'p16_back',
             'behaviourSettings' => 'p16_behavioursettings',
+            'replayCard' => 'p16_replaycard',
             'scrollMore' => 'p16_scrollmore',
             'colMistake' => 'p16_colmistake',
             'colHappens' => 'p16_colhappens',
