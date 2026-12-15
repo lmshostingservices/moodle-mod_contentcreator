@@ -11626,3 +11626,87 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 8px 14px;
     margin: 0;
 }
+
+/* ==== v16.0.18: answer states shared with the AI Learning Activities plugin and scormquiz.app ====
+   Lettered key, blue tint when selected, green or red when marked (pop for right, shake for wrong),
+   the right answer outlined with a dashed line when the learner chose another. */
+.cc16.cc16.cc16.cc16 .cc16-q-opt {
+    --st: #357a32;
+    --st-bg: #ebf5ea;
+    --st-b: #a3d0a0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-width: 1.5px;
+    min-block-size: 56px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt .cc16-q-mk { display: none; }
+
+.cc16.cc16.cc16.cc16 .cc16-q-key {
+    flex: none;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #3f464d;
+    background: #eef0f3;
+    transition: background-color .2s, color .2s, transform .2s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-key.is-box { border-radius: 8px; }
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt[aria-checked="true"] {
+    border-color: #0f6cbf;
+    background: rgba(15, 108, 191, .08);
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, .1);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt[aria-checked="true"] .cc16-q-key {
+    background: #0f6cbf;
+    color: #fff;
+    transform: scale(1.08);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-right,
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-wrong {
+    border-color: var(--st-b);
+    background: var(--st-bg);
+    box-shadow: none;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-wrong {
+    --st: #ca3120;
+    --st-bg: #fbecea;
+    --st-b: #eba59c;
+    animation: cc16-q-shake .4s;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-right { animation: cc16-q-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-right .cc16-q-key,
+.cc16.cc16.cc16.cc16 .cc16-q-opt.is-wrong .cc16-q-key {
+    background: var(--st);
+    color: #fff;
+}
+
+@keyframes cc16-q-pop { 0% { transform: scale(.97); } 60% { transform: scale(1.02); } 100% { transform: none; } }
+@keyframes cc16-q-shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16.cc16 .cc16-q-opt { animation: none !important; }
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-pad > .cc16-pad-head {
+    flex-wrap: nowrap !important;
+}
+
+/* A short list of answers is one column; four or more sit in two. */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-q-opts:not(:has(> :nth-child(4))) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -89,10 +89,12 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
         var choice = function(multi, opts, label) {
             var sel = {};
             root.innerHTML = '<div class="cc16-q-opts" role="' + (multi ? 'group' : 'radiogroup') + '" aria-label="' +
-                esc(label || S.answers) + '">' + opts.map(function(o) {
+                esc(label || S.answers) + '">' + opts.map(function(o, oi) {
                     return '<button type="button" class="cc16-q-opt' + (multi ? ' cc16-q-opt--sq' : '') + '" role="' +
                         (multi ? 'checkbox' : 'radio') + '" aria-checked="false" data-id="' + esc(o.id) + '">' +
-                        '<span class="cc16-q-mk">' + fa('check') + '</span><span class="cc16-q-txt">' + esc(o.text) +
+                        // v16.0.18: a lettered key (A, B, C...) like the AI Learning Activities and scormquiz players.
+                        '<span class="cc16-q-key' + (multi ? ' is-box' : '') + '" aria-hidden="true">' +
+                        String.fromCharCode(65 + (oi % 26)) + '</span><span class="cc16-q-mk">' + fa('check') + '</span><span class="cc16-q-txt">' + esc(o.text) +
                         '<span class="cc16-q-outcome" hidden></span></span></button>';
                 }).join('') + '</div>';
             var btns = root.querySelectorAll('.cc16-q-opt');
