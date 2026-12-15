@@ -1,5 +1,14 @@
 # Changelog
 
+## 16.0.18 (2026-12-15)
+
+- Slides: 24px between everything, equal card padding, cards that float up whole on entrance (no blur or text effects), a circled tick and cross on Do and Avoid, and What to Avoid now shows its text on old courses. Common missteps is 2 x 2 tiles with the red mistake over the green better move. Fullscreen scales the slide up to 1.6 times.
+- Every slide shows up to three mapping labels in its header: PC (performance criteria), KE (knowledge evidence) and PE (performance evidence), with the full list on hover.
+- Knowledge check: all 20 question types restyled to one finish (lettered answers, right and wrong states, 42px controls) and fitted to the stage without scrolling. Phones get a compact layout.
+- Teachers choose how many tries a learner gets (default 3). After that many failed tries the learner goes back through the topic, then gets that many fresh tries. Class insights flags a learner who has used all their tries, and a "Send back through topic" button sends one learner back.
+- Questions: the first 3 per topic are free; each extra question costs 2 credits, whatever its type.
+- Saved cards can be measured against the word ranges new content is written to (cc-fit-budget), ready for the old-course refresh.
+
 ## 16.0.17 (2026-12-15)
 
 - The player no longer runs past the bottom of the window when the theme puts a breadcrumb row above it and the page cannot scroll any further: the frame is trimmed so the Back and Next bar is always on screen.

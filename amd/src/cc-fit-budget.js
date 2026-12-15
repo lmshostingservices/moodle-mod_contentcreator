@@ -32,7 +32,7 @@ define([], function() {
     var TOLERANCE = 1.15;
 
     var words = function(v) {
-        return String(v == null ? '' : v).trim().split(/\s+/).filter(Boolean).length;
+        return String((v === null || v === undefined) ? '' : v).trim().split(/\s+/).filter(Boolean).length;
     };
 
     /**
