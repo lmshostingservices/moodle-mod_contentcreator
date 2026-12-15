@@ -1569,6 +1569,7 @@ $string['p16_answersaved'] = 'Answer saved. Continue when you are ready.';
 $string['p16_appearance'] = 'Appearance';
 $string['p16_back'] = 'Back';
 $string['p16_behavioursettings'] = 'Behaviour settings';
+$string['p16_scrollmore'] = 'Scroll for more';
 $string['p16_behavioursettingshelp'] = 'Listening, timing, scores and topic order for this lesson';
 $string['p16_blurb_category_sort'] = 'Sort cards into two to four groups.';
 $string['p16_blurb_drag_words'] = 'Drag words from a bank into a passage.';

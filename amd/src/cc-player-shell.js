@@ -874,6 +874,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.stageClasses();
+            this.scrollCue();
             this.tidyCards();
             this.enterEffect();
             this.menu();
@@ -1025,6 +1026,41 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             el.classList.remove('cc16-fx-enter');
             void el.offsetWidth;
             el.classList.add('cc16-fx-enter');
+        },
+
+        /**
+         * v16.0.11: when a slide is taller than the stage (older courses, whose text was written
+         * before the player had a fixed frame), show a soft "more below" cue at the bottom edge
+         * until the learner has scrolled to the end, so nobody misses the last card.
+         */
+        scrollCue: function() {
+            var sc = this.screenIn;
+            var stage = sc && sc.parentNode;
+            if (!stage) {
+                return;
+            }
+            var cue = stage.querySelector(':scope > .cc16-more');
+            if (!cue) {
+                cue = document.createElement('div');
+                cue.className = 'cc16-more';
+                cue.setAttribute('aria-hidden', 'true');
+                cue.innerHTML = '<span>' + esc(this.S.scrollMore || 'Scroll for more') + '</span>';
+                stage.appendChild(cue);
+                var self = this;
+                sc.addEventListener('scroll', function() {
+                    self.scrollCue();
+                }, {passive: true});
+            }
+            // Sit over the text column only, never over the picture beside it.
+            var col = sc.querySelector('.cc5-slide-body') || sc;
+            var sr = stage.getBoundingClientRect();
+            var cr = col.getBoundingClientRect();
+            var scr = sc.getBoundingClientRect();
+            cue.style.left = Math.max(0, cr.left - sr.left) + 'px';
+            cue.style.right = Math.max(0, sr.right - Math.min(cr.right, scr.right)) + 'px';
+            cue.style.bottom = Math.max(0, sr.bottom - scr.bottom) + 'px';
+            var more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 10;
+            cue.classList.toggle('is-on', more && !this.root.classList.contains('cc16--layer'));
         },
 
         stageClasses: function() {

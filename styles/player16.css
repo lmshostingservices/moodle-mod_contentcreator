@@ -9629,3 +9629,49 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-color: rgba(248, 113, 113, .45) !important;
     background: rgba(127, 29, 29, .28) !important;
 }
+
+/* v16.0.11: soft "more below" cue for slides taller than the stage (older courses). */
+.cc16-stage {
+    position: relative;
+}
+
+.cc16-more {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 16px;
+    height: 56px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+    background: linear-gradient(to top, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0));
+    z-index: 3;
+}
+
+.cc16-more.is-on {
+    opacity: 1;
+}
+
+.cc16-more span {
+    margin-bottom: 4px;
+    padding: 3px 12px;
+    border: 1px solid var(--cc16-line, #dee2e6);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--cc16-muted, #495057);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cc16-more span::after {
+    content: " \2193";
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-more {
+        transition: none;
+    }
+}

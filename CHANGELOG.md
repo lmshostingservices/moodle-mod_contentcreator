@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.0.11 - 2026-12-15
+
+### Fixed
+- A screen the learner has already finished (green tick) can now be stepped through again: Next and the cards are no longer locked behind the narration a second time, including when going back from the menu or with Back.
+- Slides taller than the screen (mostly older courses) now show a soft "Scroll for more" cue over the text column until the learner reaches the end, so the last card is never missed.
+
 ## 16.0.10 - 2026-12-14
 
 ### Changed

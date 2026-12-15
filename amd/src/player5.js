@@ -6562,6 +6562,15 @@ define([
          */
         applyProseGate: function($grid, passedCardIndex) {
             if (!$grid || !$grid.length) { return; }
+            // v16.0.11: a screen the learner has already finished is never gated again. Without
+            // this, going back to a ticked screen (from the menu or with Back) locked every card
+            // and Next behind the narration a second time, so finished slides could not be
+            // stepped through.
+            var gateSecs = this.getCurrentSections ? this.getCurrentSections() : null;
+            var gateSec = gateSecs && gateSecs[this.currentSlideIndex];
+            if (gateSec && this.isSectionComplete(gateSec.slideId || gateSec.id)) {
+                passedCardIndex = 9999;
+            }
             // v13.94.8: :not(.cc5-prose-btn-used) on BOTH selectors. This matched every
             // button, so in voiceover mode each segment change re-enabled buttons
             // revealProseCard() had already retired - undoing the v13.94.6 fix that made a
