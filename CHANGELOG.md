@@ -1,10 +1,10 @@
 # Changelog
 
-## 16.0.15 (unreleased)
+## 16.0.15 (2026-12-15)
 
 - The picture is a standard 9:16 portrait, as tall as the slide, on every slide with a picture.
 - Each mistake is one card: the mistake heading on the left, what happens on the right. The arrow and the empty box are gone.
-- Cards not yet reached stay hidden while the narration plays, and appear as it reaches them (also after seeking).
+- Cards and list items (do and don't lists, checklists, steps) not yet reached stay hidden while the narration plays and appear as it reaches them, also after seeking. Only the item being read pulses and carries the voice-bars badge.
 - The left menu has room below it, so the topic being played can reach the top.
 
 ## 16.0.14 (2026-12-15)

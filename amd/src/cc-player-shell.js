@@ -1076,6 +1076,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * on old audio (one clip per topic) as well as on per-card clips.
          */
         subSel: '.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column',
+        subLeaf: '.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step',
+        subIcon: '.cc5-scene-part-icon, .cc5-ci-icon, .cc5-mistake-icon, .cc5-list-icon, .cc5-checkbox-indicator',
 
         subStop: function() {
             if (this.subTimer) {
@@ -1099,53 +1101,108 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             this.subStop();
-            var units = Array.prototype.slice.call(scope.querySelectorAll(this.subSel)).filter(function(u) {
-                return u.offsetHeight > 0 && !u.closest('.cc5-prose-hidden');
-            });
-            if (!units.length) {
-                return;
-            }
-            var words = units.map(function(u) {
-                return Math.max(8, (u.textContent || '').trim().split(/\s+/).length);
-            });
-            var sum = words.reduce(function(a, b) {
-                return a + b;
-            }, 0);
-            var starts = [];
-            var acc = 0;
-            words.forEach(function(w) {
-                starts.push(acc / sum);
-                acc += w;
-            });
-            var st = {units: units, starts: starts, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
-            this.subFor = scope;
-            this.subU = st;
-            // A card looked back at (peek) shows whole.
-            var whole = this.state.peek !== null;
-            units.forEach(function(u, i) {
-                u.classList.add('cc16-sub-has');
-                if (!whole && i > 0) {
-                    u.classList.add('cc16-sub-wait');
+            // The steps: the smallest repeating thing on the slide. A card that holds a list is not a step
+            // itself; each item in it is, and the card appears with its first item.
+            var steps = [];
+            var boxes = [];
+            Array.prototype.forEach.call(scope.querySelectorAll(this.subSel + ', ' + this.subLeaf), function(e) {
+                if (e.offsetHeight <= 0 || e.closest('.cc5-prose-hidden')) {
+                    return;
+                }
+                if (e.matches(self.subLeaf)) {
+                    steps.push({el: e, box: e.closest(self.subSel), words: 0});
+                } else if (!e.querySelector(self.subLeaf)) {
+                    steps.push({el: e, box: null, words: 0});
+                } else {
+                    boxes.push(e);
                 }
             });
-            st.shown = whole ? units.length : 1;
+            if (!steps.length) {
+                return;
+            }
+            var wc = function(e) {
+                return (e.textContent || '').trim().split(/\s+/).length;
+            };
+            steps.forEach(function(s) {
+                s.words = Math.max(6, wc(s.el));
+            });
+            // The heading of a card with a list is read before its first item.
+            boxes.forEach(function(bx) {
+                var first = steps.filter(function(s) {
+                    return s.box === bx;
+                })[0];
+                if (first) {
+                    var head = bx.querySelector('.cc5-column-header');
+                    first.words += head ? wc(head) : 0;
+                }
+            });
+            var sum = steps.reduce(function(a, s) {
+                return a + s.words;
+            }, 0);
+            var acc = 0;
+            steps.forEach(function(s) {
+                s.start = acc / sum;
+                acc += s.words;
+                s.el.classList.add('cc16-sub-has');
+                s.icon = s.el.querySelector(self.subIcon);
+            });
+            var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
+            this.subFor = scope;
+            this.subU = st;
+            var whole = this.state.peek !== null;
+            var showBox = function(bx) {
+                if (bx && bx.classList.contains('cc16-sub-wait')) {
+                    bx.classList.remove('cc16-sub-wait');
+                    bx.classList.remove('cc16-sub-in');
+                    void bx.offsetWidth;
+                    bx.classList.add('cc16-sub-in');
+                }
+            };
             var show = function(i) {
-                var u = units[i];
-                u.classList.remove('cc16-sub-wait');
-                u.classList.remove('cc16-sub-in');
-                void u.offsetWidth;
-                u.classList.add('cc16-sub-in');
+                var s = steps[i];
+                showBox(s.box);
+                s.el.classList.remove('cc16-sub-wait');
+                s.el.classList.remove('cc16-sub-in');
+                void s.el.offsetWidth;
+                s.el.classList.add('cc16-sub-in');
+            };
+            var hide = function(i) {
+                var s = steps[i];
+                s.el.classList.remove('cc16-sub-in');
+                s.el.classList.add('cc16-sub-wait');
+            };
+            var fixBoxes = function(upto) {
+                // A card with a list is hidden until one of its items has been reached.
+                boxes.forEach(function(bx) {
+                    var reached = steps.some(function(s, k) {
+                        return s.box === bx && k <= upto;
+                    });
+                    if (!reached) {
+                        bx.classList.remove('cc16-sub-in');
+                        bx.classList.add('cc16-sub-wait');
+                    }
+                });
             };
             if (!whole) {
-                units[0].classList.add('cc16-sub-in');
+                steps.forEach(function(s, i) {
+                    if (i > 0) {
+                        hide(i);
+                    }
+                });
+                fixBoxes(0);
+                show(0);
             }
+            st.shown = whole ? steps.length : 1;
             var mark = function(idx) {
                 if (idx === st.now) {
                     return;
                 }
                 st.now = idx;
-                units.forEach(function(u, i) {
-                    u.classList.toggle('cc16-sub-now', i === idx);
+                steps.forEach(function(s, i) {
+                    s.el.classList.toggle('cc16-sub-now', i === idx);
+                    if (s.icon) {
+                        s.icon.classList.toggle('cc16-icon-now', i === idx);
+                    }
                 });
                 if (st.eq && st.eq.parentNode) {
                     st.eq.parentNode.removeChild(st.eq);
@@ -1156,7 +1213,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     st.eq.className = 'cc16-eq';
                     st.eq.setAttribute('aria-hidden', 'true');
                     st.eq.innerHTML = '<i></i><i></i><i></i><i></i>';
-                    units[idx].appendChild(st.eq);
+                    steps[idx].el.appendChild(st.eq);
                 }
             };
             this.subTimer = setInterval(function() {
@@ -1173,32 +1230,32 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         s1 = ps.bounds[ps.lastSeg];
                     }
                     if (!(s1 > s0) || !isFinite(s1) || t < s0 - 1 || t > s1 + 1) {
-                        // No usable window: read the card at about 2.4 words a second from when it appeared.
+                        // No usable window: read at about 2.4 words a second from when playing began.
                         s0 = st.win !== null && st.win !== undefined ? st.win : t;
                         st.win = s0;
                         s1 = s0 + sum / 2.4;
                     }
                     var f = Math.min(0.999, Math.max(0, (t - s0) / (s1 - s0)));
                     var idx = 0;
-                    while (idx < units.length - 1 && f >= starts[idx + 1]) {
+                    while (idx < steps.length - 1 && f >= steps[idx + 1].start) {
                         idx++;
                     }
-                    // Cards not yet reached stay out of sight; cards reached come in. Seeking works the same way.
-                    units.forEach(function(u, k) {
-                        var waiting = u.classList.contains('cc16-sub-wait');
+                    // Steps not yet reached stay out of sight; steps reached come in. Seeking works the same way.
+                    steps.forEach(function(s, k) {
+                        var waiting = s.el.classList.contains('cc16-sub-wait');
                         if (k <= idx && waiting) {
                             show(k);
                         } else if (k > idx && !waiting) {
-                            u.classList.remove('cc16-sub-in');
-                            u.classList.add('cc16-sub-wait');
+                            hide(k);
                         }
                     });
+                    fixBoxes(idx);
                     st.shown = idx + 1;
                     mark(idx);
                 } else {
                     mark(-1);
-                    // Nobody is listening: the cards still arrive one by one, a beat apart.
-                    if (st.shown < units.length && Date.now() - st.born > 900 + (st.shown - 1) * 450) {
+                    // Nobody is listening: the steps still arrive one by one, a beat apart.
+                    if (st.shown < steps.length && Date.now() - st.born > 900 + (st.shown - 1) * 450) {
                         show(st.shown);
                         st.shown++;
                     }

@@ -10427,10 +10427,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 /* v16.0.14: the icon of the card being read pulses very gently. */
-.cc16 .cc16-sub-now .cc5-scene-part-icon,
-.cc16 .cc16-sub-now .cc5-ci-icon,
-.cc16 .cc16-sub-now .cc5-mistake-icon,
-.cc16 .cc16-sub-now .cc5-list-icon {
+.cc16 .cc16-icon-now.cc5-scene-part-icon,
+.cc16 .cc16-icon-now.cc5-ci-icon,
+.cc16 .cc16-icon-now.cc5-mistake-icon,
+.cc16 .cc16-icon-now.cc5-checkbox-indicator,
+.cc16 .cc16-icon-now.cc5-list-icon {
     border-radius: 50%;
     animation: cc16-icon-pulse 1.8s ease-in-out infinite;
 }
@@ -10448,10 +10449,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .cc16 .cc16-sub-now .cc5-scene-part-icon,
-    .cc16 .cc16-sub-now .cc5-ci-icon,
-    .cc16 .cc16-sub-now .cc5-mistake-icon,
-    .cc16 .cc16-sub-now .cc5-list-icon {
+    .cc16 .cc16-icon-now.cc5-scene-part-icon,
+    .cc16 .cc16-icon-now.cc5-ci-icon,
+    .cc16 .cc16-icon-now.cc5-mistake-icon,
+    .cc16 .cc16-icon-now.cc5-checkbox-indicator,
+.cc16 .cc16-icon-now.cc5-list-icon {
         animation: none;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-accent) 25%, transparent);
     }
@@ -10559,4 +10561,29 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc5-slide-content > .cc5-slide-body.cc5-slide-body {
     grid-column: 2 !important;
+}
+
+/* v16.0.15: a list item or card being read: a soft tint on the item itself, and only its own icon pulses. */
+.cc16 .cc5-do-item.cc16-sub-now,
+.cc16 .cc5-dont-item.cc16-sub-now,
+.cc16 .cc5-checklist-checkbox.cc16-sub-now,
+.cc16 .cc5-sequence-step.cc16-sub-now {
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--cc16-accent) 7%, transparent) !important;
+    border-radius: 8px;
+}
+
+.cc16 .cc5-do-item.cc16-sub-has,
+.cc16 .cc5-dont-item.cc16-sub-has,
+.cc16 .cc5-checklist-checkbox.cc16-sub-has,
+.cc16 .cc5-sequence-step.cc16-sub-has {
+    position: relative;
+}
+
+.cc16 .cc5-do-item .cc16-eq,
+.cc16 .cc5-dont-item .cc16-eq,
+.cc16 .cc5-checklist-checkbox .cc16-eq,
+.cc16 .cc5-sequence-step .cc16-eq {
+    top: 8px;
+    right: 8px;
 }
