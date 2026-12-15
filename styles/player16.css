@@ -10962,3 +10962,74 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     block-size: 14px;
     stroke-width: 3;
 }
+
+/* v16.0.16: streak chip, correct pop, wrong shake (MDS Premium, no solid panels) */
+.cc16 .cc5-decision-challenge { position: relative; }
+.cc16 .cc16-streak {
+    position: absolute; inset-block-start: 8px; inset-inline-end: 24px; z-index: 5;
+    display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 4px 16px;
+    border-radius: 999px; font-weight: 600; font-size: 14px; line-height: 24px; color: #b45309;
+    background: rgba(255, 255, 255, .92); border: 1px solid rgba(240, 173, 78, .55);
+    box-shadow: 0 8px 24px -8px rgba(240, 173, 78, .55), 0 0 0 4px rgba(240, 173, 78, .14);
+    animation: cc16-streak-pop .55s cubic-bezier(.16, 1, .3, 1);
+}
+.cc16 .cc16-streak .fa-fire { color: #f0ad4e; }
+@keyframes cc16-streak-pop { from { opacity: 0; transform: translateY(-8px) scale(.8); } to { opacity: 1; transform: none; } }
+.cc16 .cc5-dp-option[data-selected="correct"] { animation: cc16-correct-pop .5s cubic-bezier(.16, 1, .3, 1); }
+.cc16 .cc5-dp-option[data-selected="incorrect"] { animation: cc16-wrong-shake .45s ease; }
+@keyframes cc16-correct-pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); box-shadow: 0 0 0 6px rgba(53, 122, 50, .16); } 100% { transform: scale(1); } }
+@keyframes cc16-wrong-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .cc16 .cc16-streak, .cc16 .cc5-dp-option { animation: none !important; } }
+
+/* v16.0.16: Flip & Learn fits the screen (scroll is off, so every card must be reachable). */
+.cc16 .cc5-decision-challenge { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; }
+.cc16 .cc5-challenge-panel.cc5-active:has(.cc5-flip-grid) {
+    display: flex; flex-direction: column; flex: 1 1 0; min-block-size: 0; gap: 8px;
+}
+.cc16 .cc5-flip-grid {
+    flex: 1 1 0; min-block-size: 0; margin: 0; gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+}
+.cc16 .cc5-flip-card, .cc16 .cc5-flip-inner { min-block-size: 0; }
+.cc16 .cc5-flip-front, .cc16 .cc5-flip-back {
+    flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px;
+    padding: 8px 16px; text-align: start; border-radius: 12px;
+    background: #fff; border: 1px solid #e1e4e8;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+    transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), border-color .2s cubic-bezier(.2, 0, 0, 1);
+}
+.cc16 .cc5-flip-card:not(.cc5-flipped):hover .cc5-flip-front {
+    border-color: #0f6cbf; box-shadow: 0 0 0 3px rgba(15, 108, 191, .16), 0 8px 16px -6px rgba(16, 24, 40, .14);
+}
+.cc16 .cc5-flip-front-icon {
+    flex: none; inline-size: 40px; block-size: 40px; border-radius: 999px; display: grid; place-items: center;
+    background: rgba(15, 108, 191, .08); box-shadow: inset 0 0 0 1px rgba(15, 108, 191, .25); color: #0f6cbf;
+}
+.cc16 .cc5-flip-front-icon svg { inline-size: 20px; block-size: 20px; }
+.cc16 .cc5-flip-front-text { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #1d2125; flex: 1 1 auto; }
+.cc16 .cc5-flip-label { order: 3; flex: none; font-size: 12px; line-height: 16px; color: #6a737b; white-space: nowrap; }
+.cc16 .cc5-flip-front { display: flex; }
+.cc16 .cc5-flip-front-icon { order: 1; }
+.cc16 .cc5-flip-front-text { order: 2; }
+.cc16 .cc5-flip-label svg { display: none; }
+.cc16 .cc5-flip-back { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px;
+    background: rgba(53, 122, 50, .06); border-color: rgba(53, 122, 50, .35); }
+.cc16 .cc5-flip-back-label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #357a32; }
+.cc16 .cc5-flip-back-text { margin: 0; font-size: 14px; line-height: 20px; color: #1d2125; }
+.cc16 .cc5-flip-progress-row { flex: none; }
+.cc16 .cc5-prose-activities:not(.cc5-prose-hidden):has(.cc5-decision-challenge) { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+.cc16 .cc5-prose-activities > .cc5-decision-challenge { flex: 1 1 0; block-size: auto; }
+.cc16 .cc5-slide-body:has(.cc5-prose-activities .cc5-decision-challenge) { min-block-size: 0; }
+.cc16 .cc5-slide-body:has(.cc5-prose-activities:not(.cc5-prose-hidden) .cc5-decision-challenge) { justify-content: flex-start !important; padding-block-start: 8px !important; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-front, .cc16.cc16 .cc5-flip-card .cc5-flip-back { inline-size: 100%; block-size: 100%; box-sizing: border-box; min-inline-size: 0; overflow: hidden; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-front-text, .cc16.cc16 .cc5-flip-card .cc5-flip-back-text { font-size: 14px !important; line-height: 20px !important; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-label { font-size: 12px !important; }
+.cc16 .cc5-decision-challenge .cc5-challenge-panel.cc5-active:has(.cc5-flip-grid) > :not(.cc5-flip-grid) { margin-block: 0; }
+.cc16.cc16 .cc5-prose-activities:not(.cc5-prose-hidden):has(.cc5-decision-challenge) { margin-block-start: 0 !important; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-label { display: none; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-front::after {
+    content: "\f25a"; font-family: "Font Awesome 6 Free"; font-weight: 400; color: #8f959e; font-size: 14px; flex: none; order: 3;
+}
+.cc16.cc16 .cc5-flip-card .cc5-flip-back { padding: 6px 12px; gap: 2px; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-back-text { font-size: 13px !important; line-height: 18px !important; }
+.cc16.cc16 .cc5-flip-card .cc5-flip-back-label { font-size: 11px; line-height: 14px; }

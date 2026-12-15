@@ -511,6 +511,10 @@ define([
     var cc16On = false;
 
     function showActivityConfetti() {
+        if (Sfx) {
+            Sfx.confetti();
+            return;
+        }
         if (cc16On) {
             return;
         }
@@ -13635,7 +13639,21 @@ define([
                 $qSet.attr('data-passed', _qCorrect);
                 $qSet.attr('data-answered-count', _qAnswered);
 
-                if (isCorrect) {
+                var $chal2 = $qBlock.closest('.cc5-decision-challenge');
+                var run2 = parseInt($chal2.attr('data-streak'), 10) || 0;
+                run2 = isCorrect ? run2 + 1 : 0;
+                $chal2.attr('data-streak', run2);
+                if (isCorrect && run2 >= 2) {
+                    // v16.0.16: a run of right answers earns the streak chime and chip.
+                    if (Sfx) { Sfx.play('streak'); } else { playDecisionCorrectSound(); }
+                    haptic(12);
+                    $chal2.find('.cc16-streak').remove();
+                    $('<div class="cc16-streak" role="status"><i class="fa-solid fa-fire" aria-hidden="true"></i><span></span></div>')
+                        .appendTo($chal2).find('span').text(run2 + ' in a row');
+                    setTimeout(function() {
+                        $chal2.find('.cc16-streak').fadeOut(300, function() { $(this).remove(); });
+                    }, 2400);
+                } else if (isCorrect) {
                     playDecisionCorrectSound();
                     haptic(12);
                 } else {

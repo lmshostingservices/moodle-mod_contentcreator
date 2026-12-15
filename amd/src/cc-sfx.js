@@ -143,7 +143,74 @@ define([], function() {
         }
     };
 
+    /**
+     * Canvas confetti: side bursts then a light rain. Respects reduced motion and the sound switch is not involved.
+     * @param {Element} host Element to cover (defaults to the player root).
+     * @param {number} ms Duration in milliseconds.
+     */
+    var confetti = function(host, ms) {
+        host = host || document.getElementById('contentcreator-app') || document.body;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        var rect = host.getBoundingClientRect();
+        var canvas = document.createElement('canvas');
+        canvas.className = 'cc16-confetti';
+        canvas.width = Math.max(1, Math.floor(rect.width));
+        canvas.height = Math.max(1, Math.floor(rect.height));
+        canvas.setAttribute('aria-hidden', 'true');
+        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+        host.appendChild(canvas);
+        var ctx = canvas.getContext('2d');
+        var colors = ['#0f6cbf', '#357a32', '#f0ad4e', '#6f42c1', '#d63384', '#008196'];
+        var parts = [];
+        var w = canvas.width;
+        var h = canvas.height;
+        var i;
+        for (i = 0; i < 70; i++) {
+            var left = i % 2 === 0;
+            parts.push({x: left ? 0 : w, y: h * 0.7, vx: (left ? 1 : -1) * (4 + Math.random() * 7),
+                vy: -(8 + Math.random() * 9), c: colors[i % colors.length], s: 5 + Math.random() * 6,
+                r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, d: 0});
+        }
+        for (i = 0; i < 50; i++) {
+            parts.push({x: Math.random() * w, y: -20 - Math.random() * h * 0.5, vx: (Math.random() - 0.5) * 2,
+                vy: 2 + Math.random() * 2.5, c: colors[i % colors.length], s: 5 + Math.random() * 5,
+                r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, d: 0});
+        }
+        var start = null;
+        var total = ms || 2600;
+        var frame = function(t) {
+            if (start === null) {
+                start = t;
+            }
+            var k = (t - start) / total;
+            ctx.clearRect(0, 0, w, h);
+            parts.forEach(function(p) {
+                p.vy += 0.22;
+                p.vx *= 0.992;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.r += p.vr;
+                ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.6) / 0.4);
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.r);
+                ctx.fillStyle = p.c;
+                ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+                ctx.restore();
+            });
+            if (k < 1) {
+                window.requestAnimationFrame(frame);
+            } else if (canvas.parentNode) {
+                canvas.parentNode.removeChild(canvas);
+            }
+        };
+        window.requestAnimationFrame(frame);
+    };
+
     return {
+        confetti: confetti,
         play: play,
         isOn: function() {
             return enabled;
