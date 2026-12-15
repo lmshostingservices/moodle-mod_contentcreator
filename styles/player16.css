@@ -10155,3 +10155,68 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16--text-heavy .cc16-screen-in .cc5-slide-content .cc5-slide-body.cc5-slide-body {
     grid-column: 1 !important;
 }
+
+/* ==== v16.0.13: one gap everywhere ===========================================================
+   A single gap (--cc16-gap, MDS spacing md) is used for every space on a slide: the stage edge
+   to the picture (left, top, bottom), the picture to the cards, the cards to the right edge,
+   the top and bottom edges, and every gap between cards. Nothing else sets a space. */
+.cc16.cc16.cc16 {
+    --cc16-gap: 16px;
+}
+
+.cc16.cc16.cc16 .cc5-slide-content.cc5-slide-content {
+    box-sizing: border-box;
+    padding: var(--cc16-gap) !important;
+    column-gap: var(--cc16-gap) !important;
+    row-gap: var(--cc16-gap) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-content .cc5-slide-image-container {
+    border-radius: 12px;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body,
+.cc16.cc16.cc16 .cc16-screen-in .cc5-slide-body.cc5-slide-body {
+    padding: 0 !important;
+    gap: var(--cc16-gap) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-scene-parts, .cc5-concept-insights, .cc5-dos-donts,
+    .cc5-mistakes-list, .cc5-steps-list, .cc5-mental-model-steps, .cc5-prose-grid) {
+    gap: var(--cc16-gap) !important;
+    row-gap: var(--cc16-gap) !important;
+    column-gap: var(--cc16-gap) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-card {
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-scene-parts.cc5-scene-parts, .cc5-concept-insights.cc5-concept-insights,
+    .cc5-mistakes-list.cc5-mistakes-list, .cc5-dos-donts.cc5-dos-donts) {
+    gap: var(--cc16-gap) !important;
+    row-gap: var(--cc16-gap) !important;
+    column-gap: var(--cc16-gap) !important;
+}
+
+/* Cards share one padding as well, so the space inside a card is the same step. */
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-scene-part.cc5-scene-part, .cc5-concept-insight.cc5-concept-insight,
+    .cc5-dos-column.cc5-dos-column, .cc5-donts-column.cc5-donts-column) {
+    padding: var(--cc16-gap) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-mistake-item.cc5-mistake-item {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dos-donts.cc5-dos-donts {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-dos-column, .cc5-donts-column) {
+    min-width: 0 !important;
+    box-sizing: border-box;
+}
