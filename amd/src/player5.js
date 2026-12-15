@@ -9788,6 +9788,60 @@ define([
         },
 
         /**
+         * v16.0.17: an old course narrated as ONE clip per slide cannot tie a card to its
+         * words exactly: the cards had to be timed from word counts. Narrate it card by card
+         * instead, so each card has its own clip and the swish that brings the card in starts
+         * that card's voice. Runs once for a teacher, a slide at a time, and is safe to repeat:
+         * a card that already has a fresh clip is left alone.
+         */
+        autoConvertLegacyVoice: function() {
+            var self = this;
+            if (!this.isTeacher || this._autoLegacyVoiceStarted || !this.voiceoverEnabled) {
+                return;
+            }
+            var todo = [];
+            (this.manifest && this.manifest.topics || []).forEach(function(topic) {
+                (topic.sections || []).forEach(function(section) {
+                    if (section && section.slideType !== 'activity' && section.cards && section.cards.length &&
+                            self.cardClipsNeedingWork(section).length) {
+                        todo.push(section);
+                    }
+                });
+            });
+            if (!todo.length) {
+                return;
+            }
+            var lockKey = 'cc5-auto-legacy-voice-' + String(this.cmid);
+            var token = String(Date.now());
+            try {
+                var existing = JSON.parse(window.localStorage.getItem(lockKey) || 'null');
+                if (existing && Date.now() - (+existing.startedAt || 0) < 30 * 60 * 1000) {
+                    return;
+                }
+                window.localStorage.setItem(lockKey, JSON.stringify({startedAt: Date.now(), token: token}));
+            } catch (e) {
+                lockKey = '';
+            }
+            this._autoLegacyVoiceStarted = true;
+            var n = 0;
+            var next = function() {
+                if (n >= todo.length || self._voiceRateLimited) {
+                    self.saveManifestSilent();
+                    if (lockKey) {
+                        try { window.localStorage.removeItem(lockKey); } catch (e) { /* lock expires */ }
+                    }
+                    return;
+                }
+                var section = todo[n++];
+                self.preloadCardClips(section, function() {
+                    self.saveManifestSilent();
+                    setTimeout(next, 500);
+                });
+            };
+            next();
+        },
+
+        /**
          * Bulk generate AI images for all slides without images (v7.2.44).
          * Legacy auto-fill uses a stable key so only each section's first image is free.
          */
@@ -19154,21 +19208,35 @@ define([
                 self.onCardNarrationEnded(section, cardIndex);
             };
 
-            var _p = audio.play();
-            if (_p && typeof _p.catch === 'function') {
-                _p.catch(function(e) {
-                    if (self.currentAudio !== audio) { return; }
-                    ccError('[CC v' + CC_VERSION + '] card narration rejected | '
-                        + e.name + ': ' + e.message);
-                    self.currentAudio = null;
-                    self.currentAudioCardIndex = null;
-                    if (self._narrationActive === false) { return; }
-                    $btn.removeClass('cc5-playing cc5-loading cc5-attention');
-                    $pauseBtn.hide();
-                    self._narrationActive = false;
-                    self._narrationSectionId = null;
-                    if ($grid.length) { self.applyProseGate($grid, 999); }
-                });
+            var _startClip = function() {
+                if (self.currentAudio !== audio || self._narrationActive === false) { return; }
+                var _p = audio.play();
+                if (_p && typeof _p.catch === 'function') {
+                    _p.catch(function(e) {
+                        if (self.currentAudio !== audio) { return; }
+                        ccError('[CC v' + CC_VERSION + '] card narration rejected | '
+                            + e.name + ': ' + e.message);
+                        self.currentAudio = null;
+                        self.currentAudioCardIndex = null;
+                        if (self._narrationActive === false) { return; }
+                        $btn.removeClass('cc5-playing cc5-loading cc5-attention');
+                        $pauseBtn.hide();
+                        self._narrationActive = false;
+                        self._narrationSectionId = null;
+                        if ($grid.length) { self.applyProseGate($grid, 999); }
+                    });
+                }
+            };
+            // v16.0.17: the swish that brings the card in is the cue. The card appears with the
+            // swish and its voice starts the moment the swish has finished, so the voice and the
+            // card are tied together by events, not by a timeline worked out from word counts.
+            var _sh = this.cc16Shell;
+            var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (_sh && typeof _sh.swish === 'function' && !_calm && this.voiceoverEnabled !== false) {
+                _sh.swish();
+                setTimeout(_startClip, 420);
+            } else {
+                _startClip();
             }
         },
 
@@ -21320,6 +21388,9 @@ define([
                         }
                         if (config.isTeacher && window.CC5Player.autoGenerateLegacyImages) {
                             window.CC5Player.autoGenerateLegacyImages();
+                        }
+                        if (config.isTeacher && window.CC5Player.autoConvertLegacyVoice) {
+                            window.CC5Player.autoConvertLegacyVoice();
                         }
                     } else {
                         // v9.72 FIX: manifest.topics.length crashed with TypeError when manifest.topics

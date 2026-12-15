@@ -234,7 +234,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 self.onKey(e);
             });
             document.addEventListener('fullscreenchange', function() {
-                root.classList.toggle('cc16--fullscreen', document.fullscreenElement === root);
+                var on = document.fullscreenElement === root;
+                root.classList.toggle('cc16--fullscreen', on);
+                // The contents list folds away in fullscreen, so the lesson gets the whole screen; it
+                // goes back to what it was on leaving.
+                if (on) {
+                    self.fsWasCollapsed = self.state.collapsed;
+                    self.state.collapsed = true;
+                } else if (self.fsWasCollapsed !== undefined) {
+                    self.state.collapsed = self.fsWasCollapsed;
+                    self.fsWasCollapsed = undefined;
+                }
                 self.fit();
                 self.mode();
                 self.top();
@@ -390,14 +400,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fs = document.fullscreenElement === this.root;
             var h;
             if (fs) {
-                // v16.0.12: fullscreen is the normal layout, expanded. The player is laid out at a
-                // 1280px reference width and the whole thing is scaled up to the screen, so
-                // nothing is rearranged, only enlarged. A screen narrower than the reference is
-                // not shrunk (readability); it uses its own size.
-                var k = Math.max(1, window.innerWidth / 1280);
-                this.root.style.zoom = k > 1 ? String(k) : '';
-                this.root.style.width = k > 1 ? (window.innerWidth / k) + 'px' : '';
-                h = Math.floor(window.innerHeight / k);
+                // v16.0.18: fullscreen is the real screen at normal text size. It used to scale a 1280px
+                // layout up by the screen width, which made the text too big and the frame too short.
+                this.root.style.zoom = '';
+                this.root.style.width = '100vw';
+                h = Math.floor(window.innerHeight);
             } else {
                 this.root.style.zoom = '';
                 this.root.style.width = '';
@@ -900,10 +907,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.stageClasses();
-            this.mistakeHead();
             this.textHeavy();
             this.scrollCue();
             this.tidyCards();
+            this.titleIcons();
             this.enterEffect();
             this.subCards();
             this.menu();
@@ -967,7 +974,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (kids.length) {
                     var h = kids[kids.length - 1].getBoundingClientRect().bottom - kids[0].getBoundingClientRect().top;
                     var room = sc.clientHeight - 96;
-                    var grow = h > 0 ? Math.min(1.5, Math.floor(room / h * 0.88 * 20) / 20) : 1;
+                    var cap = document.fullscreenElement === this.root ? 1.1 : 1.3;
+                    var grow = h > 0 ? Math.min(cap, Math.floor(room / h * 0.88 * 20) / 20) : 1;
                     if (grow > 1) {
                         this.setFit(grow);
                     }
@@ -998,6 +1006,38 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * v16.0.1: a card's small grey label is dropped when it only repeats the card's title
          * ("You are ready when you can…" above "You're ready when you can").
          */
+        /**
+         * v16.0.18: a small ringed icon before each slide title says what kind of slide it is, so a learner
+         * learns the pattern: story, concept, how to handle it, applied scenario, mistakes, summary, activity.
+         */
+        titleIcons: function() {
+            var MAP = {
+                'cc5-hook-scenario-card': ['book-open', 'M2 5.5C4 4.5 7 4.5 12 7c5-2.5 8-2.5 10-1.5V19c-2-1-5-1-10 1.5C7 18 4 18 2 19zM12 7v13'],
+                'cc5-concept-explainer-card': ['lightbulb', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'],
+                'cc5-mental-model-card': ['steps', 'M4 6h6v4H4zM14 14h6v4h-6zM10 8h4a2 2 0 0 1 2 2v4'],
+                'cc5-applied-scenario-card': ['briefcase', 'M4 8h16v11H4zM9 8V5.5h6V8M4 13h16'],
+                'cc5-mistakes-card': ['warning', 'M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.2v.1'],
+                'cc5-competency-summary-card': ['check', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM7.8 12.3l3 3 5.4-6']
+            };
+            var self = this;
+            this.screenIn.querySelectorAll('.cc5-card').forEach(function(card) {
+                var key = Object.keys(MAP).filter(function(k) {
+                    return card.classList.contains(k);
+                })[0];
+                var head = card.querySelector('.cc5-unified-title, .cc5-challenge-start-title');
+                if (!head || !key || head.querySelector('.cc16-ti')) {
+                    return;
+                }
+                var ico = document.createElement('span');
+                ico.className = 'cc16-ti cc16-ti--' + MAP[key][0];
+                ico.setAttribute('aria-hidden', 'true');
+                ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+                    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + MAP[key][1] + '"/></svg>';
+                head.insertBefore(ico, head.firstChild);
+                self.titleIconSeen = true;
+            });
+        },
+
         tidyCards: function() {
             var norm = function(t) {
                 return String(t || '').toLowerCase().replace(/you['\u2019]re/g, 'you are').replace(/[^a-z]/g, '');
@@ -1087,7 +1127,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * on old audio (one clip per topic) as well as on per-card clips.
          */
         subSel: '.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column',
-        subLeaf: '.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step',
+        subLeaf: '.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step, .cc5-mistake-half',
         subIcon: '.cc5-scene-part-icon, .cc5-ci-icon, .cc5-mistake-icon, .cc5-list-icon, .cc5-checkbox-indicator',
 
         /** v16.0.15: a light swish as a new card slides in. Quiet, short, and silent when motion is reduced. */
@@ -1123,7 +1163,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 bp.frequency.exponentialRampToValueAtTime(3200, now + 0.38);
                 var g = ctx.createGain();
                 g.gain.setValueAtTime(0.0001, now);
-                g.gain.exponentialRampToValueAtTime(0.07, now + 0.12);
+                g.gain.exponentialRampToValueAtTime(0.045, now + 0.12);
                 g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
                 src.connect(bp);
                 bp.connect(g);
@@ -1157,6 +1197,26 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             this.subStop();
+            // v16.0.18: each card on a slide takes the next colour in a fixed order, so neighbours never
+            // match and a learner sees the same pattern on every slide. Heading, shade and outline all come
+            // from the one colour. Mistakes stay red, do columns green, don't columns red.
+            var TONE = ['blue', 'green', 'purple', 'orange', 'cyan'];
+            var ti = 0;
+            Array.prototype.forEach.call(scope.querySelectorAll(this.subSel + ', .cc16-ds-tile'), function(e) {
+                if (e.offsetHeight <= 0 || e.closest('.cc5-prose-hidden')) {
+                    return;
+                }
+                if (e.matches('.cc5-mistake-item')) {
+                    e.removeAttribute('data-cc16-tone');
+                } else if (e.matches('.cc5-donts-column')) {
+                    e.setAttribute('data-cc16-tone', 'red');
+                } else if (e.matches('.cc5-dos-column')) {
+                    e.setAttribute('data-cc16-tone', 'green');
+                } else {
+                    e.setAttribute('data-cc16-tone', TONE[ti % TONE.length]);
+                    ti++;
+                }
+            });
             // The steps: the smallest repeating thing on the slide. A card that holds a list is not a step
             // itself; each item in it is, and the card appears with its first item.
             var steps = [];
@@ -1278,13 +1338,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.subTimer = setInterval(function() {
                 var ps = self.player && self.player._proseSync;
                 var a = ps && ps.audio;
+                if (!a && self.player && self.player.currentAudio) {
+                    // A card with its own clip: the clip is the card's whole window.
+                    a = self.player.currentAudio;
+                    ps = null;
+                }
                 var playing = !!a && !a.paused && !a.ended && a.currentTime > 0;
                 if (playing) {
                     st.started = true;
                     var t = a.currentTime;
                     var s0 = 0;
                     var s1 = a.duration;
-                    if (ps.bounds && ps.bounds.length && ps.lastSeg !== undefined && ps.lastSeg >= 0 &&
+                    if (ps && ps.bounds && ps.bounds.length && ps.lastSeg !== undefined && ps.lastSeg >= 0 &&
                         ps.bounds[ps.lastSeg] > 0) {
                         s0 = ps.lastSeg > 0 ? ps.bounds[ps.lastSeg - 1] : 0;
                         s1 = ps.bounds[ps.lastSeg];

@@ -9891,57 +9891,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* 5. Mistakes: the mistake and what follows from it, side by side. */
 .cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-card .cc5-mistakes-list.cc5-mistakes-list {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-card .cc5-mistake-item.cc5-mistake-item {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    background: none !important;
-    box-shadow: none !important;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-header {
-    padding: 14px 16px !important;
-    border-radius: 12px !important;
-    background: var(--lx-red-l) !important;
-    border: 1px solid var(--lx-red-b) !important;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-text {
-    color: var(--lx-red-t);
-    font-weight: 600;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence {
-    grid-column: 3;
-    margin: 0 !important;
-    padding: 14px 16px !important;
-    border-radius: 12px !important;
-    background: var(--lx-yel-l) !important;
-    border: 1px solid var(--lx-yel-b) !important;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence p {
-    margin: 0;
-    color: #1d2125;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence::before {
-    content: "\2192";
-    position: absolute;
-    margin-left: -26px;
-    color: #6a737b;
-}
-
-.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence {
-    position: relative;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 12px !important;
 }
 
 /* 6. Summary: good against bad, two clear panels. */
@@ -10016,18 +9969,6 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     grid-template-columns: minmax(0, 1fr) !important;
 }
 
-.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistakes-card .cc5-mistake-item.cc5-mistake-item {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-}
-
-.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence.cc5-mistake-consequence {
-    grid-column: 1;
-}
-
-.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-mistake-item .cc5-mistake-consequence::before {
-    display: none;
-}
 
 .cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part {
     width: 100%;
@@ -11122,3 +11063,271 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-challenge-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
 .cc16 .cc5-challenge-actions button { min-block-size: 42px; border-radius: 8px; }
 @media (prefers-reduced-motion: reduce) { .cc16 .cc5-complete-trophy { animation: none; } }
+
+/* v16.0.17: mistake = heading + sub text (left), what happens (right). Rows are compact. */
+.cc16.cc16 .cc5-slide-body .cc5-mistake-copy { display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
+.cc16.cc16 .cc5-slide-body .cc5-mistake-sub { margin: 0 !important; font-size: 14px; line-height: 20px; color: #495057; font-weight: 400; }
+.cc16.cc16 .cc5-slide-body .cc5-mistake-header { align-items: flex-start !important; }
+.cc16.cc16 .cc5-slide-body .cc5-mistakes-list { gap: 12px !important; }
+
+/* v16.0.18: hover belongs to one tile, never to the whole slide. The outer card no longer lifts; the tile
+   under the pointer gets exactly the look of the card being read aloud (lift, grey shade, shadow). */
+.cc16.cc16 .cc5-slide-body .cc5-card:hover,
+.cc16.cc16 .cc5-slide-body .cc5-unified-card:hover,
+.cc16.cc16 .cc5-slide-body .cc5-prose-para:hover {
+    transform: none !important;
+    box-shadow: none;
+}
+
+.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column, .cc16-ds-tile, .cc5-sequence-step) {
+    transition: transform .2s var(--cc16-ease), box-shadow .2s var(--cc16-ease), background-color .2s var(--cc16-ease);
+}
+
+@media (hover: hover) {
+    .cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column, .cc16-ds-tile, .cc5-sequence-step):hover {
+        transform: translateY(-3px) !important;
+        background-image: linear-gradient(rgba(29, 33, 37, .045), rgba(29, 33, 37, .045)) !important;
+        box-shadow: var(--cc16-sh-md) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column, .cc16-ds-tile, .cc5-sequence-step):hover {
+        transform: none !important;
+    }
+}
+
+/* v16.0.18: one colour per card, rotating blue, green, purple, orange, cyan down the slide. The heading,
+   the light shade and the outline all come from the same colour. */
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="blue"] {
+    --tone: var(--cc16-c-blue);
+    --tone-l: var(--cc16-c-blue-l);
+    --tone-b: var(--cc16-c-blue-b);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="green"] {
+    --tone: var(--cc16-c-green);
+    --tone-l: var(--cc16-c-green-l);
+    --tone-b: var(--cc16-c-green-b);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="purple"] {
+    --tone: var(--cc16-c-purple);
+    --tone-l: var(--cc16-c-purple-l);
+    --tone-b: var(--cc16-c-purple-b);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="orange"] {
+    --tone: var(--cc16-c-orange);
+    --tone-l: var(--cc16-c-orange-l);
+    --tone-b: var(--cc16-c-orange-b);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="red"] {
+    --tone: var(--cc16-c-red);
+    --tone-l: var(--cc16-c-red-l);
+    --tone-b: var(--cc16-c-red-b);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone="cyan"] {
+    --tone: #00707f;
+    --tone-l: #eef8fa;
+    --tone-b: #a9d6de;
+}
+
+.cc16.mds-dark .cc5-slide-body [data-cc16-tone="cyan"] {
+    --tone: #8ad1dc;
+    --tone-l: rgba(0, 129, 150, .16);
+    --tone-b: rgba(102, 179, 192, .45);
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body :is(.cc16-ds-tile, .cc5-concept-insight, .cc5-scene-part, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column)[data-cc16-tone] {
+    border-color: var(--tone-b) !important;
+    background-color: var(--tone-l) !important;
+}
+
+/* ==== v16.0.18: missteps as red mistake over green better move; slide-type icon before the title ==== */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    gap: 12px !important;
+    align-content: stretch;
+    flex: 1 1 auto;
+    min-block-size: 0;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item.cc5-mistake-item {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    padding: 0 !important;
+    gap: 0;
+    overflow: hidden;
+    min-block-size: 0;
+    border: 1px solid #d9dde2 !important;
+    background: #fff !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 14px;
+    min-block-size: 0;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-bad {
+    --tone: var(--cc16-c-red);
+    --tone-b: var(--cc16-c-red-b);
+    background: var(--cc16-c-red-l);
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-good {
+    --tone: var(--cc16-c-green);
+    --tone-b: var(--cc16-c-green-b);
+    background: var(--cc16-c-green-l);
+    border-top: 1px solid #d9dde2;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-icon {
+    flex: none;
+    inline-size: 28px !important;
+    block-size: 28px !important;
+    border-radius: 999px !important;
+    display: grid !important;
+    place-items: center;
+    background: #fff !important;
+    color: var(--tone) !important;
+    border: 0 !important;
+    box-shadow: inset 0 0 0 1.5px var(--tone-b) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-text {
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+    color: var(--tone) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-sub {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: #1d2125 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item:hover {
+    transform: translateY(-3px) !important;
+}
+
+.cc16.cc16 .cc16-ti {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    margin-inline-end: 10px;
+    border-radius: 999px;
+    vertical-align: middle;
+    color: var(--cc16-c-blue);
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--cc16-c-blue-b);
+}
+
+.cc16 .cc16-ti--lightbulb { color: var(--cc16-c-orange); box-shadow: inset 0 0 0 1.5px var(--cc16-c-orange-b); }
+.cc16 .cc16-ti--steps { color: var(--cc16-c-purple); box-shadow: inset 0 0 0 1.5px var(--cc16-c-purple-b); }
+.cc16 .cc16-ti--briefcase { color: #00707f; box-shadow: inset 0 0 0 1.5px #a9d6de; }
+.cc16 .cc16-ti--warning { color: var(--cc16-c-red); box-shadow: inset 0 0 0 1.5px var(--cc16-c-red-b); }
+.cc16 .cc16-ti--check { color: var(--cc16-c-green); box-shadow: inset 0 0 0 1.5px var(--cc16-c-green-b); }
+
+/* The better move rises up to meet the mistake: it starts lower and slides up as it is read. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-good.cc16-sub-wait {
+    transform: translateY(40px) !important;
+}
+
+@keyframes cc16-meet {
+    0% { opacity: 0; transform: translateY(44px); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-good.cc16-sub-has.cc16-sub-in {
+    animation: cc16-meet .8s cubic-bezier(.16, 1, .3, 1) backwards !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item.cc16-sub-has {
+    transition: none;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half.cc16-sub-now {
+    transform: none !important;
+    box-shadow: inset 0 0 0 2px var(--tone-b) !important;
+    background-image: none !important;
+}
+
+/* v16.0.18: more room above and below the slide heading. */
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-card :is(.cc5-unified-title, .cc5-challenge-start-title) {
+    margin-block: 16px 22px !important;
+}
+
+/* ==== v16.0.18: mockup parity =================================================================
+   One 24px step for every space on a slide (edges, between cards, title to cards). Fullscreen
+   scales the whole frame, so the ratio holds. Card padding is equal on the sides and bottom;
+   the top is 0.62x so the icon and heading do not float in empty space. */
+.cc16.cc16.cc16.cc16 {
+    --cc16-gap: 24px;
+    --cc16-pad: 22px;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-scene-part.cc5-scene-part, .cc5-concept-insight.cc5-concept-insight,
+    .cc5-dos-column.cc5-dos-column, .cc5-donts-column.cc5-donts-column, .cc5-prose-card.cc5-prose-card) {
+    padding: calc(var(--cc16-pad) * 0.62) var(--cc16-pad) var(--cc16-pad) !important;
+    box-sizing: border-box;
+}
+
+/* Cards size to their text and sit at the top; the slide never stretches a card to fill the page. */
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-scene-parts, .cc5-concept-insights, .cc5-dos-donts, .cc5-mistakes-list) {
+    align-items: start !important;
+    align-content: start !important;
+}
+
+/* Whole card floats up on entrance: no blur, no filter, no text effect. */
+@keyframes cc16-float-up {
+    from { transform: translateY(34px); }
+    to { transform: none; }
+}
+
+.cc16.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight, .cc5-prose-card).cc16-card-in,
+.cc16.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-scene-part, .cc5-concept-insight, .cc5-prose-card).cc5-prose-active {
+    animation: cc16-float-up .55s cubic-bezier(.16, 1, .3, 1) backwards;
+}
+
+/* Do and Avoid headings carry a circled tick and cross. */
+.cc16.cc16.cc16.cc16 .cc5-dos-header .cc5-list-icon,
+.cc16.cc16.cc16.cc16 .cc5-donts-header .cc5-list-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-dos-header .cc5-list-icon { color: #357a32; box-shadow: inset 0 0 0 2px #357a32; }
+.cc16.cc16.cc16.cc16 .cc5-donts-header .cc5-list-icon { color: #ca3120; box-shadow: inset 0 0 0 2px #ca3120; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-prose-card { animation: none !important; }
+}
+
+/* Slide 3: step cards share one full width so the column reads as a list. */
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-scene-parts-mental > .cc5-scene-part {
+    inline-size: 100% !important;
+    justify-self: stretch !important;
+}

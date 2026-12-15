@@ -1249,29 +1249,37 @@ define([], function() {
         var legacyItems = section.errorItems || section.pitfallItems || [];
         var allItems = items.length ? items : legacyItems;
         var mistakesUsedIcons = new Set();
-        allItems.forEach(function(item, idx) {
+        // v16.0.18: at most four mistakes, so they fit the stage without scrolling.
+        allItems.slice(0, 4).forEach(function(item) {
             var mistake = typeof item === 'string' ? item : (item.mistake || item.error || item.pitfall || '');
-            var consequence = typeof item === 'string' ? '' : (item.consequence || '');
-            var aiIcon = typeof item === 'string' ? '' : (item.icon || '');
-            var resolvedIcon = resolveScenePartIcon(aiIcon, mistake, consequence, idx, 'mistakes', mistakesUsedIcons);
+            var cost = typeof item === 'string' ? '' : (item.consequence || '');
+            var fix = typeof item === 'string' ? '' : (item.fix || item.instead || item.action || '');
+            var fixHead = typeof item === 'string' ? '' : (item.fixTitle || '');
+            // Older courses hold the better move as the second paragraph of the consequence.
+            if (!fix && cost) {
+                var paras = String(cost).split(/\n+/).map(function(t) {
+                    return t.trim();
+                }).filter(Boolean);
+                if (paras.length > 1) {
+                    cost = paras[0];
+                    fix = paras.slice(1).join(' ');
+                }
+            }
+            var xIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+            var okIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
             html += '<div class="cc5-mistake-item">';
-            html += '<div class="cc5-mistake-header">';
-            html += '<div class="cc5-mistake-icon">' + getIcon(resolvedIcon) + '</div>';
-            html += '<p class="cc5-mistake-text">' + escapeHtml(fixGrammar(mistake)) + '</p>';
+            html += '<div class="cc5-mistake-half cc5-mistake-bad">';
+            html += '<div class="cc5-mistake-header"><div class="cc5-mistake-icon">' + xIcon + '</div>';
+            html += '<p class="cc5-mistake-text">' + escapeHtml(fixGrammar(mistake)) + '</p></div>';
+            if (cost) {
+                html += '<p class="cc5-mistake-sub">' + escapeHtml(fixGrammar(cost)) + '</p>';
+            }
             html += '</div>';
-            if (consequence) {
-                html += '<div class="cc5-mistake-consequence">';
-                // v15.3.18: the "-> Result" label is gone.
-                //
-                // It was a hard-coded English literal (every sibling label on this card
-                // goes through getLabel), and it labelled the obvious: the consequence
-                // sits directly under the mistake, in its own tinted block, and reads as
-                // the result without being told so. Five of them down one card is five
-                // rows of chrome between the learner and the sentence that matters.
-                //
-                // The block keeps its own styling, so the consequence is still visibly
-                // separate from the mistake above it.
-                html += '<p>' + escapeHtml(fixGrammar(consequence)) + '</p>';
+            if (fix) {
+                html += '<div class="cc5-mistake-half cc5-mistake-good">';
+                html += '<div class="cc5-mistake-header"><div class="cc5-mistake-icon">' + okIcon + '</div>';
+                html += '<p class="cc5-mistake-text">' + escapeHtml(fixGrammar(fixHead || 'Instead')) + '</p></div>';
+                html += '<p class="cc5-mistake-sub">' + escapeHtml(fixGrammar(fix)) + '</p>';
                 html += '</div>';
             }
             html += '</div>';
@@ -1354,7 +1362,7 @@ define([], function() {
                 html += '</div>';
                 html += '<ul class="cc5-donts-list">';
                 badItems.forEach(function(item) {
-                    var text = typeof item === 'string' ? item : (item.text || '');
+                    var text = typeof item === 'string' ? item : (item.text || item.criterion || item.behaviour || item.mistake || '');
                     // v13.85: the prompt asks for a 10+ word consequence on every one of
                     // these, and the normaliser now keeps it. Previously only the label
                     // reached the page and the consequence was discarded upstream.
