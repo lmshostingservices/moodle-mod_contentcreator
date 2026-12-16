@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.0.22 (2026-12-16)
+
+- The results screen is redesigned to match the welcome page: a hero card with a filled progress ring, a pass message and chips, one card per topic with its score and the try it passed on, and a "Criteria covered" table.
+- On the results screen the contents list now shows every topic from the top, and no longer says "About 1 min left" at 100%.
+
 ## 16.0.21 (2026-12-16)
 
 - Welcome page: the course title, its chips and the Continue button sit in one compact card beside a progress card with a ring, so the topics start much higher on the screen. Tidy on tablets and phones too.

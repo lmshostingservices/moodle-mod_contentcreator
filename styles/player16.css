@@ -12179,3 +12179,224 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16--mid .cc16-wl-side, .cc16.cc16.cc16.cc16--phone .cc16-wl-side { padding: 16px 24px; }
 .cc16.cc16.cc16.cc16--mid .cc16-wl-prog, .cc16.cc16.cc16.cc16--phone .cc16-wl-prog { flex-direction: row; text-align: left; gap: 20px; }
 .cc16.cc16.cc16.cc16--mid .cc16-wl-ring, .cc16.cc16.cc16.cc16--phone .cc16-wl-ring { width: 72px; height: 72px; }
+
+/* v16.0.22: results screen: hero card, topic cards, criteria table. 24px spacing, 16px+ text. */
+.cc16 .cc16-fin2 {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px !important;
+}
+
+.cc16 .cc16-rs-hero {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    padding: 32px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--cc16-brand, #12873f) 8%, #fff), #fff 60%);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+}
+
+.cc16 .cc16-rs-ring {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    flex: none;
+}
+
+.cc16 .cc16-rs-ring .cc16-ring--stat {
+    width: 168px;
+    height: 168px;
+}
+
+.cc16 .cc16-rs-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.cc16 .cc16-rs-pct b {
+    font-size: 36px;
+    line-height: 40px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.cc16 .cc16-rs-pct span {
+    font-size: 16px;
+    color: var(--cc16-text-muted);
+}
+
+.cc16 .cc16-rs-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    flex: 1;
+}
+
+.cc16 .cc16-rs-main .cc16-h2 {
+    margin: 0;
+    font-size: 36px;
+    line-height: 44px;
+}
+
+.cc16 .cc16-rs-main .cc16-fin-note {
+    margin: 0;
+    font-size: 20px;
+    line-height: 30px;
+}
+
+.cc16 .cc16-rs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cc16 .cc16-rs-chips span {
+    padding: 8px 16px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.cc16 .cc16-rs-sec {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.cc16 .cc16-rs-sh {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.cc16 .cc16-rs-sec h3 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 700;
+}
+
+.cc16 .cc16-rs-sh span {
+    font-size: 16px;
+    color: var(--cc16-text-muted);
+}
+
+.cc16 .cc16-rs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.cc16 .cc16-rs-t {
+    --rs: #0f6cbf;
+    --rs-bg: #eef5fc;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: var(--rs-bg);
+}
+
+.cc16 .cc16-rs-t--green {
+    --rs: #12873f;
+    --rs-bg: #f1f9f4;
+}
+
+.cc16 .cc16-rs-t--purple {
+    --rs: #7a3fb8;
+    --rs-bg: #f6f1fb;
+}
+
+.cc16 .cc16-rs-t--orange {
+    --rs: #c9610a;
+    --rs-bg: #fdf4ec;
+}
+
+.cc16 .cc16-rs-t--cyan {
+    --rs: #008196;
+    --rs-bg: #ebf7f9;
+}
+
+.cc16 .cc16-rs-th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cc16 .cc16-rs-th b {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--rs);
+}
+
+.cc16 .cc16-rs-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--rs);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--rs);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cc16 .cc16-rs-tt {
+    min-height: 72px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.cc16 .cc16-rs-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.cc16 .cc16-rs-bar i {
+    display: block;
+    height: 8px;
+    background: var(--rs);
+}
+
+.cc16 .cc16-rs-tn {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.cc16 .cc16-rs-crit {
+    padding: 24px;
+    border: 1px solid var(--cc16-tile-line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.cc16.cc16--phone .cc16-rs-hero,
+.cc16.cc16--mid .cc16-rs-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+}
+
+.cc16 .cc16-rs-ring .cc16-ring svg {
+    width: 100%;
+    height: 100%;
+}

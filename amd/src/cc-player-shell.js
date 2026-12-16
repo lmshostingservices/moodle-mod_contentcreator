@@ -2092,7 +2092,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             h += '<div class="cc16-m-prog"><div class="cc16-ring" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) +
                 '">' + this.ring(last, 33, 6) + '<b class="cc16-ring-n">' + last + '%</b></div><div class="cc16-m-progt"><b>' +
                 esc(S.nOfMTopics.replace('{$a->n}', dn).replace('{$a->m}', tops.length) + ' ' + S.complete) + '</b><span>' +
-                esc(this.times().total ? S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items))) : '') +
+                esc(pct >= 100 ? S.moduleComplete : this.times().total ? S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items))) : '') +
                 '</span></div></div>';
             h += '<div class="cc16-m-list cc16-m-list--v5">';
             // v16.0.5 lesson menu: numbered topics (each learning screen), the current one opened
@@ -2195,7 +2195,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var rr = row.getBoundingClientRect();
                 var changed = this.menuCurKey !== curKey;
                 this.menuCurKey = curKey;
-                if (grp && (changed || rr.top < lr.top + 40 || rr.bottom > lr.bottom - 8)) {
+                var onResults = items[cur] && items[cur].kind === 'finish';
+                if (onResults) {
+                    // v16.0.22: on the results screen show the whole list from the top.
+                    list.scrollTop = 0;
+                } else if (grp && (changed || rr.top < lr.top + 40 || rr.bottom > lr.bottom - 8)) {
                     var target = list.scrollTop + grp.getBoundingClientRect().top - lr.top - 4;
                     var calm = this.root.classList.contains('cc16--calm') ||
                         (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -3351,9 +3355,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return '<tr><th scope="row">' + (c.kind === 'pc' ? 'PC ' : '') + esc(c.code) + '</th><td>' + esc(c.text) + '</td><td>' +
                     '<span class="cc16-badge cc16-badge--score ' + col + '">' + (r === null ? esc(S.notYet) : r + '%') + '</span></td></tr>';
             }).join('');
-            // v16.0.1: the results screen in the MDS layout: a heading, three stat tiles (the ring
-            // fills from nothing and the numbers count up), the criteria table when there is one,
-            // and its actions. No empty placeholder box when there are no checks.
+            // v16.0.22: the results screen: a hero card (filled ring, pass message, chips, actions), one
+            // card per topic with its score and the try it passed on, then the criteria table.
             var items = this.items();
             var screens = items.filter(function(x) {
                 return x.kind !== 'start' && x.kind !== 'finish';
@@ -3361,25 +3364,43 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var dn = screens.filter(function(x) {
                 return self.isDone(x, items);
             }).length;
-            var stat = function(value, label, extra) {
-                return '<div class="cc16-stat">' + (extra || '') + '<div><b data-count="' + value.n + '" data-suffix="' + esc(value.s) +
-                    '">' + esc(value.t) + '</b><span>' + esc(label) + '</span></div></div>';
-            };
-            this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><div class="cc16-eyebrow">' +
-                esc(pct >= 100 ? S.moduleComplete : S.yourProgress) + '</div><h2 class="cc16-h2">' + esc(S.yourResults) + '</h2>' +
-                '<div class="cc16-stats">' +
-                stat({n: pct, s: '%', t: pct + '%'}, S.complete, '<div class="cc16-ring cc16-ring--stat" role="img" aria-label="' +
-                    esc(S.pctComplete.replace('{$a}', pct)) + '">' + this.ring(0, 20, 5) + '</div>') +
-                stat({n: dn, s: ' / ' + screens.length, t: dn + ' / ' + screens.length}, S.screens) +
-                (score !== null ? stat({n: score, s: '%', t: score + '%'}, S.firstTryScoreLabel) : '') +
-                '</div>' + (score !== null ? '<p class="cc16-fin-note">' +
-                esc(score >= pass ? S.metPassMark.replace('{$a}', pass) : S.passMarkIs.replace('{$a}', pass)) + '</p>' : '') +
-                (rows ? '<table class="cc16-table"><thead><tr><th>' + esc(S.criterion) + '</th><th>' + esc(S.whatItCovers) +
-                '</th><th>' + esc(S.score) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
-                '<div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" data-act="review">' +
+            var passed = score !== null && score >= pass;
+            var chips = [S.nOfMTopics.replace('{$a->n}', dn).replace('{$a->m}', screens.length)];
+            if (score !== null) {
+                chips.push(S.firstTryScoreLabel + ': ' + score + '%');
+                chips.push(S.passMarkLabel + ': ' + pass + '%');
+            }
+            var palette = ['blue', 'green', 'purple', 'orange', 'cyan'];
+            var tcards = this.topics().map(function(t, ti) {
+                var ts = self.topicScore(t.id);
+                if (ts === null) {
+                    return '';
+                }
+                var tried = Math.max(1, self.nextTry(t.id) - 1);
+                return '<div class="cc16-rs-t cc16-rs-t--' + palette[ti % palette.length] + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' +
+                    (ti + 1) + '</span><b>' + ts + '%</b></div><div class="cc16-rs-tt">' + esc(t.title || '') +
+                    '</div><div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
+                    esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div></div>';
+            }).join('');
+            this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><section class="cc16-rs-hero"><div class="cc16-rs-ring">' +
+                '<div class="cc16-ring cc16-ring--stat" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) + '">' +
+                this.ring(0, 60, 10) + '</div><div class="cc16-rs-pct"><b data-count="' + pct + '" data-suffix="%">' + pct + '%</b><span>' +
+                esc(S.complete) + '</span></div></div><div class="cc16-rs-main"><div class="cc16-eyebrow">' +
+                esc(pct >= 100 ? S.moduleComplete : S.yourProgress) + '</div><h2 class="cc16-h2">' +
+                esc(pct >= 100 && passed ? S.resWellDone : S.yourResults) + '</h2>' +
+                (score !== null ? '<p class="cc16-fin-note">' + esc(passed ? S.metPassMark.replace('{$a}', pass) :
+                S.passMarkIs.replace('{$a}', pass)) + '</p>' : '') +
+                '<div class="cc16-rs-chips">' + chips.map(function(c) {
+                    return '<span>' + esc(c) + '</span>';
+                }).join('') + '</div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" data-act="review">' +
                 fa('rotate-left') + ' ' + esc(S.reviewTopics) + '</button>' + (Object.keys(this.notes).length ?
                 '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="notes">' + fa('note-sticky', 'regular') + ' ' +
-                esc(S.myNotes) + '</button>' : '') + '</div></div>';
+                esc(S.myNotes) + '</button>' : '') + '</div></div></section>' +
+                (tcards ? '<section class="cc16-rs-sec"><div class="cc16-rs-sh"><h3>' + esc(S.resTopics) + '</h3><span>' +
+                esc(S.resFirstTryNote) + '</span></div><div class="cc16-rs-grid">' + tcards + '</div></section>' : '') +
+                (rows ? '<section class="cc16-rs-sec cc16-rs-crit"><h3>' + esc(S.resCriteria) + '</h3><table class="cc16-table"><thead><tr><th>' +
+                esc(S.criterion) + '</th><th>' + esc(S.whatItCovers) + '</th><th>' + esc(S.score) + '</th></tr></thead><tbody>' +
+                rows + '</tbody></table></section>' : '') + '</div>';
             var fg = this.layer.querySelector('.cc16-ring-fg');
             var calm = this.opts.calm || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             var c = +fg.getAttribute('stroke-dasharray');
