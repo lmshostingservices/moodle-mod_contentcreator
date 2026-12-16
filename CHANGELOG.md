@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.1.3 (2026-12-17)
+
+- Learners: a course narrated card by card (each card has its own voice clip) no longer shows students a "Preparing audio…" wait screen. The wait screen only looked for a whole-slide clip, which these courses do not have, so the learner waited for audio that already existed.
+- Tested with a 12-variant course matrix (old long text, flagged, failed cards, no images, broken images, no voice, 8 topics) and a full card-by-card swish and voice run as a student: every slide kept its picture and showed no failure or Regenerate text.
+- No lesson text, setting or price changes.
+
 ## 16.1.2 (2026-12-16)
 
 - Old and new courses: a content slide now always keeps its picture. Previously a slide whose text was long (most slides of courses made with earlier versions) dropped its picture entirely. Now the picture narrows to a slim portrait and any extra text scrolls. Nothing is asked of the teacher: courses repair themselves as soon as the new player loads.

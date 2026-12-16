@@ -3836,7 +3836,13 @@ define([
                     // Treat this as "has audio" so the gate does not show the wait screen while new
                     // TTS is generating in the background — the old audio plays via the fallback URL.
                     var hasFallback = typeof s._preloadFallbackUrl === 'string' && s._preloadFallbackUrl.startsWith('http');
-                    if (!hasUrl && !hasCached && !hasPregenerated && !hasFallback) return true;
+                    // v16.1.3: a section narrated card by card carries its clips on the cards, not on the
+                    // section, so the learner's wait screen must not wait for a section clip that will never exist.
+                    var hasCardClips = !hasUrl && self.sectionIsPerCard(s) && (s.cards || []).some(function(cc) {
+                        return cc && typeof cc.voiceoverUrl === 'string' &&
+                            (cc.voiceoverUrl.indexOf('http') === 0 || cc.voiceoverUrl === 'pregenerated');
+                    });
+                    if (!hasUrl && !hasCached && !hasPregenerated && !hasFallback && !hasCardClips) return true;
                 }
             }
             return false;
