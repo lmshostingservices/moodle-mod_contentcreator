@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.1.4 (2026-12-17)
+
+- Learners (phones especially): each new card now opens at its top. Before, a learner who had scrolled down to read a card landed part-way down the next one, with its picture and title already scrolled out of sight.
+- No lesson text, setting or price changes.
+
 ## 16.1.3 (2026-12-17)
 
 - Learners: a course narrated card by card (each card has its own voice clip) no longer shows students a "Preparing audio…" wait screen. The wait screen only looked for a whole-slide clip, which these courses do not have, so the learner waited for audio that already existed.

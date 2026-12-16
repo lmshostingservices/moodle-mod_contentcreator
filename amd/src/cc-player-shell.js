@@ -954,6 +954,19 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fresh = key !== this.fitKey;
             if (fresh) {
                 this.fitKey = key;
+                // v16.1.4: a new slide always opens at its top. A learner who had scrolled down to read the
+                // last slide (on a phone, almost every slide) used to land part-way down the next one, with
+                // its picture and title already scrolled away.
+                var navKey = [this.model ? this.model.cur : -1, this.state.layer || '', this.state.peek,
+                    act ? act.getAttribute('data-prose-index') : ''].join('|');
+                if (this.lastNav !== navKey) {
+                    var firstNav = this.lastNav === undefined;
+                    this.lastNav = navKey;
+                    if (!firstNav) {
+                        sc.scrollTop = 0;
+                        this.root.scrollTop = 0;
+                    }
+                }
                 // v16.1.0: a slide only gives up its picture once its entrance has settled; cards that are
                 // still arriving can look taller than they will be.
                 var self0 = this;
