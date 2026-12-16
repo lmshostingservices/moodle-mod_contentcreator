@@ -12400,3 +12400,67 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 100%;
     height: 100%;
 }
+
+/* v16.0.22: compact hero so the topic cards are visible without scrolling. */
+.cc16 .cc16-fin2 {
+    gap: 24px;
+}
+
+.cc16 .cc16-rs-hero {
+    gap: 24px;
+    padding: 24px;
+}
+
+.cc16 .cc16-rs-ring,
+.cc16 .cc16-rs-ring .cc16-ring--stat {
+    width: 112px;
+    height: 112px;
+}
+
+.cc16 .cc16-rs-pct b {
+    font-size: 24px;
+    line-height: 28px;
+}
+
+.cc16 .cc16-rs-main {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 8px 24px;
+}
+
+.cc16 .cc16-rs-main > .cc16-eyebrow,
+.cc16 .cc16-rs-main > .cc16-h2,
+.cc16 .cc16-rs-main > .cc16-fin-note {
+    flex: 0 0 100%;
+}
+
+.cc16 .cc16-rs-main .cc16-h2 {
+    font-size: 28px;
+    line-height: 36px;
+}
+
+.cc16 .cc16-rs-main .cc16-fin-note {
+    font-size: 16px;
+    line-height: 24px;
+}
+
+.cc16 .cc16-rs-main > .cc16-rs-chips {
+    margin-top: 8px;
+}
+
+.cc16 .cc16-rs-main > .cc16-row {
+    margin: 8px 0 0;
+}
+
+.cc16 .cc16-rs-t {
+    gap: 12px;
+    padding: 24px;
+}
+
+.cc16 .cc16-rs-tt {
+    min-height: 0;
+}
+
+.cc16 .cc16-rs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
