@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.1.0 (2026-12-16)
+
+- Slides: a short slide no longer loses its picture. The slide still grows to fill the stage, but if the larger type would overflow it steps back toward the designed size first, so every slide keeps its portrait picture. Only a slide that genuinely cannot fit at the designed size gives the picture up.
+- Version numbering: this release is 16.1.0 (the 16.0.x series closes with 16.0.26). No lesson, setting or price changes.
+
 ## 16.0.26 (2026-12-16)
 
 - Knowledge check: the question heading no longer sits under the dots row, Check answer stays pinned in view while a long question scrolls (desktop, fullscreen and phone), and the question dots become a slim bar in short windows so the question and feedback have room.

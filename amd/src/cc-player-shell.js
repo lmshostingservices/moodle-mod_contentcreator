@@ -954,6 +954,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fresh = key !== this.fitKey;
             if (fresh) {
                 this.fitKey = key;
+                // v16.1.0: a slide only gives up its picture once its entrance has settled; cards that are
+                // still arriving can look taller than they will be.
+                var self0 = this;
+                this.settled = false;
+                window.clearTimeout(this.settleT);
+                this.settleT = window.setTimeout(function() {
+                    self0.settled = true;
+                    self0.autoFit();
+                }, 1100);
                 this.setFit(1);
                 // v16.0.7: a new screen starts with the normal spacing; it is tightened below if it needs room.
                 if (this.dense) {
@@ -1000,6 +1009,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var over = function() {
                 return sc.scrollHeight > sc.clientHeight + 2 || (body && body.scrollHeight > body.clientHeight + 2);
             };
+            // v16.1.0: growing a short slide must never cost it its picture: if the grown type overflows, step
+            // it back toward the designed size first. Only a slide that still overflows at 100% gets the dense
+            // layout, and only then can it give up its picture.
+            for (var g = 0; g < 8 && (this.fitv || 1) > 1 && over(); g++) {
+                this.setFit(Math.max(1, Math.round(((this.fitv || 1) - 0.05) * 100) / 100));
+            }
             // v16.0.7: a long slide gets room before its type is touched: tighter padding and gaps and a
             // wider text column (the picture narrows), so the words stay the size they were designed at.
             if (!this.dense && over()) {
@@ -1013,7 +1028,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.textHeavy();
                 this.root.classList.toggle('cc16--has-image', this.imageReady());
             }
-            if (!this.nopic && this.dense && over() &&
+            if (!this.nopic && this.settled && this.dense && over() &&
                     this.root.classList.contains('cc16--has-image')) {
                 this.nopic = true;
                 this.root.classList.add('cc16--text-heavy');
