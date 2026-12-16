@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.0.23 (2026-12-16)
+
+- Results screen: every topic now has a card, even when it has no scored activity yet. It shows how far through the topic the learner is and says "Topic complete" when done, so older courses no longer show an empty page below the summary.
+
 ## 16.0.22 (2026-12-16)
 
 - The results screen is redesigned to match the welcome page: a hero card with a filled progress ring, a pass message and chips, one card per topic with its score and the try it passed on, and a "Criteria covered" table.

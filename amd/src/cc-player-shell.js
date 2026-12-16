@@ -3371,15 +3371,29 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 chips.push(S.passMarkLabel + ': ' + pass + '%');
             }
             var palette = ['blue', 'green', 'purple', 'orange', 'cyan'];
+            var anyScore = false;
             var tcards = this.topics().map(function(t, ti) {
                 var ts = self.topicScore(t.id);
+                var cls = 'cc16-rs-t cc16-rs-t--' + palette[ti % palette.length];
+                var head = '<div class="' + cls + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' + (ti + 1) + '</span>';
+                var title = '<div class="cc16-rs-tt">' + esc(t.title || '') + '</div>';
                 if (ts === null) {
-                    return '';
+                    // No scored activity in this topic (or not tried yet): show how far through it the learner is.
+                    var mine = screens.filter(function(x) {
+                        return x.topicId === t.id;
+                    });
+                    var done = mine.filter(function(x) {
+                        return self.isDone(x, items);
+                    }).length;
+                    var share = mine.length ? Math.round(done / mine.length * 100) : 0;
+                    return head + '<b>' + share + '%</b></div>' + title + '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' +
+                        share + '%"></i></div><div class="cc16-rs-tn">' + esc(mine.length && done >= mine.length ? S.resTopicComplete :
+                        S.resScreens.replace('{$a->n}', done).replace('{$a->m}', mine.length)) + '</div></div>';
                 }
+                anyScore = true;
                 var tried = Math.max(1, self.nextTry(t.id) - 1);
-                return '<div class="cc16-rs-t cc16-rs-t--' + palette[ti % palette.length] + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' +
-                    (ti + 1) + '</span><b>' + ts + '%</b></div><div class="cc16-rs-tt">' + esc(t.title || '') +
-                    '</div><div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
+                return head + '<b>' + ts + '%</b></div>' + title +
+                    '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
                     esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div></div>';
             }).join('');
             this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><section class="cc16-rs-hero"><div class="cc16-rs-ring">' +
@@ -3397,7 +3411,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="notes">' + fa('note-sticky', 'regular') + ' ' +
                 esc(S.myNotes) + '</button>' : '') + '</div></div></section>' +
                 (tcards ? '<section class="cc16-rs-sec"><div class="cc16-rs-sh"><h3>' + esc(S.resTopics) + '</h3><span>' +
-                esc(S.resFirstTryNote) + '</span></div><div class="cc16-rs-grid">' + tcards + '</div></section>' : '') +
+                esc(anyScore ? S.resFirstTryNote : '') + '</span></div><div class="cc16-rs-grid">' + tcards + '</div></section>' : '') +
                 (rows ? '<section class="cc16-rs-sec cc16-rs-crit"><h3>' + esc(S.resCriteria) + '</h3><table class="cc16-table"><thead><tr><th>' +
                 esc(S.criterion) + '</th><th>' + esc(S.whatItCovers) + '</th><th>' + esc(S.score) + '</th></tr></thead><tbody>' +
                 rows + '</tbody></table></section>' : '') + '</div>';
