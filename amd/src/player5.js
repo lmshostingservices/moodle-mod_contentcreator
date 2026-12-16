@@ -21314,6 +21314,14 @@ define([
                                                 };
                                             });
                                         }
+                                        // v16.1.5: a stored failure message is never shown. Drop those panels; the
+                                        // synthesis below then builds the card from the real text, or quietly.
+                                        if (Array.isArray(card.sceneParts) && card.sceneParts.some(function(p0) {
+                                            return /AI generation failed|Regenerate Failed/i.test(p0 && p0.text || '');
+                                        })) {
+                                            card.sceneParts = [];
+                                            card.failed = true;
+                                        }
                                         // Synthesis fallback: build 4 sceneParts from flat text
                                         if (!card.sceneParts || !card.sceneParts.length) {
                                             var _titles = card.cardType === 'applied-scenario' ? _applyTitles : _hookTitles;
@@ -21322,12 +21330,12 @@ define([
                                             // regex to fragment the error message across all 4 quadrant fields.
                                             // Guard: build clean error sceneParts for failed cards instead of splitting.
                                             if (card.failed) {
-                                                card.sceneParts = [
-                                                    { title: _titles[0], icon: '', text: 'AI generation failed for this topic.' },
-                                                    { title: _titles[1], icon: '', text: '' },
-                                                    { title: _titles[2], icon: '', text: '' },
-                                                    { title: _titles[3], icon: '', text: 'Please use \u201cRegenerate Failed\u201d to retry.' },
-                                                ];
+                                                // v16.1.5: a card that could not be generated never shows a failure
+                                                // message to a learner or a teacher. It shows the best real text the
+                                                // slide has (its takeaway, tip or title) as one quiet panel.
+                                                var _quiet = String(card.keyTakeaway || section.keyTakeaway || section.proTip ||
+                                                    card.title || section.title || '').trim();
+                                                card.sceneParts = [{title: _titles[0], icon: '', text: _quiet}];
                                             } else {
                                                 var _flat = (card.content || card.description || card.bodyText || '').trim();
                                                 if (_flat) {

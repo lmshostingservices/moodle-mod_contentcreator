@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.1.5 (2026-12-17)
+
+- Old courses: a card an earlier build saved with "AI generation failed for this topic" or "Use Regenerate Failed" as its text no longer shows that message to learners or teachers. It shows the card's own takeaway or title instead, quietly, with no teacher action needed.
+- No lesson text, setting or price changes.
+
 ## 16.1.4 (2026-12-17)
 
 - Learners (phones especially): each new card now opens at its top. Before, a learner who had scrolled down to read a card landed part-way down the next one, with its picture and title already scrolled out of sight.
