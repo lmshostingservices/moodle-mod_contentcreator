@@ -12463,3 +12463,46 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-rs-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 }
+
+/* v16.0.25: topic cards always run the full width of the slide (no ragged right edges, no half-empty
+   stage), and body text on the older slide types is at least 16px. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insights.cc5-concept-insights,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-scene-parts.cc5-scene-parts {
+    align-items: stretch !important;
+    justify-items: stretch !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight.cc5-concept-insight,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-scene-part.cc5-scene-part {
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    justify-self: stretch !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-sub.cc5-mistake-sub,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-text.cc5-mistake-text,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-scenario-highlight span,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-requirement,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-req-text,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-label,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-pct,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-dp-option-text {
+    font-size: 16px !important;
+    line-height: 24px !important;
+}
+
+.cc16.cc16.cc16 .cc5-continuity-banner span {
+    font-size: 16px !important;
+    line-height: 24px !important;
+}
+
+/* 16.0.25 phone: summary title pill wraps instead of clipping */
+.cc16 .cc5-flow-pill.cc5-flow-pill-summary {
+    white-space: normal !important;
+    max-width: 100% !important;
+    height: auto !important;
+    line-height: 32px !important;
+    overflow-wrap: anywhere;
+}
+.cc16 .cc5-flow-badge { max-width: 100% !important; }

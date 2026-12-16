@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.0.25 (2026-12-16)
+
+- Slides: the cards in a list (what this means, scene parts) now run the full width of the slide instead of each stopping at a different width, so a single card no longer leaves half the stage empty.
+- Body text on older slide types (mistakes, challenge start, scenario highlights, decision options) is at least 16px.
+
 ## 16.0.24 (2026-12-16)
 
 - Results screen: the topic cards now match the numbered topics in the contents list (older courses with eight topics show eight cards, not one), and the "x of y topics" chip counts the same topics as the list.
