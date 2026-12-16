@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.0.24 (2026-12-16)
+
+- Results screen: the topic cards now match the numbered topics in the contents list (older courses with eight topics show eight cards, not one), and the "x of y topics" chip counts the same topics as the list.
+
 ## 16.0.23 (2026-12-16)
 
 - Results screen: every topic now has a card, even when it has no scored activity yet. It shows how far through the topic the learner is and says "Topic complete" when done, so older courses no longer show an empty page below the summary.

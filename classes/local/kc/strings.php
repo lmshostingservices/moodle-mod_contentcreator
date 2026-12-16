@@ -180,7 +180,7 @@ class strings {
             'resFirstTryNote' => 'p16_resfirsttrynote',
             'resPassedTry' => 'p16_respassedtry',
             'resTopics' => 'p16_restopics',
-            'resScreens' => 'p16_resscreens',
+            'resNotFinished' => 'p16_resnotfinished',
             'resTopicComplete' => 'p16_restopiccomplete',
             'resWellDone' => 'p16_reswelldone',
             'reviewing' => 'p16_reviewing',

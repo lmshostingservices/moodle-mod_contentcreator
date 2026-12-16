@@ -3358,8 +3358,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // v16.0.22: the results screen: a hero card (filled ring, pass message, chips, actions), one
             // card per topic with its score and the try it passed on, then the criteria table.
             var items = this.items();
+            // "Topics" here are the numbered screens the contents list counts, so the chip, the cards and the list agree.
             var screens = items.filter(function(x) {
-                return x.kind !== 'start' && x.kind !== 'finish';
+                return x.tn;
             });
             var dn = screens.filter(function(x) {
                 return self.isDone(x, items);
@@ -3372,26 +3373,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             var palette = ['blue', 'green', 'purple', 'orange', 'cyan'];
             var anyScore = false;
-            var tcards = this.topics().map(function(t, ti) {
-                var ts = self.topicScore(t.id);
-                var cls = 'cc16-rs-t cc16-rs-t--' + palette[ti % palette.length];
-                var head = '<div class="' + cls + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' + (ti + 1) + '</span>';
-                var title = '<div class="cc16-rs-tt">' + esc(t.title || '') + '</div>';
+            var tcards = screens.map(function(x, xi) {
+                var cls = 'cc16-rs-t cc16-rs-t--' + palette[xi % palette.length];
+                var head = '<div class="' + cls + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' + (xi + 1) + '</span>';
+                var title = '<div class="cc16-rs-tt">' + esc(x.title || '') + '</div>';
+                // The topic's check score sits on the last numbered screen of that topic.
+                var lastOfTopic = screens.filter(function(y) {
+                    return y.topicId === x.topicId;
+                }).pop() === x;
+                var ts = lastOfTopic ? self.topicScore(x.topicId) : null;
                 if (ts === null) {
-                    // No scored activity in this topic (or not tried yet): show how far through it the learner is.
-                    var mine = screens.filter(function(x) {
-                        return x.topicId === t.id;
-                    });
-                    var done = mine.filter(function(x) {
-                        return self.isDone(x, items);
-                    }).length;
-                    var share = mine.length ? Math.round(done / mine.length * 100) : 0;
-                    return head + '<b>' + share + '%</b></div>' + title + '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' +
-                        share + '%"></i></div><div class="cc16-rs-tn">' + esc(mine.length && done >= mine.length ? S.resTopicComplete :
-                        S.resScreens.replace('{$a->n}', done).replace('{$a->m}', mine.length)) + '</div></div>';
+                    var ok = self.isDone(x, items);
+                    return head + '<b>' + (ok ? '100' : '0') + '%</b></div>' + title +
+                        '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + (ok ? 100 : 0) + '%"></i></div><div class="cc16-rs-tn">' +
+                        esc(ok ? S.resTopicComplete : S.resNotFinished) + '</div></div>';
                 }
                 anyScore = true;
-                var tried = Math.max(1, self.nextTry(t.id) - 1);
+                var tried = Math.max(1, self.nextTry(x.topicId) - 1);
                 return head + '<b>' + ts + '%</b></div>' + title +
                     '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
                     esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div></div>';
