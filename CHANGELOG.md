@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.1.1 (2026-12-16)
+
+- Old courses no longer show a "Regenerate Content" button or a failure for slides that were only flagged for review. Those slides render normally with their full content, so nothing is asked of the teacher. Only a real placeholder (failed generation) counts as failed.
+- No lesson text, setting or price changes.
+
 ## 16.1.0 (2026-12-16)
 
 - Slides: a short slide no longer loses its picture. The slide still grows to fill the stage, but if the larger type would overflow it steps back toward the designed size first, so every slide keeps its portrait picture. Only a slide that genuinely cannot fit at the designed size gives the picture up.

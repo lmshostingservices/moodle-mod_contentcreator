@@ -7885,8 +7885,12 @@ define([
                     // placeholders. It renders normally, but it still needs the author's
                     // attention and must stay retryable, so it counts here too - otherwise
                     // the Regenerate button never appears for it and the flag is inert.
+                    // v16.1.1: needsReview no longer counts. Those cards render normally and carry their
+                    // full content (the builder already stopped failing a topic for them in 15.6.3), so an
+                    // old course must not show a Regenerate button or a failure for them. Only a real
+                    // placeholder (failed / generated:false) counts.
                     if (section.generated === false || (section.cards && section.cards.some(function(c) {
-                        return c.failed || c.needsReview;
+                        return c.failed || c.generated === false;
                     }))) {
                         failedCount++;
                     }
