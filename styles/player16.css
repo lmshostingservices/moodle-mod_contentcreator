@@ -12506,3 +12506,104 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     overflow-wrap: anywhere;
 }
 .cc16 .cc5-flow-badge { max-width: 100% !important; }
+
+/* 16.0.25 knowledge check: the heading block never shrinks, so the dots row cannot spill over the question. */
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-pad > .cc16-pad-head {
+    flex: 0 0 auto !important;
+    min-block-size: min-content !important;
+}
+
+/* 16.0.25 knowledge check: Check answer stays in view while a long question scrolls. */
+.cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll > .cc16-q-foot {
+    position: sticky !important;
+    inset-block-end: 0 !important;
+    z-index: 3;
+    background: var(--cc16-surface, #fff) !important;
+    padding-block: 12px !important;
+    margin-block-end: 0 !important;
+    box-shadow: 0 -1px 0 rgba(16, 24, 40, 0.08);
+}
+
+/* 16.0.25 phone: Check answer pinned at the bottom of the scrolling question, kept to one slim row. */
+.cc16.cc16.cc16.cc16.cc16.cc16--phone .cc16-layer .cc16-scroll > .cc16-q-foot {
+    position: sticky !important;
+    inset-block-end: 0 !important;
+    z-index: 3;
+    background: var(--cc16-surface, #fff) !important;
+    padding-block: 8px !important;
+    margin-block: 0 !important;
+    box-shadow: 0 -1px 0 rgba(16, 24, 40, 0.08);
+}
+.cc16.cc16.cc16.cc16.cc16.cc16--phone .cc16-layer .cc16-q-foot .cc16-q-hint {
+    display: none !important;
+}
+
+/* 16.0.25 short windows: the question dots become a slim bar so the question, answers and feedback have room. */
+@media (max-height: 820px) {
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad-head .cc16-qdots {
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        inline-size: 100%;
+    }
+
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad-head .cc16-qdots span {
+        flex: 1 1 0 !important;
+        inline-size: auto !important;
+        block-size: 8px !important;
+        min-inline-size: 3px;
+        border-radius: 4px !important;
+    }
+
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad-head .cc16-qdots span::before {
+        display: none !important;
+    }
+
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad-head .cc16-qdots span.is-cur {
+        flex: 2.5 1 0 !important;
+    }
+
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad > .cc16-pad-head {
+        gap: 8px !important;
+    }
+}
+
+@media (max-height: 820px) {
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer > .cc16-pad:not(.cc16-fin2) {
+        padding-block: 12px !important;
+    }
+
+    .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer:has(> .cc16-pad .cc16-q-body) {
+        padding-block: 8px !important;
+    }
+}
+
+/* 16.0.25 risk matrix: short column names whenever the grid is narrow, so headings never run together. */
+.cc16 .cc16-q-rm-wrap {
+    container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+    .cc16 .cc16-q-rm-short {
+        display: inline !important;
+    }
+
+    .cc16 .cc16-q-rm-full {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* 16.0.25 knowledge check: the question card uses the full height of the stage at every window size. */
+.cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer:has(> .cc16-pad .cc16-q-body) {
+    padding-block: 12px !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer > .cc16-pad:has(.cc16-q-body) {
+    padding-block: 16px !important;
+    flex: 1 1 0 !important;
+    min-block-size: 0 !important;
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.0.26 (2026-12-16)
+
+- Knowledge check: the question heading no longer sits under the dots row, Check answer stays pinned in view while a long question scrolls (desktop, fullscreen and phone), and the question dots become a slim bar in short windows so the question and feedback have room.
+- Risk matrix: column names shorten to fit when the grid is narrow, so they no longer run together.
+- Slide titles on a phone wrap instead of being cut off.
+
 ## 16.0.25 (2026-12-16)
 
 - Slides: the cards in a list (what this means, scene parts) now run the full width of the slide instead of each stopping at a different width, so a single card no longer leaves half the stage empty.
