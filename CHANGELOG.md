@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.1.2 (2026-12-16)
+
+- Old and new courses: a content slide now always keeps its picture. Previously a slide whose text was long (most slides of courses made with earlier versions) dropped its picture entirely. Now the picture narrows to a slim portrait and any extra text scrolls. Nothing is asked of the teacher: courses repair themselves as soon as the new player loads.
+- No lesson text, setting or price changes.
+
 ## 16.1.1 (2026-12-16)
 
 - Old courses no longer show a "Regenerate Content" button or a failure for slides that were only flagged for review. Those slides render normally with their full content, so nothing is asked of the teacher. Only a real placeholder (failed generation) counts as failed.

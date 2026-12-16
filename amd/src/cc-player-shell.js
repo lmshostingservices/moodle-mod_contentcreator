@@ -1028,11 +1028,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.textHeavy();
                 this.root.classList.toggle('cc16--has-image', this.imageReady());
             }
-            if (!this.nopic && this.settled && this.dense && over() &&
-                    this.root.classList.contains('cc16--has-image')) {
-                this.nopic = true;
-                this.root.classList.add('cc16--text-heavy');
-                this.root.classList.remove('cc16--slim', 'cc16--has-image');
+            // v16.1.2: a slide never loses its picture (every content slide has one). A slide that still
+            // does not fit takes the slim portrait picture and scrolls instead.
+            if (this.settled && this.dense && over() && this.root.classList.contains('cc16--has-image')) {
+                this.root.classList.add('cc16--text-heavy', 'cc16--slim');
             }
             // v16.0.7: never below 90% (reading text 15 px or more); anything longer scrolls.
             var v = this.fitv || 1;
