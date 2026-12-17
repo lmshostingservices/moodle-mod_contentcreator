@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.2.0 (2026-12-17)
+
+- Old courses now play card by card. Courses made before card-by-card voice have one voice clip per topic slide, so learners saw every card arrive together while one long clip played. The player now cuts that clip at its natural pauses, one piece per card, so each card swishes in, speaks, then the next card swishes in and speaks. No teacher action, no regeneration and no credits.
+- Opening an old course as a teacher no longer starts re-making voice that already exists.
+- No lesson text, setting or price changes.
+
 ## 16.1.5 (2026-12-17)
 
 - Old courses: a card an earlier build saved with "AI generation failed for this topic" or "Use Regenerate Failed" as its text no longer shows that message to learners or teachers. It shows the card's own takeaway or title instead, quietly, with no teacher action needed.

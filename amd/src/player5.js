@@ -9812,7 +9812,11 @@ define([
             var todo = [];
             (this.manifest && this.manifest.topics || []).forEach(function(topic) {
                 (topic.sections || []).forEach(function(section) {
-                    if (section && section.slideType !== 'activity' && section.cards && section.cards.length &&
+                    // v16.2.0: a section that already has a working whole-section clip is played card by
+                    // card from that clip (prepareVirtualCardClips), so opening the course never
+                    // spends credits re-making voice that exists.
+                    var _hasSecClip = typeof section.voiceoverUrl === 'string' && section.voiceoverUrl.indexOf('http') === 0;
+                    if (section && !_hasSecClip && section.slideType !== 'activity' && section.cards && section.cards.length &&
                             self.cardClipsNeedingWork(section).length) {
                         todo.push(section);
                     }
@@ -19000,6 +19004,148 @@ define([
         },
 
         /**
+         * v16.2.0: cut each old whole-section voice clip into one piece per card.
+         *
+         * Courses built before card-by-card voice have a single clip per section, so a learner
+         * saw every card arrive together while one long clip played. The clip is decoded in the
+         * browser, its pauses are found, and one boundary per card is chosen at the pause nearest
+         * where that card's share of the words ends. Each card then plays its own piece, through
+         * a media-fragment URL, so the swish, voice, next card flow works on every old course
+         * with no regeneration, no teacher action and no credits. Nothing is saved to the course.
+         *
+         * @return {void}
+         */
+        prepareVirtualCardClips: function() {
+            var self = this;
+            if (this._virtualStarted) { return; }
+            this._virtualStarted = true;
+            this._virtualClips = this._virtualClips || {};
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx || !window.fetch) { return; }
+            var jobs = [];
+            (this.manifest && this.manifest.topics || []).forEach(function(topic) {
+                (topic.sections || []).forEach(function(section) {
+                    if (!section || section.slideType === 'activity' || !section.cards || !section.cards.length) { return; }
+                    var url = section.voiceoverUrl;
+                    if (typeof url !== 'string' || url.indexOf('http') !== 0) { return; }
+                    var own = section.cards.some(function(c) {
+                        return c && typeof c.voiceoverUrl === 'string' && c.voiceoverUrl.indexOf('http') === 0;
+                    });
+                    if (own) { return; }
+                    jobs.push({section: section, url: url});
+                });
+            });
+            var run = function() {
+                var job = jobs.shift();
+                if (!job) { return; }
+                var done = function() { run(); };
+                var parts = [];
+                try { parts = CcState.cardNarrationParts(job.section, self.manifest) || []; } catch (e) { parts = []; }
+                if (parts.length < 2) { done(); return; }
+                fetch(job.url, {credentials: 'omit'}).then(function(r) {
+                    return r.ok ? r.arrayBuffer() : Promise.reject(new Error('http ' + r.status));
+                }).then(function(buf) {
+                    var ctx = new Ctx();
+                    return new Promise(function(res, rej) {
+                        var p = ctx.decodeAudioData(buf, res, rej);
+                        if (p && p.catch) { p.catch(rej); }
+                    }).then(function(ab) {
+                        try { ctx.close(); } catch (e) { /* closed */ }
+                        return ab;
+                    });
+                }).then(function(ab) {
+                    var cuts = self.findCardCuts(ab, parts);
+                    if (!cuts) { return; }
+                    var cards = {};
+                    for (var k = 0; k < parts.length; k++) {
+                        var st = k === 0 ? 0 : cuts[k - 1];
+                        var en = k === parts.length - 1 ? ab.duration : cuts[k];
+                        cards[parts[k].cardIndex] = self.sliceToBlobUrl(ab, st, en);
+                    }
+                    self._virtualClips[String(job.section.id)] = {cards: cards};
+                }).catch(function(e) {
+                    ccWarn('[CC] could not split the section clip: ' + (e && e.message ? e.message : e));
+                }).then(done);
+            };
+            // The slide being shown first, then the rest.
+            var cur = this.getCurrentSectionId ? this.getCurrentSectionId() : null;
+            jobs.sort(function(a, b) {
+                return (String(b.section.id) === String(cur) ? 1 : 0) - (String(a.section.id) === String(cur) ? 1 : 0);
+            });
+            run();
+        },
+
+        /**
+         * One piece of a decoded clip as a playable WAV blob URL (no server range support needed).
+         *
+         * @param {AudioBuffer} ab Decoded clip.
+         * @param {Number} st Start, seconds.
+         * @param {Number} en End, seconds.
+         * @return {String} A blob: URL.
+         */
+        sliceToBlobUrl: function(ab, st, en) {
+            var sr = ab.sampleRate, a = Math.floor(st * sr), b = Math.min(ab.length, Math.ceil(en * sr));
+            var n = Math.max(0, b - a), ch = ab.numberOfChannels, d0 = ab.getChannelData(0);
+            var d1 = ch > 1 ? ab.getChannelData(1) : null;
+            var buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+            var w = function(o, t) { for (var i = 0; i < t.length; i++) { v.setUint8(o + i, t.charCodeAt(i)); } };
+            w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+            v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+            v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+            for (var i = 0; i < n; i++) {
+                var x = d1 ? (d0[a + i] + d1[a + i]) / 2 : d0[a + i];
+                v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true);
+            }
+            return URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}));
+        },
+
+        /**
+         * Pick one cut per card boundary: the pause nearest where the word share ends.
+         *
+         * @param {AudioBuffer} ab    The decoded section clip.
+         * @param {Array}       parts Card narration parts with word counts.
+         * @return {Number[]|null} n-1 cut times in seconds, or null.
+         */
+        findCardCuts: function(ab, parts) {
+            var data = ab.getChannelData(0), sr = ab.sampleRate, dur = ab.duration;
+            if (!(dur > parts.length * 1.5)) { return null; }
+            var win = Math.floor(sr * 0.02), n = Math.floor(data.length / win), rms = new Float32Array(n);
+            for (var i = 0; i < n; i++) {
+                var sum = 0;
+                for (var j = i * win; j < (i + 1) * win; j++) { sum += data[j] * data[j]; }
+                rms[i] = Math.sqrt(sum / win);
+            }
+            var sorted = Array.prototype.slice.call(rms).sort(function(a, b) { return a - b; });
+            var thr = Math.max(0.006, sorted[Math.floor(n * 0.9)] * 0.08);
+            var pauses = [], run0 = -1;
+            for (var q = 0; q <= n; q++) {
+                var quiet = q < n && rms[q] < thr;
+                if (quiet && run0 < 0) { run0 = q; }
+                if (!quiet && run0 >= 0) {
+                    if ((q - run0) * 0.02 >= 0.22) { pauses.push(((run0 + q) / 2) * 0.02); }
+                    run0 = -1;
+                }
+            }
+            var total = 0;
+            parts.forEach(function(p) { total += Math.max(1, p.words || String(p.text || '').split(/\s+/).length); });
+            var cuts = [], acc = 0, prev = 0, slack = dur / parts.length * 0.35;
+            for (var k = 0; k < parts.length - 1; k++) {
+                acc += Math.max(1, parts[k].words || String(parts[k].text || '').split(/\s+/).length);
+                var target = acc / total * dur, best = null, bd = 1e9;
+                pauses.forEach(function(t) {
+                    var d = Math.abs(t - target);
+                    if (t > prev + 0.8 && t < dur - 0.8 && d < bd) { bd = d; best = t; }
+                });
+                var cut = (best !== null && bd <= slack) ? best : target;
+                cut = Math.max(cut, prev + 0.8);
+                cuts.push(cut);
+                prev = cut;
+            }
+            return cuts;
+        },
+
+        /**
          * Is this section narrated card by card?
          *
          * @param {Object} section A manifest section.
@@ -19008,6 +19154,7 @@ define([
         sectionIsPerCard: function(section) {
             if (!section || !section.cards || !section.cards.length) { return false; }
             if (section.voiceoverPerCard === true) { return true; }
+            if (this._virtualClips && this._virtualClips[String(section.id)]) { return true; }
             // A pack built before this release carries no flag. A clip sitting on a card is
             // the same fact stated another way, and reading it means an older manifest that
             // has since been regenerated card-by-card is played correctly without needing a
@@ -19050,6 +19197,12 @@ define([
             if (!this.voiceoverEnabled || !section) { return false; }
             var card = (section.cards || [])[cardIndex];
             var url = card && typeof card.voiceoverUrl === 'string' ? card.voiceoverUrl : '';
+            var _vc2 = this._virtualClips && this._virtualClips[String(section.id)];
+            if (!url && _vc2 && _vc2.cards[cardIndex]) {
+                this._narrationActive = true;
+                this.playCardClip(section, cardIndex, _vc2.cards[cardIndex]);
+                return true;
+            }
             if (url.indexOf('http') === 0 || url.indexOf('data:') === 0) {
                 this._narrationActive = true;
                 this.playCardClip(section, cardIndex, url);
@@ -19307,6 +19460,18 @@ define([
             // No script means nothing to say about this card - a decision-point, or a card
             // whose fields are all empty. Not an error, and not something to wait for.
             if (!card || !part) { return false; }
+
+            // v16.2.0: an old course has ONE clip for the whole section. It was cut into card
+            // sized pieces at load (prepareVirtualCardClips), so the card-by-card flow (swish,
+            // that card's voice, next card) works with no regeneration and no teacher action.
+            var _vc = this._virtualClips && this._virtualClips[String(section.id)];
+            var _own = (typeof card.voiceoverUrl === 'string') && card.voiceoverUrl.indexOf('http') === 0;
+            if (_vc && !_own && _vc.cards[cardIndex]) {
+                this._narrationActive = true;
+                this._narrationSectionId = section.id;
+                this.playCardClip(section, cardIndex, _vc.cards[cardIndex]);
+                return true;
+            }
 
             // v15.4.2: what is actually PLAYABLE, and what is merely stamped.
             //
@@ -21403,6 +21568,9 @@ define([
                         });
                         if (shell) {
                             shell.attach(window.CC5Player);
+                        }
+                        if (window.CC5Player.prepareVirtualCardClips) {
+                            window.CC5Player.prepareVirtualCardClips();
                         }
                         if (config.isTeacher && window.CC5Player.autoGenerateLegacyImages) {
                             window.CC5Player.autoGenerateLegacyImages();
