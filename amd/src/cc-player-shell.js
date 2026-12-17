@@ -234,6 +234,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.fit();
             this.mode();
             root.addEventListener('click', function(e) {
+                if (e.isTrusted) {
+                    self.gestureAt = Date.now();
+                }
                 self.onClick(e);
             });
             root.addEventListener('input', function(e) {
@@ -936,6 +939,26 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.celebrateIfNeeded(items);
             this.drawer(true);
             this.autoFit();
+            this.autoStartVoice();
+        },
+
+        /**
+         * v16.2.1: the learner's own click (Start, Next, Back, a menu item) is the permission the browser needs, so
+         * the voice can begin on the slide it opens, unless the teacher chose "learner presses Play".
+         */
+        autoStartVoice: function() {
+            var fresh = this.gestureAt && Date.now() - this.gestureAt < 3500;
+            this.gestureAt = 0;
+            var m = this.player && this.player.manifest;
+            if (!fresh || (m && m.settings && m.settings.voiceAutoStart === false)) {
+                return;
+            }
+            var btn = this.root.querySelector('[data-act="play"]');
+            var a = this.player && this.player.currentAudio;
+            if (!btn || btn.disabled || (a && !a.paused && !a.ended)) {
+                return;
+            }
+            btn.click();
         },
 
         /**
@@ -1450,6 +1473,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                             }
                         }
                         st.shown = steps.length;
+                        return;
+                    }
+                    // v16.2.1: a slide that can be narrated holds on its first step until Play is pressed;
+                    // the rest arrive one at a time with the voice. Only a silent slide reveals on a timer.
+                    var playBtn = self.root.querySelector('[data-act="play"]');
+                    if (playBtn && !playBtn.disabled && !whole) {
                         return;
                     }
                     // Nobody has started the narration: the steps arrive one by one, a beat apart.

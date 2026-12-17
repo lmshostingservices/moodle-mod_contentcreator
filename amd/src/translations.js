@@ -521,6 +521,8 @@ define([], function() {
             cardRevealedAnnounce: 'Card {number} of {total}',
             cardReveal: 'Card reveal',
             oneCardAtATime: 'Show one card at a time',
+            voiceAutoStart: 'Start the voiceover automatically',
+            voiceAutoStartDesc: 'The voiceover starts by itself when the learner opens a topic or moves to the next slide. Turn off to make learners press Play.',
             oneCardAtATimeDesc: 'Reveal cards one by one with a Next Card button, so attention stays on the card in front of the learner.',
             cardDwellSeconds: 'Seconds on each card when there is no narration (0 = no wait)',
             cardDwellSecondsDesc: 'With narration on, the audio sets the pace and this is ignored.',

@@ -9481,6 +9481,14 @@ define([
             html += '</label>';
             // The dwell control is only meaningful while stepping is on, so it is hidden
             // with it - the same pattern the timed-duration input above uses.
+            html += '<label class="cc5-settings-checkbox">';
+            html += '<input type="checkbox" id="cc5-voice-autostart"' + (settings.voiceAutoStart !== false ? ' checked' : '') + '>';
+            html += '<span class="cc5-checkbox-indicator"></span>';
+            html += '<span class="cc5-checkbox-content">';
+            html += '<span class="cc5-checkbox-title">' + getLabel('voiceAutoStart') + '</span>';
+            html += '<span class="cc5-checkbox-desc">' + getLabel('voiceAutoStartDesc') + '</span>';
+            html += '</span>';
+            html += '</label>';
             html += '<div class="cc5-settings-dwell-options' + (oneCardAtATime ? '' : ' cc5-hidden') + '">';
             html += '<label class="cc5-settings-sublabel">' + getLabel('cardDwellSeconds') + '</label>';
             html += '<input type="number" id="cc5-card-dwell" value="' + cardDwellSeconds
@@ -9731,6 +9739,30 @@ define([
         },
 
         /**
+         * v16.2.1: sections that need a picture of their own: no picture, or the same picture file as an
+         * earlier slide of the course (older courses repeated one picture across a topic).
+         */
+        sectionsNeedingOwnImage: function() {
+            var seen = {};
+            var need = {};
+            ((this.manifest && this.manifest.topics) || []).forEach(function(topic) {
+                (topic.sections || []).forEach(function(section) {
+                    if (!section || section.slideType === 'activity') {
+                        return;
+                    }
+                    var u = section.image && section.image.url;
+                    var ok = u && u !== 'pregenerated' && String(u).indexOf('data:') !== 0;
+                    if (!ok || seen[u]) {
+                        need[section.id] = true;
+                    } else {
+                        seen[u] = true;
+                    }
+                });
+            });
+            return need;
+        },
+
+        /**
          * Fill the missing images in an older course when a teacher opens it.
          *
          * Only topics that already contain at least one picture are eligible. A stable
@@ -9742,23 +9774,8 @@ define([
             if (!this.isTeacher || this._autoLegacyImageGenerationStarted) {
                 return;
             }
-            var topics = this.manifest && this.manifest.topics || [];
-            var hasLegacyPattern = topics.some(function(topic) {
-                var learningSections = (topic.sections || []).filter(function(section) {
-                    return section && section.slideType !== 'activity';
-                });
-                var hasImage = learningSections.some(function(section) {
-                    return section.image && section.image.url &&
-                        section.image.url !== 'pregenerated' &&
-                        section.image.url.indexOf('data:') !== 0;
-                });
-                var hasMissing = learningSections.some(function(section) {
-                    return !(section.image && section.image.url &&
-                        section.image.url !== 'pregenerated' &&
-                        section.image.url.indexOf('data:') !== 0);
-                });
-                return hasImage && hasMissing;
-            });
+            var _need = this.sectionsNeedingOwnImage();
+            var hasLegacyPattern = Object.keys(_need).length > 0;
             if (!hasLegacyPattern) {
                 return;
             }
@@ -9864,6 +9881,7 @@ define([
             var self = this;
             var slidesToProcess = [];
             var skippedNoSectionId = 0;
+            var _needOwn = options.legacyOnly ? this.sectionsNeedingOwnImage() : {};
             
             // Collect all learning slides without images
             var topics = this.manifest.topics || [];
@@ -9874,7 +9892,7 @@ define([
                         && section.image.url && section.image.url !== 'pregenerated'
                         && section.image.url.indexOf('data:') !== 0;
                 });
-                if (options.legacyOnly && !topicHasImage) {
+                if (options.legacyOnly && !topicHasImage && !sections.some(function(s) { return s && _needOwn[s.id]; })) {
                     continue;
                 }
                 for (var j = 0; j < sections.length; j++) {
@@ -9883,6 +9901,9 @@ define([
                         var hasImage = section.image && section.image.url
                             && section.image.url !== 'pregenerated'
                             && section.image.url.indexOf('data:') !== 0;
+                        if (options.legacyOnly && _needOwn[section.id]) {
+                            hasImage = false;
+                        }
                         if (!hasImage) {
                             if (options.automatic && !section.id) {
                                 skippedNoSectionId++;
@@ -10930,6 +10951,7 @@ define([
             self.manifest.settings.slideDuration = slideDuration;
             self.manifest.settings.requireFullScore = requireFullScore;
             self.manifest.settings.oneCardAtATime = oneCardAtATime;
+            self.manifest.settings.voiceAutoStart = $('#cc5-voice-autostart').is(':checked');
             self.manifest.settings.cardDwellSeconds = cardDwellSeconds;
             
             // Update voiceSettings

@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.2.1 (2026-12-17)
+
+- Slides: before Play is pressed, a slide shows only its first box; the others arrive one at a time with the voice, instead of all appearing on a timer.
+- Voiceover: new teacher setting "Start the voiceover automatically" (on by default). The learner's own click on Start, Next or Back begins the voice on the slide it opens; turn it off to make learners press Play.
+- Older courses: when a teacher reopens a course, any slide with no picture, or with the same picture as an earlier slide, gets its own new picture automatically. No other action is needed.
+
 ## 16.2.0 (2026-12-17)
 
 - Old courses now play card by card. Courses made before card-by-card voice have one voice clip per topic slide, so learners saw every card arrive together while one long clip played. The player now cuts that clip at its natural pauses, one piece per card, so each card swishes in, speaks, then the next card swishes in and speaks. No teacher action, no regeneration and no credits.
