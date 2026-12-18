@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.2.5 (2026-12-18)
+
+- Every slide now has a picture of its own. Older courses stored one picture for a whole topic, so every card showed the same photo. When a teacher reopens an old course, each card without its own picture is given a freshly generated one (two at a time, in the background, never blocking the teacher or learners). Until a card's own picture arrives it keeps showing the topic picture.
+- The player swaps the picture as each card comes in, so the picture always matches the card being narrated.
+- Removed the 16.2.1 click-stamping hook; auto-start of the voiceover is handled solely by the navigation hook added in 16.2.2-16.2.3.
+- No lesson text or price changes.
+
 ## 16.2.4 (2026-12-18)
 
 - Old-course "missteps"-style cards (and any other card type with no modern header row to dock into) no longer get a floating narration badge pushed into the card's top-right corner, overlapping the border. It now sits as a self-contained corner badge instead of a third child fighting a two-child flex row that was never built to hold it.

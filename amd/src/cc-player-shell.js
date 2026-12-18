@@ -234,9 +234,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.fit();
             this.mode();
             root.addEventListener('click', function(e) {
-                if (e.isTrusted) {
-                    self.gestureAt = Date.now();
-                }
                 self.onClick(e);
             });
             root.addEventListener('input', function(e) {
@@ -939,26 +936,43 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.celebrateIfNeeded(items);
             this.drawer(true);
             this.autoFit();
-            this.autoStartVoice();
+            this.cardPicture();
         },
 
         /**
-         * v16.2.1: the learner's own click (Start, Next, Back, a menu item) is the permission the browser needs, so
-         * the voice can begin on the slide it opens, unless the teacher chose "learner presses Play".
+         * v16.2.5: each card shows its own picture. A card with a picture of its own (card.image) swaps it in;
+         * card 0, and any card still waiting for its picture, shows the topic picture. Activity screens have none.
          */
-        autoStartVoice: function() {
-            var fresh = this.gestureAt && Date.now() - this.gestureAt < 3500;
-            this.gestureAt = 0;
-            var m = this.player && this.player.manifest;
-            if (!fresh || (m && m.settings && m.settings.voiceAutoStart === false)) {
+        cardPicture: function() {
+            var sc = this.screenIn;
+            if (!sc || !this.player || !this.player.findSectionById) {
                 return;
             }
-            var btn = this.root.querySelector('[data-act="play"]');
-            var a = this.player && this.player.currentAudio;
-            if (!btn || btn.disabled || (a && !a.paused && !a.ended)) {
+            var img = sc.querySelector('.cc5-slide-image');
+            var box = sc.querySelector('.cc5-slide-image-container[data-section-id]');
+            if (!img || !box) {
                 return;
             }
-            btn.click();
+            var hit = this.player.findSectionById(box.getAttribute('data-section-id'));
+            if (!hit || !hit.section || !hit.section.cards) {
+                return;
+            }
+            var sec = hit.section;
+            var grid = sc.querySelector('.cc5-prose-grid[data-prose-seq]');
+            var act = grid ? grid.querySelector('.cc5-prose-active') : null;
+            var k = this.state.peek !== null ? this.state.peek : (act ? +act.getAttribute('data-prose-index') : 0);
+            var card = sec.cards[k];
+            var own = card && card.image && card.image.url;
+            var want = own ? card.image.url : (sec.image && sec.image.url) || '';
+            if (!want || img.getAttribute('data-cc16-src') === want) {
+                return;
+            }
+            img.setAttribute('data-cc16-src', want);
+            var pre = new Image();
+            pre.onload = function() {
+                img.src = want;
+            };
+            pre.src = want;
         },
 
         /**

@@ -9855,6 +9855,134 @@ define([
         },
 
         /**
+         * v16.2.5: every card of a topic gets a picture of its own. Older courses held one picture for the
+         * whole topic, so every slide showed the same photo. The picture for card k is stored on the card
+         * (card.image); card 0 keeps the topic picture.
+         */
+        generateCardImage: function(section, k, callback) {
+            var self = this;
+            var card = section.cards && section.cards[k];
+            if (!card) {
+                callback(false);
+                return;
+            }
+            var context = this.manifest.context || {};
+            var panels = (Array.isArray(card.sceneParts) && card.sceneParts.length ? card.sceneParts :
+                (Array.isArray(card.keyPoints) ? card.keyPoints : []));
+            var body = panels.map(function(x) {
+                return typeof x === 'string' ? x : ((x && (x.text || x.content || x.description || x.title)) || '');
+            }).filter(Boolean).join(' ');
+            body = (body || card.bodyText || card.content || card.keyTakeaway || card.description || '').toString();
+            var title = card.title || card.heading || section.title || '';
+            var requestData = {
+                subtopicKey: section.billingKey || '',
+                sectionId: String(section.id || '') + '-c' + k,
+                slideTitle: title,
+                slideDescription: body.substring(0, 500),
+                requirements: [],
+                topicTitle: context.unitTitle || section.title || '',
+                unitCode: context.unitCode || '',
+                unitTitle: context.unitTitle || '',
+                industry: context.industry || '',
+                subIndustry: context.subIndustry || context.industrySector || '',
+                workplace: context.workplace || '',
+                jobRole: context.jobRole || context.jobTitle || '',
+                country: context.country || 'Australia',
+                state: context.state || '',
+                route: context.route || this.manifest.mode || 'vet',
+                scenarioContext: (title + '. ' + body).substring(0, 600),
+                aspectRatio: '2:3'
+            };
+            var formData = new FormData();
+            formData.append('action', 'generate_image');
+            formData.append('cmid', this.cmid);
+            formData.append('sesskey', Config.sesskey);
+            formData.append('data', JSON.stringify(requestData));
+            $.ajax({
+                url: CcState.ajaxUrl(), type: 'POST', data: formData, processData: false, contentType: false,
+                timeout: 210000
+            }).done(function(response) {
+                try {
+                    var data = typeof response === 'string' ? JSON.parse(response) : response;
+                    if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
+                        card.image = {url: data.images[0].url, prompt: data.images[0].prompt || title,
+                            generatedAt: new Date().toISOString()};
+                        self.saveManifestSilent();
+                        callback(true);
+                        return;
+                    }
+                } catch (e) {
+                    // Falls through to the failure callback.
+                }
+                callback(false);
+            }).fail(function() {
+                callback(false);
+            });
+        },
+
+        /**
+         * v16.2.5: when a teacher opens a course, fill every card that has no picture of its own, two at a
+         * time. Learners never trigger this and never wait for it: a card without its own picture shows the
+         * topic picture until its own arrives.
+         */
+        autoGenerateCardImages: function() {
+            var self = this;
+            if (!this.isTeacher || this._autoCardImagesStarted) {
+                return;
+            }
+            var todo = [];
+            ((this.manifest && this.manifest.topics) || []).forEach(function(topic) {
+                (topic.sections || []).forEach(function(section) {
+                    if (!section || section.slideType === 'activity' || !section.cards || section.cards.length < 2 || !section.id) {
+                        return;
+                    }
+                    for (var k = 1; k < section.cards.length; k++) {
+                        var c = section.cards[k];
+                        if (c && !(c.image && c.image.url) && !c.failed) {
+                            todo.push({section: section, k: k});
+                        }
+                    }
+                });
+            });
+            if (!todo.length) {
+                return;
+            }
+            var lockKey = 'cc5-auto-card-images-' + String(this.cmid);
+            try {
+                var ex = JSON.parse(window.localStorage.getItem(lockKey) || 'null');
+                if (ex && Date.now() - (+ex.startedAt || 0) < 20 * 60 * 1000) {
+                    return;
+                }
+                window.localStorage.setItem(lockKey, JSON.stringify({startedAt: Date.now()}));
+            } catch (e) {
+                lockKey = '';
+            }
+            this._autoCardImagesStarted = true;
+            var i = 0;
+            var active = 0;
+            var pump = function() {
+                while (active < 2 && i < todo.length) {
+                    var job = todo[i++];
+                    active++;
+                    self.generateCardImage(job.section, job.k, function() {
+                        active--;
+                        window.CC5Player.cc16Shell && window.CC5Player.cc16Shell.cardPicture && window.CC5Player.cc16Shell.cardPicture();
+                        if (lockKey) {
+                            try {
+                                window.localStorage.setItem(lockKey, JSON.stringify({startedAt: Date.now()}));
+                            } catch (e) { /* ignore */ }
+                        }
+                        setTimeout(pump, 500);
+                    });
+                }
+                if (active === 0 && i >= todo.length && lockKey) {
+                    try { window.localStorage.removeItem(lockKey); } catch (e) { /* ignore */ }
+                }
+            };
+            pump();
+        },
+
+        /**
          * v16.2.1: sections that need a picture of their own: no picture, or the same picture file as an
          * earlier slide of the course (older courses repeated one picture across a topic).
          */
@@ -21731,6 +21859,9 @@ define([
                         }
                         if (config.isTeacher && window.CC5Player.autoGenerateLegacyImages) {
                             window.CC5Player.autoGenerateLegacyImages();
+                        }
+                        if (config.isTeacher && window.CC5Player.autoGenerateCardImages) {
+                            window.CC5Player.autoGenerateCardImages();
                         }
                         if (config.isTeacher && window.CC5Player.autoConvertLegacyVoice) {
                             window.CC5Player.autoConvertLegacyVoice();
