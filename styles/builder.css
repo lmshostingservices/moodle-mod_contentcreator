@@ -3391,9 +3391,39 @@ body.dark .cc-file-upload-zone:hover,
 }
 
 .cc-topic-card-coverage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+/* v16.2.5: compact Elements/PCs pills, replacing the old raw comma-joined text line.
+   Same "first two, then +N, full list on hover" idea as the player header's PC/KE/PE badges. */
+.cc-cov-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-size: var(--cc-text-xs);
-    color: var(--cc-text-subtle);
     font-family: var(--cc-font-mono);
+    color: var(--cc-text-subtle);
+    background: var(--cc-surface-subtle, hsl(0 0% 96%));
+    border: 1px solid var(--cc-border-subtle, hsl(0 0% 88%));
+    border-radius: 999px;
+    padding: 1px 8px;
+    cursor: default;
+}
+
+.cc-cov-pill b {
+    font-weight: var(--cc-font-semibold, 600);
+}
+
+.dark .cc-cov-pill,
+.theme-dark .cc-cov-pill,
+body.dark .cc-cov-pill,
+[data-theme="dark"] .cc-cov-pill,
+[data-bs-theme="dark"] .cc-cov-pill {
+    background: hsl(0 0% 16%);
+    border-color: hsl(0 0% 26%);
 }
 
 /* Dark mode for Major Topic Selector */

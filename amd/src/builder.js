@@ -7932,12 +7932,23 @@ define([
                 <div class="cc-major-topic-list">
                     ${suggestedMajorTopics.map((topic, idx) => {
                         const isChecked = selectedMajorTopicIds.includes(topic.id);
-                        const _pcs = topic.coverageSummary?.performanceCriteria;
-                        const _pcsDisplay = Array.isArray(_pcs) && _pcs.length && _pcs[0]
-                            ? _pcs.join(', ')
-                            : (_pcs?.length || 0);
-                        const coverageText = topic.coverageSummary ? 
-                            `Elements: ${topic.coverageSummary.elements?.join(', ') || '-'} | PCs: ${_pcsDisplay}` : '';
+                        // v16.2.5: was a raw comma-joined "Elements: 1, 2, 3 | PCs: 1.1, 1.2, 2.1..."
+                        // line that ran on forever once a topic covered more than a couple of
+                        // codes. Matches the same "first two, then +N (full list in the tooltip)"
+                        // pill pattern already used for the PC/KE/PE badges in the player header.
+                        const _mkPill = (label, list) => {
+                            const codes = (Array.isArray(list) ? list : []).map(String).filter(Boolean);
+                            if (!codes.length) {
+                                return '';
+                            }
+                            const shown = codes.slice(0, 2).join(', ') + (codes.length > 2 ? ' +' + (codes.length - 2) : '');
+                            const full = escapeHtml(label + ': ' + codes.join(', '));
+                            return `<span class="cc-cov-pill" title="${full}" aria-label="${full}">` +
+                                `<b>${escapeHtml(label)}</b> ${escapeHtml(shown)}</span>`;
+                        };
+                        const coverageText = topic.coverageSummary ?
+                            (_mkPill('Elements', topic.coverageSummary.elements) +
+                                _mkPill('PCs', topic.coverageSummary.performanceCriteria)) : '';
                         return `
                             <label class="cc-major-topic-card ${isChecked ? 'selected' : ''}" data-topic-id="${escapeHtml(topic.id)}">
                                 <div class="cc-topic-card-checkbox">
@@ -7954,7 +7965,7 @@ define([
                                     </div>
                                     <p class="cc-topic-card-description">${escapeHtml(topic.description)}</p>
                                     ${topic.splitPart ? `<div style="margin-top:4px;padding:2px 8px;font-size:11px;font-weight:600;border-radius:4px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;display:inline-block;">${s('msgsplitpart').split('{$a->part}').join(topic.splitPart).split('{$a->total}').join(topic.splitTotal).split('{$a->max}').join(MAX_PCS_PER_SECTION)}</div>` : ''}
-                                    <div class="cc-topic-card-coverage">${escapeHtml(coverageText)}</div>
+                                    <div class="cc-topic-card-coverage">${coverageText}</div>
                                 </div>
                             </label>
                         `;

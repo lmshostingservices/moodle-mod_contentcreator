@@ -1,5 +1,18 @@
 # Changelog
 
+## 16.2.5 (2026-12-18)
+
+- Picture-slide card spacing: the gap between the picture and the card row (16px) didn't match the gap between cards themselves (24px), reading as uneven. All four sides of a picture slide's text column now use the same 24px as the card-to-card gap.
+- Welcome/topics overview screen couldn't be scrolled past its first screenful, clipping the lower topic cards on any course with more than a handful of topics.
+- More generally: scrolling was switched off on every slide on desktop, on the assumption all content was written to fit one screen. That broke down for the topics overview, for a long competency-summary checklist, and for any slide once a learner chose Large or Extra large text. Scrolling (and the "Scroll for more" cue) now works wherever a slide's content genuinely runs long; a slide that already fits is unaffected.
+- Text size (Large/Extra large), under Your options, only ever changed plain paragraph text - almost every card's actual body copy uses a more specific style that was pinned to a fixed size, so picking a larger size visibly changed little or nothing. It now resizes that text too.
+- The builder's Elements/PCs coverage line, for topics covering more than a couple of codes, grew into a long, hard-to-scan comma list. It's now a pair of compact pills ("first two, then +N", full list on hover), matching the PC/KE/PE badges already used in the player header.
+- A click on Mute, Speed, Settings or any other control that wasn't actually navigation (Next/Back/a menu item/a card) could be mistaken for "the learner just acted in the lesson", silently restarting the slide's voiceover sync and its card-reveal gate - the Mute button in particular looked like it was also revealing every card on the slide. Only genuine navigation now counts as that permission.
+- The transcript drawer rebuilt itself from scratch roughly twice a second while narrated, resetting its scroll position every time - reading ahead, or scrolling back to an earlier line, was constantly undone. Only the "currently narrated" highlight moves now; the drawer itself is built once per slide.
+- A competency-summary card's narration always ended with "Now, complete the activity below." - a leftover from the old format, where the activity really did sit below the summary on the same page. In the current player the activity is a separate screen reached by its own Activity button, so there's no "below" any more and the button already says what to do; the line is no longer added (and is still stripped out of an authored script that ends with it, so it isn't read in either form).
+- Pressing the bottom bar's Activity button (really just Next, landing on an activity item) could replay the content slide just left, because auto-start voice didn't know an activity screen has no narration of its own and pressed whatever Play control it still found. Auto-start now stays off on activity screens.
+- No lesson text or price changes.
+
 ## 16.2.4 (2026-12-18)
 
 - Old-course "missteps"-style cards (and any other card type with no modern header row to dock into) no longer get a floating narration badge pushed into the card's top-right corner, overlapping the border. It now sits as a self-contained corner badge instead of a third child fighting a two-child flex row that was never built to hold it.

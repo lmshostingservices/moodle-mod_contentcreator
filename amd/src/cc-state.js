@@ -71,7 +71,7 @@ define([], function() {
     // so that never fired either.
     //
     // CHECK THIS ON EVERY RELEASE: it must match $plugin->release in version.php exactly.
-    var CC_VERSION = '16.2.4';
+    var CC_VERSION = '16.2.5';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was
@@ -651,14 +651,17 @@ define([], function() {
     /**
      * v13.94.6: append the card-6 call to action exactly once.
      *
-     * The prompts REQUIRE card 6's voiceoverText to end with "Now, complete the
-     * activity below." (prompts.js lines 356/456/512/1356/1441/1484/1807), and both
-     * call sites below then appended the label again - so the learner heard the
-     * sentence twice, back to back, at the end of every competency-summary card whose
-     * authored script was used. Strip a trailing occurrence from the last part before
-     * appending. The comparison is against the RESOLVED label as well as the English
-     * one: a translated module's script ends with the translated sentence, and an
-     * English-only check would leave that doubled too.
+     * v16.2.5: no longer appends anything. "Now, complete the activity below." described
+     * the old format, where the activity really did sit below the summary and a learner
+     * scrolled down to reach it. In the current player the activity is a separate screen,
+     * reached by its own "Activity" button in the bottom bar - there is no "below" any
+     * more, and the button's own label already says what to do next, so the line was
+     * both inaccurate and redundant. The prompts still ask the authored script to end
+     * with this sentence (prompts.js lines 356/456/512/1356/1441/1484/1807), so it is
+     * still stripped out of the narration here rather than left in - just never replaced.
+     * The comparison is against the RESOLVED label as well as the English one: a
+     * translated module's script ends with the translated sentence, and an
+     * English-only check would leave that in.
      *
      * @param {Array} arr The parts array being assembled for this card.
      * @return {void}
@@ -681,7 +684,6 @@ define([], function() {
             last = last.replace(/\s+$/, '');
             if (last) { arr[arr.length - 1] = last; } else { arr.pop(); }
         }
-        arr.push(cta);
     }
 
     /**
