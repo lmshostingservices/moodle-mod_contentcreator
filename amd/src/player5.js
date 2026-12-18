@@ -9879,7 +9879,7 @@ define([
                 sectionId: String(section.id || '') + '-c' + k,
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
-                requirements: [],
+                requirements: '',
                 topicTitle: context.unitTitle || section.title || '',
                 unitCode: context.unitCode || '',
                 unitTitle: context.unitTitle || '',

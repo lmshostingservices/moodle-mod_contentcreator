@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.2.7 (2026-12-18)
+
+- Fixed: the per-card pictures added in 16.2.5 were refused by the picture service ("Invalid request parameters") because the request sent the requirements field as a list instead of text, so no card ever received its own picture. Proven on the live test site: the request now returns a real generated picture.
+- Includes the 16.2.6 welcome page scroll fix.
+- No lesson text or price changes.
+
 ## 16.2.6 (2026-12-18)
 
 - The welcome page (and results and other non-slide pages) scrolls again when its content is taller than the screen, so every topic card can be reached. A rule from 16.0.15 that stops slides scrolling had been applied to these pages too.
