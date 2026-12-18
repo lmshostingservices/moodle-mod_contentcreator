@@ -26,10 +26,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026121805;
+$plugin->version   = 2026121806;
 $plugin->requires  = 2023042400;
 $plugin->component = 'mod_contentcreator';
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '16.2.7';
-$plugin->release_prev = '16.2.6';
+$plugin->release   = '16.2.8';
+$plugin->release_prev = '16.2.7';
 $plugin->supported = [404, 503];

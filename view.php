@@ -97,6 +97,21 @@ $canmanage = has_capability('mod/contentcreator:manage', $context);
 $canreview = has_capability('mod/contentcreator:review', $context);
 $isstaff   = $canmanage || $canreview;
 
+// Version 16.2.8: a learner's first visit to a course opens it the way Jamie wants it seen -- the
+// theme's top band collapsed and the lesson menu (course index drawer) open. Done once per
+// learner per activity, so it never overrides what they choose afterwards, and only for
+// learners, so a teacher's own layout is left alone. Both are ordinary user preferences, so
+// the page renders in that state from the first paint with no flash.
+if (!$isstaff && !isguestuser()) {
+    $seenkey = 'mod_contentcreator_firstview_' . $cm->id;
+    if (!get_user_preferences($seenkey, 0)) {
+        set_user_preference($seenkey, 1);
+        set_user_preference('format_aicourse_herocollapsed', 1);
+        set_user_preference('drawer-open-index', 1);
+        $PAGE->add_body_class('aicourse-hero-collapsed');
+    }
+}
+
 // Check whether the manifest exists and is locked (content has been generated).
 // V7.1.3: Added backward compatibility for older manifests without a locked flag.
 $islocked = false;

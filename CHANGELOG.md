@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.8 (2026-12-18)
+
+- A learner opening a course for the first time now sees it the way it is meant to be seen: the top band collapsed and the lesson menu open. It happens once per learner per course, so it never overrides what they choose afterwards, and teachers are left alone.
+- No lesson text or price changes.
+
 ## 16.2.7 (2026-12-18)
 
 - Fixed: the per-card pictures added in 16.2.5 were refused by the picture service ("Invalid request parameters") because the request sent the requirements field as a list instead of text, so no card ever received its own picture. Proven on the live test site: the request now returns a real generated picture.
