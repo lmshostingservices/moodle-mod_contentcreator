@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.2.2 (2026-12-18)
+
+- Voiceover auto-start, actually wired up this time. 16.2.1 described "the learner's own click on Start, Next or Back begins the voice on the slide it opens", but nothing in the player ever acted on it: a slide just rendered fully visible, silent, until the learner found and pressed the small Play icon in the bottom bar - which browsers require anyway, since none of them will run audio without a real click somewhere on the page first.
+- The first slide of a topic now shows an explicit Start button over the slide itself. Clicking it is that one required click: it starts this slide's voiceover and card reveal, and unlocks audio for the rest of the visit.
+- Every slide reached after that (Next, Back, a slide number, Retry) begins its own voiceover immediately, the same click doing double duty - no separate Play press needed slide after slide.
+- Teachers can still turn this off with the existing "Start the voiceover automatically" setting, which now actually does something: switched off, slides go back to waiting for the learner to press Play by hand.
+- No lesson text or price changes.
+
 ## 16.2.1 (2026-12-17)
 
 - Slides: before Play is pressed, a slide shows only its first box; the others arrive one at a time with the voice, instead of all appearing on a timer.
