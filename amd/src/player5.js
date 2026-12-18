@@ -1650,6 +1650,15 @@ define([
         this.slideTimeRemaining = 0;
         this.voiceoverPlayed = false;
         this.tutorialShown = false;
+
+        // v16.3.0: browsers block audio.play() until the learner has made a real
+        // gesture somewhere on the page. Once ONE play has gone through without being
+        // rejected, Chrome/Safari/Firefox all keep allowing programmatic play() for the
+        // rest of this document - so one unlock is enough for the whole session, not
+        // one per slide. Deliberately NOT restored from saveSessionState(): a page
+        // reload is a new document with no gesture of its own, so each reload needs its
+        // own Start click again.
+        this._audioUnlocked = false;
         
         // Progression settings from manifest (course creator configurable)
         this.progressionMode = (config.manifest.settings?.progressionMode) || PROGRESSION_MODES.FREE;
@@ -3792,7 +3801,80 @@ define([
                 }
             } else if (this.currentView === 'slides') {
                 this.renderSlideView();
+                this.armStartGate();
             }
+        },
+
+        /**
+         * v16.3.0: make sure a slide never just sits there fully revealed with silent
+         * narration behind it.
+         *
+         * render() always rebuilds the slide from scratch, so every navigation -
+         * opening a topic, Next, Previous, a slide-number jump, Retry - lands here with
+         * fresh markup and no audio running. Browsers refuse audio.play() with no real
+         * user gesture behind it, which is exactly what happens when a slide is the
+         * first thing a learner sees: nothing has been clicked yet, so without this the
+         * cards and voiceover never start and the slide reads as a static page.
+         *
+         * Once a real click HAS unlocked audio this session (this._audioUnlocked), every
+         * later render() is itself the result of a click (Next, Previous, a slide
+         * number) - so it is safe to start narration immediately and let the existing
+         * card-reveal/highlight sync (setupVoiceoverSync) run from a freshly rendered,
+         * not-yet-played slide instead of leaving it to a separate manual Play press.
+         *
+         * Until that first unlock, a Start overlay stands in for the missing gesture -
+         * clicking it IS the gesture, and it plays this slide exactly as the existing
+         * large Play button would.
+         *
+         * @return {void}
+         */
+        armStartGate: function() {
+            this.container.find('.cc5-start-gate-overlay').remove();
+
+            // v16.2.1 already promised this ("the learner's own click on Start, Next or
+            // Back begins the voice on the slide it opens") in its settings panel and
+            // changelog line, but nothing ever read the setting or did it - this is that
+            // promise, actually wired up. A teacher who switched it off still gets the
+            // old press-Play-yourself behaviour.
+            if (this.manifest && this.manifest.settings
+                    && this.manifest.settings.voiceAutoStart === false) {
+                return;
+            }
+
+            var sections = this.getCurrentSections ? this.getCurrentSections() : [];
+            var section = sections && sections[this.currentSlideIndex];
+            if (!section || section.slideType === 'activity') { return; }
+
+            var sectionId = section.slideId || section.id;
+            if (!sectionId) { return; }
+
+            var self = this;
+            if (this._audioUnlocked) {
+                // Already past the gate this session - this render is itself the
+                // result of a click (Next/Previous/slide number), so starting
+                // narration here is just as legitimate as the learner pressing Play.
+                try { this.playVoiceover(sectionId); } catch (e) { /* no narration on this slide */ }
+                return;
+            }
+
+            var $stage = this.container.find('.cc5-slide-content').first();
+            if (!$stage.length) { return; }
+
+            var html = '<div class="cc5-start-gate-overlay">'
+                + '<button type="button" class="cc5-start-gate-btn">'
+                + '<span class="cc5-start-gate-icon" aria-hidden="true">'
+                + '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="6 4 20 12 6 20"/></svg>'
+                + '</span>'
+                + '<span class="cc5-start-gate-label">' + getLabel('playVoiceover') + '</span>'
+                + '</button></div>';
+            $stage.append(html);
+
+            this.container.find('.cc5-start-gate-overlay .cc5-start-gate-btn').one('click', function(e) {
+                e.preventDefault();
+                self._audioUnlocked = true;
+                self.container.find('.cc5-start-gate-overlay').remove();
+                self.playVoiceover(sectionId);
+            });
         },
         /**
          * v12.21: Returns true if voiceovers are enabled and any learning section
@@ -13006,6 +13088,11 @@ define([
             this.container.on('click', '.cc5-voiceover-btn-large', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
+                // v16.3.0: this click is itself the gesture the Start overlay exists to
+                // capture, so treat it the same way - unlock audio for the rest of the
+                // session and drop the overlay if it is still showing.
+                self._audioUnlocked = true;
+                self.container.find('.cc5-start-gate-overlay').remove();
                 var sectionId = $(this).attr('data-section-id');
                 self.playVoiceover(sectionId);
             });

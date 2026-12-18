@@ -1118,6 +1118,7 @@ body.dark .cc5-player,
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .cc5-slide-content {
+    position: relative;
     flex: 1;
     background: var(--cc5-bg);
     border: 1px solid var(--cc5-border);
@@ -1126,6 +1127,57 @@ body.dark .cc5-player,
     margin-bottom: 0;
     touch-action: pan-x pan-y pinch-zoom;
     box-shadow: var(--cc5-shadow-xl);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v16.3.0: Start gate overlay - the explicit, one-time click that satisfies the
+   browser's "real user gesture" rule before narration and the card reveal can run.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.cc5-start-gate-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 40;
+    animation: cc5-start-gate-fade-in 0.2s ease;
+}
+
+.cc5-start-gate-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.75rem;
+    border: none;
+    border-radius: var(--cc5-radius-full);
+    background: var(--cc5-blue, #2563eb);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: var(--cc5-shadow-lg), 0 0 0 6px rgba(255, 255, 255, 0.12);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cc5-start-gate-btn:hover,
+.cc5-start-gate-btn:focus-visible {
+    transform: scale(1.04);
+    box-shadow: var(--cc5-shadow-xl), 0 0 0 6px rgba(255, 255, 255, 0.18);
+}
+
+.cc5-start-gate-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@keyframes cc5-start-gate-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* Slide Header - Premium gradient header */
