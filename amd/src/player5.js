@@ -1659,7 +1659,15 @@ define([
         // reload is a new document with no gesture of its own, so each reload needs its
         // own Start click again.
         this._audioUnlocked = false;
-        
+        // v16.3.1: render() is called from ~24 places - Next/Back/open-topic, but also
+        // every teacher edit save, image upload/remove, settings-modal close and activity
+        // retry. armStartGate() must only act on the first kind: this flag is set just
+        // before the render() call in navigateToSlide() and the topic-open handler, and
+        // consumed (cleared) the next time armStartGate() runs. Every other render() -
+        // all the editing/retry ones above - leaves it false, so armStartGate() does
+        // nothing on them, same as before this feature existed.
+        this._pendingStartGate = false;
+
         // Progression settings from manifest (course creator configurable)
         this.progressionMode = (config.manifest.settings?.progressionMode) || PROGRESSION_MODES.FREE;
         this.slideDuration = (config.manifest.settings?.slideDuration) || 5; // seconds
@@ -1874,10 +1882,14 @@ define([
                     });
 
                 }
+                // v16.3.1: a page reload/resume landing straight on a slide (or the
+                // single-topic auto-open above) is a fresh document with no gesture of
+                // its own yet - armStartGate() needs this flag to show the Start overlay.
+                this._pendingStartGate = true;
                 this.render();
                 return;
             }
-            
+
             // Show preloading screen first (only for truly NEW content)
             this.renderPreloadingScreen();
             this.bindEvents();
@@ -3830,6 +3842,15 @@ define([
          */
         armStartGate: function() {
             this.container.find('.cc5-start-gate-overlay').remove();
+
+            // v16.3.1: only a real navigation (Next/Back/slide number/open-topic) sets
+            // this before calling render(). Every other render() in the file - an edit
+            // save, an image upload/remove, a settings-modal close, an activity retry -
+            // leaves it false, so none of them ever reach the auto-play branch below.
+            // Consumed here so it never leaks into the render() that follows.
+            var isNavigation = !!this._pendingStartGate;
+            this._pendingStartGate = false;
+            if (!isNavigation) { return; }
 
             // v16.2.1 already promised this ("the learner's own click on Start, Next or
             // Back begins the voice on the slide it opens") in its settings panel and
@@ -6834,7 +6855,20 @@ define([
                 if ($c.find('.cc5-vo-chip, .cc5-prose-vo-dot').length) { return; }
                 var $host = $c.children('.cc5-flow-badge').first();
                 if (!$host.length) { $host = $c.children('.cc5-card-header').first(); }
-                if ($host.length) { $host.append(chip); } else { $c.prepend(chip); }
+                if ($host.length) {
+                    $host.append(chip);
+                } else {
+                    // v16.2.4: this card type is neither of the two known headers (an
+                    // old-course/legacy card, among others). Appending the chip as a
+                    // THIRD child of a two-child flex header (icon + title) used to push
+                    // it into whatever space that layout wasn't expecting to share -
+                    // the floating badge Jamie flagged on the "missteps" card. A
+                    // self-positioned corner badge never competes for a flex slot it
+                    // was never designed to have, on any card shape.
+                    $c.addClass('cc5-vo-chip-host').append(chip.replace(
+                        'class="cc5-vo-chip"', 'class="cc5-vo-chip cc5-vo-chip-corner"'
+                    ));
+                }
             });
 
             // v13.94.6: same character fallback as the prose branch - see _voWeight().
@@ -12749,6 +12783,9 @@ define([
                 self.voiceoverPlayed = false;
                 self.tutorialShown = !!localStorage.getItem('cc5_tutorial_' + self.cmid);
                 self.saveSessionState(); // v6.6.88: Save state for page reload
+                // v16.3.1: opening a topic is a navigation too - armStartGate() needs
+                // this to show the Start overlay (or auto-play once already unlocked).
+                self._pendingStartGate = true;
                 self.render();
             });
             
@@ -16353,7 +16390,14 @@ define([
             var self = this;
             var sections = this.getCurrentSections();
             if (index < 0 || index >= sections.length) return;
-            
+
+            // v16.3.2: Back is "let me look at that again", not "play it again" - the
+            // learner just heard it. Capture direction before currentSlideIndex is
+            // reassigned below; only a move to a LATER slide counts as new content
+            // worth auto-starting. Jumping back several slides via a slide number is
+            // still a review, same as the single-step Previous chevron.
+            var _wasForward = index > this.currentSlideIndex;
+
             if (this.slideTimer) {
                 clearInterval(this.slideTimer);
                 this.slideTimer = null;
@@ -16395,6 +16439,10 @@ define([
             this.voiceoverPlayed = false;
             this.slideTimeRemaining = this.slideDuration;
             this.saveSessionState();
+            // v16.3.2: only a forward move auto-starts narration; Back is review, not a
+            // replay request (armStartGate() still shows the Start overlay instead, on
+            // the rare case audio was never unlocked at all and the learner goes back).
+            this._pendingStartGate = _wasForward;
             this.render();
             
             this.priorityPreloadCurrentSlide();

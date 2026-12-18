@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.2.4 (2026-12-18)
+
+- Old-course "missteps"-style cards (and any other card type with no modern header row to dock into) no longer get a floating narration badge pushed into the card's top-right corner, overlapping the border. It now sits as a self-contained corner badge instead of a third child fighting a two-child flex row that was never built to hold it.
+- No lesson text or price changes.
+
+## 16.2.3 (2026-12-18)
+
+- Fixed a regression from 16.2.2, caught in testing the same day: the auto-start hook ran on every re-render of a slide, not only on real navigation - so a teacher's edit save, an image upload/removal, a settings-modal close, or an activity retry also tried to (re)start the slide's voiceover. In practice this showed up as audio from the slide a learner was leaving not stopping, and the Next/Back buttons throwing audio errors.
+- Narrowed auto-start to the handful of places that are genuinely a learner navigating (Next, a slide number forward, opening a topic, a page reload/resume) - every other `render()` call in the player is untouched, exactly as before 16.2.2.
+- Back (and jumping to an earlier slide number) is treated as "let me look at that again," not "play it again": it no longer restarts the voiceover, it just shows the slide as the learner left it. Only moving to a later slide auto-starts narration.
+- No lesson text or price changes.
+
 ## 16.2.2 (2026-12-18)
 
 - Voiceover auto-start, actually wired up this time. 16.2.1 described "the learner's own click on Start, Next or Back begins the voice on the slide it opens", but nothing in the player ever acted on it: a slide just rendered fully visible, silent, until the learner found and pressed the small Play icon in the bottom bar - which browsers require anyway, since none of them will run audio without a real click somewhere on the page first.

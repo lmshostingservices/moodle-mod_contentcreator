@@ -21702,6 +21702,21 @@ body.dark .cc5-lang-pill {
     animation: cc5-prose-vo-pulse 1.8s ease-in-out infinite;
 }
 
+/* v16.2.4: fallback chip for a card type with no .cc5-flow-badge/.cc5-card-header to
+   dock into (old-course "missteps" cards among them). Pinned to its own corner instead
+   of competing for a slot in a header row it was never laid out to share. */
+.cc5-vo-chip-host {
+    position: relative;
+}
+
+.cc5-vo-chip-host > .cc5-vo-chip.cc5-vo-chip-corner {
+    position: absolute;
+    top: var(--cc5-space-sm, 8px);
+    right: var(--cc5-space-sm, 8px);
+    margin-left: 0;
+    z-index: 2;
+}
+
 /* The narrated card, on any route and any card colour. A ring and a shadow only -
    no transform, because these cards contain absolutely-positioned decoration
    (corner accents, badges) that a transform would re-anchor. */
