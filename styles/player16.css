@@ -10599,8 +10599,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-more { display: none !important; }
 
 /* v16.0.15: no scrolling on a slide. Content is written and checked to fit; phones keep scrolling. */
-.cc16.cc16:not(.cc16--phone) .cc16-screen-in {
+.cc16.cc16.cc16--slides:not(.cc16--phone) .cc16-screen-in {
     overflow: hidden !important;
+}
+
+/* v16.2.6: the welcome page, results and every other non-slide page scroll when their content is taller than the stage. */
+.cc16.cc16:not(.cc16--slides):not(.cc16--phone) .cc16-screen-in {
+    overflow-y: auto !important;
 }
 
 /* v16.0.15: the good and avoid lists get proper badges: a ringed circle with a soft tint, not a bare tick or cross. */

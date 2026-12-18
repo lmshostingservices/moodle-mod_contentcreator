@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.6 (2026-12-18)
+
+- The welcome page (and results and other non-slide pages) scrolls again when its content is taller than the screen, so every topic card can be reached. A rule from 16.0.15 that stops slides scrolling had been applied to these pages too.
+- No lesson text or price changes.
+
 ## 16.2.5 (2026-12-18)
 
 - Every slide now has a picture of its own. Older courses stored one picture for a whole topic, so every card showed the same photo. When a teacher reopens an old course, each card without its own picture is given a freshly generated one (two at a time, in the background, never blocking the teacher or learners). Until a card's own picture arrives it keeps showing the topic picture.
