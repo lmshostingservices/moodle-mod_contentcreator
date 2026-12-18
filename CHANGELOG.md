@@ -3,6 +3,9 @@
 ## 16.2.8 (2026-12-18)
 
 - A learner opening a course for the first time now sees it the way it is meant to be seen: the top band collapsed and the lesson menu open. It happens once per learner per course, so it never overrides what they choose afterwards, and teachers are left alone.
+- Card spacing: the gap between cards now draws at 24px on screen (it drew at about 22px because the slide shrinks to fit, and the mistakes list was held at 12px).
+- Mistake cards: the outer white frame that stayed visible with an empty strip while the fix was still to come is gone; each half is its own card.
+- Tick lists: the speaking wave no longer sits on top of the last words of a line, and the tall tinted frame around the do and don't lines is replaced by one card per line.
 - No lesson text or price changes.
 
 ## 16.2.7 (2026-12-18)

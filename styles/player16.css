@@ -12612,3 +12612,95 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: 1 1 0 !important;
     min-block-size: 0 !important;
 }
+
+/* v16.2.8: one rhythm between cards, measured on the live course.
+   The slide shrinks to fit with zoom, so a 24px gap drew at about 22px, and the mistakes list was held
+   at 12px by a later rule. Every group of cards now uses 24px as drawn on screen. */
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-scene-parts, .cc5-concept-insights, .cc5-mistakes-list, .cc5-dos-donts,
+    .cc5-mental-model-steps, .cc5-steps-list, .cc16-ds-tiles).cc5-scene-parts,
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-concept-insights, .cc5-mistakes-list, .cc5-dos-donts,
+    .cc5-mental-model-steps, .cc5-steps-list, .cc16-ds-tiles) {
+    gap: calc(24px / var(--cc16-fit, 1)) !important;
+    row-gap: calc(24px / var(--cc16-fit, 1)) !important;
+    column-gap: calc(24px / var(--cc16-fit, 1)) !important;
+}
+
+/* v16.2.8: a mistake card is two cards (the mistake, then the fix). The outer white frame stayed drawn
+   while the fix was still waiting, leaving an empty strip under the pink half. The frame is now invisible
+   and each half is its own card, so nothing shows until its half arrives. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-list .cc5-mistake-item.cc5-mistake-item {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    gap: calc(24px / var(--cc16-fit, 1)) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-half {
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--cc16-sh-xs) !important;
+    overflow: hidden;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-bad {
+    border-color: #efc4c0 !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-good {
+    border-color: #b9d8b7 !important;
+}
+
+/* v16.2.8: the speaking wave sat on top of the last words of a tick-list line, and the do and don't
+   columns were stretched to the height of the slide, drawing a tall empty card. Lines keep room for the
+   wave, and the columns are only as tall as what they hold. */
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step) {
+    padding-inline-end: 40px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dos-donts.cc5-dos-donts {
+    align-items: start !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-dos-column, .cc5-donts-column) {
+    align-self: start !important;
+    height: auto !important;
+}
+
+/* v16.2.8: the do and don't columns drew one tall tinted frame that was visible before most of its lines
+   had arrived. The frame is gone; each line is its own card, 24px apart as drawn, so a card appears only
+   when it is spoken. */
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dos-donts .cc5-dos-column.cc5-dos-column,
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dos-donts .cc5-donts-column.cc5-donts-column {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    transform: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-dos-list, .cc5-donts-list) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(24px / var(--cc16-fit, 1)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-do-item {
+    background: #f1f8f0 !important;
+    border: 1px solid #b9d8b7 !important;
+    border-radius: 12px !important;
+    padding: 16px 40px 16px 16px !important;
+    box-shadow: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dont-item {
+    background: #fdf3f2 !important;
+    border: 1px solid #efc4c0 !important;
+    border-radius: 12px !important;
+    padding: 16px 40px 16px 16px !important;
+    box-shadow: none !important;
+}
