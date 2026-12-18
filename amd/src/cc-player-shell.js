@@ -234,10 +234,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.fit();
             this.mode();
             root.addEventListener('click', function(e) {
-                if (e.isTrusted) {
-                    self.gestureAt = Date.now();
-                }
-                self.onClick(e);
+                // v16.2.5: this used to stamp gestureAt for EVERY trusted click anywhere in the
+                // player (mute, speed, fullscreen, notes, settings...), not just navigation. Since
+                // sync() -> autoStartVoice() treats any gesture within the last 3500ms as
+                // permission to auto-press Play, clicking an unrelated button like Mute shortly
+                // after a slide loaded could silently restart/reset the voiceover sync and its
+                // card-reveal gate - the mute button looked like it was also revealing every card.
+                // Only an actual navigation click (Next/Back/a menu item/a card) is genuine
+                // permission to resume audio; those branches stamp gestureAt themselves below.
+                self.onClick(e, e.isTrusted);
             });
             root.addEventListener('input', function(e) {
                 self.onInput(e);
@@ -408,19 +413,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fs = document.fullscreenElement === this.root;
             var h;
             if (fs) {
-                // v16.0.20: fullscreen is the normal view scaled up in ratio: the same width AND height it had on the
-                // page, zoomed to the screen and centred, so every slide breaks exactly as it does in the normal view.
-                var nw = Math.max(640, this.normalW || 1280);
-                var nh = Math.max(420, this.normalH || 700);
-                var z = Math.max(0.5, Math.min(window.innerWidth / nw, window.innerHeight / nh));
-                // The browser forces a fullscreen element to 100% x 100%, so the player is held to its normal
-                // size and centred with padding instead.
-                this.root.style.zoom = String(z);
-                this.root.style.boxSizing = 'border-box';
-                this.root.style.padding = Math.max(0, (window.innerHeight / z - nh) / 2) + 'px ' +
-                    Math.max(0, (window.innerWidth / z - nw) / 2) + 'px';
+                // v16.0.20 held fullscreen to the embedded view's own width/height, zoomed up
+                // in that same ratio and centred with padding - so every slide broke exactly as
+                // it did embedded, at the cost of a letterboxed band above/below (or left/right)
+                // whenever the screen's aspect ratio didn't match the embedded frame's.
+                // v16.2.5: Jamie asked for actual full-screen - no blank bars. Rather than crop
+                // or distort to fill the gap, treat fullscreen as what it is: a real device at
+                // the screen's own resolution. The same responsive breakpoints that already
+                // reflow this player for any window width (.cc16--phone, --mid, --collapsed)
+                // take it from here, exactly as they would on a real device of that size.
+                this.root.style.zoom = '';
+                this.root.style.boxSizing = '';
+                this.root.style.padding = '';
                 this.root.style.background = '#111';
-                h = nh;
+                h = Math.max(420, window.innerHeight);
             } else {
                 this.root.style.zoom = '';
                 this.root.style.width = '';
@@ -951,6 +957,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.gestureAt = 0;
             var m = this.player && this.player.manifest;
             if (!fresh || (m && m.settings && m.settings.voiceAutoStart === false)) {
+                return;
+            }
+            // v16.2.5: an Activity screen has no narration track of its own. Pressing Next (or
+            // the bottom bar's own "Activity" button, which is just Next when the next item is
+            // an activity) landed here as a genuine navigation gesture, so autoStartVoice used
+            // to go on and press whatever Play control it found - and on an activity screen that
+            // could be a stale Play button/audio element still wired to the content slide just
+            // left, replaying that slide's narration instead of staying silent.
+            var cur = this.model && this.model.items && this.model.items[this.model.cur];
+            if (cur && cur.kind === 'activity') {
                 return;
             }
             var btn = this.root.querySelector('[data-act="play"]');
@@ -2619,9 +2635,42 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (this.model) {
                     this.bar();
                 }
-                var tr = this.root.querySelector('.cc16-trans [data-line]');
-                if (tr) {
-                    this.drawer(true);
+                var trans = this.root.querySelector('.cc16-trans');
+                if (trans && trans.querySelector('[data-line]')) {
+                    // v16.2.5: this used to call drawer(true), which tears down and rebuilds the
+                    // whole transcript drawer from scratch on every caption tick (twice a second
+                    // while narrated) - resetting its scrollTop to 0 each time, so a learner
+                    // trying to read ahead or scroll back had the panel yanked back under them.
+                    // Only the highlighted line needs to move; the DOM itself doesn't change
+                    // slide to slide, so update the highlight in place instead.
+                    this.updateTranscriptHighlight(trans, line);
+                }
+            }
+        },
+
+        /**
+         * v16.2.5: move the "currently narrated" highlight in the open transcript drawer without
+         * rebuilding the drawer - see the call site in bar() for why a full rebuild was the bug.
+         *
+         * @param {Element} trans The .cc16-trans drawer body.
+         * @param {String} line The current caption line (empty when nothing is playing).
+         * @return {void}
+         */
+        updateTranscriptHighlight: function(trans, line) {
+            var active = null;
+            Array.prototype.forEach.call(trans.querySelectorAll('p[data-line]'), function(p) {
+                var on = !!(line && p.textContent.indexOf(line) > -1);
+                p.classList.toggle('is-on', on);
+                if (on) { active = p; }
+            });
+            if (active) {
+                // Nudge the active line into view only once it has actually drifted out of
+                // sight, so a learner who scrolled up to re-read an earlier line is not
+                // immediately yanked back down to the live line.
+                var r = active.getBoundingClientRect();
+                var cr = trans.getBoundingClientRect();
+                if (r.top < cr.top || r.bottom > cr.bottom) {
+                    active.scrollIntoView({block: 'center', behavior: 'smooth'});
                 }
             }
         },
@@ -3928,7 +3977,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         /* Events                                                              */
         /* ------------------------------------------------------------------ */
 
-        onClick: function(e) {
+        onClick: function(e, trusted) {
             var self = this;
             var t = e.target;
             // v16.0.1: remember when the learner last acted in the lesson itself, for celebrateIfNeeded.
@@ -4039,6 +4088,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var gc = t.closest('[data-gocard]');
             if (gc && this.root.contains(gc)) {
                 if (gc.getAttribute('aria-disabled') !== 'true') {
+                    if (trusted) { this.gestureAt = Date.now(); }
                     var parts = gc.getAttribute('data-gocard').split(':');
                     this.state.goCard = {i: +parts[0], k: +parts[1]};
                     this.go(+parts[0]);
@@ -4051,6 +4101,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             if (card && this.root.contains(card)) {
                 if (card.getAttribute('aria-disabled') !== 'true') {
+                    // v16.2.5: a [data-card] click is the left-hand menu jumping to a
+                    // section WITHIN the slide that's already open (Scene Setting, Watch Out
+                    // For, etc.) - it never "opens a new slide", so it was never meant to carry
+                    // the "the learner's own click is permission to auto-start the voice"
+                    // gesture (that's for Start/Next/Back/a menu item that changes TOPIC,
+                    // below). Stamping gestureAt here meant showCard()'s own
+                    // pauseVoiceoverForNavigation() - which explicitly stops the current
+                    // narration - was immediately undone by sync() -> autoStartVoice() finding
+                    // a fresh gesture and pressing Play again: clicking a section in the menu
+                    // looked like it didn't stop the voiceover at all.
                     this.showCard(card.getAttribute('data-card'));
                 }
                 return;
@@ -4060,6 +4120,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (go.getAttribute('aria-disabled') === 'true') {
                     return;
                 }
+                if (trusted) { this.gestureAt = Date.now(); }
                 this.go(+go.getAttribute('data-go'));
                 return;
             }

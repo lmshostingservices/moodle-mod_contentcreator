@@ -2133,11 +2133,28 @@ define([
          */
         setupFocusDetection: function() {
             var self = this;
-            
+
             document.addEventListener('visibilitychange', function() {
                 if (document.hidden && self.currentView === 'slides') {
-                    // User switched tabs or minimized - reset current slide
-                    self.handleFocusLost();
+                    // v16.2.5: this used to call handleFocusLost() - and pop up the
+                    // "Slide Paused" modal - on the very first tick the tab went hidden, with
+                    // no grace period. A learner who alt-tabs for a few seconds (to check a
+                    // message, glance at another window) isn't leaving the lesson, but every
+                    // one of those glances paused the slide and left the modal's "OK" button
+                    // sitting over the player: the learner's next click on Next/Back/Play, or
+                    // the menu, landed on that invisible-by-then overlay instead and seemed to
+                    // do nothing - "click once or twice, hit and miss". Only a tab switch that
+                    // actually lasts is treated as leaving; still-hidden after the grace period
+                    // is handled exactly as before.
+                    clearTimeout(self._focusLostTimer);
+                    self._focusLostTimer = window.setTimeout(function() {
+                        if (document.hidden && self.currentView === 'slides') {
+                            self.handleFocusLost();
+                        }
+                    }, 4000);
+                } else if (!document.hidden) {
+                    clearTimeout(self._focusLostTimer);
+                    self._focusLostTimer = null;
                 }
             });
         },
