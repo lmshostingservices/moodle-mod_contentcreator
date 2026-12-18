@@ -12673,3 +12673,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: 1 1 0 !important;
     min-block-size: 0 !important;
 }
+
+/* v16.2.5: the "Correct" quiz feedback box reads as a plain white card with nothing but a
+   green tick and heading to say what it is - the .cc16-alert--success rule it should pick up
+   (green border + light green tint) wasn't visibly showing through. Restated here, at the
+   end of the file and at high specificity, so a correct answer's feedback box is
+   unmistakably a feedback box: a thin green outline and a light green background. */
+.cc16.cc16.cc16.cc16.cc16 .cc16-q-fb .cc16-alert--success {
+    background: var(--cc16-ok-bg) !important;
+    border: 1px solid var(--cc16-ok-line) !important;
+}

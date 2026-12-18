@@ -11,6 +11,7 @@
 - The transcript drawer rebuilt itself from scratch roughly twice a second while narrated, resetting its scroll position every time - reading ahead, or scrolling back to an earlier line, was constantly undone. Only the "currently narrated" highlight moves now; the drawer itself is built once per slide.
 - A competency-summary card's narration always ended with "Now, complete the activity below." - a leftover from the old format, where the activity really did sit below the summary on the same page. In the current player the activity is a separate screen reached by its own Activity button, so there's no "below" any more and the button already says what to do; the line is no longer added (and is still stripped out of an authored script that ends with it, so it isn't read in either form).
 - Pressing the bottom bar's Activity button (really just Next, landing on an activity item) could replay the content slide just left, because auto-start voice didn't know an activity screen has no narration of its own and pressed whatever Play control it still found. Auto-start now stays off on activity screens.
+- A quiz question's "Correct" feedback box read as a plain white card with only a green tick and heading - no colour to actually mark it out as feedback. It now gets the thin green outline and light green background its own styling intended.
 - No lesson text or price changes.
 
 ## 16.2.4 (2026-12-18)
