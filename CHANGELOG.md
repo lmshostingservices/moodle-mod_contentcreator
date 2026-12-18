@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.4 (2026-12-18)
+
+- Old-course "missteps"-style cards (and any other card type with no modern header row to dock into) no longer get a floating narration badge pushed into the card's top-right corner, overlapping the border. It now sits as a self-contained corner badge instead of a third child fighting a two-child flex row that was never built to hold it.
+- No lesson text or price changes.
+
 ## 16.2.3 (2026-12-18)
 
 - Fixed a regression from 16.2.2, caught in testing the same day: the auto-start hook ran on every re-render of a slide, not only on real navigation - so a teacher's edit save, an image upload/removal, a settings-modal close, or an activity retry also tried to (re)start the slide's voiceover. In practice this showed up as audio from the slide a learner was leaving not stopping, and the Next/Back buttons throwing audio errors.

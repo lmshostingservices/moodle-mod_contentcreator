@@ -6855,7 +6855,20 @@ define([
                 if ($c.find('.cc5-vo-chip, .cc5-prose-vo-dot').length) { return; }
                 var $host = $c.children('.cc5-flow-badge').first();
                 if (!$host.length) { $host = $c.children('.cc5-card-header').first(); }
-                if ($host.length) { $host.append(chip); } else { $c.prepend(chip); }
+                if ($host.length) {
+                    $host.append(chip);
+                } else {
+                    // v16.2.4: this card type is neither of the two known headers (an
+                    // old-course/legacy card, among others). Appending the chip as a
+                    // THIRD child of a two-child flex header (icon + title) used to push
+                    // it into whatever space that layout wasn't expecting to share -
+                    // the floating badge Jamie flagged on the "missteps" card. A
+                    // self-positioned corner badge never competes for a flex slot it
+                    // was never designed to have, on any card shape.
+                    $c.addClass('cc5-vo-chip-host').append(chip.replace(
+                        'class="cc5-vo-chip"', 'class="cc5-vo-chip cc5-vo-chip-corner"'
+                    ));
+                }
             });
 
             // v13.94.6: same character fallback as the prose branch - see _voWeight().
