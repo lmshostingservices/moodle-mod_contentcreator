@@ -413,19 +413,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var fs = document.fullscreenElement === this.root;
             var h;
             if (fs) {
-                // v16.0.20: fullscreen is the normal view scaled up in ratio: the same width AND height it had on the
-                // page, zoomed to the screen and centred, so every slide breaks exactly as it does in the normal view.
-                var nw = Math.max(640, this.normalW || 1280);
-                var nh = Math.max(420, this.normalH || 700);
-                var z = Math.max(0.5, Math.min(window.innerWidth / nw, window.innerHeight / nh));
-                // The browser forces a fullscreen element to 100% x 100%, so the player is held to its normal
-                // size and centred with padding instead.
-                this.root.style.zoom = String(z);
-                this.root.style.boxSizing = 'border-box';
-                this.root.style.padding = Math.max(0, (window.innerHeight / z - nh) / 2) + 'px ' +
-                    Math.max(0, (window.innerWidth / z - nw) / 2) + 'px';
+                // v16.0.20 held fullscreen to the embedded view's own width/height, zoomed up
+                // in that same ratio and centred with padding - so every slide broke exactly as
+                // it did embedded, at the cost of a letterboxed band above/below (or left/right)
+                // whenever the screen's aspect ratio didn't match the embedded frame's.
+                // v16.2.5: Jamie asked for actual full-screen - no blank bars. Rather than crop
+                // or distort to fill the gap, treat fullscreen as what it is: a real device at
+                // the screen's own resolution. The same responsive breakpoints that already
+                // reflow this player for any window width (.cc16--phone, --mid, --collapsed)
+                // take it from here, exactly as they would on a real device of that size.
+                this.root.style.zoom = '';
+                this.root.style.boxSizing = '';
+                this.root.style.padding = '';
                 this.root.style.background = '#111';
-                h = nh;
+                h = Math.max(420, window.innerHeight);
             } else {
                 this.root.style.zoom = '';
                 this.root.style.width = '';
@@ -4100,7 +4101,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             if (card && this.root.contains(card)) {
                 if (card.getAttribute('aria-disabled') !== 'true') {
-                    if (trusted) { this.gestureAt = Date.now(); }
+                    // v16.2.5: a [data-card] click is the left-hand menu jumping to a
+                    // section WITHIN the slide that's already open (Scene Setting, Watch Out
+                    // For, etc.) - it never "opens a new slide", so it was never meant to carry
+                    // the "the learner's own click is permission to auto-start the voice"
+                    // gesture (that's for Start/Next/Back/a menu item that changes TOPIC,
+                    // below). Stamping gestureAt here meant showCard()'s own
+                    // pauseVoiceoverForNavigation() - which explicitly stops the current
+                    // narration - was immediately undone by sync() -> autoStartVoice() finding
+                    // a fresh gesture and pressing Play again: clicking a section in the menu
+                    // looked like it didn't stop the voiceover at all.
                     this.showCard(card.getAttribute('data-card'));
                 }
                 return;
