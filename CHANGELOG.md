@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.9 (2026-12-19)
+
+- Mistake cards in the same row are now exactly the same height, and a faint divider line inside the red header is gone.
+- No lesson text or price changes.
+
 ## 16.2.8 (2026-12-18)
 
 - A learner opening a course for the first time now sees it the way it is meant to be seen: the top band collapsed and the lesson menu open. It happens once per learner per course, so it never overrides what they choose afterwards, and teachers are left alone.

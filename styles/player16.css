@@ -12704,3 +12704,19 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 16px 40px 16px 16px !important;
     box-shadow: none !important;
 }
+
+/* Version 16.2.9: mistake cards in one row are the same height, and the old divider line inside the red header is gone. */
+.cc16.cc16.cc16.cc16 .cc5-mistakes-list .cc5-mistake-item.cc5-mistake-item {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: calc(24px / var(--cc16-fit, 1)) !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-mistake-item.cc5-mistake-item > .cc5-mistake-bad {
+    flex: 1 1 auto !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-mistake-bad .cc5-mistake-header.cc5-mistake-header {
+    border-right: 0 !important;
+    border-inline-end: 0 !important;
+}
