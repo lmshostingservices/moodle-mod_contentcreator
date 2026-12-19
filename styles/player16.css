@@ -12755,3 +12755,20 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16--phone .cc5-challenge-start-req-text {
     text-align: center;
 }
+
+/* Version 16.2.15: on a phone the home button is dropped from the top bar (Welcome stays in the contents menu) so the topic title gets about 95px and three lines. */
+.cc16.cc16.cc16.cc16--phone .cc16-top .cc16-btn--icon:has(.fa-house) {
+    display: none;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc16-top .cc16-btn--secondary {
+    padding-inline: 8px;
+    gap: 4px;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc16-title b {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 13px;
+    line-height: 16px;
+}

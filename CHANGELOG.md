@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.15 (2026-12-19)
+
+- Phone: the topic title in the top bar now has room for three lines (the home button is hidden on a phone; Welcome is still in the contents menu).
+- No lesson text or price changes.
+
 ## 16.2.14 (2026-12-19)
 
 - Full screen: the player now fills the whole screen. Before, it kept its normal shape and left bars above and below.
