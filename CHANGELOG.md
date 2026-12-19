@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.11 (2026-12-19)
+
+- Welcome page: after a reload it now shows the learner's real progress (it kept showing 0% and "Up next: topic 1" until the learner clicked away and back).
+- No lesson text or price changes.
+
 ## 16.2.10 (2026-12-19)
 
 - Results screen: the score (for example 100%) now sits in the middle of the ring instead of on its bottom edge.

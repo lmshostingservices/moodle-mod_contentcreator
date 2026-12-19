@@ -2383,6 +2383,11 @@ define([
                     if (typeof self.updateNavState === 'function') {
                         self.updateNavState();
                     }
+                    // v16.2.10: the Welcome page was drawn before the saved progress arrived, so it
+                    // kept showing 0% and "Up next: topic 1". Draw it again now that it is known.
+                    if (self.currentView === 'topics' && self.cc16Shell && typeof self.renderTopicsGrid === 'function') {
+                        self.renderTopicsGrid();
+                    }
                 })
                 .catch(function(error) {
                 });
