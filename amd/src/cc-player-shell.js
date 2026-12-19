@@ -2649,6 +2649,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var acts = this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)');
             if (which === 'acts') {
                 this.state.peek = null;
+                // v16.2.12: on a screen already finished, the activities block is still folded away
+                // after a reload, so the menu's Activity entry did nothing. Open it.
+                var hiddenActs = this.screenIn.querySelector('.cc5-prose-activities.cc5-prose-hidden');
+                if (hiddenActs && grid && this.player && typeof this.player.revealProseActivities === 'function' &&
+                        this.player.container && typeof this.player.container.find === 'function') {
+                    this.player.revealProseActivities(this.player.container.find('.cc5-prose-grid[data-prose-seq]').first());
+                }
             } else {
                 var k = +which;
                 this.state.peek = k === ai && !acts ? null : k;

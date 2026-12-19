@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.12 (2026-12-19)
+
+- Lesson menu: on a screen the learner has already finished, the Activity entry now opens the activities (after a reload it did nothing).
+- No lesson text or price changes.
+
 ## 16.2.11 (2026-12-19)
 
 - Welcome page: after a reload it now shows the learner's real progress (it kept showing 0% and "Up next: topic 1" until the learner clicked away and back).
