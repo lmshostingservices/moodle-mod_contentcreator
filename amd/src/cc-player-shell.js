@@ -412,12 +412,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var z = Math.max(0.5, Math.min(window.innerWidth / nw, window.innerHeight / nh));
                 // The browser forces a fullscreen element to 100% x 100%, so the player is held to its normal
                 // size and centred with padding instead.
+                // v16.2.14: scaled to the screen, then given the whole screen: the frame is as tall and as wide as the
+                // display (in zoomed units), so there are no bars above and below. The slides fit themselves to the room.
                 this.root.style.zoom = String(z);
                 this.root.style.boxSizing = 'border-box';
-                this.root.style.padding = Math.max(0, (window.innerHeight / z - nh) / 2) + 'px ' +
-                    Math.max(0, (window.innerWidth / z - nw) / 2) + 'px';
-                this.root.style.background = '#111';
-                h = nh;
+                this.root.style.padding = '0';
+                this.root.style.background = '#fff';
+                h = Math.max(nh, Math.floor(window.innerHeight / z));
             } else {
                 this.root.style.zoom = '';
                 this.root.style.width = '';

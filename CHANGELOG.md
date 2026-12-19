@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.14 (2026-12-19)
+
+- Full screen: the player now fills the whole screen. Before, it kept its normal shape and left bars above and below.
+- No lesson text or price changes.
+
 ## 16.2.13 (2026-12-19)
 
 - Phone: the topic title in the top bar can now be read (it was squeezed to two or three letters), and the "100% Pass every activity" banner on the Challenge Mode start screen no longer cramps its sentence.
