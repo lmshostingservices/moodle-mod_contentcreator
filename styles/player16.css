@@ -12720,3 +12720,38 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-right: 0 !important;
     border-inline-end: 0 !important;
 }
+
+/* Version 16.2.13: on a phone the top bar gives the topic title room to be read.
+   The "Topic n of 8 · Slide n of 6" line is dropped (the contents button already shows n/8) and the title may use two lines. */
+.cc16.cc16.cc16.cc16--phone .cc16-title small {
+    display: none;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc16-title b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 14px;
+    line-height: 18px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc16-top .cc16-btn--icon {
+    min-inline-size: 34px;
+    inline-size: 34px;
+    padding-inline: 0;
+}
+
+/* Version 16.2.13: on a phone the "100% Pass every activity..." banner stacks, so the sentence is not squeezed into a narrow column. */
+.cc16.cc16.cc16.cc16--phone .cc5-challenge-start-requirement {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.cc16.cc16.cc16.cc16--phone .cc5-challenge-start-req-text {
+    text-align: center;
+}
