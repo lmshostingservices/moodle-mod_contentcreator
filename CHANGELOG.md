@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.2.10 (2026-12-19)
+
+- Results screen: the score (for example 100%) now sits in the middle of the ring instead of on its bottom edge.
+- No lesson text or price changes.
+
 ## 16.2.9 (2026-12-19)
 
 - Mistake cards in the same row are now exactly the same height, and a faint divider line inside the red header is gone.
