@@ -142,6 +142,10 @@ class clientlogo {
             $bytes = $file->resize_image(self::MAXSIDE, self::MAXSIDE);
             if (is_string($bytes) && $bytes !== '') {
                 $mime = 'image/png';
+                $flat = self::flatten($bytes);
+                if ($flat !== null) {
+                    $bytes = $flat;
+                }
             } else {
                 $bytes = null;
             }
@@ -157,5 +161,55 @@ class clientlogo {
             'mimeType' => $mime,
             'items' => $items,
         ];
+    }
+
+    /**
+     * Put a logo with transparent areas onto a solid background.
+     *
+     * The picture model reads transparent pixels as black and can paint dark smudges into the
+     * corners of the picture. A light logo goes onto dark grey and anything else onto white, so
+     * a white logo does not disappear.
+     *
+     * @param string $bytes PNG bytes.
+     * @return string|null Flattened PNG bytes, or null to keep the original.
+     */
+    private static function flatten(string $bytes): ?string {
+        if (!function_exists('imagecreatefromstring')) {
+            return null;
+        }
+        $src = @imagecreatefromstring($bytes);
+        if (!$src) {
+            return null;
+        }
+        if (!imageistruecolor($src)) {
+            imagepalettetotruecolor($src);
+        }
+        $w = imagesx($src);
+        $h = imagesy($src);
+        $sum = 0;
+        $count = 0;
+        $stepx = max(1, (int)floor($w / 48));
+        $stepy = max(1, (int)floor($h / 48));
+        for ($y = 0; $y < $h; $y += $stepy) {
+            for ($x = 0; $x < $w; $x += $stepx) {
+                $px = imagecolorat($src, $x, $y);
+                if ((($px >> 24) & 0x7F) < 64) {
+                    $sum += 0.299 * (($px >> 16) & 0xFF) + 0.587 * (($px >> 8) & 0xFF) + 0.114 * ($px & 0xFF);
+                    $count++;
+                }
+            }
+        }
+        $light = $count > 0 && ($sum / $count) > 200;
+        $dst = imagecreatetruecolor($w, $h);
+        $fill = $light ? imagecolorallocate($dst, 51, 51, 51) : imagecolorallocate($dst, 255, 255, 255);
+        imagefilledrectangle($dst, 0, 0, $w, $h, $fill);
+        imagealphablending($dst, true);
+        imagecopy($dst, $src, 0, 0, 0, 0, $w, $h);
+        ob_start();
+        imagepng($dst);
+        $out = ob_get_clean();
+        imagedestroy($src);
+        imagedestroy($dst);
+        return is_string($out) && $out !== '' ? $out : null;
     }
 }

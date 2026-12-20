@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.1 (2026-12-20)
+
+- Fix: a client logo with transparent areas could leave dark smudges in the corners of a picture. The logo is now placed on a solid background before it is sent (white, or dark grey for a light logo).
+- No lesson text or price changes.
+
 ## 16.3.0 (2026-12-20)
 
 - New: client logo in pictures. On the activity settings, upload the client's logo and tick where it may appear: work shirt, hat and helmet, vehicle door, front of the building. New and regenerated pictures are drawn with the logo on those items. Pictures made on your own AI key do not carry the logo.
