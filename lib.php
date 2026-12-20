@@ -68,9 +68,13 @@ function contentcreator_add_instance($contentcreator, ?object $mform = null) {
     $contentcreator->timemodified = time();
     $contentcreator->manifestjson = null;
     $contentcreator->manifestversion = null;
+    if (isset($contentcreator->clientlogo)) {
+        $contentcreator->logoitems = \mod_contentcreator\local\clientlogo::items_from_form($contentcreator);
+    }
 
     $id = $DB->insert_record('contentcreator', $contentcreator);
     $contentcreator->id = $id;
+    \mod_contentcreator\local\clientlogo::save($contentcreator);
 
     return $id;
 }
@@ -87,8 +91,12 @@ function contentcreator_update_instance($contentcreator, ?object $mform = null) 
 
     $contentcreator->timemodified = time();
     $contentcreator->id = $contentcreator->instance;
+    if (isset($contentcreator->clientlogo)) {
+        $contentcreator->logoitems = \mod_contentcreator\local\clientlogo::items_from_form($contentcreator);
+    }
 
     $result = $DB->update_record('contentcreator', $contentcreator);
+    \mod_contentcreator\local\clientlogo::save($contentcreator);
 
     return $result;
 }

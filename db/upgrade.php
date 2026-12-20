@@ -480,5 +480,15 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026121200, 'contentcreator');
     }
 
+    if ($oldversion < 2026122000) {
+        // V16.3.0: where the client logo is shown in pictures.
+        $table = new xmldb_table('contentcreator');
+        $field = new xmldb_field('logoitems', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'glossaryjson');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_mod_savepoint(true, 2026122000, 'contentcreator');
+    }
+
     return true;
 }

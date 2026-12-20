@@ -13,6 +13,7 @@
         <FIELD NAME="completionviewallslides" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="kcconfig" TYPE="text" NOTNULL="false" COMMENT="v16: knowledge check settings as JSON (types, counts per PC or topic, placement, pass mark)"/>
         <FIELD NAME="glossaryjson" TYPE="text" NOTNULL="false" COMMENT="v16: teacher-edited glossary as JSON. Empty means build it from the cards' key terms"/>
+        <FIELD NAME="logoitems" TYPE="char" LENGTH="100" NOTNULL="false" COMMENT="v16.3: where the client logo is shown in pictures (shirt, headwear, vehicle, building). NULL means all"/>
         <FIELD NAME="completionallactivities" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Require all decision challenge activities completed at 100%"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true"/>

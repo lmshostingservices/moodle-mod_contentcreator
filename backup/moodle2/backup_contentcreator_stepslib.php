@@ -51,6 +51,7 @@ class backup_contentcreator_activity_structure_step extends backup_activity_stru
                 'completionviewallslides',
                 'kcconfig',
                 'glossaryjson',
+                'logoitems',
                 'completionallactivities',
                 'timecreated',
                 'timemodified',
@@ -209,6 +210,7 @@ class backup_contentcreator_activity_structure_step extends backup_activity_stru
         // of any annotated element, so they are annotated with a null itemid here and
         // the itemid is remapped explicitly by the restore step.
         $contentcreator->annotate_files('mod_contentcreator', 'voiceovers', null);
+        $contentcreator->annotate_files('mod_contentcreator', 'clientlogo', null);
 
         return $this->prepare_activity_structure($contentcreator);
     }

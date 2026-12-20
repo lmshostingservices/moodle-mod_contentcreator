@@ -52,9 +52,59 @@ class mod_contentcreator_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements();
 
+        // V16.3.0: the client's logo, drawn onto the work clothes, vehicle or building in the pictures.
+        $mform->addElement('header', 'clientlogoheader', get_string('clientlogoheader', 'contentcreator'));
+        $mform->addElement(
+            'filemanager',
+            'clientlogo',
+            get_string('clientlogo', 'contentcreator'),
+            null,
+            \mod_contentcreator\local\clientlogo::filemanageroptions()
+        );
+        $mform->addHelpButton('clientlogo', 'clientlogo', 'contentcreator');
+        foreach (\mod_contentcreator\local\clientlogo::ITEMS as $i => $item) {
+            $mform->addElement(
+                'advcheckbox',
+                'logoitem_' . $item,
+                $i === 0 ? get_string('clientlogoitems', 'contentcreator') : '',
+                get_string('clientlogoitem_' . $item, 'contentcreator')
+            );
+            $mform->setDefault('logoitem_' . $item, 1);
+        }
+        $mform->addHelpButton('logoitem_shirt', 'clientlogoitems', 'contentcreator');
+
         $this->standard_coursemodule_elements();
 
         $this->add_action_buttons();
+    }
+
+    /**
+     * Fill the logo upload and the ticked places from the saved activity.
+     *
+     * @param array $defaultvalues The values the form starts with.
+     * @return void
+     */
+    public function data_preprocessing(&$defaultvalues) {
+        parent::data_preprocessing($defaultvalues);
+
+        $draftitemid = file_get_submitted_draft_itemid('clientlogo');
+        file_prepare_draft_area(
+            $draftitemid,
+            $this->context ? $this->context->id : null,
+            'mod_contentcreator',
+            \mod_contentcreator\local\clientlogo::FILEAREA,
+            0,
+            \mod_contentcreator\local\clientlogo::filemanageroptions()
+        );
+        $defaultvalues['clientlogo'] = $draftitemid;
+
+        if (!empty($this->current->instance)) {
+            $stored = $defaultvalues['logoitems'] ?? null;
+            $on = \mod_contentcreator\local\clientlogo::items_from_stored($stored);
+            foreach (\mod_contentcreator\local\clientlogo::ITEMS as $item) {
+                $defaultvalues['logoitem_' . $item] = in_array($item, $on, true) ? 1 : 0;
+            }
+        }
     }
 
     /**

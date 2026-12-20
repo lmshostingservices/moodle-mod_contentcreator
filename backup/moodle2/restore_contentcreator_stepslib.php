@@ -229,6 +229,7 @@ class restore_contentcreator_activity_structure_step extends restore_activity_st
         // mapping (which preserves the original itemid) and then re-filed and re-linked
         // by hand below.
         $this->add_related_files('mod_contentcreator', 'voiceovers', null);
+        $this->add_related_files('mod_contentcreator', 'clientlogo', null);
         $this->remap_voiceover_files();
     }
 

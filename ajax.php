@@ -826,6 +826,14 @@ try {
             $callopts['headers'] = ['X-API-Key: ' . $apikey];
         }
 
+        // The client's logo goes with the slide picture request too (v16.3.0).
+        if ($endpointkey === 'generateslideimage' && !$byokpicture) {
+            $slidelogo = \mod_contentcreator\local\clientlogo::payload((int)$cm->id);
+            if ($slidelogo !== null) {
+                $body->clientLogo = json_decode(json_encode($slidelogo));
+            }
+        }
+
         // A GET request carries no body, so scalar payload values become query parameters.
         // Only scalars are allowed, and never a parameter the allowlisted path already sets.
         if (strtoupper($endpoint['method']) === 'GET') {
@@ -1936,6 +1944,11 @@ try {
             'subtopicKey' => $imgsubtopickey,
             'sectionId' => $imgsectionid,
         ];
+        // The client's logo, to be drawn onto the shirt, hat, vehicle door or building (v16.3.0).
+        $clientlogo = $byokimage ? null : \mod_contentcreator\local\clientlogo::payload((int)$cmid);
+        if ($clientlogo !== null) {
+            $payload['clientLogo'] = $clientlogo;
+        }
         $result = $byokimage ? \mod_contentcreator\byok::image($payload, $context)
             : mod_contentcreator_api_call($apibaseurl . '/api/moodle/content-creator/generate-image', $payload);
         // Screens show pictures in a tall frame, so they are ordered tall, 2:3 (v16.0.3). A

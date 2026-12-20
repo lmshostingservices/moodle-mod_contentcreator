@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.0 (2026-12-20)
+
+- New: client logo in pictures. On the activity settings, upload the client's logo and tick where it may appear: work shirt, hat and helmet, vehicle door, front of the building. New and regenerated pictures are drawn with the logo on those items. Pictures made on your own AI key do not carry the logo.
+- No lesson text or price changes.
+
 ## 16.2.15 (2026-12-19)
 
 - Phone: the topic title in the top bar now has room for three lines (the home button is hidden on a phone; Welcome is still in the contents menu).
