@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.3 (2026-12-21)
+
+- Fix: on a phone, the lesson menu no longer scrolls into a screen-high blank gap below the last item.
+- Fix: when a card voiceover is already being made for the same slide, the player now waits a few seconds and asks again instead of leaving that card without a voice.
+- No lesson text or price changes.
+
 ## 16.3.2 (2026-12-21)
 
 - Fix: opening an older course no longer shows a red error to the teacher when the automatic picture fill cannot finish (for example, no credits). It shows a plain note and tries again next time.

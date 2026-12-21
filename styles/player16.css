@@ -10407,6 +10407,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     block-size: 60vh;
 }
 
+/* v16.3.3: on a phone the menu is a bottom sheet; the spare room only left a blank screen under the last item. */
+@media (max-width: 700px) {
+    .cc16-m-list.cc16-m-list::after {
+        block-size: 0;
+    }
+}
+
 /* ==== v16.0.15: a mistake is one card: the heading, then what happens. No arrow, no empty box. == */
 .cc16.cc16.cc16 .cc5-slide-body .cc5-mistakes-list .cc5-mistake-item.cc5-mistake-item {
     display: grid !important;

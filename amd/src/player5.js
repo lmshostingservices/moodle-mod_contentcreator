@@ -20024,6 +20024,15 @@ define([
                         _finish();
                         return;
                     }
+                    // v16.3.3: the server refuses a second clip for the same section while one is
+                    // being made ("pending"). That is not a failure of the card: wait and ask
+                    // again, so the card is not left without voice.
+                    if (data && !data.success && data.pending && (part._tries || 0) < 4) {
+                        part._tries = (part._tries || 0) + 1;
+                        i--;
+                        setTimeout(next, 11000);
+                        return;
+                    }
                     if (!data || !data.success || !data.audioContent) {
                         throw new Error((data && data.error) || 'no audio returned');
                     }
