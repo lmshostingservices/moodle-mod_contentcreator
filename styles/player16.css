@@ -12915,3 +12915,17 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 18px;
     letter-spacing: -.01em;
 }
+
+/* 16.3.8: on a phone the content pad gives the width back (was 32px each side
+   on top of the 20px layer, leaving the knowledge check 226px of a 332px stage). */
+@media (max-width: 560px) {
+    .cc16.cc16.cc16 .cc16-layer .cc16-pad {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+}
+
+.cc16.cc16.cc16.cc16--phone .cc16-layer .cc16-pad {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}

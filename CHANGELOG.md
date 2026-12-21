@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.8 (2026-12-21)
+- On a phone, lesson and knowledge-check content now uses the full width of the screen. Side padding was 32px each side on top of the page margin, leaving questions and answers a narrow column.
+- No lesson text, price or data changes.
+
 ## 16.3.7 (2026-12-21)
 - Try again on the results screen now saves the learner's new answers. It was refused with "This question cannot be answered again" whenever the teacher had turned off the per-question retry button. Reports still use the first try.
 - The question is read aloud every time it opens, including questions the learner has already answered.
