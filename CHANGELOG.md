@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.3.2 (2026-12-21)
+
+- Fix: opening an older course no longer shows a red error to the teacher when the automatic picture fill cannot finish (for example, no credits). It shows a plain note and tries again next time.
+- Fix: a broken (empty) slide entry in an older course can no longer stop the automatic voice conversion.
+- Fix: a very large client logo can no longer cause an error when it is prepared for a picture.
+- Fix: the version marker in the player now matches the release, and two tests that had gone out of date were brought up to date.
+- No lesson text or price changes.
+
 ## 16.3.1 (2026-12-20)
 
 - Fix: a client logo with transparent areas could leave dark smudges in the corners of a picture. The logo is now placed on a solid background before it is sent (white, or dark grey for a light logo).

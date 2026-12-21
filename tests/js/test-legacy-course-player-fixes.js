@@ -282,8 +282,10 @@ const imageManifest = {
         ]
     }]
 };
+const needOwnImage = new Function('return ' + extractMethod(playerSrc, 'sectionsNeedingOwnImage'))();
 bulkImages.call({
     manifest: imageManifest,
+    sectionsNeedingOwnImage: needOwnImage,
     generateSlideImageBulk: function(id, callback, options) {
         requestedSection = id;
         requestedLegacyFreeFirst = !!options.legacyFreeFirst;
@@ -316,6 +318,7 @@ bulkImages.call({
             ]
         }]
     },
+    sectionsNeedingOwnImage: needOwnImage,
     generateSlideImageBulk: function(id, callback) {
         keyedRequest = id;
         callback(true);

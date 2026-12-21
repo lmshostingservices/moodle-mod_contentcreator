@@ -201,6 +201,10 @@ class clientlogo {
         }
         $light = $count > 0 && ($sum / $count) > 200;
         $dst = imagecreatetruecolor($w, $h);
+        if (!$dst) {
+            imagedestroy($src);
+            return null;
+        }
         $fill = $light ? imagecolorallocate($dst, 51, 51, 51) : imagecolorallocate($dst, 255, 255, 255);
         imagefilledrectangle($dst, 0, 0, $w, $h, $fill);
         imagealphablending($dst, true);

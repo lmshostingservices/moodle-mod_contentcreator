@@ -10081,8 +10081,11 @@ define([
                     // v16.2.0: a section that already has a working whole-section clip is played card by
                     // card from that clip (prepareVirtualCardClips), so opening the course never
                     // spends credits re-making voice that exists.
+                    if (!section) {
+                        return;
+                    }
                     var _hasSecClip = typeof section.voiceoverUrl === 'string' && section.voiceoverUrl.indexOf('http') === 0;
-                    if (section && !_hasSecClip && section.slideType !== 'activity' && section.cards && section.cards.length &&
+                    if (!_hasSecClip && section.slideType !== 'activity' && section.cards && section.cards.length &&
                             self.cardClipsNeedingWork(section).length) {
                         todo.push(section);
                     }
@@ -10216,7 +10219,8 @@ define([
                     }
                     Notification.addNotification({
                         message: message,
-                        type: successCount > 0 ? 'success' : 'error'
+                        // An automatic old-course fill never shows a red error to the teacher.
+                        type: successCount > 0 ? 'success' : (options.automatic ? 'info' : 'error')
                     });
                     self.render();
                     if (options.onComplete) {
