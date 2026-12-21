@@ -11718,7 +11718,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* A short list of answers is one column; four or more sit in two. */
 @media (min-width: 900px) {
-    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-q-opts:not(:has(> :nth-child(4))) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-q-opts:not(.cc16-q-opts--two):not(:has(> :nth-child(4))) {
         grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.9 (2026-12-21)
+- True and False buttons are now two compact buttons side by side on desktop. A newer layout rule had forced them back into two stretched bars.
+- No lesson text, price or data changes.
+
 ## 16.3.8 (2026-12-21)
 - On a phone, lesson and knowledge-check content now uses the full width of the screen. Side padding was 32px each side on top of the page margin, leaving questions and answers a narrow column.
 - No lesson text, price or data changes.
