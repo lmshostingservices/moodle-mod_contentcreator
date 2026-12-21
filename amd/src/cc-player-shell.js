@@ -813,7 +813,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /** Is a question still to be answered in the current round of a topic being gone over again? */
         roundOpen: function(row) {
-            var r = this.mastery() ? this.rounds[row.topicid] : null;
+            // v16.3.5: a Try again round is open whether or not "must pass each topic" is on (staff previews too).
+            var r = this.rounds[row.topicid] || null;
             return !!r && !(r.answered || {})[row.id];
         },
 
@@ -3333,7 +3334,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 .then(function(out) {
                     var res = JSON.parse(out.json);
                     self.answers[row.id] = res;
-                    var rd = self.mastery() ? self.rounds[row.topicid] : null;
+                    var rd = self.rounds[row.topicid] || null;
                     if (rd) {
                         rd.answered = rd.answered || {};
                         rd.answered[row.id] = true;

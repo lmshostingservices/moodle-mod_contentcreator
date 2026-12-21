@@ -12808,3 +12808,91 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16--phone .cc16-q-body .cc16-q-opts--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+/* v16.3.5 (Jamie, 21 Dec 2026): knowledge check questions on the left, feedback on the right, 24 px between rows. */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-areas:
+            "prompt fb"
+            "body fb"
+            "foot foot";
+        grid-template-rows: auto auto 1fr;
+        column-gap: 24px;
+        row-gap: 24px;
+        align-items: start;
+        align-content: start;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-prompt {
+        grid-area: prompt;
+        margin: 0;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-body {
+        grid-area: body;
+        max-inline-size: 640px;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb {
+        grid-area: fb;
+        margin: 0;
+        min-block-size: 120px;
+        align-self: stretch;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty {
+        border: 1px dashed var(--mds-border-default, #e1e4e8);
+        border-radius: 12px;
+        background: var(--mds-bg-surface-subtle, #f7f8fa);
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty::before {
+        content: "Your feedback appears here after you check your answer.";
+        display: block;
+        padding: 20px;
+        color: var(--mds-text-muted, #6a737b);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-foot {
+        grid-area: foot;
+    }
+}
+
+/* 24 px between answer rows and between the question parts, on every screen size. */
+.cc16.cc16.cc16.cc16 .cc16-q-body {
+    gap: 24px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-opts,
+.cc16.cc16.cc16.cc16 .cc16-q-opts {
+    gap: 24px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-opts--two {
+    gap: 24px;
+}
+
+/* Picture slides: 24 px of space around the picture and 24 px between the picture and the text card. */
+.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) {
+    padding: 24px !important;
+    column-gap: 24px !important;
+    row-gap: 0 !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container {
+    border-radius: 12px !important;
+    overflow: hidden !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container img {
+    border-radius: 12px !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > .cc5-slide-body,
+.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > .cc5-slide-header {
+    padding-inline: 0 !important;
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.5 (2026-12-21)
+- Knowledge checks on wide screens: the question and its answers sit on the left, the feedback on the right.
+- 24 px between answer rows, and 24 px around and beside the picture on picture slides.
+- Try again on the results screen now lets the learner answer the questions again (Check answer was greyed out).
+- No lesson text, price or data changes.
+
 ## 16.3.4 (2026-12-21)
 - The results, knowledge check and repeat screens now scroll when taller than the stage (topic cards 4 to 8 were cut off).
 - True and False buttons are two compact buttons side by side, not stretched across the page.
