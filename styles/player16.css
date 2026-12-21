@@ -12896,3 +12896,21 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > .cc5-slide-header {
     padding-inline: 0 !important;
 }
+
+/* v16.3.5 (Jamie, 21 Dec 2026): text inside a ring or badge keeps at least 12 px clear of the ring line, so "100%" never touches it. */
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring svg {
+    width: 88px;
+    height: 88px;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog {
+    gap: 16px;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-n {
+    font-size: 16px;
+    line-height: 24px;
+    padding: 18px;
+    letter-spacing: -.01em;
+}
