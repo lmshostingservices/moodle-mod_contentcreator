@@ -588,10 +588,9 @@ class store {
         $prior = $DB->count_records('contentcreator_kcattempt', ['contentcreatorid' => $cc->id, 'userid' => $userid,
             'questionid' => $qid]);
         // A learner going over a topic again answers its questions again, so the latest
-        // answer can decide the topic. The first try is still what reports score.
-        if ($prior > 0 && !$cfg['retry'] && !$cfg['mastery']) {
-            throw new \moodle_exception('kcnoretry', 'mod_contentcreator');
-        }
+        // answer can decide the topic. The first try is still what reports score, so a later
+        // try never changes a report. (v16.3.7: the results screen's Try again was refused here
+        // whenever the teacher had switched off the per-question retry button.)
         $score = question::score($q, $response);
         $DB->insert_record('contentcreator_kcattempt', (object)[
             'contentcreatorid' => $cc->id,

@@ -3348,9 +3348,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.queueSync();
-            if (!this.answers[row.id]) {
-                this.speakKc(q.prompt, 'kcq' + row.id, row.id);
-            }
+            this.speakKc(q.prompt, 'kcq' + row.id, row.id);
         },
 
         showFeedback: function(res, row) {

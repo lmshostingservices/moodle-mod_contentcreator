@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.7 (2026-12-21)
+- Try again on the results screen now saves the learner's new answers. It was refused with "This question cannot be answered again" whenever the teacher had turned off the per-question retry button. Reports still use the first try.
+- The question is read aloud every time it opens, including questions the learner has already answered.
+- No lesson text, price or data changes.
+
 ## 16.3.6 (2026-12-21)
 - Knowledge checks read the question and the feedback aloud in the lesson's own voice. Staff generate the clip the first time they open a question; learners play the saved clip. It is the first narration for that question, so it costs no extra credits.
 - The feedback column on wide screens now shows a short "Your feedback appears here" note before the learner answers, instead of an empty space.
