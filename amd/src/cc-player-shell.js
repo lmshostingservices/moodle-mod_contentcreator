@@ -2924,6 +2924,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.openLayer('check');
                 return;
             }
+            this.stopKc();
             this.state.layer = null;
             this.armed = true;
             this.lastAct = Date.now();
@@ -3019,6 +3020,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.openLayer('finish');
                 return;
             }
+            this.stopKc();
             this.state.layer = null;
             this.state.peek = null;
             if (it.kind === 'start') {
@@ -3196,6 +3198,80 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
         },
 
+        /**
+         * v16.3.6: read a knowledge-check question or its feedback aloud in the lesson's own voice.
+         * Uses the same site-wide voice cache as the slides. The first narration for each question is
+         * covered by the question's own billing key, so it costs nothing extra; learners only play
+         * clips that already exist, staff generate them on first view.
+         *
+         * @param {String} text Plain text to speak.
+         * @param {String} key Short alphanumeric key that names this clip.
+         * @param {Number} qid Question id.
+         */
+        speakKc: function(text, key, qid) {
+            var self = this;
+            var p = this.player;
+            this.stopKc();
+            text = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!text || !p || !p.voiceoverEnabled || p.voiceoverMuted) {
+                return;
+            }
+            var token = ++this.kcToken;
+            this.kcCache = this.kcCache || {};
+            var play = function(b64) {
+                if (token !== self.kcToken) {
+                    return;
+                }
+                var a = new window.Audio('data:audio/ogg;base64,' + b64);
+                a.playbackRate = self.state.speed || 1;
+                self.kcAudio = a;
+                a.play().catch(function() {
+                    // Autoplay refused: stay silent, the text is on screen.
+                    return null;
+                });
+            };
+            if (this.kcCache[key]) {
+                play(this.kcCache[key]);
+                return;
+            }
+            call('generate_voiceover', {
+                cmid: this.cmid,
+                text: text,
+                sectionId: key,
+                language: p.activeLang || p.voiceLanguage || '',
+                subtopicKey: 'kc' + qid,
+                voice: String(p.voiceName || '').replace(/[^A-Za-z]/g, '')
+            }).then(function(d) {
+                if (d && d.success && d.audioContent) {
+                    self.kcCache[key] = d.audioContent;
+                    play(d.audioContent);
+                }
+                return null;
+            }).catch(function() {
+                return null;
+            });
+        },
+
+        hash: function(t) {
+            var h = 0;
+            String(t || '').split('').forEach(function(c) {
+                h = ((h << 5) - h + c.charCodeAt(0)) | 0;
+            });
+            return h;
+        },
+
+        stopKc: function() {
+            this.kcToken = (this.kcToken || 0) + 1;
+            if (this.kcAudio) {
+                try {
+                    this.kcAudio.pause();
+                } catch (e) {
+                    // Nothing to stop.
+                }
+                this.kcAudio = null;
+            }
+        },
+
         renderCheck: function() {
             var self = this;
             var S = this.S;
@@ -3230,7 +3306,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     return '<span class="' + (i === self.state.qi ? 'is-cur' : a ? (a.fraction >= 1 ? 'is-right' : 'is-wrong') : '') +
                         '"></span>';
                 }).join('') + '</div></div><div class="cc16-scroll"><p class="cc16-q-prompt" id="cc16-qprompt">' +
-                esc(q.prompt) + '</p><div class="cc16-q-body"></div><span class="sr-only" role="status" data-q="say"></span><div class="cc16-q-fb" aria-live="polite"></div>' +
+                esc(q.prompt) + '</p><div class="cc16-q-body"></div><span class="sr-only" role="status" data-q="say"></span><div class="cc16-q-fb" aria-live="polite" data-empty="' + esc(S.feedbackHere) + '"></div>' +
                 '<div class="cc16-q-foot"><span class="cc16-q-hint"></span><span class="cc16-grow"></span>' +
                 (q.hint ? '<button type="button" class="cc16-btn cc16-btn--ghost" data-q="hint">' + fa('lightbulb', 'regular') + ' ' +
                 esc(S.showHint) + '</button>' : '') + '<button type="button" class="cc16-btn cc16-btn--secondary" data-q="retry" hidden>' +
@@ -3272,6 +3348,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.queueSync();
+            if (!this.answers[row.id]) {
+                this.speakKc(q.prompt, 'kcq' + row.id, row.id);
+            }
         },
 
         showFeedback: function(res, row) {
@@ -3308,6 +3387,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 (full ? ' cc16-fx-right' : res.fraction > 0 ? '' : ' cc16-fx-wrong') + '">' +
                 fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(head) +
                 (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + esc(said) + '</div></div>';
+            if (!(res && res.previous)) {
+                this.speakKc(head + '. ' + said, 'kcf' + (row ? row.id : 0) + (full ? 'r' : res.fraction > 0 ? 'p' : 'w') +
+                    Math.abs(this.hash(said)), row ? row.id : 0);
+            }
             this.layer.querySelector('[data-q="check"]').hidden = true;
             this.layer.querySelector('[data-q="retry"]').hidden = full || !(this.extras.config || {}).retry;
             this.layer.querySelector('.cc16-q-hint').innerHTML = '';
@@ -3376,6 +3459,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 delete this.rounds[tid];
                 this.saveRounds();
             }
+            this.stopKc();
             this.state.layer = null;
             if (tid === '__final__') {
                 this.go(this.items().length - 1, true);
@@ -4263,6 +4347,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.startRepeat(a.getAttribute('data-tid'));
                     break;
                 case 'review':
+                    this.stopKc();
                     this.state.layer = null;
                     this.go(0, true);
                     break;

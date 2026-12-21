@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.6 (2026-12-21)
+- Knowledge checks read the question and the feedback aloud in the lesson's own voice. Staff generate the clip the first time they open a question; learners play the saved clip. It is the first narration for that question, so it costs no extra credits.
+- The feedback column on wide screens now shows a short "Your feedback appears here" note before the learner answers, instead of an empty space.
+- No lesson text, price or data changes.
+
 ## 16.3.5 (2026-12-21)
 - Knowledge checks on wide screens: the question and its answers sit on the left, the feedback on the right.
 - 24 px between answer rows, and 24 px around and beside the picture on picture slides.

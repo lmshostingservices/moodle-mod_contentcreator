@@ -1634,6 +1634,7 @@ $string['p16_easierreadinghelp'] = 'Wider letter and line spacing.';
 $string['p16_editscreen'] = 'Edit this topic';
 $string['p16_editscreenhelp'] = 'Change the words, picture or narration';
 $string['p16_exitfullscreen'] = 'Exit full screen';
+$string['p16_feedbackhere'] = 'Your feedback appears here after you check your answer.';
 $string['p16_finalcheck'] = 'Final check';
 $string['p16_finishtopic'] = 'Finish topic';
 $string['p16_firsttryscore'] = 'Your first-try score was {$a}%.';

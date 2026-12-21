@@ -12843,13 +12843,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     }
 
     .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty {
+        display: block;
         border: 1px dashed var(--mds-border-default, #e1e4e8);
         border-radius: 12px;
         background: var(--mds-bg-surface-subtle, #f7f8fa);
     }
 
     .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty::before {
-        content: "Your feedback appears here after you check your answer.";
+        content: attr(data-empty);
         display: block;
         padding: 20px;
         color: var(--mds-text-muted, #6a737b);
