@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.4 (2026-12-21)
+- The results, knowledge check and repeat screens now scroll when taller than the stage (topic cards 4 to 8 were cut off).
+- True and False buttons are two compact buttons side by side, not stretched across the page.
+- Results screen: every scored topic has a Try again button, and the top of the page has one for the first topic below the pass mark, next to Review the topics.
+- No lesson text, price or data changes.
+
 ## 16.3.3 (2026-12-21)
 
 - Fix: on a phone, the lesson menu no longer scrolls into a screen-high blank gap below the last item.
@@ -165,6 +171,7 @@
 
 ## 16.0.23 (2026-12-16)
 
+- True and False buttons are two compact buttons side by side, not stretched across the page.
 - Results screen: every topic now has a card, even when it has no scored activity yet. It shows how far through the topic the learner is and says "Topic complete" when done, so older courses no longer show an empty page below the summary.
 
 ## 16.0.22 (2026-12-16)

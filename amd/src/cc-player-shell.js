@@ -3451,6 +3451,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             var palette = ['blue', 'green', 'purple', 'orange', 'cyan'];
             var anyScore = false;
+            var failTid = null;
             var tcards = screens.map(function(x, xi) {
                 var cls = 'cc16-rs-t cc16-rs-t--' + palette[xi % palette.length];
                 var head = '<div class="' + cls + '"><div class="cc16-rs-th"><span class="cc16-rs-n">' + (xi + 1) + '</span>';
@@ -3467,10 +3468,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         esc(ok ? S.resTopicComplete : S.resNotFinished) + '</div></div>';
                 }
                 anyScore = true;
+                if (ts < pass && failTid === null) {
+                    failTid = x.topicId;
+                }
                 var tried = Math.max(1, self.nextTry(x.topicId) - 1);
+                // v16.3.4: a learner can take any topic's questions again, not only review the topic.
                 return head + '<b>' + ts + '%</b></div>' + title +
                     '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
-                    esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div></div>';
+                    esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div>' +
+                    '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm cc16-rs-retry" data-act="retryTopic" ' +
+                    'data-tid="' + esc(String(x.topicId)) + '">' + fa('rotate-left') + ' ' + esc(S.tryAgain) + '</button></div>';
             }).join('');
             this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><section class="cc16-rs-hero"><div class="cc16-rs-ring">' +
                 '<div class="cc16-ring cc16-ring--stat" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) + '">' +
@@ -3482,7 +3489,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 S.passMarkIs.replace('{$a}', pass)) + '</p>' : '') +
                 '<div class="cc16-rs-chips">' + chips.map(function(c) {
                     return '<span>' + esc(c) + '</span>';
-                }).join('') + '</div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" data-act="review">' +
+                }).join('') + '</div><div class="cc16-row">' + (failTid !== null ? '<button type="button" class="cc16-btn cc16-btn--primary" ' +
+                'data-act="retryTopic" data-tid="' + esc(String(failTid)) + '">' + fa('rotate-left') + ' ' + esc(S.tryAgain) +
+                '</button>' : '') + '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="review">' +
                 fa('rotate-left') + ' ' + esc(S.reviewTopics) + '</button>' + (Object.keys(this.notes).length ?
                 '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="notes">' + fa('note-sticky', 'regular') + ' ' +
                 esc(S.myNotes) + '</button>' : '') + '</div></div></section>' +
@@ -4248,6 +4257,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     break;
                 case 'kcStart':
                     this.startCheck();
+                    break;
+                case 'retryTopic':
+                    this.startRepeat(a.getAttribute('data-tid'));
                     break;
                 case 'review':
                     this.state.layer = null;

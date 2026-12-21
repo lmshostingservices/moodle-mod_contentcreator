@@ -12779,3 +12779,32 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 13px;
     line-height: 16px;
 }
+
+/* v16.3.4: the results, knowledge check and repeat screens scroll when they are taller than the stage. */
+.cc16 .cc16-layer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+.cc16 .cc16-rs-retry {
+    align-self: flex-start;
+    margin-block-start: 4px;
+}
+
+/* v16.3.4: True and False are two compact buttons side by side, not two stretched bars. */
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-opts--two {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    justify-content: start;
+    gap: 16px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-opts--two .cc16-q-opt--big {
+    min-block-size: 72px;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.cc16.cc16.cc16--phone .cc16-q-body .cc16-q-opts--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
