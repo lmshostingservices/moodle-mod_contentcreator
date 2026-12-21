@@ -12929,3 +12929,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-left: 12px !important;
     padding-right: 12px !important;
 }
+
+/* The slide-list toggle in the contents menu is never smaller than a 32 px target. */
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+}

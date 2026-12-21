@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.10 (2026-12-21)
+- The small arrow beside each topic in the contents list (show or hide its slides) is now a full 32px target. It was 28px.
+- No lesson text, price or data changes.
+
 ## 16.3.9 (2026-12-21)
 - True and False buttons are now two compact buttons side by side on desktop. A newer layout rule had forced them back into two stretched bars.
 - No lesson text, price or data changes.
