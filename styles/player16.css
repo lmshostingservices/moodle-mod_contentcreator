@@ -13125,3 +13125,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-m-num.is-done {
     border-width: 2px;
 }
+
+/* 16.3.31: logo sits at the left of the grey top section. */
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-brand {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    align-self: center;
+}

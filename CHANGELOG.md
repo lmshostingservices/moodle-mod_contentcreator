@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.31 (2026-12-22)
+
+- Contents panel: logo aligned to the left of the grey top section.
+
 ## 16.3.30 (2026-12-22)
 
 - Contents panel logo falls back to the Premium SaaS theme logo when the site has no logo set.
