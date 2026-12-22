@@ -6,7 +6,7 @@ AI-generated Moodle course content with a full-space learner player ("cc16"). Us
 ## Key files
 - `view.php`, `insights.php`, `checks.php`: load `styles/player16.css` through `$PAGE->requires->css`.
 - `styles/player16.css`: player styles. Not stylelint-clean (about 727 older problems); new rules go at the end, scoped `.cc16.cc16.cc16`.
-- `amd/src/cc-player-shell.js`: the player shell (top bar, bottom bar, contents panel, fit()). Build with `cd /tmp/vlb && NOAMD=1 node build.js <srcdir> <outdir> mod_contentcreator`, copy the `.min.js(.map)` into `amd/build/`, then prefix the module name: `sed -i '1s/^define(\[/define("mod_contentcreator\/cc-player-shell",[/'`.
+- `amd/src/cc-player-shell.js`: the player shell (top bar, bottom bar, contents panel, fit()). Build with Moodle's Grunt, see "Before every release" below.
 
 ## Design rules (Jamie)
 - 56px green top bar and 56px green bottom bar with icon actions; content fills everything between them (fit() sizing).
@@ -25,6 +25,8 @@ moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394
 ## Release quirks
 Release via the desk "Build from a pinned GitHub commit". CHANGELOG first heading format is `## x.y.z (YYYY-MM-DD)` and must match version.php. `.gitattributes` may only export-ignore /.github, /.gitattributes, /.gitignore.
 
+## Before every release: Moodle's own checks
+Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/contentcreator/amd` inside a Moodle 5.3 checkout), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. Lang strings stay in alphabetical order. Wait for a green CI run before a Marketplace upload.
 - 16.3.33: contents menu on the MDS scale (Noto Sans via --mds-font-family-base, 14px rows, 32px min). The theme must not override the font: theme_lmslabs 1.9.15 forces --site-font-family to the theme font.
 
 - 16.3.34: menu progress card compacted (ring 48px; JS builds the ring at 41px but CSS sizes it).

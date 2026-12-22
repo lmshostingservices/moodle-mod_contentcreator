@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.45 (2026-12-22)
+
+- The player and builder scripts are rebuilt with Moodle's own tools so they pass Moodle's code checks. No lesson content, price or grade changes.
+
 ## 16.3.44 - 2026-12-23
 
 - Fixed: the top edge of the first card on a slide could be nudged under the edge of the stage when the next card appeared. The player now only scrolls when a card is not already fully in view, and leaves room above it.
