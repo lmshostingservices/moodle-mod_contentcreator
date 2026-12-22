@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.14 (2026-12-22)
+- The ChatGPT prompt file's per-card quality standard no longer includes the decision-point card either. 16.3.13 still listed it there.
+- No lesson text, price or data changes.
+
 ## 16.3.13 (2026-12-22)
 - The ChatGPT prompt file now asks for the slides only. It no longer asks for the three default activities (Quiz, Flip and Learn, Category Sort). The plugin's own AI writes the activities afterwards, from the finished slides, on the Knowledge checks page, where the teacher picks any number and mix of question types.
 - Pasting a slides-only reply turns the three default activities off for that build. A reply from an older prompt file that still has the decision-point card keeps its activities as before.

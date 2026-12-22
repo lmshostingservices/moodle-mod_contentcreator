@@ -2939,9 +2939,13 @@ const CC_CARD_ORDER = {
         policy: ['hook-scenario', 'concept-explainer', 'mental-model', 'mistakes', 'competency-summary', 'decision-point']
     };
 
-    const getCardQualityBlock = (mode) => {
+    const getCardQualityBlock = (mode, slidesOnly) => {
         try {
-            return CardQuality.renderCardQuality(mode, CC_CARD_ORDER[mode] || null) || '';
+            let order = CC_CARD_ORDER[mode] || null;
+            if (slidesOnly && order) {
+                order = order.filter(function(ct) { return ct !== 'decision-point'; });
+            }
+            return CardQuality.renderCardQuality(mode, order) || '';
         } catch (e) {
             return '';
         }
@@ -3259,14 +3263,33 @@ real learner would choose.
 `;
     };
 
+    const ROUTE_PROMPTS = () => ({
+        general: GENERAL_SYSTEM_PROMPT,
+        policy: POLICY_SYSTEM_PROMPT,
+        topicstext: TOPICSTEXT_SYSTEM_PROMPT,
+        university: UNIVERSITY_SYSTEM_PROMPT,
+        workplace: WORKPLACE_SYSTEM_PROMPT,
+        pd: PD_SYSTEM_PROMPT,
+        vet: VET_SYSTEM_PROMPT
+    });
+
     const getSystemPromptForMode = (mode) => {
-        if (mode === 'general') return GENERAL_SYSTEM_PROMPT + getCardQualityBlock('general') + getDecisionPointBlock('general') + getNamingBlock('general');
-        if (mode === 'policy') return POLICY_SYSTEM_PROMPT + getCardQualityBlock('policy') + getDecisionPointBlock('policy') + getNamingBlock('policy');
-        if (mode === 'topicstext') return TOPICSTEXT_SYSTEM_PROMPT + getCardQualityBlock('topicstext') + getDecisionPointBlock('topicstext') + getNamingBlock('topicstext');
-        if (mode === 'university') return UNIVERSITY_SYSTEM_PROMPT + getCardQualityBlock('university') + getDecisionPointBlock('university') + getNamingBlock('university');
-        if (mode === 'workplace') return WORKPLACE_SYSTEM_PROMPT + getCardQualityBlock('workplace') + getDecisionPointBlock('workplace') + getNamingBlock('workplace');
-        if (mode === 'pd') return PD_SYSTEM_PROMPT + getCardQualityBlock('pd') + getDecisionPointBlock('pd') + getNamingBlock('pd');
-        return VET_SYSTEM_PROMPT + getCardQualityBlock('vet') + getDecisionPointBlock('vet') + getNamingBlock('vet');
+        const key = ROUTE_PROMPTS()[mode] ? mode : 'vet';
+        return ROUTE_PROMPTS()[key] + getCardQualityBlock(key) + getDecisionPointBlock(key) + getNamingBlock(key);
+    };
+
+    /**
+     * v16.4.0: the same prompt with no decision-point card and none of the activity
+     * material, for the downloadable ChatGPT file. The decision-point block is left out
+     * whole, the quality standard is rendered for the remaining cards only, and what is
+     * left of the route prompt is cleaned by stripActivitiesFromPrompt().
+     *
+     * @param {String} mode Route id.
+     * @return {String}
+     */
+    const getSlidesOnlySystemPrompt = (mode) => {
+        const key = ROUTE_PROMPTS()[mode] ? mode : 'vet';
+        return stripActivitiesFromPrompt(key, ROUTE_PROMPTS()[key] + getCardQualityBlock(key, true) + getNamingBlock(key));
     };
 
     const getFiveCardSystemPromptForMode = getSystemPromptForMode;
@@ -3382,7 +3405,7 @@ real learner would choose.
     };
 
     const buildChatGptPromptFile = (mode, context, contextBlock, topicsBlock) => {
-        const systemPrompt = stripActivitiesFromPrompt(mode, getSystemPromptForMode(mode, context));
+        const systemPrompt = getSlidesOnlySystemPrompt(mode);
         const cardCount = getCardCountForMode(mode) - 1;
         const sep = '====================================================================';
 

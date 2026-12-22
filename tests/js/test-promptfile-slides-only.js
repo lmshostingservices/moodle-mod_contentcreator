@@ -39,7 +39,8 @@ function loadAmd(file, deps) {
 }
 
 const St = {createLogger: function() { return {log() {}, warn() {}, error() {}, debug() {}}; }};
-const Prompts = loadAmd('prompts.js', [{}, St, {}]);
+const CardQuality = loadAmd('card-quality.js', []);
+const Prompts = loadAmd('prompts.js', [{}, St, CardQuality]);
 const Generator = loadAmd('generator.js', [Prompts, St, {}, {}]);
 const generatorSrc = fs.readFileSync(path.join(SRC, 'generator.js'), 'utf8');
 
@@ -51,12 +52,15 @@ function ok(cond, msg) {
 }
 
 const ROUTES = ['vet', 'general', 'workplace', 'pd', 'policy', 'topicstext', 'university'];
-const LEFTOVER = /decision-point|Flip and Learn|Category Sort|\bQuiz\b|activity block|goodItems|badItems|Card 7|THREE QUESTIONS|schemaVersion|questions\[|seven-card|7-card/i;
+const LEFTOVER = /decision-point|Flip and Learn|Category Sort|\bQuiz\b|activity block|Card 7|THREE QUESTIONS|schemaVersion|questions\[|seven-card|7-card/i;
 
 console.log('prompt file is slides only');
 ROUTES.forEach(function(mode) {
     const file = Prompts.buildChatGptPromptFile(mode, {mode: mode}, 'CTX', 'TOPICS');
     const left = file.split('\n').filter(function(l) { return LEFTOVER.test(l); });
+    // goodItems / badItems are the summary slide's own Do and Don't lists on the numbered routes;
+    // only Topics and Text used them for the Category Sort, so only there must they be gone.
+    if (mode === 'topicstext') { left.push.apply(left, file.split('\n').filter(function(l) { return /goodItems|badItems/.test(l); })); }
     ok(left.length === 0, mode + ': no old activity wording left (' + left.length + ' line(s): ' + (left[0] || '').slice(0, 80) + ')');
 
     // Every "exactly N cards" in the file must say the same N.
