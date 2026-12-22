@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.12 (2026-12-22)
+- On the Welcome page, a finished course now says Module complete under the progress bar. It said About 1 min left even at 100%.
+- No lesson text, price or data changes.
+
 ## 16.3.11 (2026-12-22)
 - A locked Next Activity, Next Question or Continue button on activity slides now looks locked (grey). It was painted bright green like an active button even though it did nothing.
 - No lesson text, price or data changes.

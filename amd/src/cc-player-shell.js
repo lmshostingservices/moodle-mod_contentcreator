@@ -1951,7 +1951,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 esc(S.nOfMTopics.replace('{$a->n}', doneN).replace('{$a->m}', tops.length)) + '</span></div>' +
                 '<div class="cc16-wl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
                 '" aria-label="' + esc(S.wlYourProgress) + '"><i style="width:' + pct + '%"></i></div>';
-            if (doneN && t.total) {
+            if (pct >= 100) {
+                h += '<span class="cc16-wl-left">' + esc(S.moduleComplete) + '</span>';
+            } else if (doneN && t.total) {
                 h += '<span class="cc16-wl-left">' + esc(S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items)))) + '</span>';
             }
             h += '</div>';
