@@ -681,8 +681,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                             }
                             return;
                         }
-                        var top = er.top - br.top + box.scrollTop - 16;
-                        box.scrollTop = this.classList && this.classList.contains('cc5-slide-topbar') ? 0 : Math.max(0, top);
+                        if (this.classList && this.classList.contains('cc5-slide-topbar')) {
+                            box.scrollTop = 0;
+                            return;
+                        }
+                        // Already fully in view: leave the scroll alone, so the first card's top edge is never
+                        // nudged under the stage edge (16.3.44). Otherwise keep 24px of air above the card.
+                        if (er.top >= br.top + 8 && er.bottom <= br.bottom - 8) {
+                            return;
+                        }
+                        box.scrollTop = Math.max(0, er.top - br.top + box.scrollTop - 24);
                         return;
                     }
                     orig.apply(this, arguments);

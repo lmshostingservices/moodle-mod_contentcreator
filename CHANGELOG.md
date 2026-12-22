@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.44 - 2026-12-23
+
+- Fixed: the top edge of the first card on a slide could be nudged under the edge of the stage when the next card appeared. The player now only scrolls when a card is not already fully in view, and leaves room above it.
+- Fixed: the empty space below the list in the lesson menu is now a neutral colour instead of taking the site theme's tint.
+
 ## 16.3.43 - 2026-12-22
 
 - Fixed: the course player was blank in 16.3.41 and 16.3.42 because its main script was built with a nested module wrapper and could not load. Rebuilt correctly; no other change. Sites on 16.3.36 or earlier are not affected.

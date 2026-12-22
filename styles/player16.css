@@ -13255,3 +13255,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 20px;
     line-height: 28px;
 }
+
+/* The lesson menu's empty space below the list stays neutral, whatever tint the site theme gives the surface (16.3.44). */
+.cc16.cc16 .cc16-menu,
+.cc16.cc16 .cc16-m-panel {
+    background: #fff !important;
+}
+
+.cc16.cc16.mds-dark .cc16-menu,
+.cc16.cc16.mds-dark .cc16-m-panel {
+    background: #161a1f !important;
+}
