@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.17 (2026-12-22)
+- The edge-to-edge player now measures against the page's own scroll area, so it fills exactly the visible space even where the theme clips the page a few pixels in from the window edge.
+- No lesson text, price or data changes.
+
 ## 16.3.16 (2026-12-22)
 - The edge-to-edge player now sits exactly on the window edges and fills the last few pixels at the bottom, even when the page's scrollbar appears or disappears.
 - No lesson text, price or data changes.

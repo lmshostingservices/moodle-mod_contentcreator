@@ -450,9 +450,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var flush = false;
             if (!fs && !this.root.classList.contains('cc16--phone')) {
                 var fr = this.root.getBoundingClientRect();
-                var cw = document.documentElement.clientWidth;
-                var gl = Math.round(fr.left);
-                var gr = Math.round(cw - fr.right);
+                // The visible room is bounded by the page's own scroll area, not just the window: the Premium SaaS theme
+                // clips its page a few pixels in from the window edge and puts its scrollbar there.
+                var lim = {l: 0, r: document.documentElement.clientWidth, b: window.innerHeight};
+                for (var pe = this.root.parentElement; pe && pe !== document.body && pe !== document.documentElement;
+                        pe = pe.parentElement) {
+                    var pcs = window.getComputedStyle(pe);
+                    var per = pe.getBoundingClientRect();
+                    if (pcs.overflowX !== 'visible') {
+                        lim.l = Math.max(lim.l, per.left + pe.clientLeft);
+                        lim.r = Math.min(lim.r, per.left + pe.clientLeft + pe.clientWidth);
+                    }
+                    if (pcs.overflowY !== 'visible') {
+                        lim.b = Math.min(lim.b, per.top + pe.clientTop + pe.clientHeight);
+                    }
+                }
+                var gl = Math.round(fr.left - lim.l);
+                var gr = Math.round(lim.r - fr.right);
                 var gt = Math.round(fr.top - b.top);
                 if (gl >= 0 && gl <= 64 && gr >= 0 && gr <= 64 && gt >= 0 && gt <= 32) {
                     this.root.style.marginLeft = (-gl) + 'px';
@@ -464,15 +478,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // The page's scrollbar can vanish once the frame fits (and come back), which moves the right edge:
                     // measure again and settle on the window's real edges, then take any small gap at the bottom.
                     var r2 = this.root.getBoundingClientRect();
-                    var cw2 = document.documentElement.clientWidth;
-                    var dl = Math.round(r2.left);
-                    var dr = Math.round(r2.right - cw2);
+                    var dl = Math.round(r2.left - lim.l);
+                    var dr = Math.round(r2.right - lim.r);
                     if ((dl !== 0 || dr !== 0) && Math.abs(dl) <= 40 && Math.abs(dr) <= 40) {
                         this.root.style.marginLeft = (-gl - dl) + 'px';
                         this.root.style.marginRight = (-gr + dr) + 'px';
                         r2 = this.root.getBoundingClientRect();
                     }
-                    var db = Math.round(window.innerHeight - r2.bottom);
+                    var db = Math.round(lim.b - r2.bottom);
                     if (db > 0 && db <= 24) {
                         h = h + db;
                         this.root.style.setProperty('--cc16-frame-h', h + 'px');
