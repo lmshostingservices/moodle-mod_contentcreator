@@ -401,6 +401,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /** Make the player fill the visible band, so the whole frame is above the fold. */
         fit: function() {
+            // v16.3.15: undo last time's edge-to-edge shift so the page's own padding can be measured.
+            this.root.style.marginLeft = '';
+            this.root.style.marginRight = '';
+            this.root.style.marginTop = '';
+            this.root.style.marginBottom = '';
             var b = this.band();
             var fs = document.fullscreenElement === this.root;
             var h;
@@ -425,7 +430,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.root.style.boxSizing = '';
                 this.root.style.padding = '';
                 this.root.style.background = '';
-                h = Math.max(420, Math.floor(b.bottom - b.top - 24));
+                h = Math.max(420, Math.floor(b.bottom - b.top));
             }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
             if (!fs) {
@@ -439,6 +444,27 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.root.style.setProperty('--cc16-frame-h', h + 'px');
                 }
             }
+            // v16.3.15: fill the whole space the page gives the player. Pull the frame out to the window's left and
+            // right edges and up under the top bar when the page only adds ordinary padding around it (up to 64 px),
+            // and take the bottom gap away too. A theme's left drawer is much wider than that, so it is left alone.
+            var flush = false;
+            if (!fs && !this.root.classList.contains('cc16--phone')) {
+                var fr = this.root.getBoundingClientRect();
+                var cw = document.documentElement.clientWidth;
+                var gl = Math.round(fr.left);
+                var gr = Math.round(cw - fr.right);
+                var gt = Math.round(fr.top - b.top);
+                if (gl >= 0 && gl <= 64 && gr >= 0 && gr <= 64 && gt >= 0 && gt <= 32) {
+                    this.root.style.marginLeft = (-gl) + 'px';
+                    this.root.style.marginRight = (-gr) + 'px';
+                    this.root.style.marginTop = (-gt) + 'px';
+                    this.root.style.marginBottom = '0';
+                    h = h + gt;
+                    this.root.style.setProperty('--cc16-frame-h', h + 'px');
+                    flush = true;
+                }
+            }
+            this.root.classList.toggle('cc16--flush', flush);
             this.frameh = h;
             this.root.classList.toggle('cc16--short', h < 800);
             this.navh = b.top;

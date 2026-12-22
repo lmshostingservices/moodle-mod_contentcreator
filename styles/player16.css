@@ -12950,3 +12950,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-shadow: none !important;
     cursor: not-allowed !important;
 }
+
+/* v16.3.15: the player fills the whole space under the top bar, edge to edge. */
+.cc16.cc16.cc16--flush:not(.cc16--fullscreen) {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.cc16-page:has(.cc16--flush) #topofscroll {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}

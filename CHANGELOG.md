@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.15 (2026-12-22)
+- The player now fills the whole space under the top bar: edge to edge on both sides and down to the bottom, instead of sitting inside the page's padding. Fullscreen and phones are unchanged.
+- No lesson text, price or data changes.
+
 ## 16.3.14 (2026-12-22)
 - The ChatGPT prompt file's per-card quality standard no longer includes the decision-point card either. 16.3.13 still listed it there.
 - No lesson text, price or data changes.
