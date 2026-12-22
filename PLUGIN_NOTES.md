@@ -26,3 +26,5 @@ moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394
 Release via the desk "Build from a pinned GitHub commit". CHANGELOG first heading format is `## x.y.z (YYYY-MM-DD)` and must match version.php. `.gitattributes` may only export-ignore /.github, /.gitattributes, /.gitignore.
 
 - 16.3.33: contents menu on the MDS scale (Noto Sans via --mds-font-family-base, 14px rows, 32px min). The theme must not override the font: theme_lmslabs 1.9.15 forces --site-font-family to the theme font.
+
+- 16.3.34: menu progress card compacted (ring 48px; JS builds the ring at 41px but CSS sizes it).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.34 - 2026-12-22
+
+Nothing to do after updating. The progress card at the top of the contents menu is much smaller (48px ring, compact text).
+
 ## 16.3.33 - 2026-12-22
 
 Nothing to do after updating. The contents menu now follows the Moodle Design System: Noto Sans, 14px rows, a smaller title and consistent spacing.
