@@ -83,13 +83,19 @@ final class kc_mastery_test extends \advanced_testcase {
     }
 
     /**
-     * Without the setting, "allow another try" off still refuses a second answer.
+     * Without the setting, and with the per-question retry button off, the results screen's Try again
+     * still saves a new answer (16.3.7), and the first try stays what reports score.
      */
-    public function test_no_second_answer_without_setting(): void {
+    public function test_answer_again_without_setting(): void {
         [$cc, , $learner, $qid] = $this->setup_activity(false);
         store::submit($cc, $learner->id, $qid, ['value' => true]);
-        $this->expectException(\moodle_exception::class);
-        store::submit($cc, $learner->id, $qid, ['value' => false]);
+        $again = store::submit($cc, $learner->id, $qid, ['value' => false]);
+        $this->assertTrue($again['correct']);
+        $this->assertSame(2, $again['attempt']);
+        $attempt = store::learner_payload($cc, $learner->id)['questions'][0]['attempt'];
+        $this->assertEquals(0.0, $attempt['first']);
+        $this->assertEquals(1.0, $attempt['last']);
+        $this->assertSame(2, $attempt['count']);
     }
 
     /**
