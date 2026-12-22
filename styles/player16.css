@@ -12938,3 +12938,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-width: 32px;
     min-height: 32px;
 }
+
+/* A locked activity button looks locked: the premium button rule above must not paint it as active. */
+
+.cc16 .cc5-slide-body .cc5-challenge-next-btn.cc5-challenge-next-btn:disabled,
+.cc16 .cc5-slide-body .cc5-quiz-next-q-btn.cc5-quiz-next-q-btn:disabled,
+.cc16 .cc5-slide-body .cc5-challenge-continue-btn.cc5-challenge-continue-btn:disabled,
+.cc16 .cc5-slide-body .cc5-challenge-finish-btn.cc5-challenge-finish-btn:disabled {
+    background: var(--mds-bg-interactive-primary-disabled, #cfd6dd) !important;
+    color: var(--mds-text-muted, #6a737b) !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+}

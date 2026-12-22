@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.11 (2026-12-22)
+- A locked Next Activity, Next Question or Continue button on activity slides now looks locked (grey). It was painted bright green like an active button even though it did nothing.
+- No lesson text, price or data changes.
+
 ## 16.3.10 (2026-12-21)
 - The small arrow beside each topic in the contents list (show or hide its slides) is now a full 32px target. It was 28px.
 - No lesson text, price or data changes.
