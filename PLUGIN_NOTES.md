@@ -30,3 +30,4 @@ Release via the desk "Build from a pinned GitHub commit". CHANGELOG first headin
 - 16.3.34: menu progress card compacted (ring 48px; JS builds the ring at 41px but CSS sizes it).
 - 16.3.35: rings use non-scaling 1px strokes; circle borders 1px.
 - 16.3.36: welcome cards shadow + hover lift.
+- 16.3.37: builder last-step button relabels to "Go to Course" during generation (restored on failure).

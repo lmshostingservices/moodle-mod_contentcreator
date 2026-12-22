@@ -124,7 +124,7 @@ define([
         // FIX-CC-AMD-HARDCODED-STRINGS (v13.95.3): progress and status text that was
         // written as literals in this file, so no site could translate or reword it.
         'msgnoelements', 'msgrefreshing', 'msgextractingtext', 'msgextractingpdf', 'msgexporting',
-        'msgstillgenerating', 'msgpregenvoice', 'msgskipping', 'msgvoiceskipped', 'msgapplyingupdates',
+        'msggotocourse', 'msgstillgenerating', 'msgpregenvoice', 'msgskipping', 'msgvoiceskipped', 'msgapplyingupdates',
         // FIX-CC-AMD-HARDCODED-STRINGS (v13.95.3): wizard UI prose, placeholders and
         // title/aria-label text migrated out of this file so sites can translate it.
         'msgselectsector', 'msgselectjobtitle', 'msgselectjobtitlefirst', 'msgfetchtaskcats',
@@ -376,6 +376,7 @@ define([
         msgextractingpdf: 'Extracting competency data from PDF...',
         msgexporting: 'Exporting...',
         msgstillgenerating: 'Still generating  -  the AI is working on your content. This can take 1–2 minutes for larger courses. Please do not close this page.',
+        msggotocourse: 'Go to Course',
         msgpregenvoice: 'Pre-generating voiceovers...',
         msgskipping: 'Skipping…',
         msgvoiceskipped: 'Voiceover skipped  -  saving module…',
@@ -8894,7 +8895,7 @@ define([
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="cc-btn-icon">
                             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                         </svg>
-                        Generate Role-Specific Content
+                        <span class="cc-generate-label" data-idle="Generate Role-Specific Content">Generate Role-Specific Content</span>
                     </button>
                 </div>
             </div>
@@ -12263,6 +12264,13 @@ define([
         progressSection?.classList.remove('cc-hidden');
         if (generateBtn) generateBtn.disabled = true;
         if (prevBtn) prevBtn.disabled = true;
+        // v16.3.37: once generation is under way the button reads "Go to Course" (it stays
+        // disabled until the module is saved), not the action that has already been taken.
+        const _genLabel = generateBtn?.querySelector('.cc-generate-label');
+        if (_genLabel) { _genLabel.textContent = s('msggotocourse'); }
+        const _restoreGenLabel = function() {
+            if (_genLabel) { _genLabel.textContent = _genLabel.getAttribute('data-idle') || _genLabel.textContent; }
+        };
 
         // v13.93.2 FIX-CC-GEN-STUCK: a watchdog on the start of generation.
         //
@@ -12281,6 +12289,7 @@ define([
             showError(s('errgennotstarted'), true);
             progressSection?.classList.add('cc-hidden');
             if (generateBtn) generateBtn.disabled = false;
+            _restoreGenLabel();
             if (prevBtn) prevBtn.disabled = false;
         }, 30000);
         const _clearGenWatchdog = function() {
@@ -13642,6 +13651,7 @@ define([
                             showError(s('errsavecontent'));
                             progressSection?.classList.add('cc-hidden');
                             if (generateBtn) generateBtn.disabled = false;
+            _restoreGenLabel();
                             if (prevBtn) prevBtn.disabled = false;
                         }
                     });
@@ -13658,6 +13668,7 @@ define([
                     showError(friendlyMsg, true);
                     progressSection?.classList.add('cc-hidden');
                     if (generateBtn) generateBtn.disabled = false;
+            _restoreGenLabel();
                     if (prevBtn) prevBtn.disabled = false;
                 }
             });
@@ -13673,6 +13684,7 @@ define([
             showError(catchFriendly, true);
             progressSection?.classList.add('cc-hidden');
             if (generateBtn) generateBtn.disabled = false;
+            _restoreGenLabel();
             if (prevBtn) prevBtn.disabled = false;
         }
     };

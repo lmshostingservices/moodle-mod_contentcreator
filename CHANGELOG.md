@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.37 - 2026-12-22
+
+- The builder's last-step button reads "Go to Course" once generation is under way, instead of still saying "Generate Role-Specific Content". It returns to "Generate" if generation fails.
+
 ## 16.3.36 - 2026-12-22
 
 - Welcome page cards (topics, intro, progress) have a layered shadow, a firmer edge and a gentle lift on hover.

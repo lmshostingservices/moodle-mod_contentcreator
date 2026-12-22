@@ -1126,6 +1126,7 @@ $string['msggenerates7cardspersection'] = '7 cards per section';
 $string['msggeneratetopics'] = 'Generate Topics';
 $string['msggeneratingcontent'] = 'Generating Content';
 $string['msggeneratingtopicstructure'] = 'Generating Topic Structure...';
+$string['msggotocourse'] = 'Go to Course';
 $string['msghowitdiffers'] = 'How it differs';
 $string['msghowitworks'] = 'How It Works  -  3 Simple Steps';
 $string['msghowstep1'] = 'Select VET, Workplace, University, Policy & Compliance, General Learning or Topics and Text below. Then enter the topic and the learner context you actually know.';
