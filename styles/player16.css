@@ -13132,3 +13132,49 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     justify-content: flex-start;
     align-self: center;
 }
+
+/* 16.3.33: contents menu on the Moodle Design System scale (Noto Sans, 14px rows, 4/8 spacing, 32px minimum). */
+.cc16.cc16.cc16 .cc16-m-top,
+.cc16.cc16.cc16 .cc16-m-list,
+.cc16.cc16.cc16 .cc16-m-list * {
+    font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-top > .cc16-m-title {
+    margin: 8px 0 12px !important;
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > b {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-sub {
+    font-size: 12px !important;
+    line-height: 16px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    min-height: 32px;
+    padding: 12px 16px !important;
+    column-gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
+    min-height: 32px;
+    gap: 8px;
+    padding: 4px 8px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card .cc16-m-t,
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card b {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    font-weight: 500 !important;
+}

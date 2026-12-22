@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.33 - 2026-12-22
+
+Nothing to do after updating. The contents menu now follows the Moodle Design System: Noto Sans, 14px rows, a smaller title and consistent spacing.
+
 ## 16.3.32 (2026-12-22)
 
 - Contents panel: the progress card is now a white card on the grey top section (an older rule had made it transparent).
