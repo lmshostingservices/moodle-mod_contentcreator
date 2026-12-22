@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.20 (2026-12-22)
+- The collapsed contents rail now puts a white circle behind the progress ring and every screen icon, so ticks and numbers read clearly on the tinted rail.
+- No lesson text, price or data changes.
+
 ## 16.3.19 (2026-12-22)
 - The edge-to-edge player now re-reads the visible edges on every pass, so it closes the last gap on the right even when the page scrollbar flips while the frame is being sized.
 - No lesson text, price or data changes.
