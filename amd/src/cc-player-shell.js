@@ -451,11 +451,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 h = Math.max(420, Math.floor(b.bottom - b.top));
             }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
-            if (!fs) {
+            // v16.3.28: how far the frame sits below the top of the band measured from the TOP OF THE PAGE, not from
+            // wherever the page happens to be scrolled to. Reading it from the scrolled position made the frame's size
+            // depend on the scroll offset: sometimes 12 px too tall (cut off at the bottom), sometimes 49 px too short.
+            var scr0 = this.scroller();
+            var so = scr0 ? scr0.scrollTop : (window.pageYOffset || 0);
+            var rr0 = this.root.getBoundingClientRect();
+            var gt0 = Math.round(rr0.top + so - b.top);
+            var pull = !fs && !this.root.classList.contains('cc16--phone') && gt0 >= 0 && gt0 <= 64;
+            if (!fs && !pull) {
                 // v16.0.17: when the page cannot scroll the player up under the header (a theme's
                 // breadcrumb row sits above it and the page is no taller than the player), the
                 // frame would run past the fold. Measure where it really ends and trim it.
-                var rr0 = this.root.getBoundingClientRect();
                 var over = Math.ceil(rr0.bottom - (b.bottom - 8));
                 if (over > 0 && rr0.top > b.top + 13) {
                     h = Math.max(420, h - over);
@@ -473,13 +480,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var lim = this.edgeLimits();
                 var gl = Math.round(fr.left - lim.l);
                 var gr = Math.round(lim.r - fr.right);
-                var gt = Math.round(fr.top - b.top);
-                if (gl >= 0 && gl <= 64 && gr >= 0 && gr <= 64 && gt >= 0 && gt <= 32) {
+                var gt = gt0;
+                if (gl >= 0 && gl <= 64 && gr >= 0 && gr <= 64 && gt >= 0 && gt <= 64) {
                     this.root.style.marginLeft = (-gl) + 'px';
                     this.root.style.marginRight = (-gr) + 'px';
                     this.root.style.marginTop = (-gt) + 'px';
                     this.root.style.marginBottom = '0';
-                    h = h + gt;
+                    // v16.3.28: the frame is pulled up to the top of the band, so it is exactly the band's height:
+                    // adding the pulled-up gap made it that much taller than the room, and cut the bottom bar off.
                     this.root.style.setProperty('--cc16-frame-h', h + 'px');
                     // The page's scrollbar can vanish once the frame fits (and come back), which moves the right edge:
                     // measure again and settle on the window's real edges, then take any small gap at the bottom.
@@ -501,7 +509,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     }
                     r2 = this.root.getBoundingClientRect();
                     var db = Math.round(lim.b - r2.bottom);
-                    if (db > 0 && db <= 24) {
+                    if (so === 0 && db > 0 && db <= 24) {
                         h = h + db;
                         this.root.style.setProperty('--cc16-frame-h', h + 'px');
                     }

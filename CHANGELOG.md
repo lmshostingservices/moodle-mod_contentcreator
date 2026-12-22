@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.28 (2026-12-22)
+- Fixed the player's size jumping between slightly too big (bottom bar cut off) and too small (gaps above and beside it). The frame is now always sized to exactly the room between the theme's top bar and the bottom of the window, whatever the page's scroll position.
+- No lesson text, price or data changes.
+
 ## 16.3.27 (2026-12-22)
 - Picture slides now fill the whole space between the top and bottom bars: no white strips above, below or beside the text panel.
 - No lesson text, price or data changes.
