@@ -11,7 +11,7 @@ AI-generated Moodle course content with a full-space learner player ("cc16"). Us
 ## Design rules (Jamie)
 - 56px green top bar and 56px green bottom bar with icon actions; content fills everything between them (fit() sizing).
 - Square corners; progress badges are a mix of circles and squares (completed ones keep their circle).
-- Contents panel top (16.3.29 to 16.3.31): soft grey block with the logo left and × right, title, white progress card with a 2px ring. Only the area above the Welcome row changes; menu rows stay as they are. Logo comes from `cfg.logo`, else the theme's `img.ll-logo`.
+- Contents panel top (16.3.29 to 16.3.32; the card needs !important because an older rule forces it transparent): soft grey block with the logo left and × right, title, white progress card with a 2px ring. Only the area above the Welcome row changes; menu rows stay as they are. Logo comes from `cfg.logo`, else the theme's `img.ll-logo`.
 - Must behave the same on Boost and Premium SaaS (theme_lmslabs). AI Visual Learning (mod_visuallearning) is kept aligned with this layout.
 
 ## Gotchas

@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.32 (2026-12-22)
+
+- Contents panel: the progress card is now a white card on the grey top section (an older rule had made it transparent).
+
 ## 16.3.31 (2026-12-22)
 
 - Contents panel: logo aligned to the left of the grey top section.

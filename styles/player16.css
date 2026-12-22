@@ -13103,11 +13103,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16.cc16 .cc16-m-top .cc16-m-prog {
-    background: #fff;
-    border: 1px solid var(--cc16-line);
-    border-radius: 0;
-    margin: 0;
-    padding: 14px 16px;
+    background: #fff !important;
+    border: 1px solid var(--cc16-line) !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 14px 16px !important;
 }
 
 .cc16.cc16.cc16 .cc16-m-prog .cc16-ring-fg,
