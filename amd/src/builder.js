@@ -5666,7 +5666,8 @@ define([
         });
         
         if (failedCount === 0) {
-            window.location.href = '?id=' + cmid; // Redirect to player
+            // v16.3.41: the next step after writing the content is its knowledge checks, not the player.
+            window.location.href = 'checks.php?id=' + cmid + '&flow=1';
             return;
         }
         

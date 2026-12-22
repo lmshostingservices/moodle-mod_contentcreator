@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.41 - 2026-12-22
+
+- Added: after the builder finishes writing the slides, it now opens the Knowledge checks page with a "Last step: knowledge checks" prompt, so question writing is part of the normal creation flow (with a "skip for now" link to the course).
+- Fixed: the Questions tab no longer looks like a dead end. Results and errors from writing questions now show at the top of every tab, and a run that writes nothing stays on the Knowledge checks tab with the reason.
+- Fixed: the player no longer leaves a white strip under the green bottom bar where Moodle's hidden "Previous / Back to course" footer used to reserve space.
+
 ## 16.3.40 - 2026-12-22
 
 - Changed: the last card of each topic no longer repeats "You Are Ready When You Can" and the card title above the lists. "What Good Looks Like" and "What to Avoid" now lead the card, a little larger.

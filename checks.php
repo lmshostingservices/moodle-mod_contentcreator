@@ -53,6 +53,7 @@ $cfg = [
     }, \mod_contentcreator\local\kc\question::TYPES),
     'recommended' => \mod_contentcreator\local\kc\question::RECOMMENDED,
     'playerStrings' => $player,
+    'flow' => (bool)optional_param('flow', 0, PARAM_BOOL),
     'ajaxUrl' => (new moodle_url('/mod/contentcreator/ajax.php'))->out(false),
     'viewUrl' => (new moodle_url('/mod/contentcreator/view.php', ['id' => $cm->id]))->out(false),
     'insightsUrl' => has_capability('mod/contentcreator:review', $context)

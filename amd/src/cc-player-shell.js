@@ -516,6 +516,33 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     flush = true;
                 }
             }
+            // v16.3.40 (Jamie, 22 Dec 2026): the page keeps room at its bottom for Moodle's Previous / Next footer, which the
+            // player hides, so a white strip was left under the bottom bar. Measure what trails the frame in the page's
+            // scroll area and, when it is only padding or margin (64 px at most), take it back.
+            if (!fs && !this.root.classList.contains('cc16--phone')) {
+                var scEl = this.scroller();
+                var rb = this.root.getBoundingClientRect();
+                var tail;
+                if (scEl) {
+                    var sr = scEl.getBoundingClientRect();
+                    tail = scEl.scrollHeight - (rb.bottom - sr.top - scEl.clientTop + scEl.scrollTop);
+                } else {
+                    var de = document.documentElement;
+                    tail = de.scrollHeight - (rb.bottom + (window.pageYOffset || 0));
+                }
+                var padSum = 0;
+                for (var an = this.root.parentElement; an && an !== document.documentElement; an = an.parentElement) {
+                    var acs = window.getComputedStyle(an);
+                    padSum += (parseFloat(acs.paddingBottom) || 0) + (parseFloat(acs.marginBottom) || 0);
+                    if (an === scEl) {
+                        break;
+                    }
+                }
+                tail = Math.round(tail);
+                if (tail >= 8 && tail <= 72 && padSum >= tail - 4) {
+                    this.root.style.marginBottom = (-tail) + 'px';
+                }
+            }
             this.root.classList.toggle('cc16--flush', flush);
             // The page's scrollbar can appear or vanish after the frame is sized, moving the edges: look again shortly
             // and refit (at most three times in a row) until the frame sits exactly on the visible edges.
