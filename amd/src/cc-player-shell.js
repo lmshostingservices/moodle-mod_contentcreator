@@ -2854,6 +2854,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     f.el.disabled = false;
                     f.el.classList.remove('cc5-prose-btn-locked');
                 }
+                if (this._wasListening) {
+                    p._narrationActive = true;
+                }
                 f.el.click();
                 return;
             }
@@ -2866,7 +2869,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
                 this.markSeen();
+                var listening = this._wasListening;
+                if (listening) {
+                    p._narrationActive = true;
+                }
                 f.el.click();
+                if (listening && !wasLast) {
+                    // Next was pressed while the voice was still going: carry on talking on the new slide.
+                    window.setTimeout(function() {
+                        var a = p.currentAudio;
+                        var btn = self.screenIn && self.screenIn.querySelector('.cc5-voiceover-btn-large:not(:disabled)');
+                        if (btn && p.voiceoverEnabled && !p.voiceoverMuted && !(a && !a.paused)) {
+                            btn.click();
+                            self.bar();
+                        }
+                    }, 700);
+                }
                 if (wasLast) {
                     // player5 has finished the topic and gone back to its topics page. A
                     // traditional player carries on: the topic's knowledge check, then the next topic.
@@ -2896,6 +2914,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!p) {
                 return;
             }
+            // v16.3.39: remember whether the learner was listening, so Next can hand that on. Pausing clears the
+            // flag the next card reads, and the next slide's voiceover then never started if this one was unfinished.
+            this._wasListening = p._narrationActive === true || !!(p.currentAudio && !p.currentAudio.paused);
             if (typeof p.pauseNarrationRun === 'function') {
                 p.pauseNarrationRun();
                 return;

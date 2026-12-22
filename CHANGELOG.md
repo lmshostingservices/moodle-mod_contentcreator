@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.39 - 2026-12-22
+
+- Leaving the tab stops the voiceover (and carries on when the learner returns) even when "Require browser focus" is off; with it on, the pause popup still shows.
+- Pressing Next while a voiceover is still playing now starts the voiceover on the next card or slide instead of leaving it silent.
+
 ## 16.3.38 - 2026-12-22
 
 - Welcome page topic cards show mapped codes as ranges (KE15–KE32) instead of listing every code.

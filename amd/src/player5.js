@@ -1862,6 +1862,7 @@ define([
                 }
                 // Bind events and render directly
                 this.bindEvents();
+                this.setupQuietPause();
                 if (this.requireFocus) {
                     this.setupFocusDetection();
                 }
@@ -1893,6 +1894,7 @@ define([
             // Show preloading screen first (only for truly NEW content)
             this.renderPreloadingScreen();
             this.bindEvents();
+            this.setupQuietPause();
             
             // Setup browser focus detection (v6.4.4)
             if (this.requireFocus) {
@@ -2131,9 +2133,42 @@ define([
          * Setup browser focus/visibility detection (v6.4.4)
          * Resets slide progress if student navigates away from tab
          */
+        /**
+         * v16.3.39: with "Require browser focus" off, leaving the tab still stops the voiceover (no popup) and
+         * it carries on from the same spot when the learner comes back.
+         */
+        setupQuietPause: function() {
+            var self = this;
+            if (this._quietPauseBound) {
+                return;
+            }
+            this._quietPauseBound = true;
+            document.addEventListener('visibilitychange', function() {
+                if (self.requireFocus) {
+                    return;
+                }
+                var a = self.currentAudio;
+                if (document.hidden) {
+                    self._quietResume = !!(a && !a.paused && !a.ended);
+                    if (self._quietResume) {
+                        a.pause();
+                    }
+                } else if (self._quietResume && a && !a.ended && self.currentAudio === a) {
+                    self._quietResume = false;
+                    a.play().catch(function() { /* needs a tap */ });
+                } else {
+                    self._quietResume = false;
+                }
+            });
+        },
+
         setupFocusDetection: function() {
             var self = this;
             
+            if (this._focusDetectionBound) {
+                return;
+            }
+            this._focusDetectionBound = true;
             document.addEventListener('visibilitychange', function() {
                 if (document.hidden && self.currentView === 'slides') {
                     // User switched tabs or minimized - reset current slide
