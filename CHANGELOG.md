@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.43 - 2026-12-22
+
+- Fixed: the course player was blank in 16.3.41 and 16.3.42 because its main script was built with a nested module wrapper and could not load. Rebuilt correctly; no other change. Sites on 16.3.36 or earlier are not affected.
+
 ## 16.3.42 - 2026-12-22
 
 - Fixed: 16.3.41 shipped three scripts (player shell, builder, knowledge checks page) without their module names, so they did not load. Rebuilt correctly; no other change.
