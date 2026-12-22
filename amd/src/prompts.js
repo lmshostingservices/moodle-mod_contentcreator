@@ -3297,9 +3297,93 @@ real learner would choose.
      * @param {string} topicsBlock The teacher's sub-topic list, already formatted.
      * @return {string} The complete .txt file body.
      */
+    /**
+     * v16.4.0: the ChatGPT prompt file asks for the SLIDES only.
+     *
+     * The decision-point card (three quiz questions, plus the keyTerms deck and the
+     * Do/Don't lists that fed Flip and Learn and the Category Sort) was how the three
+     * built-in activities were written. Activities are now written afterwards by the
+     * plugin's own AI, from the finished slides, on the teacher's "Knowledge checks"
+     * page, where the teacher chooses any number and mix of the twenty question types.
+     * Asking ChatGPT for them as well meant the teacher paid attention to material they
+     * were about to replace, and the file described three activities that no longer
+     * exist for a new course. Cut every mention, and only that.
+     *
+     * Text surgery on the composed prompt rather than a second copy of each route's
+     * prompt: the route prompts stay the single contract the API path also uses. The
+     * contract test checks the result for leftovers on every route.
+     *
+     * @param {String} mode Route id.
+     * @param {String} text The composed system prompt.
+     * @return {String} The prompt without the activity material.
+     */
+    const stripActivitiesFromPrompt = (mode, text) => {
+        const isSep = (l) => /^={20,}\s*$/.test(l || '');
+        const lines = String(text).split('\n');
+        const out = [];
+        let i = 0;
+        while (i < lines.length) {
+            const l = lines[i];
+            // The whole "THREE QUESTIONS INSTEAD OF ONE" section, fences included.
+            if (isSep(l) && /^DECISION POINT\s+-\s+THREE QUESTIONS/.test(lines[i + 1] || '') && isSep(lines[i + 2])) {
+                let j = i + 3;
+                while (j < lines.length && !isSep(lines[j])) { j++; }
+                i = j + 1;
+                continue;
+            }
+            // The decision-point card's own entry in the numbered card list.
+            if (/^(\d+\.|LAST\.)\s+decision-point\b/.test(l)) {
+                i++;
+                while (i < lines.length && /^\s+\S/.test(lines[i])) { i++; }
+                continue;
+            }
+            // Its word-range line in the card totals.
+            if (/^\s*decision-point:\s*\d+-\d+ words\s*$/.test(l)) { i++; continue; }
+            out.push(l);
+            i++;
+        }
+        let t = out.join('\n');
+
+        // The card totals sentence quotes the smallest and largest card; recompute it
+        // from the lines that are left.
+        const ranges = [];
+        t.replace(/^ {2}[a-z0-9-]+:\s*(\d+)-(\d+) words\s*$/gm, function(m, a, b) {
+            ranges.push([parseInt(a, 10), parseInt(b, 10)]);
+            return m;
+        });
+        if (ranges.length) {
+            const lo = Math.min.apply(null, ranges.map(function(r) { return r[0]; }));
+            const hi = Math.max.apply(null, ranges.map(function(r) { return r[1]; }));
+            t = t.replace(/from about \d+ to \d+ words of visible/, 'from about ' + lo + ' to ' + hi + ' words of visible');
+        }
+
+        // Card counts: one fewer, on every route that states a fixed count.
+        t = t.replace(/exactly (\d+) cards/g, function(m, n) { return 'exactly ' + (parseInt(n, 10) - 1) + ' cards'; });
+        t = t.replace(/fewer or more than (\d+) cards/g, function(m, n) { return 'fewer or more than ' + (parseInt(n, 10) - 1) + ' cards'; });
+
+        // Sentences that point at the removed card.
+        t = t.replace(/\n- On Card 7, the question must be[^\n]*\n[^\n]*\n/, '\n');
+        t = t.replace(/, ([a-z0-9-]+), decision-point, because/, ' and $1, because');
+        t = t.replace(/through subtopic, decision-point, because/, 'through every subtopic, because');
+        t = t.replace(/, followed by\s*\nexactly one "decision-point" card at the end\./, '.');
+        t = t.replace(/\nTHE DECISION-POINT IS NOT OPTIONAL\.[\s\S]*?will be rejected\.\n/, '\n');
+        t = t.replace(/ \(Card 6\),\s*\n"\$420 Left - What Should You Do\?" \(Card 7\)\. Same seven jobs,/, ' (Card 6). Same six jobs,');
+        t = t.replace(/THE SEVEN-CARD LEARNING ARC - THIS SUPERSEDES THE GENERIC SEVEN-CARD PROGRESSION/, 'THE SIX-CARD LEARNING ARC - THIS SUPERSEDES THE GENERIC CARD PROGRESSION');
+        t = t.replace(/General's seven cards each carry/, "General's six cards each carry");
+        t = t.replace(/The seven jobs, in order, are: ORIENT -> UNDERSTAND -> APPLY -> RESOLVE -> EXPLORE -> CONSOLIDATE -> CHALLENGE\./, 'The six jobs, in order, are: ORIENT -> UNDERSTAND -> APPLY -> RESOLVE -> EXPLORE -> CONSOLIDATE.');
+        t = t.replace(/to something they can retrieve and use later, and finally to tested thinking\./, 'to something they can retrieve and use later.');
+        t = t.replace(/ finish its story on Card 4 \(Resolve\), and\s*\nconsider it again on Card 7 \(Challenge\)\./, ' finish its story on Card 4 (Resolve).');
+        t = t.replace(/understood more deeply across seven cards, not seven unrelated/, 'understood more deeply across six cards, not six unrelated');
+        // Topics and Text: the key terms are the glossary now, not a flash-card deck.
+        t = t.replace(/ These become the Flip and Learn cards, so a definition must stand alone\n\s*without the paragraph beside it\. REQUIRED on every subtopic card - a card without them\n\s*costs the learner the Flip and Learn activity while still looking complete\.\n\s*Three per card, not one: they fill the Flip and Learn deck\./,
+            ' A definition must stand alone without the paragraph beside it. REQUIRED on every subtopic card.\n   Three per card, not one.');
+        t = t.replace(/\n{4,}/g, '\n\n\n');
+        return t;
+    };
+
     const buildChatGptPromptFile = (mode, context, contextBlock, topicsBlock) => {
-        const systemPrompt = getSystemPromptForMode(mode, context);
-        const cardCount = getCardCountForMode(mode);
+        const systemPrompt = stripActivitiesFromPrompt(mode, getSystemPromptForMode(mode, context));
+        const cardCount = getCardCountForMode(mode) - 1;
         const sep = '====================================================================';
 
         const howTo = [
@@ -3333,7 +3417,9 @@ real learner would choose.
             '',
             '=== NEXT ===',
             '',
-            'Each object must be { "cards": [ ... ] } with exactly ' + cardCount + ' cards.',
+            (mode === 'topicstext')
+                ? 'Each object must be { "cards": [ ... ] } with between 6 and 10 cards, one per subtopic.'
+                : 'Each object must be { "cards": [ ... ] } with exactly ' + cardCount + ' cards.',
             'Do not combine sub topics. Do not skip any. Do not write commentary between',
             'them. Do not wrap the JSON in markdown code fences.',
             ''
@@ -5067,6 +5153,7 @@ applies only if you must name someone the text does not already name.
         CC_CARD_COUNT_TARGET: CC_CARD_COUNT_TARGET,
         getCardCountTarget: getCardCountTarget,
         buildChatGptPromptFile: buildChatGptPromptFile,
+        stripActivitiesFromPrompt: stripActivitiesFromPrompt,
         buildFiveCardUserPrompt: buildFiveCardUserPrompt,
         ccSectionContext: ccSectionContext,
         normalizeCards: normalizeCards,

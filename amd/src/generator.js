@@ -7426,7 +7426,7 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
         const imageGenEnabled = true;
         
         // v11.11: Activities setting  -  when false, decision-point cards are excluded
-        const activitiesEnabled = plannedManifest.activitySettings?.enabled !== false;
+        let activitiesEnabled = plannedManifest.activitySettings?.enabled !== false;
         // v13.98.1: university packs saved before this build carry six cards and no
         // decision-point. getExpectedCardOrder() now returns seven for that route, so
         // "Regenerate Failed" will treat those older sections as incomplete and rebuild
@@ -7482,6 +7482,25 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
         const genMode = plannedManifest.context?.mode || 'vet';
         // v10.52: Try JSON fast-parse only when legacy text-label format not detected
         const chatGPTJSONBlocks = chatGPTRawBlocks.length === 0 ? parseChatGPTJSONBlocks(_fastParseSource) : [];
+        // v16.4.0: the ChatGPT prompt file asks for slides only - no decision-point card,
+        // because activities are now written afterwards by the plugin's own AI from the
+        // finished slides. A pasted pack with no decision-point anywhere in it is that
+        // file's output, so the old three-activity block is switched off for this build
+        // rather than left on with nothing to build it from (which would also make
+        // "Regenerate failed" treat every pasted section as one card short and pay to
+        // redo it). A pack that still carries decision-points - an older prompt file -
+        // keeps its activities exactly as before.
+        if (chatGPTJSONBlocks.length > 0) {
+            const _packHasDp = chatGPTJSONBlocks.some(function(blk) {
+                return Array.isArray(blk) && blk.some(function(c) { return c && c.cardType === 'decision-point'; });
+            });
+            if (!_packHasDp) {
+                activitiesEnabled = false;
+                if (plannedManifest.context) { plannedManifest.context.activitiesEnabled = false; }
+                plannedManifest.activitySettings = Object.assign({}, plannedManifest.activitySettings, {enabled: false});
+                ccLog('[FAST-PARSE-JSON] pasted pack has no decision-point: slides-only build, old activities off.');
+            }
+        }
         if (chatGPTRawBlocks.length > 0) {
             ccLog('%c[CC v' + CC_VERSION + '] [FAST-PARSE] ' + chatGPTRawBlocks.length + ' ChatGPT block(s) detected in priorityContent  -  will bypass AI for matched sections.', 'color: #10b981; font-weight: bold;');
         } else if (chatGPTJSONBlocks.length > 0) {

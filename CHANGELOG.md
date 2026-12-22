@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.13 (2026-12-22)
+- The ChatGPT prompt file now asks for the slides only. It no longer asks for the three default activities (Quiz, Flip and Learn, Category Sort). The plugin's own AI writes the activities afterwards, from the finished slides, on the Knowledge checks page, where the teacher picks any number and mix of question types.
+- Pasting a slides-only reply turns the three default activities off for that build. A reply from an older prompt file that still has the decision-point card keeps its activities as before.
+- Courses already built are not changed. No lesson text, price or data changes.
+
 ## 16.3.12 (2026-12-22)
 - On the Welcome page, a finished course now says Module complete under the progress bar. It said About 1 min left even at 100%.
 - No lesson text, price or data changes.
