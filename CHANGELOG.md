@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.35 - 2026-12-22
+
+- Progress rings and circle outlines are now a true 1px (were 2px and scaled up to about 3px), including the collapsed menu rail.
+
 ## 16.3.34 - 2026-12-22
 
 Nothing to do after updating. The progress card at the top of the contents menu is much smaller (48px ring, compact text).

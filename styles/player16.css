@@ -13213,3 +13213,16 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-m-top {
     padding-bottom: 12px !important;
 }
+
+/* 16.3.35: every ring and circle outline is 1px (Jamie, 22 Dec 2026). Ring strokes are non-scaling so the SVG's
+   viewBox can't thicken them. */
+.cc16.cc16.cc16 :is(.cc16-ring, .cc16-mini) circle,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-fg,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-bg {
+    stroke-width: 1px !important;
+    vector-effect: non-scaling-stroke;
+}
+
+.cc16.cc16.cc16 :is(.cc16-dot, .cc16-m-num, .cc16-m-num.is-cur, .cc16-m-num.is-done, .cc16-m-count i) {
+    border-width: 1px !important;
+}
