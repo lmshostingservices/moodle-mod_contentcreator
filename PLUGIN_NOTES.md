@@ -33,3 +33,5 @@ Release via the desk "Build from a pinned GitHub commit". CHANGELOG first headin
 - 16.3.37: builder last-step button relabels to "Go to Course" during generation (restored on failure).
 - 16.3.38: welcome topic cards collapse runs of 3+ consecutive codes via rangeCodes().
 - 16.3.39: setupQuietPause() (tab hidden pauses narration even without requireFocus); shell next() keeps _narrationActive when the learner was listening (pauseVoiceoverForNavigation clears it, which silenced the next card/slide).
+
+- 16.3.40: competency-summary card hides `.cc5-flow-badge` and `.cc5-unified-title` (player16.css end); column headers 20px. Jamie wants no repeated headings on that card.

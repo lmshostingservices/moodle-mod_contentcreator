@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.40 - 2026-12-22
+
+- Changed: the last card of each topic no longer repeats "You Are Ready When You Can" and the card title above the lists. "What Good Looks Like" and "What to Avoid" now lead the card, a little larger.
+
 ## 16.3.39 - 2026-12-22
 
 - Leaving the tab stops the voiceover (and carries on when the learner returns) even when "Require browser focus" is off; with it on, the pause popup still shows.

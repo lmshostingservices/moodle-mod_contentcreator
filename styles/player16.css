@@ -13243,3 +13243,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     .cc16.cc16.cc16 .cc16-wl-cardbtn:hover { transform: none; }
 }
+
+/* v16.3.40 (Jamie, 22 Dec 2026): the last card needs no "You Are Ready When You Can" label or repeated title.
+   "What Good Looks Like" leads the card, a little bigger. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-flow-badge,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-unified-title {
+    display: none;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card .cc5-column-header strong {
+    font-size: 20px;
+    line-height: 28px;
+}
