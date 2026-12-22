@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.23 (2026-12-22)
+- Every shape in the player is now square, including the round progress ring and step circles on the left rail.
+- No lesson text, price or data changes.
+
 ## 16.3.22 (2026-12-22)
 - The top and bottom bars of the player are now the same height (56 pixels), a little slimmer than before.
 - No lesson text, price or data changes.

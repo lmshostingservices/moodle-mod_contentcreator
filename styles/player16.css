@@ -12994,3 +12994,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-pad {
     padding-inline: 0 !important;
 }
+
+/* ==== v16.3.23: every shape is square, circles included (Jamie, 22 Dec 2026) ================== */
+.cc16.cc16,
+.cc16.cc16 *,
+.cc16.cc16 *::before,
+.cc16.cc16 *::after {
+    border-radius: 0 !important;
+}
