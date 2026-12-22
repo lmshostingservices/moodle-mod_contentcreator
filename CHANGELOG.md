@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.26 (2026-12-22)
+- Progress and completion circles (step dots, number and tick badges, the progress ring) are round again; bars, buttons, cards and panels stay square.
+- No lesson text, price or data changes.
+
 ## 16.3.25 (2026-12-22)
 - Tidy-up so the plugin passes Moodle's own code checks again: language strings are back in alphabetical order, and an automated test now matches how Try again has worked since 16.3.7.
 - The player looks and works exactly as in 16.3.24. No lesson text, price or data changes.

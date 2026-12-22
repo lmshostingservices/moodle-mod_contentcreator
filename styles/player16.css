@@ -13003,6 +13003,36 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: 0 !important;
 }
 
+/* ==== v16.3.25: progress and completion circles stay round; everything else stays square (Jamie, 22 Dec 2026) === */
+.cc16.cc16.cc16.cc16 .cc16-dot,
+.cc16.cc16.cc16.cc16 .cc16-qdots span,
+.cc16.cc16.cc16.cc16 .cc16-wl-ring,
+.cc16.cc16.cc16.cc16 .cc16-wl-ring::before,
+.cc16.cc16.cc16.cc16 .cc16-wl-num,
+.cc16.cc16.cc16.cc16 .cc16-wl-listen-i,
+.cc16.cc16.cc16.cc16 .cc16-fb-badge,
+.cc16.cc16.cc16.cc16 .cc16-choice-rd,
+.cc16.cc16.cc16.cc16 .cc16-q-mk,
+.cc16.cc16.cc16.cc16 .cc16-q-ord-n,
+.cc16.cc16.cc16.cc16 .cc16-q-pin,
+.cc16.cc16.cc16.cc16 .cc16-step,
+.cc16.cc16.cc16.cc16 .cc16-st,
+.cc16.cc16.cc16.cc16 .cc16-m-cst .cc16-cdot,
+.cc16.cc16.cc16.cc16 .cc16-m-gnum,
+.cc16.cc16.cc16.cc16 .cc16-icon-now.cc5-list-icon,
+.cc16.cc16.cc16.cc16 .cc16-rs-n,
+.cc16.cc16.cc16.cc16 .cc16-mini,
+.cc16.cc16.cc16.cc16 .cc16-m-count i,
+.cc16.cc16.cc16.cc16 .cc5-prose-num,
+.cc16.cc16.cc16.cc16 .cc5-challenge-start-num,
+.cc16.cc16.cc16.cc16 .cc5-concept-item-icon,
+.cc16.cc16.cc16.cc16 .cc5-mistake-icon,
+.cc16.cc16.cc16.cc16 .cc5-dp-option-letter,
+.cc16.cc16.cc16.cc16 .cc5-dp-result-icon,
+.cc16.cc16.cc16.cc16 .cc5-list-icon {
+    border-radius: 50% !important;
+}
+
 /* ==== v16.3.24: the slide picture runs edge to edge: flush left, top and bottom (Jamie, 22 Dec 2026) ===
    The text column keeps its own spacing so words never touch an edge. */
 .cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) {
