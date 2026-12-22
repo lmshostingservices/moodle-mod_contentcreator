@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.21 (2026-12-22)
+- Square corners everywhere in the player: cards, buttons, chips, panels and bars no longer have rounded corners. Round progress rings, dots and rail icons stay round.
+- The question page frame no longer pads the left and right, so it runs edge to edge.
+- No lesson text, price or data changes.
+
 ## 16.3.20 (2026-12-22)
 - The collapsed contents rail now puts a white circle behind the progress ring and every screen icon, so ticks and numbers read clearly on the tinted rail.
 - No lesson text, price or data changes.

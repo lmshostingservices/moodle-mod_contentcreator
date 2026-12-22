@@ -411,11 +411,11 @@
     --cc5-space-2xl: 3rem;
     
     /* Border radius - lms-labs.com uses rounded-lg (0.5rem) */
-    --cc5-radius-sm: 0.375rem;
-    --cc5-radius-md: 0.5rem;
-    --cc5-radius-lg: 0.75rem;
-    --cc5-radius-xl: 1rem;
-    --cc5-radius-2xl: 1.5rem;
+    --cc5-radius-sm: 0;
+    --cc5-radius-md: 0;
+    --cc5-radius-lg: 0;
+    --cc5-radius-xl: 0;
+    --cc5-radius-2xl: 0;
     --cc5-radius-full: 9999px;
     
     /* Shadows - Subtle elevation like lms-labs.com docs cards */
@@ -2797,7 +2797,7 @@ body.dark .cc5-player,
     text-transform: uppercase;
     color: hsl(173 80% 35%);
     background: hsl(173 80% 95%);
-    border-radius: 4px;
+    border-radius: 0;
     padding: 2px 8px;
     margin-bottom: var(--cc5-space-2);
 }
@@ -5645,7 +5645,7 @@ body[data-bs-theme="dark"] .cc5-framework-item .cc5-fw-limitation svg {
     right: 0;
     height: 4px;
     background: var(--cc5-primary);
-    border-radius: 2px;
+    border-radius: 0;
     animation: cc5-drop-pulse 0.8s ease-in-out infinite;
 }
 
@@ -5657,7 +5657,7 @@ body[data-bs-theme="dark"] .cc5-framework-item .cc5-fw-limitation svg {
     right: 0;
     height: 4px;
     background: var(--cc5-primary);
-    border-radius: 2px;
+    border-radius: 0;
     animation: cc5-drop-pulse 0.8s ease-in-out infinite;
 }
 
@@ -8109,7 +8109,7 @@ body.dark .cc5-edit-modal-cancel:hover,
     cursor: pointer;
     display: inline;
     font-weight: 500;
-    border-radius: 2px;
+    border-radius: 0;
     transition: all var(--cc5-transition-fast);
     position: relative;
 }
@@ -10703,7 +10703,7 @@ body.dark .cc5-edit-modal-cancel:hover,
     width: 4px;
     height: 16px;
     background: linear-gradient(180deg, #9333ea, #db2777);
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 .cc5-settings-sublabel {
@@ -14688,7 +14688,7 @@ body.dark .cc5-docactivity-question,
 .cc5-linked-text-inline:focus-visible {
     outline: 2px solid var(--cc5-blue, #1786f4) !important;
     outline-offset: 2px !important;
-    border-radius: 2px !important;
+    border-radius: 0 !important;
 }
 
 /* =========================================
@@ -17579,7 +17579,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     align-items: center;
     gap: 5px;
     padding: 3px 10px;
-    border-radius: 20px;
+    border-radius: 0;
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -17657,7 +17657,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
 .cc5-player .cc5-scenario-highlight {
     margin-top: 18px;
     padding: 14px 18px;
-    border-radius: 8px;
+    border-radius: 0;
     background: hsl(38deg 95% 96%);
     border-left: 4px solid hsl(38deg 92% 50%);
     font-size: 0.9rem;
@@ -17726,7 +17726,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     padding: 12px 14px;
     background: hsl(210deg 91% 98%);
     border: 1px solid hsl(210deg 60% 92%);
-    border-radius: 8px;
+    border-radius: 0;
 }
 .cc5-player .cc5-concept-item-icon {
     flex-shrink: 0;
@@ -17901,7 +17901,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     margin: 0;
     padding: 14px 16px;
     background: hsl(var(--cc5-activity-h) 95% 97%);
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid hsl(var(--cc5-activity-h) 80% 90%);
 }
 
@@ -17918,7 +17918,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     gap: 14px;
     padding: 18px 20px;
     border: 2px solid hsl(0deg 0% 88%);
-    border-radius: 10px;
+    border-radius: 0;
     background: hsl(0deg 0% 100%);
     cursor: pointer;
     transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
@@ -17960,7 +17960,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     display: none;
     margin-top: 10px;
     padding: 10px 12px;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 0.85rem;
     line-height: 1.6;
     font-weight: 400;
@@ -18052,7 +18052,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     width: fit-content;
     margin-top: 8px;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 0;
     /* v15.4.20: 30%, not 42%. White on hsl(142 65% 42%) is 2.56:1 - this is 10.9px
        uppercase bold, which WCAG treats as small text and needs 4.5:1. 30% gives 5.12:1. */
     background: hsl(142deg 65% 30%);
@@ -18082,7 +18082,7 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     gap: 6px;
     padding: 8px 16px;
     border: 1.5px solid hsl(var(--cc5-activity-h) 85% 55%);
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: hsl(var(--cc5-activity-h) 85% 40%);
     font-size: 0.85rem;
@@ -18203,7 +18203,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 5px;
     padding: 4px 12px;
-    border-radius: 14px;
+    border-radius: 0;
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -18228,7 +18228,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 4px;
     padding: 3px 10px;
-    border-radius: 12px;
+    border-radius: 0;
     font-size: 0.7rem;
     font-weight: 600;
     background: hsl(210deg 70% 93%);
@@ -18254,7 +18254,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 6px;
     padding: 7px 16px;
-    border-radius: 24px;
+    border-radius: 0;
     font-size: 0.78rem;
     font-weight: 700;
     color: hsl(0 0% 55%);
@@ -18301,7 +18301,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     background: hsl(0 0% 85%);
     flex-shrink: 0;
     margin: 0 2px;
-    border-radius: 1px;
+    border-radius: 0;
     transition: background 0.3s;
 }
 .cc5-challenge-step.cc5-done + .cc5-challenge-step-line {
@@ -18367,7 +18367,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     margin: 20px auto 0;
     padding: 12px 28px;
     border: 2px solid hsl(var(--cc5-activity-h) 80% 72%);
-    border-radius: 10px;
+    border-radius: 0;
     background: hsl(var(--cc5-activity-h) 40% 98%);
     /* v13.95: 60%/55% gave 3.19:1 on this near-white fill. In practice the button is
        always either :disabled or .cc5-enabled, so this pair is only ever seen for the
@@ -18496,7 +18496,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 .cc5-flip-front {
     position: relative;
     backface-visibility: hidden;
-    border-radius: 12px;
+    border-radius: 0;
     /* v15.4.4: padding tuned for the 150px card, not the old 220px one. */
     padding: 14px 16px;
     display: flex;
@@ -18510,7 +18510,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 }
 .cc5-flip-back {
     backface-visibility: hidden;
-    border-radius: 12px;
+    border-radius: 0;
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
@@ -18616,7 +18616,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     flex: 1;
     height: 6px;
     background: hsl(0 0% 91%);
-    border-radius: 3px;
+    border-radius: 0;
     overflow: hidden;
 }
 .cc5-flip-progress-fill {
@@ -18627,7 +18627,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
        two progress bars a learner sees in one activity block did not even agree on a hue.
        Two bars doing the same job look the same. */
     background: var(--cc5-green-solid, hsl(142deg 65% 48%));
-    border-radius: 3px;
+    border-radius: 0;
     transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .cc5-flip-progress-text {
@@ -18645,7 +18645,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 10px 16px;
     background: hsl(142 60% 95%);
     border: 1px solid hsl(142 50% 82%);
-    border-radius: 8px;
+    border-radius: 0;
     color: hsl(142 65% 30%);
     font-size: 0.84rem;
     font-weight: 600;
@@ -18672,7 +18672,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     margin-bottom: 20px;
 }
 .cc5-sort-column {
-    border-radius: 12px;
+    border-radius: 0;
     /* v15.3.18 took this from 140px to 88px, which was too far: with the header and the
        dropzone both tightened at the same time the whole activity read as squashed, and a
        column two-thirds the width of the screen and 88px tall looks oddly wide. 116px is
@@ -18723,7 +18723,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 .cc5-player .cc5-sort-draggable:focus-visible {
     outline: 3px solid var(--cc5-orange-cta);
     outline-offset: 3px;
-    border-radius: 8px;
+    border-radius: 0;
 }
 /* The card follows the pointer. No transition while dragging - a transition on
    transform makes the card lag behind the finger, which reads as broken. */
@@ -18769,7 +18769,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 6px;
     padding: 8px 12px;
-    border-radius: 7px;
+    border-radius: 0;
     font-size: 0.8rem;
     line-height: 1.45;
     animation: cc5-drop-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -18800,7 +18800,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 20px 18px;
     background: hsl(0 0% 100%);
     border: 2px solid hsl(var(--cc5-activity-h) 70% 78%);
-    border-radius: 12px;
+    border-radius: 0;
     text-align: center;
     margin-bottom: 14px;
     transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -18863,7 +18863,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 3px 10px;
     background: hsl(var(--cc5-activity-h) 60% 95%);
     color: hsl(var(--cc5-activity-h) 60% 45%);
-    border-radius: 10px;
+    border-radius: 0;
     font-size: 0.7rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -18890,7 +18890,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     justify-content: center;
     gap: 6px;
     padding: 12px 18px;
-    border-radius: 10px;
+    border-radius: 0;
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
@@ -18946,7 +18946,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: baseline;
     gap: 6px;
     padding: 5px 14px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--cc5-gray-light, hsl(220deg 14% 96%));
     font-size: 0.8rem;
     color: var(--cc5-text-secondary);
@@ -18962,7 +18962,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 .cc5-sort-progress-bar {
     height: 8px;
     background: var(--cc5-gray-light, hsl(220deg 14% 94%));
-    border-radius: 999px;
+    border-radius: 0;
     margin-top: 4px;
     overflow: hidden;
     box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.06);
@@ -18976,7 +18976,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
        progress bar - just use green", and "2 different coloured greens on the same page -
        the lighter green is better". This is the lighter token, unmodified. */
     background: var(--cc5-green-solid, hsl(142deg 65% 48%));
-    border-radius: 999px;
+    border-radius: 0;
     transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
     width: 0%;
 }
@@ -19082,7 +19082,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 7px;
     padding: 11px 22px;
-    border-radius: 10px;
+    border-radius: 0;
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
@@ -19122,7 +19122,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center;
     gap: 7px;
     padding: 11px 26px;
-    border-radius: 10px;
+    border-radius: 0;
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
@@ -19164,7 +19164,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 }
 .cc5-confetti-square {
     width: 8px; height: 8px;
-    border-radius: 2px;
+    border-radius: 0;
 }
 .cc5-confetti-circle {
     width: 7px; height: 7px;
@@ -19172,7 +19172,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 }
 .cc5-confetti-strip {
     width: 4px; height: 12px;
-    border-radius: 1px;
+    border-radius: 0;
 }
 @keyframes cc5-confetti-fall {
     0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
@@ -19190,7 +19190,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 10px 18px;
     background: linear-gradient(135deg, hsl(142 65% 94%) 0%, hsl(142 55% 97%) 100%);
     border: 1.5px solid hsl(142 55% 78%);
-    border-radius: 10px;
+    border-radius: 0;
     color: hsl(142 65% 28%);
     font-size: 0.88rem;
     font-weight: 700;
@@ -19272,7 +19272,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
 }
 .cc5-player .cc5-mistake-item {
     border: 1px solid hsl(0deg 60% 90%);
-    border-radius: 10px;
+    border-radius: 0;
     overflow: hidden;
 }
 .cc5-player .cc5-mistake-header {
@@ -19393,7 +19393,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 12px 14px;
     background: hsl(0deg 0% 100%);
     border: 1px solid hsl(142deg 50% 88%);
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 0.9rem;
     line-height: 1.55;
     color: var(--cc5-text-secondary);
@@ -19591,7 +19591,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     flex: 1;
     min-height: 18px;
     margin: 4px 0;
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 /* Sentence text — the main beat content */
@@ -19641,7 +19641,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 13px 16px 13px 14px;
     background: hsl(210deg 91% 98.5%);
     border: 1px solid hsl(210deg 65% 90%);
-    border-radius: 10px;
+    border-radius: 0;
 }
 
 /* ── Icon circle replaces numbered badge (v11.54) ────────────────────────── */
@@ -19784,7 +19784,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: flex-start;
     gap: 14px;
     padding: 13px 16px;
-    border-radius: 10px;
+    border-radius: 0;
     border: 1px solid transparent;
     transition: box-shadow var(--cc5-transition-slow), transform var(--cc5-transition-slow);
 }
@@ -19911,7 +19911,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     padding: 13px 16px;
     background: hsl(210deg 91% 97.5%) !important;
     border: 1px solid hsl(210deg 65% 90%) !important;
-    border-radius: 10px;
+    border-radius: 0;
 }
 
 /* ── Concept Insight icon circle ────────────────────────────────────────── */
@@ -20109,7 +20109,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     background: hsl(210deg 60% 96%);
     border: 1px solid hsl(210deg 40% 88%);
     border-left: 3px solid hsl(210deg 65% 55%);
-    border-radius: 6px;
+    border-radius: 0;
 }
 .cc5-player .cc5-legal-link-header {
     display: flex;
@@ -20206,7 +20206,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     align-items: center !important;
     gap: 16px !important;
     padding: 16px 20px !important;
-    border-radius: 12px;
+    border-radius: 0;
     background: linear-gradient(135deg, rgba(99,102,241,0.06) 0%, rgba(139,92,246,0.06) 100%);
     border: 1px solid rgba(99,102,241,0.12);
     margin-bottom: 20px;
@@ -20218,7 +20218,7 @@ body.dark .cc5-player .cc5-dp-try-again-btn:active,
     justify-content: center !important;
     width: 48px;
     height: 48px;
-    border-radius: 12px;
+    border-radius: 0;
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
     color: #fff;
     flex-shrink: 0;
@@ -20879,13 +20879,13 @@ body.dark .cc5-icon-picker-close:active,
     width: 100%;
     height: 8px;
     background: var(--cc5-border, #e2e8f0);
-    border-radius: 4px;
+    border-radius: 0;
     overflow: hidden;
 }
 .cc5-vo-wait-fill {
     height: 100%;
     background: var(--cc5-primary, #4f46e5);
-    border-radius: 4px;
+    border-radius: 0;
     transition: width 0.4s ease;
 }
 .cc5-vo-wait-count {
@@ -20938,14 +20938,14 @@ body.dark .cc5-vo-wait-bar {
 .cc5-vo-wait-continue-btn:active {
     color: #fff !important;
     background: var(--cc5-primary, #4f46e5) !important;
-    border-radius: 4px;
+    border-radius: 0;
     text-decoration: none;
 }
 .cc5-vo-wait-retry-btn {
     background: var(--cc5-primary, #4f46e5);
     color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 0.85rem;
     font-weight: 500;
     padding: 0.45rem 1rem;
@@ -20979,7 +20979,7 @@ body.dark .cc5-vo-wait-continue-btn:focus,
 body.dark .cc5-vo-wait-continue-btn:active {
     color: #fff !important;
     background: var(--cc5-primary, #4f46e5) !important;
-    border-radius: 4px;
+    border-radius: 0;
     text-decoration: none;
 }
 
@@ -21001,7 +21001,7 @@ body.dark .cc5-lang-switcher {
     display: inline-flex;
     align-items: center;
     padding: 0.3rem 0.9rem;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1.5px solid var(--cc5-border, #cbd5e1);
     background: transparent;
     color: var(--cc5-foreground, #1e293b);
@@ -21067,7 +21067,7 @@ body.dark .cc5-lang-pill {
 .cc5-edit-card-delete {
     padding: 2px 8px !important;
     border: 1px solid var(--cc-border, #d7dbe2) !important;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--cc-bg-subtle, #f3f5f8) !important;
     color: var(--cc-text, #15171c) !important;
     font: inherit;
@@ -21247,7 +21247,7 @@ body.dark .cc5-lang-pill {
     min-width: 1.65rem;
     height: 1.65rem;
     padding: 0 0.4rem;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--cc5-prose-chip);
     color: var(--cc5-prose-accent);
     font-size: 0.9rem;
@@ -21265,7 +21265,7 @@ body.dark .cc5-lang-pill {
        shadow against the card's top edge. */
     background: linear-gradient(168deg, var(--cc5-prose-bg) 0%, var(--cc5-prose-bg-2) 100%);
     border: 1px solid var(--cc5-prose-border);
-    border-radius: 16px;
+    border-radius: 0;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
     transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1),
                 box-shadow 260ms cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -21317,7 +21317,7 @@ body.dark .cc5-lang-pill {
     width: 30px;
     height: 30px;
     flex: 0 0 30px;
-    border-radius: 9px;
+    border-radius: 0;
     background: var(--cc5-prose-chip);
     color: var(--cc5-prose-accent);
 }
@@ -21364,7 +21364,7 @@ body.dark .cc5-lang-pill {
     font-size: 0.9375rem;
     line-height: 1.75;
     color: var(--cc5-text-secondary, #45505f);
-    border-radius: 10px;
+    border-radius: 0;
     background: transparent;
     transition: transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1),
                 background-color 380ms ease,
@@ -21503,7 +21503,7 @@ body.dark .cc5-lang-pill {
     color: var(--cc5-blue-cta) !important;
     background: #fff !important;
     border: 1px solid var(--cc5-blue-cta) !important;
-    border-radius: 999px;
+    border-radius: 0;
     cursor: pointer;
     /* No transform here. The translateX(2px) nudge on hover was the "movement". */
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
@@ -22964,7 +22964,7 @@ body[data-bs-theme="dark"] .cc5-settings-hint {
     padding: var(--cc5-space-3, 0.75rem) var(--cc5-space-4, 1rem);
     border: 1px solid var(--cc5-border, #e2e6ec);
     border-left: 3px solid #5b7cc4;
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--cc5-surface-muted, #f7f9fc);
     font-size: 0.8125rem;
     line-height: 1.5;
@@ -23200,7 +23200,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     margin: 0 0 18px;
     border: 1px solid hsl(var(--cc5-activity-h) 70% 86%);
     border-left: 4px solid hsl(var(--cc5-activity-h) 90% 52%);
-    border-radius: 10px;
+    border-radius: 0;
     background: linear-gradient(90deg, hsl(var(--cc5-activity-h) 95% 97%) 0%, hsl(var(--cc5-activity-h) 90% 99%) 100%);
 }
 .cc5-player .cc5-challenge-start-pct {
@@ -23235,7 +23235,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     gap: 8px;
     padding: 7px 14px 7px 8px;
     border: 1px solid var(--cc5-border, hsl(0deg 0% 90%));
-    border-radius: 999px;
+    border-radius: 0;
     background: hsl(0deg 0% 100%);
 }
 /* v15.3.13 contrast fix. White on hsl(var(--cc5-activity-h) 90% 52%) is 3.10:1, and at 0.74rem
@@ -23467,7 +23467,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     padding: 14px 20px;
     margin: 0;              /* the column's gap owns the spacing now */
     border: 0;
-    border-radius: 12px;
+    border-radius: 0;
     background: var(--cc5-orange-cta-wash);
 }
 .cc5-player .cc5-challenge-start-pct {
@@ -23512,7 +23512,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     display: inline-block;
     margin-bottom: 10px;
     padding: 3px 11px;
-    border-radius: 999px;
+    border-radius: 0;
     background: hsl(var(--cc5-activity-h) 90% 96%);
     color: hsl(var(--cc5-activity-h) 75% 32%);
     font-size: 0.74rem;
@@ -23542,7 +23542,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     margin: 18px auto 0;
     padding: 11px 26px;
     border: 2px solid hsl(var(--cc5-activity-h) 30% 82%);
-    border-radius: 10px;
+    border-radius: 0;
     background: hsl(var(--cc5-activity-h) 25% 96%);
     color: hsl(var(--cc5-activity-h) 30% 42%);
     font-size: 0.86rem;
@@ -23582,7 +23582,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     margin: 0 0 8px;
     padding: 4px 10px;
     display: inline-block;
-    border-radius: 999px;
+    border-radius: 0;
     background: hsl(22deg 90% 96%);
     color: hsl(22deg 75% 32%);
     font-size: 0.74rem;
@@ -23844,7 +23844,7 @@ body[data-bs-theme="dark"] .cc5-step-card.cc5-vo-speaking > .cc5-card {
     gap: 8px;
     margin-top: 12px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid hsl(32deg 90% 70%);
     background: hsl(40deg 100% 96%);
     /* 4.5:1+ on the pale amber for 0.88rem text. */
