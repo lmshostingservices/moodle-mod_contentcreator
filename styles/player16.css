@@ -547,8 +547,8 @@
 /* 3. The player frame */
 .cc16 {
     --cc16-menu-w: 344px;
-    --cc16-top-h: 60px;
-    --cc16-bar-h: 72px;
+    --cc16-top-h: 56px;
+    --cc16-bar-h: 56px;
     position: relative;
     display: grid;
     grid-template-columns: var(--cc16-menu-w) minmax(0, 1fr);
@@ -579,7 +579,7 @@
 
 .cc16.cc16--phone {
     --cc16-top-h: 56px;
-    --cc16-bar-h: 64px;
+    --cc16-bar-h: 56px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "top" "stage" "bar";
     border-radius: 0;

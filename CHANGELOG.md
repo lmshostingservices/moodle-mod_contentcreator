@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.22 (2026-12-22)
+- The top and bottom bars of the player are now the same height (56 pixels), a little slimmer than before.
+- No lesson text, price or data changes.
+
 ## 16.3.21 (2026-12-22)
 - Square corners everywhere in the player: cards, buttons, chips, panels and bars no longer have rounded corners. Round progress rings, dots and rail icons stay round.
 - The question page frame no longer pads the left and right, so it runs edge to edge.
