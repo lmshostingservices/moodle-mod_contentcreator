@@ -2250,18 +2250,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var nowDone = {};
             var cfg = this.cfg;
             var last = typeof this.lastPct === 'number' ? this.lastPct : pct;
-            var h = '<div class="cc16-m-head">' +
+            var h = '<div class="cc16-m-top"><div class="cc16-m-head">' +
                 '<div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
-                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '<div class="cc16-m-title">' +
-                esc(cfg.activityName || '') + '</div>' +
-                '</div><button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
+                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') +
+                '<span class="cc16-m-site">' + esc(cfg.siteName || '') + '</span></div>' +
+                '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
                 esc(phoneish ? S.closeContents : S.hideContents) + '" title="' + esc(S.hideContents) + ' (M)">' +
-                fa('xmark') + '</button></div>';
+                fa('xmark') + '</button></div>' +
+                '<div class="cc16-m-title">' + esc(cfg.activityName || '') + '</div>';
             h += '<div class="cc16-m-prog"><div class="cc16-ring" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) +
-                '">' + this.ring(last, 33, 6) + '<b class="cc16-ring-n">' + last + '%</b></div><div class="cc16-m-progt"><b>' +
+                '">' + this.ring(last, 41, 2) + '<b class="cc16-ring-n">' + last + '%</b></div><div class="cc16-m-progt"><b>' +
                 esc(S.nOfMTopics.replace('{$a->n}', dn).replace('{$a->m}', tops.length) + ' ' + S.complete) + '</b><span>' +
                 esc(pct >= 100 ? S.moduleComplete : this.times().total ? S.wlLeft.replace('{$a}', this.fmtMin(this.secondsLeft(items))) : '') +
                 '</span></div></div>';
+            h += '</div>';
             h += '<div class="cc16-m-list cc16-m-list--v5">';
             // v16.0.5 lesson menu: numbered topics (each learning screen), the current one opened
             // to its slides; knowledge checks and results as their own rows. The lesson's own

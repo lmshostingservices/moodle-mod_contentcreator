@@ -13062,3 +13062,66 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     transform: none !important;
     object-fit: cover;
 }
+
+/* 16.3.29 (Jamie, 22 Dec 2026): contents panel top section. Soft grey block with the logo and
+   site name, the lesson title, then a white progress card; menu items stay on white below. */
+.cc16.cc16.cc16 .cc16-m-top {
+    background: #f3f4f6;
+    border-bottom: 1px solid var(--cc16-line);
+    padding: 16px 20px 20px;
+}
+
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-head {
+    padding: 0 !important;
+    min-height: 40px;
+}
+
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-brand {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-logo {
+    height: 28px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+}
+
+.cc16.cc16.cc16 .cc16-m-site {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cc16-text-subtle);
+}
+
+.cc16.cc16.cc16 .cc16-m-top > .cc16-m-title {
+    margin: 12px 0 16px !important;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+}
+
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-prog {
+    background: #fff;
+    border: 1px solid var(--cc16-line);
+    border-radius: 0;
+    margin: 0;
+    padding: 14px 16px;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-fg,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-bg {
+    stroke-width: 2px;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-n {
+    padding: 0;
+    font-size: 16px;
+}
+
+.cc16.cc16.cc16 .cc16-m-num,
+.cc16.cc16.cc16 .cc16-m-num.is-cur,
+.cc16.cc16.cc16 .cc16-m-num.is-done {
+    border-width: 2px;
+}
