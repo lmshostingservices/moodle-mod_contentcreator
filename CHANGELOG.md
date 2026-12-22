@@ -1,9 +1,60 @@
 # Changelog
 
-## 16.3.33 (2026-12-22)
+## 16.3.45 (2026-12-22)
 
-- The player script is rebuilt with Moodle's own tools so the plugin passes Moodle's code checks. The player looks and works exactly as in 16.3.32.
-- No lesson text, price or data changes.
+- The player and builder scripts are rebuilt with Moodle's own tools so they pass Moodle's code checks. No lesson content, price or grade changes.
+
+## 16.3.44 - 2026-12-23
+
+- Fixed: the top edge of the first card on a slide could be nudged under the edge of the stage when the next card appeared. The player now only scrolls when a card is not already fully in view, and leaves room above it.
+- Fixed: the empty space below the list in the lesson menu is now a neutral colour instead of taking the site theme's tint.
+
+## 16.3.43 - 2026-12-22
+
+- Fixed: the course player was blank in 16.3.41 and 16.3.42 because its main script was built with a nested module wrapper and could not load. Rebuilt correctly; no other change. Sites on 16.3.36 or earlier are not affected.
+
+## 16.3.42 - 2026-12-22
+
+- Fixed: 16.3.41 shipped three scripts (player shell, builder, knowledge checks page) without their module names, so they did not load. Rebuilt correctly; no other change.
+
+## 16.3.41 - 2026-12-22
+
+- Added: after the builder finishes writing the slides, it now opens the Knowledge checks page with a "Last step: knowledge checks" prompt, so question writing is part of the normal creation flow (with a "skip for now" link to the course).
+- Fixed: the Questions tab no longer looks like a dead end. Results and errors from writing questions now show at the top of every tab, and a run that writes nothing stays on the Knowledge checks tab with the reason.
+- Fixed: the player no longer leaves a white strip under the green bottom bar where Moodle's hidden "Previous / Back to course" footer used to reserve space.
+
+## 16.3.40 - 2026-12-22
+
+- Changed: the last card of each topic no longer repeats "You Are Ready When You Can" and the card title above the lists. "What Good Looks Like" and "What to Avoid" now lead the card, a little larger.
+
+## 16.3.39 - 2026-12-22
+
+- Leaving the tab stops the voiceover (and carries on when the learner returns) even when "Require browser focus" is off; with it on, the pause popup still shows.
+- Pressing Next while a voiceover is still playing now starts the voiceover on the next card or slide instead of leaving it silent.
+
+## 16.3.38 - 2026-12-22
+
+- Welcome page topic cards show mapped codes as ranges (KE15–KE32) instead of listing every code.
+
+## 16.3.37 - 2026-12-22
+
+- The builder's last-step button reads "Go to Course" once generation is under way, instead of still saying "Generate Role-Specific Content". It returns to "Generate" if generation fails.
+
+## 16.3.36 - 2026-12-22
+
+- Welcome page cards (topics, intro, progress) have a layered shadow, a firmer edge and a gentle lift on hover.
+
+## 16.3.35 - 2026-12-22
+
+- Progress rings and circle outlines are now a true 1px (were 2px and scaled up to about 3px), including the collapsed menu rail.
+
+## 16.3.34 - 2026-12-22
+
+Nothing to do after updating. The progress card at the top of the contents menu is much smaller (48px ring, compact text).
+
+## 16.3.33 - 2026-12-22
+
+Nothing to do after updating. The contents menu now follows the Moodle Design System: Noto Sans, 14px rows, a smaller title and consistent spacing.
 
 ## 16.3.32 (2026-12-22)
 

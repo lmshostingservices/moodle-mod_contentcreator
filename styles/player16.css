@@ -13132,3 +13132,137 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     justify-content: flex-start;
     align-self: center;
 }
+
+/* 16.3.33: contents menu on the Moodle Design System scale (Noto Sans, 14px rows, 4/8 spacing, 32px minimum). */
+.cc16.cc16.cc16 .cc16-m-top,
+.cc16.cc16.cc16 .cc16-m-list,
+.cc16.cc16.cc16 .cc16-m-list * {
+    font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-top > .cc16-m-title {
+    margin: 8px 0 12px !important;
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > b {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-sub {
+    font-size: 12px !important;
+    line-height: 16px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
+    min-height: 32px;
+    padding: 12px 16px !important;
+    column-gap: 12px;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
+    min-height: 32px;
+    gap: 8px;
+    padding: 4px 8px !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card .cc16-m-t,
+.cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-card b {
+    font-size: 14px !important;
+    line-height: 20px !important;
+    font-weight: 500 !important;
+}
+
+/* 16.3.34: compact progress card in the contents menu (48px ring, 12px text). */
+.cc16.cc16.cc16 .cc16-m-top .cc16-m-prog {
+    padding: 8px 12px !important;
+    gap: 12px !important;
+    min-height: 0 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring svg,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-n {
+    width: 48px !important;
+    height: 48px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-n {
+    font-size: 12px !important;
+    line-height: 48px !important;
+    font-weight: 600 !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-m-progt b {
+    font-size: 14px !important;
+    line-height: 20px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-prog .cc16-m-progt,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-m-progt span {
+    font-size: 12px !important;
+    line-height: 16px !important;
+}
+
+.cc16.cc16.cc16 .cc16-m-top {
+    padding-bottom: 12px !important;
+}
+
+/* 16.3.35: every ring and circle outline is 1px (Jamie, 22 Dec 2026). Ring strokes are non-scaling so the SVG's
+   viewBox can't thicken them. */
+.cc16.cc16.cc16 :is(.cc16-ring, .cc16-mini) circle,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-fg,
+.cc16.cc16.cc16 .cc16-m-prog .cc16-ring-bg {
+    stroke-width: 1px !important;
+    vector-effect: non-scaling-stroke;
+}
+
+.cc16.cc16.cc16 :is(.cc16-dot, .cc16-m-num, .cc16-m-num.is-cur, .cc16-m-num.is-done, .cc16-m-count i) {
+    border-width: 1px !important;
+}
+
+/* 16.3.36: welcome cards get depth (Jamie, 22 Dec 2026): layered shadow, a firmer edge, a 2px lift on hover. Square corners kept. */
+.cc16.cc16.cc16 :is(.cc16-wl-cardbtn, .cc16-wl-hero, .cc16-wl-side .cc16-wl-prog) {
+    border-color: #cfd6de !important;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 4px 8px -2px rgba(16, 24, 40, .1), 0 12px 24px -8px rgba(16, 24, 40, .14) !important;
+    transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), transform .2s cubic-bezier(.2, 0, 0, 1), border-color .2s;
+}
+
+.cc16.cc16.cc16 .cc16-wl-cardbtn:hover:not([aria-disabled="true"]) {
+    transform: translateY(-2px);
+    border-color: var(--cc16-green, #357a32) !important;
+    box-shadow: 0 2px 4px rgba(16, 24, 40, .1), 0 10px 20px -4px rgba(16, 24, 40, .16), 0 24px 40px -12px rgba(16, 24, 40, .2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16 .cc16-wl-cardbtn:hover { transform: none; }
+}
+
+/* v16.3.40 (Jamie, 22 Dec 2026): the last card needs no "You Are Ready When You Can" label or repeated title.
+   "What Good Looks Like" leads the card, a little bigger. */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-flow-badge,
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card > .cc5-unified-title {
+    display: none;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-competency-summary-card .cc5-column-header strong {
+    font-size: 20px;
+    line-height: 28px;
+}
+
+/* The lesson menu's empty space below the list stays neutral, whatever tint the site theme gives the surface (16.3.44). */
+.cc16.cc16 .cc16-menu,
+.cc16.cc16 .cc16-m-panel {
+    background: #fff !important;
+}
+
+.cc16.cc16.mds-dark .cc16-menu,
+.cc16.cc16.mds-dark .cc16-m-panel {
+    background: #161a1f !important;
+}

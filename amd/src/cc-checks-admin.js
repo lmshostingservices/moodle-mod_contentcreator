@@ -226,7 +226,8 @@ function(Ajax, Notification, Config, Q, CcState) {
             var pending = this.questions.filter(function(q) {
                 return !q.approved;
             }).length;
-            var h = '<p class="cc16-lead">' + esc(S.lead) + '</p><div class="cc16-tabs" role="tablist">' +
+            var h = '<div id="cc16-admin-flash" aria-live="polite">' + this.flashHtml() + '</div>' + this.flowHtml() +
+                '<p class="cc16-lead">' + esc(S.lead) + '</p><div class="cc16-tabs" role="tablist">' +
                 [['checks', S.tabChecks, ''], ['questions', S.tabQuestions, nq + (pending ? ' · ' + pending + ' ' +
                     S.notApproved.toLowerCase() : '')], ['glossary', S.tabGlossary, this.glossary.length], ['player', S.tabPlayer, '']]
                 .map(function(t) {
@@ -551,11 +552,31 @@ function(Ajax, Notification, Config, Q, CcState) {
         },
 
         msg: function(kind, text) {
-            var m = this.el.querySelector('#cc16-admin-msg');
+            // v16.3.41: kept and drawn at the top of every tab, so a result is never lost when the page switches tab.
+            this.flash = {kind: kind, text: text};
+            var m = this.el.querySelector('#cc16-admin-flash');
             if (m) {
-                m.innerHTML = '<div class="cc16-alert cc16-alert--' + kind + '" style="margin-top:12px">' +
-                    fa(kind === 'success' ? 'circle-check' : 'circle-exclamation') + '<div>' + esc(text) + '</div></div>';
+                m.innerHTML = this.flashHtml();
             }
+        },
+
+        flashHtml: function() {
+            var f = this.flash;
+            if (!f) {
+                return '';
+            }
+            return '<div class="cc16-alert cc16-alert--' + f.kind + '" style="margin-bottom:12px">' +
+                fa(f.kind === 'success' ? 'circle-check' : 'circle-exclamation') + '<div>' + esc(f.text) + '</div></div>';
+        },
+
+        flowHtml: function() {
+            var S = this.S;
+            if (!this.cfgPage.flow || this.flowDismissed || this.questions.length) {
+                return '';
+            }
+            return '<div class="cc16-alert cc16-alert--info" style="margin-bottom:12px">' + fa('circle-info') +
+                '<div><b>' + esc(S.flowTitle) + '</b><br>' + esc(S.flowText) + ' <a href="' + esc(this.cfgPage.viewUrl) + '">' +
+                esc(S.flowSkip) + '</a></div></div>';
         },
 
         saveConfig: function(silent) {
@@ -700,9 +721,14 @@ function(Ajax, Notification, Config, Q, CcState) {
                         return self.saveQuestions(self.questions, true);
                     }).then(function() {
                         self.busy = '';
-                        self.tab = 'questions';
+                        var failed = self.genErrors && self.genErrors.length;
+                        self.tab = made.length ? 'questions' : 'checks';
                         self.render();
-                        self.msg('success', S.genDone.replace('{$a}', made.length));
+                        if (made.length) {
+                            self.msg('success', S.genDone.replace('{$a}', made.length));
+                        } else {
+                            self.msg('danger', S.error.replace('{$a}', failed ? self.genErrors[0] : S.genNone));
+                        }
                         return null;
                     });
                 }
@@ -714,10 +740,12 @@ function(Ajax, Notification, Config, Q, CcState) {
                     made = made.concat(qs);
                     return step();
                 }).catch(function(e) {
+                    self.genErrors.push(String(e.message || e));
                     self.msg('danger', S.error.replace('{$a}', e.message || e));
                     return step();
                 });
             };
+            this.genErrors = [];
             this.saveConfig(true).then(step).catch(function(e) {
                 self.busy = '';
                 self.render();

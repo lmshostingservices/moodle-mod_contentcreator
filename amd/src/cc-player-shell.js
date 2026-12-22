@@ -516,6 +516,33 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     flush = true;
                 }
             }
+            // v16.3.40 (Jamie, 22 Dec 2026): the page keeps room at its bottom for Moodle's Previous / Next footer, which the
+            // player hides, so a white strip was left under the bottom bar. Measure what trails the frame in the page's
+            // scroll area and, when it is only padding or margin (64 px at most), take it back.
+            if (!fs && !this.root.classList.contains('cc16--phone')) {
+                var scEl = this.scroller();
+                var rb = this.root.getBoundingClientRect();
+                var tail;
+                if (scEl) {
+                    var sr = scEl.getBoundingClientRect();
+                    tail = scEl.scrollHeight - (rb.bottom - sr.top - scEl.clientTop + scEl.scrollTop);
+                } else {
+                    var de = document.documentElement;
+                    tail = de.scrollHeight - (rb.bottom + (window.pageYOffset || 0));
+                }
+                var padSum = 0;
+                for (var an = this.root.parentElement; an && an !== document.documentElement; an = an.parentElement) {
+                    var acs = window.getComputedStyle(an);
+                    padSum += (parseFloat(acs.paddingBottom) || 0) + (parseFloat(acs.marginBottom) || 0);
+                    if (an === scEl) {
+                        break;
+                    }
+                }
+                tail = Math.round(tail);
+                if (tail >= 8 && tail <= 72 && padSum >= tail - 4) {
+                    this.root.style.marginBottom = (-tail) + 'px';
+                }
+            }
             this.root.classList.toggle('cc16--flush', flush);
             // The page's scrollbar can appear or vanish after the frame is sized, moving the edges: look again shortly
             // and refit (at most three times in a row) until the frame sits exactly on the visible edges.
@@ -654,8 +681,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                             }
                             return;
                         }
-                        var top = er.top - br.top + box.scrollTop - 16;
-                        box.scrollTop = this.classList && this.classList.contains('cc5-slide-topbar') ? 0 : Math.max(0, top);
+                        if (this.classList && this.classList.contains('cc5-slide-topbar')) {
+                            box.scrollTop = 0;
+                            return;
+                        }
+                        // Already fully in view: leave the scroll alone, so the first card's top edge is never
+                        // nudged under the stage edge (16.3.44). Otherwise keep 24px of air above the card.
+                        if (er.top >= br.top + 8 && er.bottom <= br.bottom - 8) {
+                            return;
+                        }
+                        box.scrollTop = Math.max(0, er.top - br.top + box.scrollTop - 24);
                         return;
                     }
                     orig.apply(this, arguments);
@@ -1934,6 +1969,44 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return out ? '<div class="cc16-maps">' + out + '</div>' : '';
         },
 
+        /**
+         * v16.3.38: a code list with each run of three or more consecutive numbers collapsed, so
+         * KE15, KE16 ... KE32 reads "KE15-KE32" instead of filling the card.
+         *
+         * @param {Array} list Codes such as ["KE1", "KE2", "KE3"].
+         * @return {String}
+         */
+        rangeCodes: function(list) {
+            var out = [];
+            var run = [];
+            var flush = function() {
+                if (run.length >= 3) {
+                    out.push(run[0].raw + '\u2013' + run[run.length - 1].raw);
+                } else {
+                    run.forEach(function(r) {
+                        out.push(r.raw);
+                    });
+                }
+                run = [];
+            };
+            (list || []).forEach(function(raw) {
+                var m = /^([A-Za-z]*)(\d+)$/.exec(raw);
+                if (!m) {
+                    flush();
+                    out.push(raw);
+                    return;
+                }
+                var cur = {raw: raw, pre: m[1], n: parseInt(m[2], 10)};
+                var last = run[run.length - 1];
+                if (last && (last.pre !== cur.pre || cur.n !== last.n + 1)) {
+                    flush();
+                }
+                run.push(cur);
+            });
+            flush();
+            return out.join(', ');
+        },
+
         /** A section's PC, KE and PE codes, as {pc: [], ke: [], pe: []}. */
         mapCodes: function(sec) {
             var cm = sec.coversMappings || {};
@@ -2073,7 +2146,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 [['pc', S.wlPc, S.wlPcFull], ['ke', S.wlKe, S.wlKeFull], ['pe', S.wlPe, S.wlPeFull]].forEach(function(m) {
                     if (c.codes[m[0]].length) {
                         tags += '<span class="cc16-wl-tag" title="' + esc(m[2]) + '"><abbr title="' + esc(m[2]) + '">' + esc(m[1]) +
-                            '</abbr> ' + esc(c.codes[m[0]].join(', ')) + '</span>';
+                            '</abbr> ' + esc(self.rangeCodes(c.codes[m[0]])) + '</span>';
                     }
                 });
                 h += '<li class="cc16-wl-card is-' + state + '"><button type="button" class="cc16-wl-cardbtn" data-go="' + c.i + '"' +
@@ -2816,6 +2889,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     f.el.disabled = false;
                     f.el.classList.remove('cc5-prose-btn-locked');
                 }
+                if (this._wasListening) {
+                    p._narrationActive = true;
+                }
                 f.el.click();
                 return;
             }
@@ -2828,7 +2904,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
                 this.markSeen();
+                var listening = this._wasListening;
+                if (listening) {
+                    p._narrationActive = true;
+                }
                 f.el.click();
+                if (listening && !wasLast) {
+                    // Next was pressed while the voice was still going: carry on talking on the new slide.
+                    window.setTimeout(function() {
+                        var a = p.currentAudio;
+                        var btn = self.screenIn && self.screenIn.querySelector('.cc5-voiceover-btn-large:not(:disabled)');
+                        if (btn && p.voiceoverEnabled && !p.voiceoverMuted && !(a && !a.paused)) {
+                            btn.click();
+                            self.bar();
+                        }
+                    }, 700);
+                }
                 if (wasLast) {
                     // player5 has finished the topic and gone back to its topics page. A
                     // traditional player carries on: the topic's knowledge check, then the next topic.
@@ -2858,6 +2949,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!p) {
                 return;
             }
+            // v16.3.39: remember whether the learner was listening, so Next can hand that on. Pausing clears the
+            // flag the next card reads, and the next slide's voiceover then never started if this one was unfinished.
+            this._wasListening = p._narrationActive === true || !!(p.currentAudio && !p.currentAudio.paused);
             if (typeof p.pauseNarrationRun === 'function') {
                 p.pauseNarrationRun();
                 return;

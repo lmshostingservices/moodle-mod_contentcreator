@@ -27,3 +27,17 @@ Release via the desk "Build from a pinned GitHub commit". CHANGELOG first headin
 
 ## Before every release: Moodle's own checks
 Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/contentcreator/amd` inside a Moodle 5.3 checkout), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. Lang strings stay in alphabetical order. Wait for a green CI run before a Marketplace upload.
+- 16.3.33: contents menu on the MDS scale (Noto Sans via --mds-font-family-base, 14px rows, 32px min). The theme must not override the font: theme_lmslabs 1.9.15 forces --site-font-family to the theme font.
+
+- 16.3.34: menu progress card compacted (ring 48px; JS builds the ring at 41px but CSS sizes it).
+- 16.3.35: rings use non-scaling 1px strokes; circle borders 1px.
+- 16.3.36: welcome cards shadow + hover lift.
+- 16.3.37: builder last-step button relabels to "Go to Course" during generation (restored on failure).
+- 16.3.38: welcome topic cards collapse runs of 3+ consecutive codes via rangeCodes().
+- 16.3.39: setupQuietPause() (tab hidden pauses narration even without requireFocus); shell next() keeps _narrationActive when the learner was listening (pauseVoiceoverForNavigation clears it, which silenced the next card/slide).
+
+- 16.3.40: competency-summary card hides `.cc5-flow-badge` and `.cc5-unified-title` (player16.css end); column headers 20px. Jamie wants no repeated headings on that card.
+- 16.3.41: builder redirects to `checks.php?id=<cmid>&flow=1` after generation (flow banner in cc-checks-admin.js `flowHtml`); `msg()` now stores `this.flash` and `render()` draws it on every tab; `generate()` stays on the checks tab when no question was written. cc-player-shell `fit()` reclaims 8-72px of trailing page padding under the player (negative margin-bottom) because Moodle's hidden sticky footer still reserves ~64px. Unverified on the client theme; check on the test site and ask Jamie to confirm on the client site.
+- 16.3.42: AMD build gotcha: /tmp/vlb/build.js is for ES-module sources. CC sources are AMD, so build with NOAMD=1 and then insert the module name into the first define([ (sed) or the file ships anonymous and fails to load (16.3.41). Always check head -c 80 of each min.js starts with define("mod_contentcreator/<name>".
+- 16.3.43: player5.min.js had a nested `define("mod_contentcreator/player5",[],function(){"use strict";define([...` from the default ES build mode (16.3.39 commit) so the whole player stayed blank. Rebuild every CC AMD file with NOAMD=1 + sed name. Release gate: `grep -l 'function(){"use strict";define(\[' amd/build/*.min.js` must print nothing AND `head -c 60` of every min.js must start `define("mod_contentcreator/<name>"`. Always load the player (view.php?id=1394) on the test site and check `.cc16` exists, not just the checks page.
+- 16.3.44: Element.prototype.scrollIntoView patch in cc-player-shell no longer scrolls when the card is already fully visible (stops the first card's top border being nudged under the stage edge), 24px air above otherwise; lesson menu background forced neutral (client themes tinted --cc16-surface/skin pink). Verify top border on the client site.
