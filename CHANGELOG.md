@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.16 (2026-12-22)
+- The edge-to-edge player now sits exactly on the window edges and fills the last few pixels at the bottom, even when the page's scrollbar appears or disappears.
+- No lesson text, price or data changes.
+
 ## 16.3.15 (2026-12-22)
 - The player now fills the whole space under the top bar: edge to edge on both sides and down to the bottom, instead of sitting inside the page's padding. Fullscreen and phones are unchanged.
 - No lesson text, price or data changes.

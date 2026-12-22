@@ -461,6 +461,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.root.style.marginBottom = '0';
                     h = h + gt;
                     this.root.style.setProperty('--cc16-frame-h', h + 'px');
+                    // The page's scrollbar can vanish once the frame fits (and come back), which moves the right edge:
+                    // measure again and settle on the window's real edges, then take any small gap at the bottom.
+                    var r2 = this.root.getBoundingClientRect();
+                    var cw2 = document.documentElement.clientWidth;
+                    var dl = Math.round(r2.left);
+                    var dr = Math.round(r2.right - cw2);
+                    if ((dl !== 0 || dr !== 0) && Math.abs(dl) <= 40 && Math.abs(dr) <= 40) {
+                        this.root.style.marginLeft = (-gl - dl) + 'px';
+                        this.root.style.marginRight = (-gr + dr) + 'px';
+                        r2 = this.root.getBoundingClientRect();
+                    }
+                    var db = Math.round(window.innerHeight - r2.bottom);
+                    if (db > 0 && db <= 24) {
+                        h = h + db;
+                        this.root.style.setProperty('--cc16-frame-h', h + 'px');
+                    }
                     flush = true;
                 }
             }
