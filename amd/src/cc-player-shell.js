@@ -399,6 +399,24 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
         },
 
+        /** The window's visible edges, narrowed to the page's own scroll area where the theme clips the page. */
+        edgeLimits: function() {
+            var lim = {l: 0, r: document.documentElement.clientWidth, b: window.innerHeight};
+            for (var pe = this.root.parentElement; pe && pe !== document.body && pe !== document.documentElement;
+                    pe = pe.parentElement) {
+                var pcs = window.getComputedStyle(pe);
+                var per = pe.getBoundingClientRect();
+                if (pcs.overflowX !== 'visible') {
+                    lim.l = Math.max(lim.l, per.left + pe.clientLeft);
+                    lim.r = Math.min(lim.r, per.left + pe.clientLeft + pe.clientWidth);
+                }
+                if (pcs.overflowY !== 'visible') {
+                    lim.b = Math.min(lim.b, per.top + pe.clientTop + pe.clientHeight);
+                }
+            }
+            return lim;
+        },
+
         /** Make the player fill the visible band, so the whole frame is above the fold. */
         fit: function() {
             // v16.3.15: undo last time's edge-to-edge shift so the page's own padding can be measured.
@@ -452,19 +470,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var fr = this.root.getBoundingClientRect();
                 // The visible room is bounded by the page's own scroll area, not just the window: the Premium SaaS theme
                 // clips its page a few pixels in from the window edge and puts its scrollbar there.
-                var lim = {l: 0, r: document.documentElement.clientWidth, b: window.innerHeight};
-                for (var pe = this.root.parentElement; pe && pe !== document.body && pe !== document.documentElement;
-                        pe = pe.parentElement) {
-                    var pcs = window.getComputedStyle(pe);
-                    var per = pe.getBoundingClientRect();
-                    if (pcs.overflowX !== 'visible') {
-                        lim.l = Math.max(lim.l, per.left + pe.clientLeft);
-                        lim.r = Math.min(lim.r, per.left + pe.clientLeft + pe.clientWidth);
-                    }
-                    if (pcs.overflowY !== 'visible') {
-                        lim.b = Math.min(lim.b, per.top + pe.clientTop + pe.clientHeight);
-                    }
-                }
+                var lim = this.edgeLimits();
                 var gl = Math.round(fr.left - lim.l);
                 var gr = Math.round(lim.r - fr.right);
                 var gt = Math.round(fr.top - b.top);
@@ -494,6 +500,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.root.classList.toggle('cc16--flush', flush);
+            // The page's scrollbar can appear or vanish after the frame is sized, moving the edges: look again shortly
+            // and refit (at most three times in a row) until the frame sits exactly on the visible edges.
+            if (flush) {
+                var self = this;
+                window.clearTimeout(this.edgeTimer);
+                this.edgeTimer = window.setTimeout(function() {
+                    var er = self.root.getBoundingClientRect();
+                    var off = Math.abs(Math.round(er.right - self.edgeLimits().r));
+                    if (off > 1 && off <= 64 && (self.edgeTries || 0) < 3) {
+                        self.edgeTries = (self.edgeTries || 0) + 1;
+                        self.fit();
+                    } else {
+                        self.edgeTries = 0;
+                    }
+                }, 350);
+            }
             this.frameh = h;
             this.root.classList.toggle('cc16--short', h < 800);
             this.navh = b.top;
