@@ -13037,12 +13037,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    The text column keeps its own spacing so words never touch an edge. */
 .cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) {
     padding: 0 !important;
-    gap: 0 24px !important;
+    gap: 0 !important;
     align-items: stretch !important;
 }
 
 .cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > :not(.cc5-slide-image-container) {
-    margin: 24px 24px 24px 0 !important;
+    margin: 0 !important;
+    min-height: 100% !important;
+    box-sizing: border-box !important;
+    padding: 24px !important;
 }
 
 .cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.27 (2026-12-22)
+- Picture slides now fill the whole space between the top and bottom bars: no white strips above, below or beside the text panel.
+- No lesson text, price or data changes.
+
 ## 16.3.26 (2026-12-22)
 - Progress and completion circles (step dots, number and tick badges, the progress ring) are round again; bars, buttons, cards and panels stay square.
 - No lesson text, price or data changes.
