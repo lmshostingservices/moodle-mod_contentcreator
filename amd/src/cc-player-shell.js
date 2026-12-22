@@ -2252,8 +2252,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var last = typeof this.lastPct === 'number' ? this.lastPct : pct;
             var h = '<div class="cc16-m-top"><div class="cc16-m-head">' +
                 '<div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
-                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') +
-                '<span class="cc16-m-site">' + esc(cfg.siteName || '') + '</span></div>' +
+                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '</div>' +
                 '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
                 esc(phoneish ? S.closeContents : S.hideContents) + '" title="' + esc(S.hideContents) + ' (M)">' +
                 fa('xmark') + '</button></div>' +
