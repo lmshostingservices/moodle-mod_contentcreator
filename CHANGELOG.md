@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.42 - 2026-12-22
+
+- Fixed: 16.3.41 shipped three scripts (player shell, builder, knowledge checks page) without their module names, so they did not load. Rebuilt correctly; no other change.
+
 ## 16.3.41 - 2026-12-22
 
 - Added: after the builder finishes writing the slides, it now opens the Knowledge checks page with a "Last step: knowledge checks" prompt, so question writing is part of the normal creation flow (with a "skip for now" link to the course).
