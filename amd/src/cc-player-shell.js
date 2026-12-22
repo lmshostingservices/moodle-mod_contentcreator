@@ -2250,9 +2250,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var nowDone = {};
             var cfg = this.cfg;
             var last = typeof this.lastPct === 'number' ? this.lastPct : pct;
+            var themeLogo = document.querySelector('img.ll-logo');
+            var logoSrc = cfg.logo || (themeLogo ? themeLogo.src : '');
             var h = '<div class="cc16-m-top"><div class="cc16-m-head">' +
-                '<div class="cc16-m-brand">' + (cfg.logo ? '<img class="cc16-m-logo" src="' +
-                esc(cfg.logo) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '</div>' +
+                '<div class="cc16-m-brand">' + (logoSrc ? '<img class="cc16-m-logo" src="' +
+                esc(logoSrc) + '" alt="' + esc(cfg.siteName || '') + '">' : '') + '</div>' +
                 '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon" data-act="hideMenu" aria-label="' +
                 esc(phoneish ? S.closeContents : S.hideContents) + '" title="' + esc(S.hideContents) + ' (M)">' +
                 fa('xmark') + '</button></div>' +

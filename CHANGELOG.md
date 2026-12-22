@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.30 (2026-12-22)
+
+- Contents panel logo falls back to the Premium SaaS theme logo when the site has no logo set.
+
 ## 16.3.29 (2026-12-22)
 
 - Contents panel: new top section with a soft grey background, the company logo and name, the lesson title, and a separate white progress card.
