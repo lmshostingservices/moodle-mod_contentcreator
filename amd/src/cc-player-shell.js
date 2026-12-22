@@ -1934,6 +1934,44 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return out ? '<div class="cc16-maps">' + out + '</div>' : '';
         },
 
+        /**
+         * v16.3.38: a code list with each run of three or more consecutive numbers collapsed, so
+         * KE15, KE16 ... KE32 reads "KE15-KE32" instead of filling the card.
+         *
+         * @param {Array} list Codes such as ["KE1", "KE2", "KE3"].
+         * @return {String}
+         */
+        rangeCodes: function(list) {
+            var out = [];
+            var run = [];
+            var flush = function() {
+                if (run.length >= 3) {
+                    out.push(run[0].raw + '\u2013' + run[run.length - 1].raw);
+                } else {
+                    run.forEach(function(r) {
+                        out.push(r.raw);
+                    });
+                }
+                run = [];
+            };
+            (list || []).forEach(function(raw) {
+                var m = /^([A-Za-z]*)(\d+)$/.exec(raw);
+                if (!m) {
+                    flush();
+                    out.push(raw);
+                    return;
+                }
+                var cur = {raw: raw, pre: m[1], n: parseInt(m[2], 10)};
+                var last = run[run.length - 1];
+                if (last && (last.pre !== cur.pre || cur.n !== last.n + 1)) {
+                    flush();
+                }
+                run.push(cur);
+            });
+            flush();
+            return out.join(', ');
+        },
+
         /** A section's PC, KE and PE codes, as {pc: [], ke: [], pe: []}. */
         mapCodes: function(sec) {
             var cm = sec.coversMappings || {};
@@ -2073,7 +2111,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 [['pc', S.wlPc, S.wlPcFull], ['ke', S.wlKe, S.wlKeFull], ['pe', S.wlPe, S.wlPeFull]].forEach(function(m) {
                     if (c.codes[m[0]].length) {
                         tags += '<span class="cc16-wl-tag" title="' + esc(m[2]) + '"><abbr title="' + esc(m[2]) + '">' + esc(m[1]) +
-                            '</abbr> ' + esc(c.codes[m[0]].join(', ')) + '</span>';
+                            '</abbr> ' + esc(self.rangeCodes(c.codes[m[0]])) + '</span>';
                     }
                 });
                 h += '<li class="cc16-wl-card is-' + state + '"><button type="button" class="cc16-wl-cardbtn" data-go="' + c.i + '"' +

@@ -31,3 +31,4 @@ Release via the desk "Build from a pinned GitHub commit". CHANGELOG first headin
 - 16.3.35: rings use non-scaling 1px strokes; circle borders 1px.
 - 16.3.36: welcome cards shadow + hover lift.
 - 16.3.37: builder last-step button relabels to "Go to Course" during generation (restored on failure).
+- 16.3.38: welcome topic cards collapse runs of 3+ consecutive codes via rangeCodes().

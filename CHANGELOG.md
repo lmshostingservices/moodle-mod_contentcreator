@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.38 - 2026-12-22
+
+- Welcome page topic cards show mapped codes as ranges (KE15–KE32) instead of listing every code.
+
 ## 16.3.37 - 2026-12-22
 
 - The builder's last-step button reads "Go to Course" once generation is under way, instead of still saying "Generate Role-Specific Content". It returns to "Generate" if generation fails.
