@@ -484,13 +484,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // The page's scrollbar can vanish once the frame fits (and come back), which moves the right edge:
                     // measure again and settle on the window's real edges, then take any small gap at the bottom.
                     var r2 = this.root.getBoundingClientRect();
-                    var dl = Math.round(r2.left - lim.l);
-                    var dr = Math.round(r2.right - lim.r);
-                    if ((dl !== 0 || dr !== 0) && Math.abs(dl) <= 40 && Math.abs(dr) <= 40) {
-                        this.root.style.marginLeft = (-gl - dl) + 'px';
-                        this.root.style.marginRight = (-gr + dr) + 'px';
+                    var mL = -gl;
+                    var mR = -gr;
+                    for (var pass = 0; pass < 4; pass++) {
+                        lim = this.edgeLimits();
                         r2 = this.root.getBoundingClientRect();
+                        var dl = Math.round(r2.left - lim.l);
+                        var dr = Math.round(r2.right - lim.r);
+                        if ((dl === 0 && dr === 0) || Math.abs(dl) > 40 || Math.abs(dr) > 40) {
+                            break;
+                        }
+                        mL -= dl;
+                        mR += dr;
+                        this.root.style.marginLeft = mL + 'px';
+                        this.root.style.marginRight = mR + 'px';
                     }
+                    r2 = this.root.getBoundingClientRect();
                     var db = Math.round(lim.b - r2.bottom);
                     if (db > 0 && db <= 24) {
                         h = h + db;
