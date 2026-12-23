@@ -62,7 +62,7 @@ class extras_teacher_get extends external_api {
                 'question' => $e['q'], 'issues' => $e['issues']];
         }
         $saved = json_decode((string)($cc->glossaryjson ?? ''), true);
-        // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the type catalogue (id, name, blurb) and the
+        // V16.3.57 FIX-CC-ACTIVITIES-FLOW: the type catalogue (id, name, blurb) and the
         // recommended defaults used to be assembled only in checks.php's own page bootstrap,
         // so only that page could show a type picker. The builder wizard needs the exact same
         // list to let a teacher choose activities settings BEFORE generation, so it is included

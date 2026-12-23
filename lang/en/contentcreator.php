@@ -1161,9 +1161,6 @@ $string['msgjobrolehint'] = 'Naming the role makes every scenario speak to that 
 $string['msgjobtitleoptional'] = 'Job Title <small style="font-weight:400;color:var(--cc-muted,#6b7280)">(optional)</small>';
 $string['msgjobtitles'] = 'Job Titles';
 $string['msgjobtitleshint'] = 'Who is this training for? Select 1-3 job titles.';
-// v16.3.57 FIX-CC-ACTIVITIES-FLOW: the "before Generate" activities panel on step 3. Every
-// setting that decides what the knowledge-check activities will be lives here, not on a
-// second screen the teacher has to find after generation.
 $string['msgkcenabled'] = 'Add knowledge check questions to this course';
 $string['msgkcheading'] = 'Knowledge check activities';
 $string['msgkcloadfailed'] = 'Activities settings could not be loaded right now. Generation will go ahead using the saved defaults; you can still review and change the activities afterwards from Knowledge checks.';
