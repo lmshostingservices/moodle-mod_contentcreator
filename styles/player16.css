@@ -12167,7 +12167,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: none; width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; position: relative;
     background: conic-gradient(var(--cc16-accent) calc(var(--p) * 1%), var(--cc16-line) 0);
 }
-.cc16.cc16.cc16 .cc16-wl-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--cc16-surface); }
+/* v16.3.54 FIX-CC-WL-RING-WEIGHT: 9px inset made an 88px ring look like a thick donut
+   with the "100%" label cramped against its inner edge. A progress ring reads as a thin
+   stroke, and the inset IS the stroke width (inner circle diameter = ring diameter - 2*inset),
+   so 2px gives a proper thin ring and, as a direct side effect, a much bigger inner circle
+   for the label to breathe in - both fix the same complaint with one value. */
+.cc16.cc16.cc16 .cc16-wl-ring::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--cc16-surface); }
 .cc16.cc16.cc16 .cc16-wl-ring b { position: relative; font-size: 20px; font-weight: 700; color: var(--cc16-text); }
 .cc16.cc16.cc16 .cc16-wl-prog-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cc16.cc16.cc16 .cc16-wl-sh { margin: 0; }

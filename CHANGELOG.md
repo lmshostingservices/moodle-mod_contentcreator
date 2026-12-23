@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.54 (2026-12-23)
+
+- Fixed: the welcome screen's progress ring was a thick 9px-wide donut, which crowded the "100%" label against its own inner edge. The ring is now a proper thin 2px stroke, which also gives the label much more room.
+
 ## 16.3.53 (2026-12-23)
 
 - Fixed: exiting full screen could leave the player stuck at a tiny size until the window was resized. The player re-measures the page to fit itself every time full screen is entered or left, but on exit the browser had not always finished restoring the window before that measurement ran, so it baked in a reading taken mid-restore. A plain window resize always "fixed" it, which is exactly the tell. The exit measurement now waits a frame for the browser's own restore to finish first.
