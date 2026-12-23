@@ -28,7 +28,7 @@ moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394
 Release via the desk "Build from a pinned GitHub commit". CHANGELOG first heading format is `## x.y.z (YYYY-MM-DD)` and must match version.php. `.gitattributes` may only export-ignore /.github, /.gitattributes, /.gitignore.
 
 ## Before every release: Moodle's own checks
-Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/contentcreator/amd` inside a Moodle 5.3 checkout), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. Lang strings stay in alphabetical order. Wait for a green CI run before a Marketplace upload.
+Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/contentcreator/amd` inside a Moodle 4.5 checkout (MOODLE_405_STABLE; Moodle 5.3's terser wraps the factory in parentheses, so its output is flagged stale by CI on every supported version), not with `build.js`: Moodle Plugin CI rebuilds the files and fails with "File is stale" when they differ. Lang strings stay in alphabetical order. Wait for a green CI run before a Marketplace upload.
 - 16.3.33: contents menu on the MDS scale (Noto Sans via --mds-font-family-base, 14px rows, 32px min). The theme must not override the font: theme_lmslabs 1.9.15 forces --site-font-family to the theme font.
 
 - 16.3.34: menu progress card compacted (ring 48px; JS builds the ring at 41px but CSS sizes it).
@@ -48,3 +48,5 @@ Build `amd/build` with Moodle's Grunt (Node 22, `npx grunt amd` from `mod/conten
 - 16.3.47: `autoFit()` in cc-player-shell.js steps type down to 90% and then gave up with `.cc5-slide-body` at overflow hidden, so a long 4-card slide (cmid 1394 slide 1, scrollHeight 705 vs clientHeight 612) cut off its bottom row and the wheel could not reach it. At the end of autoFit the body now gets `overflow-y: auto !important` only while body.scrollHeight > clientHeight. The player is `cc16--short` (551px high in an 889px viewport, top 274) when placed under the Moodle header and tabs.
 
 - Knowledge checks "Write questions" (cc_extras_questions): the LMS Labs service refuses the request unless `subtopickey` is sent (any non-empty alphanumeric key; we use `kc_<topicid>`). Missing it gives "Invalid request parameters" (found live 23 Dec 2026, fixed 16.3.49). Note: manifest "topics" can hold several sections; the player labels each section "Topic n of N" but checks are per manifest topic.
+
+- 23 Dec 2026: CI failed on 16.3.47-16.3.49 with 'File is stale' for cc-player-shell, builder and cc-checks-admin because they were built in a 5.3 checkout (terser 5.11 emits `(function(){...})`). Rebuilt in MOODLE_405_STABLE (babel 7.17.5, terser 5.51) and CI-matching. Build in 4.5, never 5.3. No version bump: output is functionally identical.
