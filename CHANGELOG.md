@@ -1,8 +1,14 @@
 # Changelog
 
+## 16.3.49 (2026-12-23)
+
+- Fixed: "Write questions" on the Knowledge checks page always failed with "Invalid request parameters", so no questions could be written. It now writes them, and the first three per topic stay free.
+- Fixed: an error on that page now scrolls into view instead of sitting unseen at the top.
+- Fixed: the page said "1 questions" and "About 1 minutes"; it now says "1 question" and "About 1 minute".
+
 ## 16.3.48 (2026-12-23)
 
-- Fixed: reloading the page while the course builder was working out the topic list left it stuck on "Generating Topic Structure" with no way out. The builder now reopens on the Learning Context step with your answers kept.
+- Fixed: reloading the page while the course builder was working out the topic list left it stuck on "Generating Topic Structure" with no way out. The builder now reopens on the Learning Context step.
 
 ## 16.3.47 (2026-12-23)
 

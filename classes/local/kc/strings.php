@@ -362,6 +362,7 @@ class strings {
     public static function teacher_ids(): array {
         return [
             'aboutMinutes' => 'p16t_aboutminutes',
+            'aboutMinutesOne' => 'p16t_aboutminutesone',
             'add' => 'p16t_add',
             'addTerm' => 'p16t_addterm',
             'andNMore' => 'p16t_andnmore',
@@ -430,6 +431,7 @@ class strings {
             'genFailed' => 'p16t_genfailed',
             'generate' => 'p16t_generate',
             'generateHelp' => 'p16t_generatehelp',
+            'generateOne' => 'p16t_generateone',
             'generating' => 'p16t_generating',
             'glossary' => 'p16t_glossary',
             'glossaryCustom' => 'p16t_glossarycustom',
@@ -443,6 +445,7 @@ class strings {
             'linear' => 'p16t_linear',
             'linearHelp' => 'p16t_linearhelp',
             'nQuestionsPlanned' => 'p16t_nquestionsplanned',
+            'nQuestionsPlannedOne' => 'p16t_nquestionsplannedone',
             'nSelected' => 'p16t_nselected',
             'nTerms' => 'p16t_nterms',
             'noQuestions' => 'p16t_noquestions',

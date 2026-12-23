@@ -341,8 +341,9 @@ function(Ajax, Notification, Config, Q, CcState) {
             }
             var place = {topic: S.placeTopic, final: S.placeFinal, both: S.placeBoth}[this.cfg.place];
             h += '<aside class="cc16-summary"><section class="cc16-card"><div class="cc16-lx-eyebrow">' + esc(S.planPreview) +
-                '</div><div class="cc16-stat" style="margin:6px 0 2px">' + esc(S.nQuestionsPlanned.replace('{$a}', slots.length)) +
-                '</div><div class="cc16-small">' + esc(S.aboutMinutes.replace('{$a}', Math.max(1, Math.round(slots.length * 0.75)))) +
+                '</div><div class="cc16-stat" style="margin:6px 0 2px">' + esc(slots.length === 1 ? S.nQuestionsPlannedOne : S.nQuestionsPlanned.replace('{$a}', slots.length)) +
+                '</div><div class="cc16-small">' + esc(Math.max(1, Math.round(slots.length * 0.75)) === 1 ? S.aboutMinutesOne :
+                    S.aboutMinutes.replace('{$a}', Math.max(1, Math.round(slots.length * 0.75)))) +
                 '</div>';
             if (perPc) {
                 h += '<div class="cc16-sum-row" style="margin-top:12px"><span>' + esc(S.pcsCovered) + '</span><span>' + covered +
@@ -366,7 +367,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 '</div>' : '') + '</div><div class="cc16-row cc16-plan-actions"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
                 'data-act="saveConfig">' + esc(S.saveSettings) + '</button><button type="button" class="cc16-btn cc16-btn--primary" ' +
                 'data-act="generate"' + (slots.length && sel.length && !this.busy ? '' : ' disabled') + '>' +
-                fa('wand-magic-sparkles') + ' ' + esc(S.generate.replace('{$a}', slots.length)) + '</button></div>' +
+                fa('wand-magic-sparkles') + ' ' + esc(slots.length === 1 ? S.generateOne : S.generate.replace('{$a}', slots.length)) + '</button></div>' +
                 (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) +
                 '</p>' : '<p class="cc16-small" style="margin-top:8px">' + esc(S.generateHelp) + '</p>') +
                 '<div id="cc16-admin-msg" aria-live="polite"></div></section></aside></div>';
@@ -557,6 +558,10 @@ function(Ajax, Notification, Config, Q, CcState) {
             var m = this.el.querySelector('#cc16-admin-flash');
             if (m) {
                 m.innerHTML = this.flashHtml();
+                // The message sits at the top, and the button that caused it is far down the page.
+                if (m.scrollIntoView) {
+                    m.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+                }
             }
         },
 
@@ -628,7 +633,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 }).join('\n') + '\n\n<content>\n' + ((topic && topic.text) || this.topics.map(function(t) {
                     return t.text;
                 }).join('\n')) + '\n</content>';
-            return this.ask(user, topic ? topic.title : '', slots.length).then(function(data) {
+            return this.ask(user, topic ? topic.title : '', slots.length, topic ? topic.id : '').then(function(data) {
                 return (data.questions || []).map(function(q) {
                     var codes = (q.mapping || []).map(function(c) {
                         return String(c).replace(/^PC\s*/i, '');
@@ -639,7 +644,7 @@ function(Ajax, Notification, Config, Q, CcState) {
         },
 
         /** Send one prompt to the question writer and return its parsed JSON. */
-        ask: function(user, label, qcount) {
+        ask: function(user, label, qcount, topicid) {
             var S = this.S;
             var fd = new FormData();
             fd.append('action', 'generate_slide');
@@ -648,6 +653,8 @@ function(Ajax, Notification, Config, Q, CcState) {
             fd.append('slidetype', 'cc_extras_questions');
             // The server works out the credits from this count: 3 free per topic, then 2 each.
             fd.append('qcount', String(qcount || 0));
+            // The service prices questions per topic and refuses a batch with no topic key.
+            fd.append('subtopickey', 'kc_' + String(topicid || 'all').replace(/[^A-Za-z0-9_-]/g, '_'));
             fd.append('route', 'general');
             fd.append('language', this.language || 'en-AU');
             fd.append('systemprompt', SYSTEM);
@@ -687,7 +694,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                     return '- ' + (self.S['issue_' + x.code] || x.code);
                 }).join('\n') + '\n\nQuestion:\n' + JSON.stringify(q.question) + '\n\nThe JSON for the type:\n' +
                     q.question.type + ': ' + SPEC[q.question.type];
-                return self.ask(user, '').then(function(data) {
+                return self.ask(user, '', 0, q.topicid).then(function(data) {
                     var nq = (data.questions || [])[0];
                     if (nq && nq.type === q.question.type) {
                         nq.mapping = nq.mapping || q.question.mapping;
