@@ -250,9 +250,35 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     self.state.collapsed = self.fsWasCollapsed;
                     self.fsWasCollapsed = undefined;
                 }
-                self.fit();
-                self.mode();
-                self.top();
+                // v16.3.53 FIX-CC-FS-EXIT-TINY: band() measures window.innerHeight and walks
+                // elementFromPoint to find what, if anything, pins itself over the player. On
+                // exiting fullscreen the browser's own window/viewport restore is not always
+                // finished by the time this event fires - on some browsers and OSes the
+                // fullscreenchange event is dispatched a frame or more before the window has
+                // actually resized back down (and, on the Premium SaaS theme, before its own
+                // top bar has reflowed back into the page). band() then measures the
+                // transitional, still-shrinking layout, fit() bakes that one bad reading into
+                // --cc16-frame-h as an inline style, and nothing afterwards re-measures it -
+                // exactly the same class of bug as v16.0.7's overlay-popup case, where a single
+                // bad band() reading was captured and never corrected. A window resize fixes
+                // it (which is why nobody caught this with a maximised dev-tools window), but a
+                // learner who exits fullscreen and does nothing else is left with a tiny frame.
+                // Exiting is the only direction this is seen on, so only exit is deferred:
+                // entering fullscreen forces the element to 100%x100% immediately and is not
+                // subject to the same restore lag.
+                if (on) {
+                    self.fit();
+                    self.mode();
+                    self.top();
+                } else {
+                    requestAnimationFrame(function() {
+                        requestAnimationFrame(function() {
+                            self.fit();
+                            self.mode();
+                            self.top();
+                        });
+                    });
+                }
             });
             this.paintChrome();
             call('extras_get', {cmid: this.cmid}).then(function(r) {

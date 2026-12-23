@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.53 (2026-12-23)
+
+- Fixed: exiting full screen could leave the player stuck at a tiny size until the window was resized. The player re-measures the page to fit itself every time full screen is entered or left, but on exit the browser had not always finished restoring the window before that measurement ran, so it baked in a reading taken mid-restore. A plain window resize always "fixed" it, which is exactly the tell. The exit measurement now waits a frame for the browser's own restore to finish first.
+
 ## 16.3.52 (2026-12-23)
 
 - Fixed: the "Images" step called its free picture "every learning screen" / "every screen", which is not quite right - Activity and Challenge pages never get one, only text cards do. The toggle, its hint, its credits note and the matching builder label now all say "every text card".
