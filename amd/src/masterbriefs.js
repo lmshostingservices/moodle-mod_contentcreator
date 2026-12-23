@@ -19,9 +19,20 @@
  * WHAT THIS IS
  *
  * The builder already gives a teacher a prompt to paste into ChatGPT. That prompt gets the
- * SHAPE right - the seven cards, the JSON envelope, the field names - and it is the thing
- * the fast-parse path depends on. What it cannot do in the space available is teach the
- * model how to write good learner material.
+ * SHAPE right - the slides-only card count for the route (six on most routes, five on
+ * Policy, a 6-10 subtopic range on Topics and Text), the JSON envelope, the field names -
+ * and it is the thing the fast-parse path depends on. What it cannot do in the space
+ * available is teach the model how to write good learner material.
+ *
+ * v16.4.x FIX-MASTERBRIEF-SLIDES-ONLY-DRIFT: 16.3.14 stripped the decision-point card
+ * (and the "seven cards" wording) from the downloadable PROMPT (prompts.js,
+ * getSlidesOnlySystemPrompt / stripActivitiesFromPrompt), because activities are now
+ * written afterwards by the plugin's own AI on the Knowledge checks page. This file,
+ * the separate brief pasted ALONGSIDE that prompt, was not updated in the same pass: it
+ * kept telling the model to write a seventh "decision point" card and a whole
+ * "DECISION QUESTIONS AND FEEDBACK" section the JSON schema no longer has a slot for -
+ * contradicting the prompt it is meant to sit beside. Fixed per route; see each route's
+ * "HOW THIS CONTENT WILL BE USED" section for its real, final card shape.
  *
  * This is that second half: a full instructional brief per route, which the teacher pastes
  * into the same chat alongside the prompt. It carries what a good instructional designer
@@ -237,21 +248,11 @@ The objective is not to produce content that merely appears compliant. The objec
 
 24. HOW THIS CONTENT WILL BE USED
 
-Each Performance Criterion or section becomes a seven-card learning sequence in the learner's screen: a hook scenario, a plain-English explanation, a step-by-step mental model, an applied scenario, common mistakes, a competency summary, and a decision point.
+Each Performance Criterion or section becomes a six-card learning sequence in the learner's screen: a hook scenario, a plain-English explanation, a step-by-step mental model, an applied scenario, common mistakes, and a competency summary.
 
-Write with that shape in mind. Keep one continuing workplace situation running across the seven cards of a section rather than starting a new unrelated example on every card, so the learner follows one worker through one realistic job. Introduce the worker and the site in the hook, use the same site when you explain the steps, and bring the same situation back in the decision point.
+Write with that shape in mind. Keep one continuing workplace situation running across the six cards of a section rather than starting a new unrelated example on every card, so the learner follows one worker through one realistic job. Introduce the worker and the site in the hook, use the same site when you explain the steps, and let the competency summary bring it to a close. Decision questions for this Performance Criterion or section are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-25. DECISION QUESTIONS AND FEEDBACK
-
-Each section ends with decision questions. These are the only place the learner is tested, so they carry more weight than their length suggests.
-
-Write each question as a realistic workplace judgement, not a definition recall. Set a time, a place and a pressure - the supervisor is waiting, the truck is booked, the marking is covered in spoil.
-
-Make every wrong option genuinely tempting. A wrong option should be something a real new worker might actually choose because it sounds reasonable, saves time or seems helpful. Do not write obviously silly options.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each piece of feedback must explain WHY that option is right or wrong in terms of the workplace consequence and the underlying requirement - not merely restate the option. Aim for at least 30 to 45 words per option. Feedback of five or six words teaches nothing, and the wrong-answer feedback is the single most valuable teaching moment in the whole section.
-
-26. THIS CONTENT WILL BE READ ALOUD
+25. THIS CONTENT WILL BE READ ALOUD
 
 The learner content is narrated by a synthetic voice. Write so it sounds right when spoken.
 
@@ -393,25 +394,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 20. HOW THIS CONTENT WILL BE USED
 
-Each topic becomes a seven-card learning sequence: a hook scenario, a plain-English explanation, a step-by-step mental model, an applied scenario, common mistakes, a summary, and a decision point.
+Each topic becomes a six-card learning sequence: a hook scenario, a plain-English explanation, a step-by-step mental model, an applied scenario, common mistakes, and a summary.
 
-Keep one continuing workplace situation running across the seven cards of a topic rather than starting a new unrelated example on every card. Introduce the person and the situation in the hook, use the same situation when you explain the steps, and bring it back in the decision point.
+Keep one continuing workplace situation running across the six cards of a topic rather than starting a new unrelated example on every card. Introduce the person and the situation in the hook, use the same situation when you explain the steps, and let the summary bring it to a close. Decision questions for this topic are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-21. DECISION QUESTIONS AND FEEDBACK
-
-Each topic ends with decision questions. This is the only place the learner is tested.
-
-Write each as a realistic judgement call with time pressure and competing priorities, not a definition recall.
-
-Make every wrong option genuinely tempting - something a capable employee might actually choose because it is faster, avoids conflict, or seems helpful to the customer.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong in terms of the real consequence and the underlying obligation, not restate the option. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-22. THIS CONTENT WILL BE READ ALOUD
+21. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write numbers and units the way a person would say them.
 
-23. FINAL QUALITY STANDARD
+22. FINAL QUALITY STANDARD
 
 Could someone who has just joined this organisation read the material and know what is expected of them, what to do in a realistic difficult situation, where their authority ends, which documents and systems are involved, why the requirement exists, and who to go to when they are unsure?
 
@@ -541,25 +532,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 17. HOW THIS CONTENT WILL BE USED
 
-Each topic becomes a seven-card learning sequence: a hook, a plain-English explanation, a step-by-step mental model, an applied case, common mistakes, a summary, and a decision point.
+Each topic becomes a six-card learning sequence: a hook, a plain-English explanation, a step-by-step mental model, an applied case, common mistakes, and a summary.
 
-Keep one continuing case running across the seven cards rather than starting a new unrelated example on every card. Introduce the case in the hook, use it while explaining the method, and return to it in the decision point so the student sees one problem reasoned through from start to finish.
+Keep one continuing case running across the six cards rather than starting a new unrelated example on every card. Introduce the case in the hook, use it while explaining the method, and return to it in the summary so the student sees one problem reasoned through from start to finish. Decision questions for this topic are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-18. DECISION QUESTIONS AND FEEDBACK
-
-Each topic ends with decision questions. This is the only place the student is tested.
-
-Write each as an application or judgement, not a definition recall. Give a short case and ask what follows from it.
-
-Make every wrong option a real misconception - the analysis a competent student would actually produce if they had misunderstood one specific thing. Each distractor should correspond to an identifiable error.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong in terms of the underlying reasoning, and name the specific misunderstanding a wrong option reflects. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-19. THIS CONTENT WILL BE READ ALOUD
+18. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write equations, numbers and units the way a lecturer would say them aloud.
 
-20. FINAL QUALITY STANDARD
+19. FINAL QUALITY STANDARD
 
 Could a student who has completed the prerequisites read this and be able to explain the concept in their own words, apply it to a case they have not seen, say where it does not hold, recognise the common errors, and connect it to the rest of the unit?
 
@@ -690,25 +671,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 18. HOW THIS CONTENT WILL BE USED
 
-Each topic becomes a seven-card learning sequence: a hook case, a plain-English explanation, a step-by-step mental model, an applied case, common errors, a summary, and a decision point.
+Each topic becomes a six-card learning sequence: a hook case, a plain-English explanation, a step-by-step mental model, an applied case, common errors, and a summary.
 
-Keep one continuing case running across the seven cards rather than starting a new unrelated example on every card. Open with the case, use it while explaining the reasoning, and return to it in the decision point.
+Keep one continuing case running across the six cards rather than starting a new unrelated example on every card. Open with the case, use it while explaining the reasoning, and return to it in the summary. Decision questions for this topic are written separately afterwards, by the plugin's own AI, once the practitioner is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-19. DECISION QUESTIONS AND FEEDBACK
-
-Each topic ends with decision questions. This is the only place the practitioner is tested.
-
-Write each as a genuine professional judgement at practitioner difficulty - ambiguous information, competing obligations, real time pressure. A question an experienced practitioner answers without thinking has taught nothing.
-
-Make every wrong option defensible. At this level a distractor should be a position a competent colleague might actually argue for, not an obvious error.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong in terms of the professional obligation, the evidence or the consequence - and where an option is defensible but not best, say what tips the balance. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-20. THIS CONTENT WILL BE READ ALOUD
+19. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write numbers, doses, units and measurements the way a practitioner would say them aloud.
 
-21. FINAL QUALITY STANDARD
+20. FINAL QUALITY STANDARD
 
 Could an experienced practitioner read this and come away knowing something they did not know, able to handle a hard case better, clear about where their scope ends, confident the sources are real and current, and with at least one thing they will do differently?
 
@@ -839,25 +810,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 18. HOW THIS CONTENT WILL BE USED
 
-Each obligation becomes a seven-card learning sequence: a hook scenario, a plain-English explanation, a step-by-step mental model, an applied scenario, common mistakes, a summary, and a decision point.
+Each obligation becomes a five-card learning sequence: a hook scenario, a plain-English explanation, a step-by-step mental model, common mistakes, and a summary.
 
-Keep one continuing situation running across the seven cards rather than starting a new unrelated example on every card. Open with a situation that quietly engages the policy, use it while explaining the steps, and return to it in the decision point.
+Keep one continuing situation running across the five cards rather than starting a new unrelated example on every card. Open with a situation that quietly engages the policy, use it while explaining the steps, and return to it in the summary. Decision questions for this obligation are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-19. DECISION QUESTIONS AND FEEDBACK
-
-Each obligation ends with decision questions. This is the only place the learner is tested.
-
-Write each as a realistic situation where the policy applies but not obviously - the compliance question is usually "does this even count?", not "should I comply?".
-
-Make every wrong option genuinely tempting: the option that seems helpful to the customer, the one that avoids an awkward conversation, the one that is faster, the one that a colleague suggested.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong by reference to what the policy actually requires and what the consequence would be - not restate the option. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-20. THIS CONTENT WILL BE READ ALOUD
+19. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write dollar amounts, dates, timeframes and clause references the way a person would say them aloud.
 
-21. FINAL QUALITY STANDARD
+20. FINAL QUALITY STANDARD
 
 Could someone read this and recognise when the policy applies to a situation they have not seen before, know exactly what to do and in what order, know what record to make, know the threshold and the deadline, know what happens if they get it wrong, and know who to ask?
 
@@ -984,25 +945,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 17. HOW THIS CONTENT WILL BE USED
 
-Each topic becomes a seven-card learning sequence: a hook, a plain-English explanation, a step-by-step mental model, an applied example, common mistakes, a summary, and a decision point.
+Each topic becomes a six-card learning sequence: a hook, a plain-English explanation, a step-by-step mental model, an applied example, common mistakes, and a summary.
 
-Keep one continuing example running across the seven cards rather than starting a new unrelated example on every card. Open with it, use it while explaining how the idea works, and return to it in the decision point so the learner sees one thing followed all the way through.
+Keep one continuing example running across the six cards rather than starting a new unrelated example on every card. Open with it, use it while explaining how the idea works, and return to it in the summary so the learner sees one thing followed all the way through. Decision questions for this topic are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-18. DECISION QUESTIONS AND FEEDBACK
-
-Each topic ends with decision questions. This is the only place the learner is tested.
-
-Write each as an application - a short situation, then what follows from it - rather than a definition recall. "What is X?" tests memory; "here is a situation, what happens?" tests understanding.
-
-Make every wrong option a real misunderstanding: the answer someone would actually give if they had got one specific thing wrong. Each distractor should correspond to an identifiable error, not be filler.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong in terms of the underlying idea, and name the specific misunderstanding a wrong option reflects. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-19. THIS CONTENT WILL BE READ ALOUD
+18. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write numbers, dates and units the way a person would say them aloud.
 
-20. FINAL QUALITY STANDARD
+19. FINAL QUALITY STANDARD
 
 Could someone who knew nothing about this read it and be able to explain it in their own words, apply it to a situation not covered here, say where it does not hold, avoid the common mistakes, and know what they still do not know?
 
@@ -1119,25 +1070,15 @@ Do not print these as headings. They are the depth required. Structure the conte
 
 16. HOW THIS CONTENT WILL BE USED
 
-Each topic becomes a seven-card learning sequence: a hook, a plain-English explanation, a step-by-step mental model, an applied example, common mistakes, a summary, and a decision point.
+Each distinct part of your source text becomes its own subtopic card in the learner's screen, in teaching order - a minimum of six cards and a maximum of ten, however many distinct parts the source genuinely has. There is no fixed card count and no decision-point card.
 
-Keep one continuing example running across the seven cards rather than starting a new unrelated example on every card. Open with it, use it while explaining the point, and return to it in the decision point.
+Write each subtopic card so it could stand on its own: its own heading, its own plain-English explanation of that part, and its own key terms. Do not pad to reach ten and do not compress several genuinely distinct parts into one card to stay near six. Decision questions covering the whole topic are written separately afterwards, by the plugin's own AI, once the teacher is happy with these cards - do not write a decision point, a quiz question or any other test item here.
 
-17. DECISION QUESTIONS AND FEEDBACK
-
-Each topic ends with decision questions. This is the only place the learner is tested.
-
-Write each as an application of what the source says to a situation - not a recall of its wording. Test whether the learner can use the document, which is the whole reason for the training.
-
-Make every wrong option a plausible misreading of the source: the answer someone would give if they had missed a condition, over-generalised a rule, or applied the wrong section.
-
-Write feedback for EVERY option, right and wrong, of a similar length. Each must explain WHY that option is right or wrong by reference to what the source actually says, and name the misreading a wrong option reflects. Aim for at least 30 to 45 words per option. Six-word feedback teaches nothing, and the wrong-answer feedback is the most valuable teaching moment in the topic.
-
-18. THIS CONTENT WILL BE READ ALOUD
+17. THIS CONTENT WILL BE READ ALOUD
 
 The content is narrated by a synthetic voice. Spell out an acronym the first time it appears with the short form in brackets after it. Avoid heavy bracketed asides, slashes, tables, markdown and symbols such as ampersands, which are read literally or skipped. Write numbers, dates, units and section references the way a person would say them aloud.
 
-19. FINAL QUALITY STANDARD
+18. FINAL QUALITY STANDARD
 
 Could someone read this and then use the source document correctly - find what applies to their situation, apply it with its conditions intact, recognise what it does not cover, and avoid the misreadings it invites?
 

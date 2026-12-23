@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.51 (2026-12-23)
+
+- Fixed: the "Quality brief for ChatGPT" shown beside the downloadable prompt still told ChatGPT to write a seventh "decision point" card on every route, with a whole "write decision questions" section - even though 16.3.14 moved decision-point activities to the plugin's own AI, written afterwards on the Knowledge checks page, and the downloadable prompt itself has asked for slides only since then. A teacher pasting both together was giving ChatGPT contradictory instructions: the prompt's JSON schema expects the route's real slides-only card count (six on most routes, five on Policy, a 6-10 range of subtopic cards on Topics and Text), but the brief still demanded one more card with no JSON shape left for it. Every route's brief now states its correct final card count, with no decision-point card, and says plainly that decision questions are written separately afterwards.
+- Topics and Text's brief also described the generic six-type "hook / explanation / mental model / applied example / mistakes / summary" shape used by the other routes, which was never how this route actually works (an independent "subtopic" card per distinct part of the source text, 6 to 10 of them, each meant to stand on its own). It now describes its real shape instead.
+- Policy's brief listed "an applied scenario" among its cards, which Policy's schema has never had (removed in the policy route's own design, to avoid manufacturing a dramatised second scene a Code of Conduct does not need). Removed from the brief to match.
+
 ## 16.3.50 (2026-12-23)
 
 - Rebuilt the course builder, Knowledge checks and player scripts with Moodle's own build tool, so they match their source and pass Moodle's code checks. Nothing changes for teachers or learners, and there is nothing to do after upgrading.

@@ -1,12 +1,12 @@
 /**
  * v15.7.0 — the per-route quality brief shown beside the ChatGPT prompt.
  *
- * The prompt the builder hands a teacher gets the SHAPE right: seven cards, the JSON
- * envelope, the field names. The fast-parse path depends on that shape exactly. What it
- * cannot do in the space it has is teach the model how to WRITE good learner material, and
- * that is where the measured gap has always been — option feedback arriving at five or six
- * words against a thirty-word floor, Performance Criteria paraphrased back instead of
- * taught, one generic example where three real ones were asked for.
+ * The prompt the builder hands a teacher gets the SHAPE right: the route's slides-only
+ * card count, the JSON envelope, the field names. The fast-parse path depends on that
+ * shape exactly. What it cannot do in the space it has is teach the model how to WRITE
+ * good learner material, and that is where the measured gap has always been — Performance
+ * Criteria paraphrased back instead of taught, one generic example where three real ones
+ * were asked for.
  *
  * The brief is the second half of that, one per route. Three things have to hold:
  *
@@ -16,9 +16,18 @@
  *      presence check and teach nothing: a VET unit, a university subject and a compliance
  *      policy do not fail in the same way, which is the entire reason for writing seven.
  *   3. **Each one carries the parts that fix the known defects** — the three-example rule,
- *      the feedback floor, the do-not-fabricate rule, the seven-card sequence, and the
- *      narration note. Those are not stylistic preferences; each corresponds to a measured
- *      failure in shipped packs.
+ *      the do-not-fabricate rule, the correct slides-only card sequence for the route, and
+ *      the narration note. Those are not stylistic preferences; each corresponds to a
+ *      measured failure in shipped packs.
+ *
+ * v16.4.x FIX-MASTERBRIEF-SLIDES-ONLY-DRIFT: 16.3.14 cut the decision-point card (and any
+ * instruction to WRITE one) from the downloadable prompt, because activities are now
+ * written afterwards by the plugin's own AI on the Knowledge checks page. This brief had
+ * drifted from that: it still told the model to write a seventh "decision point" card and
+ * a whole "DECISION QUESTIONS AND FEEDBACK" section with no JSON slot left for it. Fixed
+ * per route, so the feedback-floor/feedback-for-every-option checks that used to apply to
+ * that now-removed section are gone too — that quality bar still matters, just not here,
+ * since ChatGPT no longer writes decision-point feedback.
  *
  * @package    mod_contentcreator
  * @copyright  2025 AI Grader
@@ -124,18 +133,10 @@ console.log('  the quality rules that matter');
 
 // Each of these corresponds to a measured failure in shipped packs, not a preference.
 const REQUIRED = [
-    // 16 of 77 fields in the last validated pack were under range, option feedback worst
-    // of all at 5-7 words against a 30-44 floor.
-    { name: 'a feedback floor in words', test: /at least 30 to 45 words/ },
-    { name: 'feedback for EVERY option, not just the wrong one', test: /feedback for EVERY option/ },
     // The vendor flattens long fields; three examples is the instruction most often lost.
     { name: 'the three-example rule', test: /at least three/i },
     // A fabricated citation in compliance material is the most expensive failure available.
     { name: 'a do-not-fabricate rule', test: /[Nn]ever invent|do not invent/ },
-    // The plugin renders seven cards; a brief that does not say so produces seven
-    // disconnected examples.
-    { name: 'the seven-card sequence', test: /seven-card learning sequence/ },
-    { name: 'one situation carried across the cards', test: /rather than starting a new unrelated example/ },
     // Everything is narrated, and the voice reads punctuation literally.
     { name: 'the narration note', test: /narrated by a synthetic voice/ },
     { name: 'a final quality standard', test: /FINAL QUALITY STANDARD/ },
@@ -149,6 +150,61 @@ ROUTES.forEach(function (route) {
         ok(rule.test.test(brief), 'the ' + route + ' brief is missing ' + rule.name);
     });
 });
+
+// v16.4.x FIX-MASTERBRIEF-SLIDES-ONLY-DRIFT: the plugin's own AI writes decision-point
+// activities afterwards, from the finished slides, on the Knowledge checks page. ChatGPT
+// is not asked to write one here, so the brief must say the real, final slides-only card
+// count for its route and must not instruct the model to WRITE a decision-point card.
+const SLIDES_ONLY_CARD_COUNT = {
+    // Unified 7-card schema (hook, concept-explainer, mental-model, applied-scenario,
+    // mistakes, competency-summary, decision-point) minus the decision-point card.
+    vet: 'six-card',
+    workplace: 'six-card',
+    pd: 'six-card',
+    general: 'six-card',
+    // University's 7-type schema minus decision-point is also six.
+    university: 'six-card',
+    // POLICY_CARD_SCHEMA has no applied-scenario card, so 6 types minus decision-point is 5.
+    policy: 'five-card'
+    // topicstext is content-driven (a 6-10 range of 'subtopic' cards, no fixed count, no
+    // decision-point card) and is checked separately below instead of by fixed count.
+};
+Object.keys(SLIDES_ONLY_CARD_COUNT).forEach(function (route) {
+    const brief = Briefs.forRoute(route);
+    const want = SLIDES_ONLY_CARD_COUNT[route];
+    ok(new RegExp(want + ' learning sequence').test(brief),
+        'the ' + route + ' brief does not say it is a ' + want + ' learning sequence');
+});
+ok(/minimum of six cards and a maximum of ten/.test(Briefs.forRoute('topicstext')),
+    'the topicstext brief does not state its real 6-10 subtopic-card range');
+
+ROUTES.forEach(function (route) {
+    const brief = Briefs.forRoute(route);
+    ok(!/seven-card learning sequence/.test(brief),
+        'the ' + route + ' brief still claims a seven-card learning sequence');
+    ok(!/DECISION QUESTIONS AND FEEDBACK/.test(brief),
+        'the ' + route + ' brief still has a section telling ChatGPT to write decision '
+        + 'questions, which the plugin\'s own AI now writes afterwards');
+    ok(!/and a decision point\./.test(brief) && !/, and a decision point,/.test(brief),
+        'the ' + route + ' brief still lists a decision point as one of the cards ChatGPT '
+        + 'writes');
+    // It is fine, and expected, for the brief to say decision questions are written
+    // separately afterwards - only an instruction to write one here is the defect.
+    ok(/written separately afterwards, by the plugin's own AI/.test(brief),
+        'the ' + route + ' brief does not say decision questions are written separately, '
+        + 'by the plugin\'s own AI, afterwards');
+});
+
+// The six non-topicstext routes keep one example or case running across their cards;
+// topicstext's real shape is the opposite - distinct, non-overlapping subtopic cards - so
+// it gets its own equivalent check instead of this one.
+ROUTES.filter(function (r) { return r !== 'topicstext'; }).forEach(function (route) {
+    const brief = Briefs.forRoute(route);
+    ok(/rather than starting a new unrelated example/.test(brief),
+        'the ' + route + ' brief is missing one situation carried across the cards');
+});
+ok(/becomes its own subtopic card/.test(Briefs.forRoute('topicstext')),
+    'the topicstext brief does not say each distinct part becomes its own subtopic card');
 
 // Every brief must end with the fill-in block, or a teacher pastes it with nothing in it.
 ROUTES.forEach(function (route) {
