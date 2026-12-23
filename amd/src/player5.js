@@ -19641,6 +19641,27 @@ define([
                 }
             };
 
+            // v16.3.45: the next card starts to appear in the last half second of this clip, so it is
+            // already on its way in when the voice moves on (it used to wait for the very end of the audio
+            // file, tail silence included, and looked slow).
+            var _earlyShown = false;
+            audio.ontimeupdate = function() {
+                if (_earlyShown || self.currentAudio !== audio || self._narrationActive === false ||
+                    section.slideType === 'activity' || !isFinite(audio.duration) || audio.duration < 2 ||
+                    audio.duration - audio.currentTime > 0.5) {
+                    return;
+                }
+                _earlyShown = true;
+                var _n = self.nextNarratedCard(section, cardIndex);
+                if (_n === null) { return; }
+                var $nc = self.container.find('[data-vo-card="' + _n + '"]').first();
+                var $ng = $nc.closest('.cc5-prose-grid[data-prose-seq]');
+                var _ns = parseInt($nc.attr('data-prose-index'), 10);
+                if ($ng.length && !isNaN(_ns) && !$nc.hasClass('cc5-prose-active')) {
+                    self.revealProseCard($ng, _ns, true);
+                }
+            };
+
             audio.onended = function() {
                 if (self.currentAudio !== audio) { return; }
                 self.currentAudio = null;

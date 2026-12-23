@@ -1098,10 +1098,38 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!want || img.getAttribute('data-cc16-src') === want) {
                 return;
             }
+            var first = !img.getAttribute('data-cc16-src');
             img.setAttribute('data-cc16-src', want);
             var pre = new Image();
             pre.onload = function() {
-                img.src = want;
+                // v16.3.45: each card's picture fades in slowly over the previous one, as the card is read.
+                if (first || !img.parentNode) {
+                    img.src = want;
+                    return;
+                }
+                var old = img.parentNode.querySelector('.cc16-img-fade');
+                if (old) {
+                    old.parentNode.removeChild(old);
+                }
+                var top = img.cloneNode(false);
+                top.className = (img.className ? img.className + ' ' : '') + 'cc16-img-fade';
+                top.removeAttribute('data-cc16-src');
+                top.style.opacity = '0';
+                top.style.transition = 'opacity 1.6s ease-in-out';
+                top.style.pointerEvents = 'none';
+                top.src = want;
+                img.parentNode.appendChild(top);
+                window.requestAnimationFrame(function() {
+                    window.requestAnimationFrame(function() {
+                        top.style.opacity = '1';
+                    });
+                });
+                window.setTimeout(function() {
+                    img.src = want;
+                    if (top.parentNode) {
+                        top.parentNode.removeChild(top);
+                    }
+                }, 1700);
             };
             pre.src = want;
         },

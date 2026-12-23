@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.46 (2026-12-23)
+
+- Added: every text card now gets its own picture while the course is being built (previously only the first card had one until a teacher opened the finished course, so every card showed the same picture).
+- Added: each card's picture fades in slowly over the previous one as that card is read.
+- Fixed: the next card now starts to appear in the last half second of the current voiceover instead of waiting for the end of the audio file, so the second card no longer looks slow.
+
 ## 16.3.45 (2026-12-22)
 
 - The player and builder scripts are rebuilt with Moodle's own tools so they pass Moodle's code checks. No lesson content, price or grade changes.

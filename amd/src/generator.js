@@ -2829,6 +2829,84 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
     // v7.4.7: AI Image Generation for Topics
     // Generates one image per PC/topic to display at top of slide
     // ===================================================================
+    /**
+     * v16.3.45: every text card gets a picture of its own at build time (until now only a teacher opening the
+     * finished course made them, so a course nobody had opened showed the topic picture on every card).
+     * Same request as player5.generateCardImage. Cards 1.. only: card 0 keeps the topic picture.
+     * Returns the number of pictures made. Never throws.
+     */
+    const generateCardImagesForSection = async(section, cards, context, cmid) => {
+        let made = 0;
+        if (!section || !Array.isArray(cards) || cards.length < 2 || !section.id) {
+            return made;
+        }
+        const jobs = [];
+        for (let k = 1; k < cards.length; k++) {
+            const c = cards[k];
+            if (c && !c.failed && !(c.image && c.image.url) && c.cardType !== 'activity') {
+                jobs.push(k);
+            }
+        }
+        const one = async(k) => {
+            const card = cards[k];
+            const panels = (Array.isArray(card.sceneParts) && card.sceneParts.length ? card.sceneParts
+                : (Array.isArray(card.keyPoints) ? card.keyPoints : []));
+            let body = panels.map((x) => (typeof x === 'string' ? x
+                : ((x && (x.text || x.content || x.description || x.title)) || ''))).filter(Boolean).join(' ');
+            body = (body || card.bodyText || card.content || card.keyTakeaway || card.description || '').toString();
+            const title = card.title || card.heading || section.title || '';
+            const requestData = {
+                subtopicKey: section.billingKey || '',
+                sectionId: String(section.id || '') + '-c' + k,
+                slideTitle: title,
+                slideDescription: body.substring(0, 500),
+                requirements: '',
+                topicTitle: context?.unitTitle || section.title || '',
+                unitCode: context?.unitCode || '',
+                unitTitle: context?.unitTitle || '',
+                industry: context?.industry || '',
+                subIndustry: context?.subIndustry || context?.industrySector || '',
+                workplace: context?.workplace || '',
+                jobRole: context?.jobRole || context?.jobTitle || '',
+                country: context?.country || 'Australia',
+                state: context?.state || '',
+                route: section.route || context?.route || context?.mode || 'vet',
+                scenarioContext: (title + '. ' + body).substring(0, 600),
+                aspectRatio: '2:3'
+            };
+            try {
+                const formData = new FormData();
+                formData.append('action', 'generate_image');
+                formData.append('cmid', cmid);
+                formData.append('sesskey', M.cfg.sesskey);
+                formData.append('data', JSON.stringify(requestData));
+                const response = await CcState.fetchWithDeadline(M.cfg.wwwroot + '/mod/contentcreator/ajax.php', {
+                    method: 'POST',
+                    body: formData
+                }, 'Card image generation', 210000);
+                if (!response.ok) {
+                    return;
+                }
+                const data = JSON.parse(await response.text());
+                if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
+                    card.image = {
+                        url: data.images[0].url,
+                        prompt: data.images[0].prompt || title,
+                        generatedAt: new Date().toISOString()
+                    };
+                    made++;
+                }
+            } catch (e) {
+                ccWarn('generateCardImagesForSection() card ' + k + ' failed: ' + (e && e.message));
+            }
+        };
+        // Two at a time within a section; sections already run in parallel.
+        for (let i = 0; i < jobs.length; i += 2) {
+            await Promise.all(jobs.slice(i, i + 2).map(one));
+        }
+        return made;
+    };
+
     const generateTopicImage = async(section, context, cmid) => {
         ccDiag('generateTopicImage() START | section="' + (section?.title || 'NO TITLE') + '" | cmid=' + cmid);
         
@@ -7833,6 +7911,19 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
             } else {
                 ccDiag('generate() Images DISABLED for this generation');
                 reportStage(section, jobIdx, 'image', 'skipped');
+            }
+
+            // v16.3.45: a picture for every text card, made now, not when a teacher first opens the course.
+            if (imageGenEnabled && !isActivitySection && Array.isArray(learningCards) && learningCards.length > 1) {
+                try {
+                    reportStage(section, jobIdx, 'image', 'running');
+                    const _madeCards = await generateCardImagesForSection(section, learningCards,
+                        Prompts.ccSectionContext(plannedManifest.context, section), cmid);
+                    ccDiag('generate() Card images for "' + (section?.title || '') + '": ' + _madeCards);
+                    reportStage(section, jobIdx, 'image', (topicImage || _madeCards) ? 'ok' : 'failed');
+                } catch (_cardImgErr) {
+                    ccWarn('generate() Card images failed for "' + (section?.title || '') + '": ' + _cardImgErr.message);
+                }
             }
 
             const firstCard = learningCards?.[0] || {};
