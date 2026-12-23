@@ -57,6 +57,13 @@
     --cc16-h-sm: 32px;
     --cc16-h: 42px;
     --cc16-h-lg: 48px;
+    /* v16.3.58 FIX-CC-CORNERS: this file had no radius tokens of its own - every card, tile, pill and
+       panel in player16.css used a literal `border-radius: 0;`. Real MDS values (same scale as
+       tokens.css/player5.css's own fix and mod_visuallearning's actual shipped numbers), for the
+       flush exceptions (the fullscreen outer frame, the phone bottom-sheet edge) that must stay 0. */
+    --cc16-radius-sm: 6px;
+    --cc16-radius-md: 8px;
+    --cc16-radius-lg: 16px;
     --cc16-font: "Noto Sans", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-family: var(--cc16-font);
     color: var(--cc16-text);
@@ -138,7 +145,7 @@
     min-height: var(--cc16-h);
     padding: 0 16px;
     border: 1px solid transparent;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font: inherit;
     font-size: 16px;
     line-height: 24px;
@@ -174,13 +181,13 @@
     padding: 0 12px;
     font-size: 14px;
     line-height: 20px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-btn--icon {
     padding: 0;
     width: var(--cc16-h);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     position: relative;
 }
 
@@ -266,7 +273,7 @@
     gap: 6px;
     min-height: 24px;
     padding: 0 10px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-size: 13px;
     line-height: 16px;
     font-weight: 600;
@@ -316,7 +323,7 @@
     align-items: center;
     min-height: 26px;
     padding: 0 10px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-size: 14px;
     line-height: 18px;
     font-weight: 600;
@@ -332,7 +339,7 @@
     gap: 12px;
     padding: 12px 16px;
     border: 1px solid;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     box-shadow: var(--cc16-sh-xs);
     font-size: 15px;
     line-height: 22px;
@@ -379,7 +386,7 @@
     min-height: var(--cc16-h);
     padding: 0 12px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--cc16-text);
     box-shadow: var(--cc16-sh-xs);
@@ -470,7 +477,7 @@
     display: flex;
     gap: 2px;
     padding: 3px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
 }
 
@@ -479,7 +486,7 @@
     min-height: var(--cc16-h-sm);
     padding: 0 8px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     color: var(--cc16-text-subtle);
     font: inherit;
@@ -530,7 +537,7 @@
 .cc16-empty {
     padding: 20px 16px;
     border: 1px dashed var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     text-align: center;
     font-size: 14px;
     line-height: 20px;
@@ -559,7 +566,7 @@
     margin: 0 0 16px;
     overflow: hidden;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-page);
     box-shadow: var(--cc16-sh-sm);
     font-size: 16px;
@@ -569,12 +576,26 @@
 .cc16.cc16--fullscreen {
     margin: 0;
     border: 0;
+    /* Edge-to-edge frame against the real screen edge in fullscreen - stays flush, never rounded. */
     border-radius: 0;
 }
 
-.cc16.cc16--collapsed,
 .cc16.cc16--mid {
     --cc16-menu-w: 76px;
+}
+
+/* v16.3.58 FIX-CC-MENU-CLOSE-FULLY: closing the menu at desktop width used to leave a
+   narrow 76px rail (progress ring, per-topic ticks, a re-expand chevron) permanently on
+   screen - Jamie's rule (23 Dec 2026): closed means gone, with the top bar's own Contents
+   button as the only way back in. --mid (tablet, 768-1100px) keeps its 76px rail above:
+   that width has no Contents button in the top bar at all (see .cc16-contents-btn below),
+   so the strip is still the only entry point there and stays untouched. */
+.cc16.cc16--collapsed {
+    --cc16-menu-w: 0;
+}
+
+.cc16--collapsed .cc16-menu {
+    display: none;
 }
 
 .cc16.cc16--phone {
@@ -582,6 +603,7 @@
     --cc16-bar-h: 56px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "top" "stage" "bar";
+    /* Edge-to-edge against the phone screen - stays flush, never rounded. */
     border-radius: 0;
 }
 
@@ -702,7 +724,7 @@
     min-height: 0;
     overflow: hidden;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-md);
 }
@@ -949,7 +971,7 @@
     margin: 8px 16px;
     padding: 16px;
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
 }
 
@@ -1123,7 +1145,7 @@
     min-height: 56px;
     padding: 8px 12px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: inherit;
     font: inherit;
@@ -1272,7 +1294,7 @@
     overflow: hidden;
     /* v16.0.1: a white card with a light border, like the rest of the menu, not a solid panel. */
     border: 1px solid var(--mds-border-default, #e1e4e8);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--mds-bg-surface-default, #fff);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
     color: var(--cc16-text);
@@ -1468,7 +1490,7 @@
     z-index: 30;
     max-height: 88%;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     box-shadow: var(--cc16-sh-lg);
     transform: translateY(105%);
     transition: transform .28s var(--cc16-ease);
@@ -1522,7 +1544,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     box-shadow: none;
 }
@@ -1543,7 +1565,7 @@
     min-height: 100%;
     margin: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     box-shadow: none;
 }
@@ -1561,7 +1583,7 @@
     min-height: 260px;
     margin: 0;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-tint);
 }
 
@@ -1601,7 +1623,7 @@
     width: 100%;
     height: 100%;
     max-height: none;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     object-fit: cover;
 }
 
@@ -1654,7 +1676,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     box-shadow: none;
 }
@@ -1739,7 +1761,7 @@
     display: inline;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: inherit;
     font: inherit;
@@ -1763,7 +1785,7 @@
     width: min(340px, calc(100% - 24px));
     padding: 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-lg);
     animation: cc16-pop .15s var(--cc16-ease);
@@ -1949,7 +1971,7 @@
     margin-bottom: 20px;
     padding: 16px;
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
 }
 
@@ -2011,7 +2033,7 @@
     gap: 4px;
     padding: 12px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: inherit;
@@ -2083,7 +2105,7 @@
     overflow: auto;
     padding: 16px 20px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-lg);
     animation: cc16-pop .15s var(--cc16-ease);
@@ -2157,7 +2179,7 @@
     height: 28px;
     padding: 0 8px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
     box-shadow: 0 2px 0 var(--cc16-line);
     color: var(--cc16-text);
@@ -2180,7 +2202,7 @@
     align-items: start;
     padding: 10px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: var(--cc16-text);
     font: inherit;
@@ -2230,7 +2252,7 @@
 .cc16-caption span {
     max-width: 760px;
     padding: 8px 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: rgba(16, 20, 24, .84);
     box-shadow: var(--cc16-sh-md);
     color: #fff;
@@ -2249,7 +2271,7 @@
     gap: 12px;
     padding: 10px 20px 10px 10px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-lg);
     white-space: nowrap;
@@ -2305,7 +2327,7 @@
     top: -12px;
     width: 8px;
     height: 12px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     animation: cc16-fall 1.8s cubic-bezier(.2, .6, .4, 1) forwards;
 }
 
@@ -2357,7 +2379,7 @@
 .cc16-q-statement {
     margin: 0 0 16px;
     padding: 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
     font-size: 17px;
     line-height: 26px;
@@ -2379,7 +2401,7 @@
     min-height: 56px;
     padding: 12px 16px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: var(--cc16-text);
@@ -2416,7 +2438,7 @@
 }
 
 .cc16-q-opt--sq .cc16-q-mk {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-q-txt {
@@ -2490,7 +2512,7 @@
     overflow: hidden;
     padding: 0;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: inherit;
@@ -2540,7 +2562,7 @@
     min-height: 56px;
     padding: 6px 6px 6px 16px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
 }
@@ -2555,7 +2577,7 @@
     flex-wrap: wrap;
     gap: 4px;
     padding: 3px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
 }
 
@@ -2563,7 +2585,7 @@
     min-height: var(--cc16-h-sm);
     padding: 0 12px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     color: var(--cc16-text-subtle);
     font: inherit;
@@ -2601,7 +2623,7 @@
     min-height: var(--cc16-h);
     padding: 0 16px;
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
     font-weight: 500;
 }
@@ -2638,7 +2660,7 @@
     min-height: 56px;
     padding: 6px 6px 6px 16px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
 }
@@ -2674,7 +2696,7 @@
     margin: 0 4px;
     padding: 0 12px;
     border: 2px dashed var(--cc16-ctl-hover);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
     color: var(--cc16-text);
     font: inherit;
@@ -2715,7 +2737,7 @@
     display: inline-block;
     margin: 0 4px;
     padding: 0 8px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-ok-bg);
     color: var(--cc16-ok-text);
     font-size: 14px;
@@ -2731,7 +2753,7 @@
     margin-top: 20px;
     padding: 16px;
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
 }
 
@@ -2745,7 +2767,7 @@
     min-height: 36px;
     padding: 0 14px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: var(--cc16-text);
@@ -2777,7 +2799,7 @@
 .cc16-q-sw-w {
     padding: 2px 3px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: var(--cc16-text);
     font: inherit;
@@ -2812,7 +2834,7 @@
     max-width: 640px;
     overflow: hidden;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
 }
 
@@ -2860,7 +2882,7 @@
     left: 50%;
     margin-top: 4px;
     padding: 2px 8px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: rgba(16, 20, 24, .85);
     color: #fff;
     font-size: 13px;
@@ -2877,7 +2899,7 @@
     display: inline-block;
     margin-bottom: 12px;
     padding: 4px 14px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-tint);
     color: var(--cc16-strong);
     font-size: 24px;
@@ -2909,7 +2931,7 @@
     position: absolute;
     bottom: 0;
     height: 22px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-ok-bg);
     color: var(--cc16-ok-text);
     font-size: 13px;
@@ -2965,7 +2987,7 @@
 .cc16-q-rm-c {
     min-height: 44px;
     border: 1px solid rgba(0, 0, 0, .05);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     color: rgba(0, 0, 0, .72);
     font: inherit;
     font-size: 13px;
@@ -3027,7 +3049,7 @@
     place-items: center;
     padding: 20px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-lg);
     font-size: 18px;
@@ -3071,7 +3093,7 @@
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
     font-size: 14px;
     line-height: 18px;
@@ -3113,7 +3135,7 @@
 
 .cc16-fin-ring {
     padding: 20px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-tint);
     text-align: center;
 }
@@ -3142,7 +3164,7 @@
     width: 100%;
     overflow: hidden;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border-collapse: separate;
     border-spacing: 0;
     font-size: 14px;
@@ -3197,7 +3219,7 @@
     gap: 4px;
     margin: 0 0 24px;
     padding: 4px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
 }
 
@@ -3208,7 +3230,7 @@
     min-height: var(--cc16-h);
     padding: 0 16px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     color: var(--cc16-text-subtle);
     font: inherit;
@@ -3246,7 +3268,7 @@
     margin-bottom: 20px;
     padding: 20px 24px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-sm);
 }
@@ -3308,7 +3330,7 @@
     min-height: 84px;
     padding: 12px 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: inherit;
@@ -3328,7 +3350,7 @@
     place-items: center;
     width: 40px;
     height: 40px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: color-mix(in srgb, var(--kc) 12%, var(--cc16-surface));
     color: var(--kc);
     font-size: 17px;
@@ -3369,7 +3391,7 @@
     width: 20px;
     height: 20px;
     border: 2px solid var(--cc16-ctl-hover);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: transparent;
     font-size: 12px;
@@ -3399,7 +3421,7 @@
     gap: 12px;
     padding: 12px 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
     color: inherit;
@@ -3484,7 +3506,7 @@
     display: inline-flex;
     align-items: center;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
 }
@@ -3493,7 +3515,7 @@
     width: 32px;
     min-height: 32px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: var(--cc16-text-subtle);
     cursor: pointer;
@@ -3567,7 +3589,7 @@
     margin-top: 12px;
     overflow: auto;
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-plan div {
@@ -3629,7 +3651,7 @@
 
 .cc16-qitem {
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-sh-xs);
 }
@@ -3659,7 +3681,7 @@
 .cc16-qitem .cc16-key {
     margin-top: 12px;
     padding: 12px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-ok-bg);
     color: var(--cc16-ok-text);
     font-size: 14px;
@@ -3796,7 +3818,7 @@
     grid-column: 2;
     height: 10px;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
 }
 
@@ -3805,7 +3827,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-pcbar .cc16-tr .cc16-mark {
@@ -3844,7 +3866,7 @@
     display: inline-block;
     width: 10px;
     height: 10px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-hq {
@@ -3855,7 +3877,7 @@
 .cc16-hq-item {
     padding: 12px 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-hq-top {
@@ -3911,7 +3933,7 @@
     display: block;
     width: 100%;
     max-width: 72px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: linear-gradient(180deg, #3f89cc, #0f6cbf);
 }
 
@@ -4227,7 +4249,7 @@
 .cc16-th-sort:focus-visible {
     outline: 2px solid var(--cc16-accent);
     outline-offset: 2px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-tools .cc16-seg {
@@ -4343,7 +4365,7 @@
     gap: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
     padding: var(--mds-spacing-md, 16px);
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
     transition: border-color 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms cubic-bezier(.2, 0, 0, 1);
@@ -4369,7 +4391,7 @@
     width: 40px;
     height: 40px;
     border: 1px solid;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16 .cc16-ds-ico svg {
@@ -4438,7 +4460,7 @@
     min-height: 36px;
     padding: 6px 10px;
     border: 1px solid transparent;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: var(--cc16-text-subtle);
     font: inherit;
@@ -4530,7 +4552,7 @@
     height: 32px;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
     color: var(--cc16-text-muted);
     cursor: pointer;
@@ -4627,7 +4649,7 @@ body.cc16-page .activity-navigation {
 
 .cc16 .cc16-screen {
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: transparent;
     box-shadow: none;
 }
@@ -4643,7 +4665,7 @@ body.cc16-page .activity-navigation {
     margin: 0 auto;
     overflow: hidden;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-tile-sh);
 }
@@ -4686,6 +4708,7 @@ body.cc16-page .activity-navigation {
 
 .cc16--phone .cc5-slide-content {
     border: 0;
+    /* Runs edge-to-edge on phone (the image/text columns fill the whole width) - stays flush. */
     border-radius: 0;
     box-shadow: none;
 }
@@ -4702,7 +4725,7 @@ body.cc16-page .activity-navigation {
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: transparent !important;
     box-shadow: none !important;
 }
@@ -4723,7 +4746,7 @@ body.cc16-page .activity-navigation {
     display: inline !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: none !important;
     box-shadow: none !important;
     font-size: 13px !important;
@@ -4809,7 +4832,7 @@ body.cc16-page .activity-navigation {
     margin: 0 !important;
     padding: 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
     text-align: left !important;
@@ -4885,7 +4908,7 @@ body.cc16-page .activity-navigation {
     padding: 14px 0 !important;
     border: 0 !important;
     border-top: 1px solid var(--cc16-line-subtle) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
 }
 
@@ -4901,7 +4924,7 @@ body.cc16-page .activity-navigation {
     margin: 0 0 16px !important;
     padding: 14px 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
     color: var(--cc16-text-subtle) !important;
@@ -4991,7 +5014,7 @@ body.cc16-page .activity-navigation {
     margin: 0 !important;
     padding: 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
@@ -5054,7 +5077,7 @@ body.cc16-page .activity-navigation {
     margin: 0 !important;
     padding: 16px 16px 6px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
@@ -5106,7 +5129,7 @@ body.cc16-page .activity-navigation {
     padding: 10px 0 !important;
     border: 0 !important;
     border-top: 1px solid var(--cc16-line-subtle) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: none !important;
     font-size: 15px !important;
     line-height: 23px !important;
@@ -5179,7 +5202,7 @@ body.cc16-page .activity-navigation {
     margin: 0 0 16px !important;
     padding: 12px 16px !important;
     border: 1px solid color-mix(in srgb, var(--cc16-strong) 30%, #fff) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-primary-l) !important;
     color: color-mix(in srgb, var(--cc16-strong) 75%, #000) !important;
     box-shadow: none !important;
@@ -5206,7 +5229,7 @@ body.cc16-page .activity-navigation {
     min-height: 56px !important;
     padding: 12px 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
 }
@@ -5235,7 +5258,7 @@ body.cc16-page .activity-navigation {
     min-height: 42px !important;
     padding: 0 20px !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-strong) !important;
     color: #fff !important;
     font-size: 15px !important;
@@ -5248,7 +5271,7 @@ body.cc16-page .activity-navigation {
     min-height: 42px !important;
     padding: 0 16px !important;
     border: 1px solid var(--cc16-ctl) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 15px !important;
@@ -5259,7 +5282,7 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-dp-option.cc5-dp-option {
     min-height: 48px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
@@ -5278,7 +5301,7 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-panel-badge.cc5-panel-badge {
     padding: 2px 8px !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-strong-bg) !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 13px !important;
@@ -5313,7 +5336,7 @@ body.cc16-page .activity-navigation {
     padding: 0 20px 20px;
     border: 0;
     border-bottom: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: none;
 }
 
@@ -5393,7 +5416,7 @@ body.cc16-page .activity-navigation {
     min-height: 44px;
     padding: 8px 12px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16-m-item.has-drop > .cc16-m-row {
@@ -5495,7 +5518,7 @@ body.cc16-page .activity-navigation {
     min-height: 32px;
     padding: 5px 8px;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     color: var(--cc16-text-subtle);
     font-size: 14px;
 }
@@ -5565,7 +5588,7 @@ body.cc16-page .activity-navigation {
     margin: 0 auto;
     padding: 32px 40px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     box-shadow: var(--cc16-tile-sh);
 }
@@ -5590,7 +5613,7 @@ body.cc16-page .activity-navigation {
     gap: 14px;
     padding: 16px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
 }
 
@@ -5660,14 +5683,14 @@ body.cc16-page .activity-navigation {
     margin: 0 auto;
     padding: 32px 40px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
 }
 
 .cc16-skel i {
     display: block;
     height: 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 50%, #eef0f3 75%);
     background-size: 200% 100%;
     animation: cc16-shimmer 1.4s linear infinite;
@@ -6042,7 +6065,7 @@ body.cc16-page .activity-navigation {
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-primary-l);
     color: var(--cc16-strong);
     font-size: 18px;
@@ -6052,7 +6075,7 @@ body.cc16-page .activity-navigation {
     margin: 0 16px 8px;
     padding: var(--mds-spacing-sm, 12px) var(--mds-spacing-md, 16px);
     border: 1px solid var(--cc16-line-subtle);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-page);
 }
 
@@ -6208,7 +6231,7 @@ body.cc16-page:has(.cc16.cc16--phone) .drawer-toggles .drawer-left-toggle {
     gap: 12px;
     padding: 12px 16px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-size: 14px;
     line-height: 20px;
 }
@@ -6263,7 +6286,7 @@ body.cc16-page:has(.cc16.cc16--phone) .drawer-toggles .drawer-left-toggle {
     min-height: 32px !important;
     padding: 0 12px !important;
     border: 1px solid #d5d9de !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important;
     color: #1d2125 !important;
@@ -6291,7 +6314,7 @@ body.cc16-page:has(.cc16.cc16--phone) .drawer-toggles .drawer-left-toggle {
     min-height: 20px !important;
     padding: 0 8px !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #eef0f3 !important;
     color: #495057 !important;
     font: 600 12px/16px var(--cc16-font, 'Noto Sans', sans-serif) !important;
@@ -6315,7 +6338,7 @@ body.cc16-page .cc5-image-modal.cc5-image-modal {
     padding: 0 !important;
     overflow: hidden !important;
     border: 1px solid #e1e4e8 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     box-shadow: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06) !important;
     font-family: var(--cc16-font, 'Noto Sans', sans-serif) !important;
@@ -6349,7 +6372,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close {
     height: 32px !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: transparent !important;
     color: #495057 !important;
     box-shadow: none !important;
@@ -6385,7 +6408,7 @@ body.cc16-page .cc5-regen-prompt-input.cc5-regen-prompt-input {
     min-height: 96px !important;
     padding: 8px 12px !important;
     border: 1px solid #d5d9de !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
     color: #1d2125 !important;
@@ -6418,7 +6441,7 @@ body.cc16-page .cc5-regen-confirm-btn.cc5-regen-confirm-btn {
     flex: none !important;
     min-height: 42px !important;
     padding: 0 16px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     font: 500 16px/24px var(--cc16-font, 'Noto Sans', sans-serif) !important;
 }
 
@@ -6446,7 +6469,7 @@ body.cc16-page .cc5-image-option.cc5-image-option {
     width: 100% !important;
     padding: 16px !important;
     border: 1px solid #e1e4e8 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
     text-align: start !important;
@@ -6465,7 +6488,7 @@ body.cc16-page .cc5-image-option-icon.cc5-image-option-icon {
     justify-content: center !important;
     width: 40px !important;
     height: 40px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #e7f1fa !important;
     color: #0f6cbf !important;
 }
@@ -6503,7 +6526,7 @@ body.cc16-page .cc5-image-option-badge.cc5-image-option-badge {
     min-height: 42px !important;
     padding: 0 16px !important;
     border: 1px solid #d5d9de !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important;
     color: #1d2125 !important;
@@ -6601,7 +6624,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 100% !important;
     margin: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
 }
@@ -6641,7 +6664,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 /* The picture fills its column without giving the column a height of its own, so the
@@ -6741,7 +6764,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     --tone-b: var(--cc16-c-blue-b);
     padding: 20px !important;
     border: 1px solid var(--tone-b) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--tone-l) !important;
     box-shadow: none !important;
 }
@@ -6834,7 +6857,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* While the narration reads a part, that part lifts: a soft blue ring and shade. */
 .cc16.cc16 .cc5-slide-body .cc5-prose-para {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     transition: background-color .25s ease, box-shadow .25s ease;
 }
 
@@ -7000,7 +7023,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-m-list--v5 .cc16-m-item {
     position: relative;
     margin: 0 0 2px !important;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16 .cc16-m-list--v5 .cc16-m-item.is-cur {
@@ -7016,7 +7039,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 48px;
     padding: 10px 40px 10px 10px !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: none !important;
     text-align: start;
 }
@@ -7042,7 +7065,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 28px;
     height: 28px;
     border: 1px solid var(--cc16-skin-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--cc16-text-subtle);
     font-size: 14px;
@@ -7116,7 +7139,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     height: 4px;
     margin-top: 6px;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-skin-line);
 }
 
@@ -7153,7 +7176,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
     min-height: 32px;
     padding: 6px 8px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     font-size: 14px !important;
     line-height: 18px !important;
 }
@@ -7283,7 +7306,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16:not(.cc16--fullscreen) {
     overflow: hidden;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: 0 10px 28px -10px rgba(16, 24, 40, .22) !important;
 }
 
@@ -7363,7 +7386,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border: 0 !important;
     border-top: 1px solid var(--cc16-brand-edge) !important;
     border-bottom: 1px solid var(--cc16-brand-edge) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: transparent !important;
     box-shadow: none !important;
 }
@@ -7374,7 +7397,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-item {
     margin: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
 }
 
@@ -7389,7 +7412,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
     padding: 12px 40px 12px 24px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
@@ -7446,7 +7469,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-width: 42px;
     min-height: 42px;
     border: 1px solid rgba(255, 255, 255, .75) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 .cc16.cc16 .cc16-bar .cc16-narr {
@@ -7638,7 +7661,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 36px;
     padding: 0 14px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--cc16-text-subtle);
     font-size: 15px;
@@ -7676,7 +7699,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     gap: 16px;
     padding: 16px 20px;
     border: 1px solid var(--tone-b);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--tone-l);
 }
 
@@ -7689,7 +7712,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     height: 28px;
     padding: 0 6px;
     border: 1px solid var(--tone-b);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--tone);
     font-size: 14px;
@@ -7709,7 +7732,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 44px;
     height: 44px;
     border: 1px solid var(--tone-b);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--tone);
     font-size: 20px;
@@ -7937,7 +7960,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 28px !important;
     height: 28px !important;
     border: 1px solid var(--cc16-ctl) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
     transform: none !important;
@@ -7986,7 +8009,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 48px;
     padding: 8px 16px;
     border: 1px solid var(--cc16-c-blue-b);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-c-blue-l);
     color: var(--cc16-c-blue);
     font-size: 24px;
@@ -8063,7 +8086,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 .cc5-slide-body .cc5-scene-parts-mental.cc5-scene-parts-mental .cc5-scene-part {
     padding: 20px !important;
     border: 1px solid var(--tone-b) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--tone-l) !important;
 }
 
@@ -8120,7 +8143,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 42px;
     padding: 0 16px;
     border: 1px solid var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--cc16-text);
     font: inherit;
@@ -8201,7 +8224,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 0 12px;
     padding: 12px 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface-2, #f7f8fa);
 }
 
@@ -8232,7 +8255,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 12px 0 0;
     padding: 12px 16px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface-2, #f7f8fa);
     font-size: 15px;
     line-height: 22px;
@@ -8292,7 +8315,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: var(--ag-control-h, 42px);
     padding: 4px;
     border: 2px dashed var(--cc16-ctl);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
@@ -8486,7 +8509,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         width: auto !important;
         min-width: 3px;
         height: 8px !important;
-        border-radius: 0 !important;
+        border-radius: var(--cc16-radius-md) !important;
     }
 
     .cc16.cc16 .cc16-qdots span::before {
@@ -8550,7 +8573,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     top: 12px;
     padding: 2px 10px;
     border: 2px solid currentcolor;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-size: 14px;
     line-height: 22px;
     font-weight: 700;
@@ -8627,7 +8650,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-cardbtn {
     background: var(--cc16-surface);
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     box-shadow: var(--cc16-sh-sm);
 }
 
@@ -8662,7 +8685,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 36px;
     padding: 0 14px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-size: 15px;
     font-weight: 500;
     color: var(--cc16-text);
@@ -8764,7 +8787,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-cbar {
     display: block;
     height: 8px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
     overflow: hidden;
 }
@@ -8773,7 +8796,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-cbar i {
     display: block;
     height: 100%;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong);
     transition: width .4s var(--cc16-ease);
 }
@@ -8942,7 +8965,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 26px;
     padding: 0 8px;
     border: 1px solid var(--cc16-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
     font-size: 14px;
     line-height: 18px;
@@ -9030,7 +9053,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 40px;
     height: 40px;
     border: 1px solid var(--cc16-c-green-b);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface);
     color: var(--cc16-c-green);
 }
@@ -9198,7 +9221,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 14px 20px !important;
     background: var(--cc16-primary-l) !important;
     border: 1px solid color-mix(in srgb, var(--cc16-strong) 24%, var(--cc16-line)) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
 }
 
@@ -9213,7 +9236,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: transparent !important;
     box-shadow: none !important;
 }
@@ -9236,7 +9259,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 32px !important;
     padding: 0 14px !important;
     border: 1px solid color-mix(in srgb, var(--cc16-strong) 28%, var(--cc16-line)) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
     font-size: 13px !important;
@@ -9255,7 +9278,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin-left: auto !important;
     padding: 4px 12px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 14px !important;
@@ -9287,7 +9310,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 0 20px !important;
     padding: 20px 24px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-tint) !important;
     color: var(--cc16-text) !important;
     box-shadow: none !important;
@@ -9320,7 +9343,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 0 16px !important;
     padding: 14px 18px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 16px !important;
@@ -9332,7 +9355,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 0 20px !important;
     padding: 16px 20px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
 }
@@ -9355,7 +9378,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 0 16px !important;
     padding: 22px 24px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
@@ -9390,7 +9413,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 58px !important;
     padding: 16px 20px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 17px !important;
@@ -9413,7 +9436,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     justify-content: center !important;
     width: 32px !important;
     height: 32px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
     font-size: 15px !important;
@@ -9457,7 +9480,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 64px !important;
     padding: 16px 20px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     box-shadow: var(--cc16-tile-sh) !important;
 }
@@ -9478,7 +9501,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 40px !important;
     height: 40px !important;
     border: 1px solid var(--cc16-ctl) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
 }
@@ -9495,7 +9518,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 48px !important;
     padding: 10px 16px !important;
     border: 1px solid var(--cc16-tile-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 15px !important;
@@ -9515,7 +9538,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-slide-body :is(details.cc5-model-answer, details.cc5-example-response) {
     margin-top: 14px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-tint) !important;
     overflow: hidden !important;
 }
@@ -9543,7 +9566,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin-top: 14px !important;
     padding: 14px 16px !important;
     border: 1px solid var(--cc16-ctl) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 16px !important;
@@ -9561,7 +9584,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 46px !important;
     padding: 0 22px !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-strong) !important;
     color: #fff !important;
     font-size: 16px !important;
@@ -9573,7 +9596,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 46px !important;
     padding: 0 18px !important;
     border: 1px solid var(--cc16-ctl) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
     font-size: 15px !important;
@@ -9590,7 +9613,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 ) {
     padding: 20px 24px !important;
     border: 1px solid var(--cc16-c-green-b) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-c-green-l) !important;
     color: var(--cc16-text) !important;
     box-shadow: none !important;
@@ -9599,7 +9622,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-slide-body :is(.cc5-activity-instruction, .cc5-reflection-requirement) {
     padding: 12px 16px !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-tint) !important;
     color: var(--cc16-text-subtle) !important;
     font-size: 15px !important;
@@ -9659,7 +9682,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin-bottom: 4px;
     padding: 3px 12px;
     border: 1px solid var(--cc16-line, #dee2e6);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     color: var(--cc16-muted, #495057);
     font-size: 13px;
@@ -9772,7 +9795,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: flex-start !important;
     gap: 8px !important;
     padding: 16px 18px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     border: 1px solid var(--lx-line) !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
@@ -9813,7 +9836,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: start !important;
     gap: 16px !important;
     padding: 16px 18px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     border: 1px solid var(--lx-line) !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
@@ -9830,7 +9853,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-mental-model-card .cc5-scene-part.cc5-scene-part {
     position: relative;
     padding: 12px 18px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     border: 1px solid var(--lx-line) !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
@@ -9840,7 +9863,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: none;
     width: 36px;
     height: 36px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--lx-blue);
     color: #fff;
 }
@@ -9865,7 +9888,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part {
     width: 86%;
     padding: 14px 18px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: #fff !important;
     border: 1px solid var(--lx-line) !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
@@ -9874,7 +9897,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(even) {
     align-self: flex-end;
     flex-direction: row-reverse !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     background: var(--lx-green-l) !important;
     border-color: var(--lx-green-b) !important;
     box-shadow: none !important;
@@ -9883,7 +9906,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scenario-highlight {
     margin-top: 14px;
     padding: 12px 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--lx-green-l);
     border: 1px solid var(--lx-green-b);
     color: var(--lx-green-t);
@@ -9907,7 +9930,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-dos-column,
 .cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-donts-column {
     padding: 18px 16px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 .cc16.cc16.cc16 .cc5-slide-body .cc5-dos-donts .cc5-dos-column {
@@ -10071,7 +10094,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-applied-scenario-card .cc5-scene-part.cc5-scene-part:nth-child(even) {
     align-self: stretch !important;
     flex-direction: row !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     text-align: left !important;
 }
 
@@ -10118,7 +10141,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16.cc16 .cc5-slide-content .cc5-slide-image-container {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body,
@@ -10215,7 +10238,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-cd:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -4px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16.cc16--phone .cc16-cds {
@@ -10347,7 +10370,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16-eq i {
     flex: 1;
     min-block-size: 4px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-accent);
     transform-origin: bottom;
     animation: cc16-eq 0.9s ease-in-out infinite;
@@ -10424,7 +10447,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 !important;
     background: var(--cc16-surface) !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: var(--cc16-sh-xs) !important;
     overflow: hidden;
 }
@@ -10446,7 +10469,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     background: transparent !important;
     border: 0 !important;
     border-right: 1px solid var(--cc16-line-subtle) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
 }
 
@@ -10455,7 +10478,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     margin: 0 !important;
     background: transparent !important;
     border: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
     display: block !important;
 }
@@ -10518,7 +10541,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-sequence-step.cc16-sub-now {
     box-shadow: none !important;
     background: color-mix(in srgb, var(--cc16-accent) 7%, transparent) !important;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16 .cc5-do-item.cc16-sub-has,
@@ -10680,7 +10703,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 20px;
     line-height: 1.5;
     align-self: stretch;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16.cc16.cc16:not(.cc16--phone) .cc5-decision-challenge .cc5-quiz-question.cc5-active > :not(.cc5-dp-question) {
@@ -10727,7 +10750,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     justify-content: center;
     padding: 24px;
     border: 1px solid var(--cc16-line, #e1e4e8);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--cc16-surface, #fff);
     box-shadow: var(--cc16-sh-md);
     font-size: 17px;
@@ -10804,13 +10827,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     block-size: 100% !important;
     max-block-size: 100% !important;
     margin: 0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     border: 0 !important;
     box-shadow: none !important;
 }
 
 .cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container img {
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 .cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > .cc5-slide-body {
@@ -10921,7 +10944,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-streak {
     position: absolute; inset-block-start: 8px; inset-inline-end: 24px; z-index: 5;
     display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 4px 16px;
-    border-radius: 0; font-weight: 600; font-size: 14px; line-height: 24px; color: #b45309;
+    border-radius: var(--cc16-radius-md); font-weight: 600; font-size: 14px; line-height: 24px; color: #b45309;
     background: rgba(255, 255, 255, .92); border: 1px solid rgba(240, 173, 78, .55);
     box-shadow: 0 8px 24px -8px rgba(240, 173, 78, .55), 0 0 0 4px rgba(240, 173, 78, .14);
     animation: cc16-streak-pop .55s cubic-bezier(.16, 1, .3, 1);
@@ -10946,7 +10969,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-flip-card, .cc16 .cc5-flip-inner { min-block-size: 0; }
 .cc16 .cc5-flip-front, .cc16 .cc5-flip-back {
     flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px;
-    padding: 8px 16px; text-align: start; border-radius: 0;
+    padding: 8px 16px; text-align: start; border-radius: var(--cc16-radius-md);
     background: #fff; border: 1px solid #e1e4e8;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
     transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), border-color .2s cubic-bezier(.2, 0, 0, 1);
@@ -10955,7 +10978,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-color: #0f6cbf; box-shadow: 0 0 0 3px rgba(15, 108, 191, .16), 0 8px 16px -6px rgba(16, 24, 40, .14);
 }
 .cc16 .cc5-flip-front-icon {
-    flex: none; inline-size: 40px; block-size: 40px; border-radius: 0; display: grid; place-items: center;
+    flex: none; inline-size: 40px; block-size: 40px; border-radius: var(--cc16-radius-md); display: grid; place-items: center;
     background: rgba(15, 108, 191, .08); box-shadow: inset 0 0 0 1px rgba(15, 108, 191, .25); color: #0f6cbf;
 }
 .cc16 .cc5-flip-front-icon svg { inline-size: 20px; block-size: 20px; }
@@ -10998,7 +11021,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 .cc16 .cc5-sort-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-block-size: 0; }
 .cc16 .cc5-sort-column {
-    display: flex; flex-direction: column; min-block-size: 0; border-radius: 0; background: #fff;
+    display: flex; flex-direction: column; min-block-size: 0; border-radius: var(--cc16-radius-md); background: #fff;
     border: 1.5px dashed #ced4da; box-shadow: none; overflow: hidden;
     transition: border-color .2s cubic-bezier(.2, 0, 0, 1), box-shadow .2s cubic-bezier(.2, 0, 0, 1), background-color .2s;
 }
@@ -11007,14 +11030,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 14px; line-height: 24px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #1d2125;
 }
 .cc16 .cc5-sort-header svg {
-    inline-size: 24px; block-size: 24px; padding: 4px; border-radius: 0; box-sizing: border-box;
+    inline-size: 24px; block-size: 24px; padding: 4px; border-radius: var(--cc16-radius-md); box-sizing: border-box;
     box-shadow: inset 0 0 0 1.5px currentColor; stroke-width: 2.5;
 }
 .cc16 .cc5-sort-good .cc5-sort-header svg { color: #357a32; }
 .cc16 .cc5-sort-bad .cc5-sort-header svg { color: #ca3120; }
 .cc16 .cc5-sort-dropzone { flex: 1 1 0; min-block-size: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 0 12px 12px; background: transparent; overflow: hidden; }
 .cc16 .cc5-sort-dropped-item {
-    display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 4px 12px; border-radius: 0;
+    display: inline-flex; align-items: center; gap: 8px; min-block-size: 32px; padding: 4px 12px; border-radius: var(--cc16-radius-md);
     background: #fff; border: 1px solid #e1e4e8; box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
     font-size: 14px; line-height: 20px; color: #1d2125;
     animation: cc16-snap .45s cubic-bezier(.16, 1, .3, 1);
@@ -11028,7 +11051,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 .cc16 .cc5-sort-current-item {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
-    margin: 0; padding: 12px 16px; border-radius: 0; background: #fff; border: 1px solid #e1e4e8;
+    margin: 0; padding: 12px 16px; border-radius: var(--cc16-radius-md); background: #fff; border: 1px solid #e1e4e8;
     box-shadow: 0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .05);
 }
 .cc16 .cc5-sort-item-badge { grid-column: 1 / -1; justify-self: start; font-size: 12px; line-height: 16px; padding: 2px 8px; }
@@ -11036,14 +11059,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-sort-current-item.cc5-sort-dragging { box-shadow: 0 16px 32px -8px rgba(16, 24, 40, .25); transform: rotate(-2deg) scale(1.02); }
 .cc16 .cc5-sort-tap-btns { display: flex; gap: 8px; margin: 0; }
 .cc16 .cc5-sort-tap {
-    min-block-size: 42px; padding: 8px 16px; border-radius: 0; background: #fff; color: #1d2125; font-weight: 500;
+    min-block-size: 42px; padding: 8px 16px; border-radius: var(--cc16-radius-md); background: #fff; color: #1d2125; font-weight: 500;
     border: 1px solid #d5d9de; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); display: inline-flex; align-items: center; gap: 8px;
 }
 .cc16 .cc5-sort-tap-good svg { color: #357a32; }
 .cc16 .cc5-sort-tap-bad svg { color: #ca3120; }
 .cc16 .cc5-sort-tap:hover { border-color: #b9bfc6; background: #f7f8fa; }
 .cc16 .cc5-sort-score-row { display: flex; justify-content: flex-end; margin: 0; }
-.cc16 .cc5-sort-progress-bar { block-size: 6px; border-radius: 0; margin: 0; }
+.cc16 .cc5-sort-progress-bar { block-size: 6px; border-radius: var(--cc16-radius-md); margin: 0; }
 .cc16 .cc5-sort-retry-prompt:empty { display: none; }
 .cc16 .cc5-sort-retry-prompt { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .cc16 .cc5-sort-dropped-item { animation: none; } }
@@ -11065,7 +11088,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-score-fill { fill: none; stroke: #357a32; stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(53, 122, 50, .35)); }
 .cc16 .cc5-challenge-percentage { position: relative; inset: auto; transform: none; font-size: 32px; line-height: 40px; font-weight: 700; color: #1d2125; margin: 0; }
 .cc16 .cc5-complete-trophy {
-    order: -1; inline-size: 56px; block-size: 56px; display: grid; place-items: center; border-radius: 0;
+    order: -1; inline-size: 56px; block-size: 56px; display: grid; place-items: center; border-radius: var(--cc16-radius-md);
     background: #fff; box-shadow: inset 0 0 0 2px rgba(240, 173, 78, .6), 0 8px 24px -8px rgba(240, 173, 78, .55), 0 0 0 6px rgba(240, 173, 78, .14);
     animation: cc16-trophy-pop .7s cubic-bezier(.16, 1, .3, 1);
 }
@@ -11073,7 +11096,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 @keyframes cc16-trophy-pop { from { opacity: 0; transform: scale(.5) rotate(-12deg); } to { opacity: 1; transform: none; } }
 .cc16 .cc5-challenge-result-text { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
 .cc16 .cc5-challenge-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
-.cc16 .cc5-challenge-actions button { min-block-size: 42px; border-radius: 0; }
+.cc16 .cc5-challenge-actions button { min-block-size: 42px; border-radius: var(--cc16-radius-md); }
 @media (prefers-reduced-motion: reduce) { .cc16 .cc5-complete-trophy { animation: none; } }
 
 /* v16.0.17: mistake = heading + sub text (left), what happens (right). Rows are compact. */
@@ -11211,7 +11234,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: none;
     inline-size: 28px !important;
     block-size: 28px !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     display: grid !important;
     place-items: center;
     background: #fff !important;
@@ -11245,7 +11268,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     inline-size: 32px;
     block-size: 32px;
     margin-inline-end: 10px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     vertical-align: middle;
     color: var(--cc16-c-blue);
     background: #fff;
@@ -11327,7 +11350,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     place-items: center;
     inline-size: 32px;
     block-size: 32px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
 }
 
@@ -11358,7 +11381,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     font-size: 14px;
     line-height: 20px;
@@ -11442,7 +11465,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-q-opt {
     min-block-size: 48px;
     padding: 10px 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border: 1px solid #d5d9de;
     background: #fff;
     font-size: 16px;
@@ -11467,7 +11490,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-q-body :is(button, select, input[type="text"], input[type="number"]) {
     min-block-size: 42px;
     font-size: 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-chip, .cc16-q-seg button, .cc16-q-row button) {
@@ -11669,7 +11692,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     transition: background-color .2s, color .2s, transform .2s cubic-bezier(.34, 1.56, .64, 1);
 }
 
-.cc16.cc16.cc16.cc16 .cc16-q-key.is-box { border-radius: 0; }
+.cc16.cc16.cc16.cc16 .cc16-q-key.is-box { border-radius: var(--cc16-radius-md); }
 
 .cc16.cc16.cc16.cc16 .cc16-q-opt[aria-checked="true"] {
     border-color: #0f6cbf;
@@ -11752,7 +11775,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 0;
     overflow: hidden;
     text-align: left;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     border: 2px solid #e1e4e8;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
@@ -11784,7 +11807,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex-direction: column;
     justify-content: center;
     min-block-size: 88px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border-width: 2px;
     font-size: 18px;
     font-weight: 700;
@@ -11799,7 +11822,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 /* Multiple true or false: a row per statement with a segmented True / False control. */
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-row {
     padding: 10px 14px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #f7f8fa;
     border: 1.5px solid #eceef1;
     gap: 14px;
@@ -11814,7 +11837,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-seg {
     display: inline-flex;
     padding: 3px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #eef0f3;
     gap: 2px;
 }
@@ -11822,7 +11845,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-seg button {
     border: 0;
     background: transparent;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     font-weight: 600;
     color: #6a737b;
     transition: background-color .2s, color .2s, box-shadow .2s;
@@ -11838,7 +11861,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 /* Chips and banks (drag, or tap then tap). */
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-bank {
     padding: 12px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #f7f8fa;
     border: 1.5px dashed #dee2e6;
 }
@@ -11848,7 +11871,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     border: 1.5px solid #e1e4e8;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
@@ -11877,7 +11900,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* Drop targets: dashed, solid and tinted when a chip is over or ready. */
 .cc16.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-match-row .cc16-q-dnd, .cc16-q-gap, .cc16-q-bucket) {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border: 1.5px dashed #c9ced4;
     background: #f7f8fa;
     transition: border-color .15s, background-color .15s, box-shadow .2s;
@@ -11897,7 +11920,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-bucket {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     min-block-size: 120px;
     padding: 0 10px 12px;
 }
@@ -11909,12 +11932,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     text-align: center;
     background: #fff;
     border-bottom: 1px solid #eceef1;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-match-l {
     padding: 10px 16px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     border: 1.5px solid #e1e4e8;
     font-weight: 600;
@@ -11927,7 +11950,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: center;
     gap: 12px;
     padding: 8px 10px 8px 12px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     border: 1.5px solid #e1e4e8;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
@@ -11967,13 +11990,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 18px;
     line-height: 2.2;
     padding: 16px 20px;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #f7f8fa;
     border: 1px solid #eceef1;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-q-body :is(.cc16-q-gapin, select.cc16-q-gap) {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border: 1.5px solid #c9ced4;
     background: #fff;
     box-shadow: inset 0 1px 2px rgba(16, 24, 40, .05);
@@ -11987,14 +12010,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* Pins on a picture. */
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-diagram {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #f7f8fa;
     border: 1px solid #eceef1;
     overflow: hidden;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-pin {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     border: 2px solid #0f6cbf;
     color: #0f6cbf;
@@ -12029,7 +12052,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* Swipe deck. */
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-card {
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     border: 2px solid #e1e4e8;
     background: #fff;
     box-shadow: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06);
@@ -12211,7 +12234,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: center;
     padding: 32px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: linear-gradient(135deg, color-mix(in srgb, var(--cc16-brand, #12873f) 8%, #fff), #fff 60%);
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
 }
@@ -12278,7 +12301,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-rs-chips span {
     padding: 8px 16px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
     font-size: 16px;
     line-height: 24px;
@@ -12324,7 +12347,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     gap: 16px;
     padding: 24px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: var(--rs-bg);
 }
 
@@ -12384,7 +12407,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-rs-bar {
     height: 8px;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
 }
 
@@ -12402,7 +12425,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-rs-crit {
     padding: 24px;
     border: 1px solid var(--cc16-tile-line);
-    border-radius: 0;
+    border-radius: var(--cc16-radius-md);
     background: #fff;
 }
 
@@ -12568,7 +12591,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         inline-size: auto !important;
         block-size: 8px !important;
         min-inline-size: 3px;
-        border-radius: 0 !important;
+        border-radius: var(--cc16-radius-md) !important;
     }
 
     .cc16.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-pad-head .cc16-qdots span::before {
@@ -12650,7 +12673,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-item .cc5-mistake-half {
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: var(--cc16-sh-xs) !important;
     overflow: hidden;
 }
@@ -12704,7 +12727,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-do-item {
     background: #f1f8f0 !important;
     border: 1px solid #b9d8b7 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     padding: 16px 40px 16px 16px !important;
     box-shadow: none !important;
 }
@@ -12712,7 +12735,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-dont-item {
     background: #fdf3f2 !important;
     border: 1px solid #efc4c0 !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     padding: 16px 40px 16px 16px !important;
     box-shadow: none !important;
 }
@@ -12850,7 +12873,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty {
         display: block;
         border: 1px dashed var(--mds-border-default, #e1e4e8);
-        border-radius: 0;
+        border-radius: var(--cc16-radius-md);
         background: var(--mds-bg-surface-subtle, #f7f8fa);
     }
 
@@ -12890,12 +12913,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container {
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     overflow: hidden !important;
 }
 
 .cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container img {
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 .cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) > .cc5-slide-body,
@@ -12958,7 +12981,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* v16.3.15: the player fills the whole space under the top bar, edge to edge. */
 .cc16.cc16.cc16--flush:not(.cc16--fullscreen) {
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     box-shadow: none !important;
 }
 
@@ -13005,7 +13028,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 *,
 .cc16.cc16 *::before,
 .cc16.cc16 *::after {
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
 }
 
 /* ==== v16.3.25: progress and completion circles stay round; everything else stays square (Jamie, 22 Dec 2026) === */
@@ -13110,7 +13133,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-m-top .cc16-m-prog {
     background: #fff !important;
     border: 1px solid var(--cc16-line) !important;
-    border-radius: 0 !important;
+    border-radius: var(--cc16-radius-md) !important;
     margin: 0 !important;
     padding: 14px 16px !important;
 }

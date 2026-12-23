@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.58 (2026-12-23)
+
+- Changed: every card, panel, tile, button and icon container in the player and builder now has a gentle corner radius instead of a flat 0px corner, matching the real radius values mod_visuallearning (AI Visual Learning) already ships - 6px for small tags/chips, 8px for buttons and most panels, 16px for cards and large icon tiles. The fullscreen outer frame, the phone frame and the phone slide-content area stay flush on purpose (they run edge-to-edge against the real screen). Covers `tokens.css` and `player5.css`'s own radius tokens (so `cards.css`, `builder.css` and every token-based use in `player5.css` picked this up at the root), plus a direct pass over `player16.css`'s and `player5.css`'s remaining literal 0px corners.
+- Fixed: closing the left Contents menu at desktop width used to leave a narrow 76px rail (the progress ring, the per-topic tick column, a re-expand chevron) permanently on screen. Closed now means gone entirely; the top bar's own Contents button is the only way back in.
+- Fixed: the bottom-bar pause/play icon could get out of sync with the narration that was actually playing. It repainted on a fixed 100ms delay after a click rather than the audio element's own state, so a second click inside that window could silently resume narration the first click had just stopped. The icon now repaints the instant the audio itself reports a real state change, and a click can't be acted on twice while the first click is still settling.
+
 ## 16.3.57 (2026-12-23)
 
 - Changed: every activities setting (question types, how many per PC, voiceover on/off, voiceover language) now lives in the main course wizard, as an input before Generate is pressed - not a second step reached only after generating, and not a forced redirect into Knowledge checks once it was done (16.3.55). The AI still writes the actual activities in the same single run; Knowledge checks is now purely for reviewing and approving what it wrote.

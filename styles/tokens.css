@@ -73,12 +73,19 @@
     --cc-error-text: hsl(0 72% 42%);   /* this on white: 5.35:1 */
     --cc-error-solid: hsl(0 72% 40%);  /* white on this: 5.84:1 */
 
-    /* Border Radius - matches website (0.5rem) */
-    --cc-radius-sm: 0;
-    --cc-radius: 0;
-    --cc-radius-md: 0;
-    --cc-radius-lg: 0;
-    --cc-radius-xl: 0;
+    /* Border Radius - v16.3.58 FIX-CC-CORNERS: every one of these was flattened to 0,
+       which is why every card, button, panel and icon tile built from them read as
+       hard-edged (Jamie, 23 Dec 2026, 21:29). Restored to the real MDS radius scale,
+       matching mod_visuallearning's own shipped values element-type for element-type
+       (checked directly in its styles.css, 23 Dec 2026, 21:37): --mds-border-radius-sm
+       (.pb-chip tags) = 6px, --mds-border-radius-md (.pb-btn buttons, .pb-ai-badge tile)
+       = 8px, --mds-border-radius-xl (.pb-stage, the main lesson card) = 16px. */
+    --cc-radius-xs: 4px;
+    --cc-radius-sm: 6px;
+    --cc-radius: 8px;
+    --cc-radius-md: 8px;
+    --cc-radius-lg: 16px;
+    --cc-radius-xl: 16px;
     --cc-radius-full: 9999px;
 
     /* Shadows - minimal, matching website */
@@ -133,9 +140,6 @@
     --cc-space-lg: var(--cc-space-6);
     --cc-space-xl: var(--cc-space-8);
     --cc-space-2xl: var(--cc-space-12);
-
-    /* Radius alias */
-    --cc-radius-xs: 0;
 
     /* Background aliases (used by player.css) */
     --cc-bg-main: var(--cc-bg-card);

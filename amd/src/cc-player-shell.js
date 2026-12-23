@@ -2701,6 +2701,28 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 label: last ? S.finishTopic : S.next};
         },
 
+        /**
+         * v16.3.58 FIX-CC-PAUSE-RACE: tag a narration audio element exactly once with
+         * native play/pause/ended listeners that repaint this shell's own bottom-bar icon
+         * the moment the BROWSER itself reports the audio's real state changed - instead
+         * of this shell guessing, via a timer, when the legacy player5 engine's own click
+         * handling has settled. Covers every path that can change playback (this shell's
+         * own button, a keyboard shortcut, player5's internal auto-advance/resume logic,
+         * autoplay being blocked), not just the one click handler in onClick().
+         */
+        wireAudioBarSync: function(aud) {
+            if (!aud || aud._cc16BarWired) {
+                return;
+            }
+            aud._cc16BarWired = true;
+            var self = this;
+            ['play', 'pause', 'ended'].forEach(function(evt) {
+                aud.addEventListener(evt, function() {
+                    self.bar();
+                });
+            });
+        },
+
         bar: function() {
             if (!this.model) {
                 return;
@@ -2716,6 +2738,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var learning = p.currentView === 'slides' && !this.state.layer && it.kind === 'content';
             if (learning && p.voiceoverEnabled) {
                 var a = p.currentAudio;
+                this.wireAudioBarSync(a);
                 var playing = a && !a.paused;
                 var t = a ? a.currentTime || 0 : 0;
                 var d = a && isFinite(a.duration) ? a.duration : 0;
@@ -4469,6 +4492,27 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.prev();
                     break;
                 case 'play':
+                    // v16.3.58 FIX-CC-PAUSE-RACE: root cause of "click once, doesn't stop" -
+                    // this button used to repaint its own icon only on a blind
+                    // window.setTimeout(..., 100) after the click, guessing the underlying
+                    // player5 engine would have settled by then. HTMLMediaElement.pause()/
+                    // .play() flip .paused SYNCHRONOUSLY, so for 100ms after a genuine pause
+                    // the icon kept showing "pause" (i.e. "still playing") even though the
+                    // audio had already stopped. A learner who, seeing no feedback, clicked
+                    // the SAME spot again inside that window hit the icon's stale branch:
+                    // aud.paused was by then true, so the second click's logic read it as
+                    // "resume" and called aud.play() again - RE-STARTING the narration the
+                    // first click had just stopped. That looked exactly like "the pause
+                    // button is buggy": one press that silently undid itself.
+                    // Fix: repaint immediately (reflects the true, already-synchronous
+                    // state), not after a guessed delay, and wire the real audio element's
+                    // own play/pause/ended events (wireAudioBarSync, called from bar()) so
+                    // the icon is always event-driven, including the one genuinely async
+                    // path - starting a brand-new card's narration for the first time.
+                    if (this._playBtnBusy) {
+                        break;
+                    }
+                    this._playBtnBusy = true;
                     var aud = p.currentAudio;
                     if (aud && !aud.paused) {
                         var pb = this.screenIn.querySelector('.cc5-voiceover-pause-btn');
@@ -4486,7 +4530,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                             vb.click();
                         }
                     }
+                    self.bar();
+                    // Safety net only, for the one path above that can be async (starting a
+                    // card's narration for the first time, before p.currentAudio even
+                    // exists yet) - the event listeners wired in bar() are what actually
+                    // keep the icon correct from here on, this is a fallback in case they
+                    // are not attached in time.
                     window.setTimeout(function() {
+                        self._playBtnBusy = false;
                         self.bar();
                     }, 100);
                     break;
