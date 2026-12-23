@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.47 (2026-12-23)
+
+- Fixed: on a slide with a lot of text (for example four long cards), the bottom row of cards could be cut off by the bottom bar with no way to reach it. A slide that still does not fit at the smallest text size now scrolls, so every card can be read.
+
 ## 16.3.46 (2026-12-23)
 
 - Added: every text card now gets its own picture while the course is being built (previously only the first card had one until a teacher opened the finished course, so every card showed the same picture).

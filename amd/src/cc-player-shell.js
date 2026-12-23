@@ -1248,6 +1248,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 v = Math.round((v - 0.05) * 100) / 100;
                 this.setFit(v);
             }
+            // v16.3.47: a slide that still does not fit at 90% must be reachable, not cut off. Its body scrolls
+            // (the wheel and touch can reach the last card); a slide that fits keeps the body unscrollable.
+            if (body) {
+                if (body.scrollHeight > body.clientHeight + 2) {
+                    body.style.setProperty('overflow-y', 'auto', 'important');
+                } else {
+                    body.style.removeProperty('overflow-y');
+                }
+            }
         },
 
         setFit: function(v) {
