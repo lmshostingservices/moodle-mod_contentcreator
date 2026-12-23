@@ -13653,7 +13653,17 @@ define([
                     // Now save manifest with voiceovers included
                     saveManifest(generatedManifest, (success) => {
                         if (success) {
-                            renderLocked();
+                            // v16.3.55 FIX-CC-ACTIVITIES-FLOW (Jamie, 23 Dec 2026): a first-time
+                            // generation used to land here on the locked "Launch Learning Module"
+                            // screen with 0 activities configured and no way to get to Knowledge
+                            // Checks from it - the only way there was triggerFailedRegeneration's
+                            // "nothing left to regenerate" branch below, which never runs on a
+                            // normal first pass. Knowledge Checks (the 20 activity types, counts
+                            // per PC, placement) is the real next step after writing the content,
+                            // not an optional side screen a teacher has to find on their own, so
+                            // every successful first generation now goes there directly, exactly
+                            // like a regen-failed completion already does.
+                            window.location.href = 'checks.php?id=' + cmid + '&flow=1';
                         } else {
                             showError(s('errsavecontent'));
                             progressSection?.classList.add('cc-hidden');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.55 (2026-12-23)
+
+- Fixed: a first-time generation landed on the locked "Launch Learning Module" screen with 0 activities configured and no way in to Knowledge Checks - a teacher had to already know to find checks.php themselves. Knowledge Checks (the 20 activity types, counts, placement) is now the step every successful first generation goes to directly, the same way a regenerate-failed completion already did.
+
 ## 16.3.54 (2026-12-23)
 
 - Fixed: the welcome screen's progress ring was a thick 9px-wide donut, which crowded the "100%" label against its own inner edge. The ring is now a proper thin 2px stroke, which also gives the label much more room.
