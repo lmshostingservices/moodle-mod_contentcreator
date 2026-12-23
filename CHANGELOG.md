@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.50 (2026-12-23)
+
+- Rebuilt the course builder, Knowledge checks and player scripts with Moodle's own build tool, so they match their source and pass Moodle's code checks. Nothing changes for teachers or learners, and there is nothing to do after upgrading.
+
 ## 16.3.49 (2026-12-23)
 
 - Fixed: "Write questions" on the Knowledge checks page always failed with "Invalid request parameters", so no questions could be written. It now writes them, and the first three per topic stay free.
