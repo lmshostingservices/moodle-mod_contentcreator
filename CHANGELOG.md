@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.48 (2026-12-23)
+
+- Fixed: reloading the page while the course builder was working out the topic list left it stuck on "Generating Topic Structure" with no way out. The builder now reopens on the Learning Context step with your answers kept.
+
 ## 16.3.47 (2026-12-23)
 
 - Fixed: on a slide with a lot of text (for example four long cards), the bottom row of cards could be cut off by the bottom bar with no way to reach it. A slide that still does not fit at the smallest text size now scrolls, so every card can be read.

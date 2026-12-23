@@ -5444,6 +5444,12 @@ define([
         }
 
         currentStep = d.currentStep || 1;
+        // The topic plan is never saved in the draft, so a draft taken on step 3
+        // would reopen on the "Generating Topic Structure" spinner forever.
+        // Step back to the context form, whose answers are kept.
+        if (currentStep > 2) {
+            currentStep = 2;
+        }
         selectedMode = ccNormaliseTeacherRoute(d.selectedMode);
         tgaData = d.tgaData || null;
         workplaceData = d.workplaceData || null;

@@ -19,6 +19,8 @@ AI-generated Moodle course content with a full-space learner player ("cc16"). Us
 - fit() once flickered between too big and too small; it is now measured and stable (top 68, bottom 945 on the test window).
 - After installing, purge caches or old CSS stays.
 
+- The builder's localStorage draft (`restoreDraft` in `amd/src/builder.js`) never holds the topic plan. A draft taken on step 3 must reopen on step 2, or the wizard shows the "Generating Topic Structure" spinner for ever (fixed 16.3.48). Generation runs in the browser: leaving the page before the last slide is saved loses the lesson, so keep the tab open until the player appears.
+
 ## Test
 moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394`), course id 10142. Check both views, the contents panel, console errors, and that the page rect is stable across scroll, resize, Next and drawer toggles.
 
