@@ -62,6 +62,15 @@ class extras_teacher_get extends external_api {
                 'question' => $e['q'], 'issues' => $e['issues']];
         }
         $saved = json_decode((string)($cc->glossaryjson ?? ''), true);
+        // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the type catalogue (id, name, blurb) and the
+        // recommended defaults used to be assembled only in checks.php's own page bootstrap,
+        // so only that page could show a type picker. The builder wizard needs the exact same
+        // list to let a teacher choose activities settings BEFORE generation, so it is included
+        // here too - one source for both, nothing duplicated or able to drift apart.
+        $strings = \mod_contentcreator\local\kc\strings::resolve(\mod_contentcreator\local\kc\strings::player_ids());
+        $types = array_map(function ($t) use ($strings) {
+            return ['id' => $t, 'name' => $strings['type_' . $t], 'blurb' => $strings['blurb_' . $t]];
+        }, \mod_contentcreator\local\kc\question::TYPES);
         return ['json' => json_encode([
             'config' => store::config($cc),
             'questions' => $questions,
@@ -74,6 +83,8 @@ class extras_teacher_get extends external_api {
             }, store::topics($manifest)),
             'language' => (string)($manifest['context']['language'] ?? ($manifest['language'] ?? 'en-AU')),
             'title' => (string)($manifest['title'] ?? $cc->name),
+            'types' => $types,
+            'recommended' => \mod_contentcreator\local\kc\question::RECOMMENDED,
         ])];
     }
 

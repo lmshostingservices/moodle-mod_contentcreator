@@ -41,9 +41,13 @@ define([
     'mod_contentcreator/prompts',
     // v15.7.0: the per-route quality brief shown beside the prompt. Text only, no
     // dependencies of its own, so this adds no cycle either.
-    'mod_contentcreator/masterbriefs'
+    'mod_contentcreator/masterbriefs',
+    // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the knowledge-check plan/write/save pipeline, shared
+    // with cc-checks-admin.js, so the activities can be written automatically right after
+    // generation instead of only from a teacher opening checks.php by hand afterwards.
+    'mod_contentcreator/cc-kc-generator'
 ], function(Ajax, Str, Notification, ManifestBuilder, Planner, CcState, Generator, Translations, Prompts,
-    MasterBriefs) {
+    MasterBriefs, KcGenerator) {
     'use strict';
 
     // =======================================================================
@@ -321,7 +325,11 @@ define([
         'msglearnerstrugglesoptional', 'msgphlearnerstruggles', 'msgrealexampleoptional', 'msgphrealexample',
         'msgphvetstruggles', 'msgphvetexample', 'msgwhatusuallygoeswrongoptional', 'msgphwpstruggles', 'msgphwpexample',
         'msgkeytheoryoptional', 'msgphkeytheory', 'msgstudentmisunderstandingoptional',
-        'msgphstudentmisunderstanding', 'msgcaseexampleoptional', 'msgphuniexample'
+        'msgphstudentmisunderstanding', 'msgcaseexampleoptional', 'msgphuniexample',
+        // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the "before Generate" activities panel on step 3.
+        'msgkcheading', 'msgkcsubtitle', 'msgkcloading', 'msgkcloadfailed', 'msgkcenabled',
+        'msgkctypes', 'msgkcperpc', 'msgkcvoicelang', 'msgkcvoicelangsame', 'msgkctotalhint',
+        'msgkcpartialfail'
     ];
 
     /**
@@ -1088,7 +1096,24 @@ define([
         msgstudentmisunderstandingoptional: 'What do students commonly misunderstand? (optional)',
         msgphstudentmisunderstanding: 'e.g. Students confuse correlation with causation',
         msgcaseexampleoptional: 'Case or example to include (optional)',
-        msgphuniexample: 'e.g. A prescribed study, case, experiment or current application'
+        msgphuniexample: 'e.g. A prescribed study, case, experiment or current application',
+        // v16.3.57 FIX-CC-ACTIVITIES-FLOW
+        msgkcheading: 'Knowledge check activities',
+        msgkcsubtitle: 'Chosen here, written with the rest of the course in one pass - '
+            + 'there is no separate step afterwards to configure or generate them.',
+        msgkcloading: 'Loading activities settings\u2026',
+        msgkcloadfailed: 'Activities settings could not be loaded right now. Generation will go '
+            + 'ahead using the saved defaults; you can still review and change the activities '
+            + 'afterwards from Knowledge checks.',
+        msgkcenabled: 'Add knowledge check questions to this course',
+        msgkctypes: 'Question types',
+        msgkcperpc: 'Questions per performance criterion',
+        msgkcvoicelang: 'Knowledge check voiceover language',
+        msgkcvoicelangsame: 'Same as the course voiceover language',
+        msgkctotalhint: '{$a} questions in total',
+        msgkcpartialfail: 'Your course is ready, but activities could not be written for every '
+            + 'topic. Open Knowledge checks from this activity\'s settings menu to retry the '
+            + 'topics below.'
     };
 
     /** Resolved strings, filled by preloadMessages(). */
@@ -1235,6 +1260,19 @@ define([
     let manifest = null;
     let currentStep = 1;
     let selectedMode = null;
+
+    // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the knowledge-check (activities) settings a teacher
+    // decides on the step-3 review screen, BEFORE Generate - types, how many per PC, voiceover
+    // language. kcCfg mirrors store::defaults()'s shape; kcCfgLoaded distinguishes "not fetched
+    // yet" from "fetched and the teacher turned activities off", so a slow network never looks
+    // like activities were silently disabled.
+    let kcCfg = null;
+    let kcCfgLoaded = false;
+    let kcTypesCatalog = [];
+    let kcRecommended = [];
+    // '' means "use the course's own voiceover language, whatever it ends up being" - the
+    // common case. Only set once the teacher explicitly picks something else for activities.
+    let kcVoiceLanguage = '';
 
     // v15: Four teacher-facing routes. Legacy PD / Topics & Text values remain readable
     // for saved content, but new authoring normalises them to General.
@@ -5242,12 +5280,89 @@ define([
      *
      * @return {Number} Total credits for the run, 0 when nothing is selected yet.
      */
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: the activities (knowledge-check) credits for the current
+     * step-3 settings, using the SAME plan()/extras() the server-mirrored cc-checks-admin.js
+     * already quotes after generation - bible point 213: one combined total, never a lesson
+     * price now and an activities price as a surprise later.
+     *
+     * Pre-Generate there is no real manifest yet, so this builds a synthetic criteria/topics
+     * pair straight from topicPlan's own subtopics (every route's atomic generation unit,
+     * same ones countTotalSubtopics() already counts) rather than waiting for real criteria
+     * text that only exists after the course is written.
+     *
+     * @return {Number} Credits, 0 when activities are off or there is nothing planned yet.
+     */
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW-2: runs the AI activities-writing engine (if the teacher
+     * turned activities on in step 3) and then locks the wizard into its finished state.
+     *
+     * This is the one place that happens, called from BOTH the paths that can reach "nothing
+     * left to generate": a fresh Generate's saveManifest success callback, and
+     * triggerFailedRegeneration's no-failures branch (reopening an old course where nothing
+     * needs regenerating). Before this fix only the first path ran it - the second still had
+     * the 16.3.41 `window.location.href = 'checks.php?...'` redirect left over from before
+     * activities settings moved to step 3, which forced the two-step flow Jamie's 20:04
+     * instruction explicitly ended, and skipped newly-chosen activities settings entirely on
+     * an old course with nothing to regenerate.
+     */
+    const runActivitiesThenLock = async() => {
+        if (kcCfg && kcCfg.enabled !== false && (kcCfg.types || []).length) {
+            const genStatusEl = document.getElementById('cc-gen-status');
+            if (genStatusEl) {
+                genStatusEl.textContent = s('msgkcheading') + '...';
+            }
+            let kcResult = {made: 0, errors: []};
+            try {
+                const extras = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get',
+                    args: {cmid: cmid}}])[0];
+                const extrasData = JSON.parse(extras.json);
+                kcResult = await KcGenerator.generateAll({
+                    cmid: cmid,
+                    ajaxUrl: M.cfg.wwwroot + '/mod/contentcreator/ajax.php',
+                    sesskey: M.cfg.sesskey,
+                    cfg: kcCfg,
+                    criteria: extrasData.criteria || [],
+                    topics: extrasData.topics || [],
+                    language: kcVoiceLanguage || extrasData.language || 'en-AU',
+                    onProgress: (topicTitle) => {
+                        if (genStatusEl) {
+                            genStatusEl.textContent = s('msgkcheading') + ': ' + topicTitle;
+                        }
+                    }
+                });
+            } catch (e) {
+                CcState.createLogger(true).warn('[CC] activities generation failed:', e && e.message ? e.message : e);
+                kcResult = {made: 0, errors: [String(e && e.message || e)]};
+            }
+            // Bible point 215: a partial failure is told to the teacher by name, never folded
+            // into a silent "your course is ready" with fewer questions than asked for.
+            if (kcResult.errors && kcResult.errors.length) {
+                showActivitiesPartialFailureNotice(kcResult.errors);
+            }
+        }
+        renderLocked();
+    };
+
+    const kcActivitiesCredits = () => {
+        if (!kcCfg || kcCfg.enabled === false || !topicPlan?.topics?.length) {
+            return 0;
+        }
+        const topics = topicPlan.topics.map((t) => ({id: t.id, title: t.title}));
+        const criteria = topicPlan.topics.flatMap((t) => (t.subtopics || []).map((sub, i) => ({
+            kind: 'pc', code: sub.pcNumber || String(i + 1), topicid: t.id, text: sub.title || ''
+        })));
+        const slots = KcGenerator.plan(kcCfg, criteria, topics);
+        return KcGenerator.extras(slots).credits;
+    };
+
     const ccRunTotalCredits = () => {
         const subtopicCount = countTotalSubtopics();
         if (!subtopicCount) { return 0; }
         const extraLangs = countCheckedAdditionalLangs();
         return (subtopicCount * CC_CREDITS_PER_SUBTOPIC)
-            + (subtopicCount * CC_CREDITS_PER_EXTRA_LANG * extraLangs);
+            + (subtopicCount * CC_CREDITS_PER_EXTRA_LANG * extraLangs)
+            + kcActivitiesCredits();
     };
 
     /**
@@ -5271,7 +5386,11 @@ define([
         const extraLangs = countCheckedAdditionalLangs();
         const baseCredits = subtopicCount * creditsPerSubtopic;
         const extraCredits = subtopicCount * creditsPerExtraLang * extraLangs;
-        const totalCredits = baseCredits + extraCredits;
+        // v16.3.57 FIX-CC-ACTIVITIES-FLOW: bible point 213 - one combined total, the activities
+        // settings decided on this same screen are priced into the SAME figure, never a second
+        // price sprung on the teacher once the course (and its activities) are already written.
+        const kcCredits = kcActivitiesCredits();
+        const totalCredits = baseCredits + extraCredits + kcCredits;
         // v13.94.7: pricing is quoted in USD, not AUD.
         const usdAmount = (totalCredits / CC_CREDITS_PER_USD).toFixed(0); // $10 USD = 100 credits
 
@@ -5279,10 +5398,11 @@ define([
             return '<span class="cc-credit-amount" id="cc-credit-estimation">' + s('msgcreditspersubtopic') + '</span>';
         }
 
+        const kcPart = kcCredits > 0 ? ` + ${s('msgkcheading').toLowerCase()} ${kcCredits.toLocaleString()} credits` : '';
         if (extraLangs > 0) {
-            return `<span class="cc-credit-amount" id="cc-credit-estimation">${subtopicCount} subtopics x ${creditsPerSubtopic} credits + ${extraLangs} extra language${extraLangs > 1 ? 's' : ''} x ${creditsPerExtraLang} credits = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)</span>`;
+            return `<span class="cc-credit-amount" id="cc-credit-estimation">${subtopicCount} subtopics x ${creditsPerSubtopic} credits + ${extraLangs} extra language${extraLangs > 1 ? 's' : ''} x ${creditsPerExtraLang} credits${kcPart} = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)</span>`;
         }
-        return `<span class="cc-credit-amount" id="cc-credit-estimation">${subtopicCount} subtopics  x  ${creditsPerSubtopic} credits = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)</span>`;
+        return `<span class="cc-credit-amount" id="cc-credit-estimation">${subtopicCount} subtopics  x  ${creditsPerSubtopic} credits${kcPart} = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)</span>`;
     };
     
     // v6.9.22: Update credit estimation display dynamically
@@ -5308,29 +5428,16 @@ define([
     const updateCreditEstimation = () => {
         const estimationEl = document.getElementById('cc-credit-estimation');
         if (estimationEl) {
-            const subtopicCount = countTotalSubtopics();
-            const creditsPerSubtopic = CC_CREDITS_PER_SUBTOPIC;
-            const creditsPerExtraLang = CC_CREDITS_PER_EXTRA_LANG;
-            const extraLangs = countCheckedAdditionalLangs();
-            const baseCredits = subtopicCount * creditsPerSubtopic;
-            const extraCredits = subtopicCount * creditsPerExtraLang * extraLangs;
-            const totalCredits = baseCredits + extraCredits;
-            // v13.94.8: was `audAmount` while both template literals below interpolate
-            // `usdAmount` - a const scoped to the OTHER function. Under strict mode this
-            // threw a ReferenceError on every additional-language checkbox change, so the
-            // credit estimate silently froze at its initial value.
-            const usdAmount = (totalCredits / CC_CREDITS_PER_USD).toFixed(0);
-
+            // v16.3.57 FIX-CC-ACTIVITIES-FLOW: this used to re-derive the same arithmetic a
+            // second time (and had already drifted from getCreditEstimationHtml() once before,
+            // per the v13.94.8 note below - exactly the "four edits for one price" trap the
+            // v13.97 comment on CC_CREDITS_PER_SUBTOPIC warns about). Parsing the one real
+            // function's own markup instead of re-deriving it means the activities credits
+            // added above can never drift out of step with what this element shows again.
+            const wrap = document.createElement('div');
+            wrap.innerHTML = getCreditEstimationHtml();
+            estimationEl.innerHTML = wrap.firstElementChild ? wrap.firstElementChild.innerHTML : wrap.textContent;
             updateBalanceAfter();
-            if (subtopicCount > 0) {
-                if (extraLangs > 0) {
-                    estimationEl.innerHTML = `${subtopicCount} subtopics x ${creditsPerSubtopic} credits + ${extraLangs} extra language${extraLangs > 1 ? 's' : ''} x ${creditsPerExtraLang} credits = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)`;
-                } else {
-                    estimationEl.innerHTML = `${subtopicCount} subtopics  x  ${creditsPerSubtopic} credits = <strong>${totalCredits.toLocaleString()} credits</strong> ($${usdAmount} USD)`;
-                }
-            } else {
-                estimationEl.textContent = s('msgcreditspersubtopic');
-            }
         }
     };
 
@@ -5672,8 +5779,15 @@ define([
         });
         
         if (failedCount === 0) {
-            // v16.3.41: the next step after writing the content is its knowledge checks, not the player.
-            window.location.href = 'checks.php?id=' + cmid + '&flow=1';
+            // v16.3.57 FIX-CC-ACTIVITIES-FLOW-2: the old v16.3.41 redirect to checks.php, left
+            // over from before activities settings moved to step 3, forced exactly the
+            // two-step flow Jamie's 23 Dec 20:04 instruction ended, AND skipped running
+            // activities generation for an old course reopened with nothing left to
+            // regenerate (bible point 214 - reopening must honour the saved settings, never
+            // silently skip them). runActivitiesThenLock() runs the AI activities engine if
+            // the teacher's saved kcconfig has it on, then locks the wizard - the one shared
+            // "nothing left to do" ending for every path that reaches it.
+            await runActivitiesThenLock();
             return;
         }
         
@@ -8334,6 +8448,167 @@ define([
         updateGenerateTopicsButton(); // v6.9.5: Show button after default topics created
     };
 
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: the "before Generate" activities panel on step 3. Every
+     * setting that decides WHAT the 20 knowledge-check types will be - which types, how many per
+     * performance criterion, which voiceover language - lives here, not on a second screen the
+     * teacher has to find after generation. checks.php keeps the review/approve job once the
+     * AI-written questions exist; it never owns these settings.
+     */
+    const renderActivitiesPanel = () => {
+        if (!kcCfgLoaded) {
+            return `
+                <div class="cc-kc-settings" id="cc-kc-settings">
+                    <h3 class="cc-section-title" style="margin-top:28px;">${s('msgkcheading')}</h3>
+                    <div class="cc-loading-state">
+                        <div class="cc-spinner"></div>
+                        <p>${s('msgkcloading')}</p>
+                    </div>
+                </div>
+            `;
+        }
+        if (!kcCfg) {
+            // Settings could not be loaded (see loadActivitiesSettings). Generation still goes
+            // ahead with whatever is already saved - this is a visible explanation, not a block.
+            return `
+                <div class="cc-kc-settings" id="cc-kc-settings">
+                    <h3 class="cc-section-title" style="margin-top:28px;">${s('msgkcheading')}</h3>
+                    <p class="cc-form-hint-sm">${s('msgkcloadfailed')}</p>
+                </div>
+            `;
+        }
+        const enabled = kcCfg.enabled !== false;
+        const selectedTypes = Array.isArray(kcCfg.types) && kcCfg.types.length ? kcCfg.types : kcRecommended;
+        const perPcCount = Math.max(0, Math.min(5, parseInt(kcCfg.defaultcount, 10) || 1));
+        return `
+            <div class="cc-kc-settings" id="cc-kc-settings">
+                <h3 class="cc-section-title" style="margin-top:28px;">${s('msgkcheading')}</h3>
+                <p class="cc-section-subtitle">${s('msgkcsubtitle')}</p>
+                <label class="cc-multilang-option" style="margin:12px 0;">
+                    <input type="checkbox" id="cc-kc-enabled" data-testid="chk-kc-enabled" ${enabled ? 'checked' : ''}>
+                    ${s('msgkcenabled')}
+                </label>
+                <div id="cc-kc-settings-body" style="${enabled ? '' : 'display:none;'}">
+                    <div class="cc-form-group">
+                        <label class="cc-form-label">${s('msgkctypes')}</label>
+                        <div class="cc-multilang-checkboxes" id="cc-kc-types" data-testid="group-kc-types">
+                            ${kcTypesCatalog.map((t) => `
+                                <label class="cc-multilang-option">
+                                    <input type="checkbox" value="${escapeHtml(t.id)}" data-testid="chk-kc-type-${escapeHtml(t.id)}"
+                                        ${selectedTypes.indexOf(t.id) >= 0 ? 'checked' : ''}>
+                                    ${escapeHtml(t.name)}
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="cc-voice-setting" style="margin-top:16px;max-width:360px;">
+                        <label class="cc-form-label">${s('msgkcperpc')}</label>
+                        <select id="cc-kc-per-pc-count" class="cc-select" data-testid="select-kc-per-pc">
+                            ${[0, 1, 2, 3, 4, 5].map((n) => `
+                                <option value="${n}" ${n === perPcCount ? 'selected' : ''}>${n}</option>
+                            `).join('')}
+                        </select>
+                        <p class="cc-form-hint-sm" id="cc-kc-total-hint" style="margin:6px 0 0;"></p>
+                    </div>
+                    <div class="cc-voice-setting" style="margin-top:16px;max-width:360px;">
+                        <label class="cc-form-label">${s('msgkcvoicelang')}</label>
+                        <select id="cc-kc-voice-language" class="cc-select" data-testid="select-kc-voice-language">
+                            <option value="">${s('msgkcvoicelangsame')}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        `;
+    };
+
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: live "X PCs x Y questions = Z total" hint under the
+     * per-PC count select, mirroring the pattern the existing credit-cost estimate already uses
+     * (countTotalSubtopics() - subtopics ARE performance criteria on the VET route's topic plan).
+     */
+    const updateKcTotalHint = () => {
+        const hintEl = document.getElementById('cc-kc-total-hint');
+        const countSel = document.getElementById('cc-kc-per-pc-count');
+        if (!hintEl || !countSel) {
+            return;
+        }
+        const perPc = parseInt(countSel.value, 10) || 0;
+        const pcs = countTotalSubtopics();
+        const total = perPc * pcs;
+        hintEl.textContent = pcs > 0 ? (s('msgkctotalhint').replace('{$a}', String(total))
+            + ' (' + pcs + ' x ' + perPc + ')') : '';
+    };
+
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: persist the activities settings as the teacher changes
+     * them, via the SAME webservice cc-checks-admin.js's own saveConfig() already uses, so there
+     * is one source of truth for kcconfig regardless of which screen last wrote it.
+     */
+    const saveActivitiesSettings = () => {
+        if (!kcCfg) {
+            return Promise.resolve();
+        }
+        return Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_save',
+            args: {cmid: cmid, config: JSON.stringify(kcCfg)}}])[0].catch((e) => {
+            // Non-fatal: the teacher's choice stays in kcCfg in memory and is sent again at
+            // Generate time either way - a dropped autosave must not block anything here.
+            CcState.createLogger(true).warn('[CC] could not save activities settings:', e && e.message ? e.message : e);
+        });
+    };
+
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: wire the step-3 "before Generate" activities panel. Called
+     * from bindWizardEvents() on every step render, same as every other wizard control - no-ops
+     * harmlessly via optional chaining when the panel isn't showing its settings body yet.
+     */
+    const bindActivitiesPanelEvents = () => {
+        const panel = document.getElementById('cc-kc-settings');
+        if (!panel || !kcCfg) {
+            return;
+        }
+        panel.querySelector('#cc-kc-enabled')?.addEventListener('change', (e) => {
+            kcCfg.enabled = e.target.checked;
+            const body = panel.querySelector('#cc-kc-settings-body');
+            if (body) {
+                body.style.display = e.target.checked ? '' : 'none';
+            }
+            updateCreditEstimation();
+            saveActivitiesSettings();
+        });
+        panel.querySelectorAll('#cc-kc-types input[type="checkbox"]').forEach((cb) => {
+            cb.addEventListener('change', () => {
+                kcCfg.types = Array.from(panel.querySelectorAll('#cc-kc-types input[type="checkbox"]:checked'))
+                    .map((c) => c.value);
+                // Type choice does not change the billable slot COUNT (bible point 213's number
+                // depends on count-per-PC, not which types fill those slots), so no re-render
+                // of the credit estimate is needed here - left explicit rather than silently
+                // absent, so a future reader does not "fix" this as a missed update.
+                saveActivitiesSettings();
+            });
+        });
+        panel.querySelector('#cc-kc-per-pc-count')?.addEventListener('change', (e) => {
+            kcCfg.defaultcount = parseInt(e.target.value, 10) || 0;
+            updateKcTotalHint();
+            updateCreditEstimation();
+            saveActivitiesSettings();
+        });
+        // Voice-language select: cloned from the lesson's own #cc-voice-language once per render,
+        // since that select carries ~54 language options already localised - duplicating that
+        // list by hand here would drift the moment a language is added or renamed.
+        const kcVoiceSel = panel.querySelector('#cc-kc-voice-language');
+        const lessonVoiceSel = container?.querySelector('#cc-voice-language');
+        if (kcVoiceSel && lessonVoiceSel && kcVoiceSel.options.length <= 1) {
+            Array.from(lessonVoiceSel.options).forEach((opt) => {
+                kcVoiceSel.appendChild(new Option(opt.textContent, opt.value));
+            });
+            kcVoiceSel.value = kcVoiceLanguage || '';
+        }
+        kcVoiceSel?.addEventListener('change', (e) => {
+            kcVoiceLanguage = e.target.value;
+        });
+        updateKcTotalHint();
+    };
+
     const renderStep3 = () => {
         if (!topicPlan) {
             return `
@@ -8855,6 +9130,8 @@ define([
                     </div>
                 </div>
 
+                ${renderActivitiesPanel()}
+
                 <!-- v7.5.xx: Credit Cost Estimation Panel -->
                 <!-- v13.97.1: this legacy panel carried id="cc-credit-estimation", the SAME id as
                      the live estimate span above it. Duplicate ids are invalid HTML and
@@ -9310,6 +9587,7 @@ define([
         });
         container.querySelector('#cc-generate-btn')?.addEventListener('click', generateContent);
         container.querySelector('#cc-export-excel-btn')?.addEventListener('click', exportExcelMapping);
+        bindActivitiesPanelEvents();
         
         // Country/State dropdown - use direct onchange binding (event delegation doesn't work in Moodle AMD)
         bindCountryStateHandlers();
@@ -9920,8 +10198,14 @@ define([
             storedOutcomes = gatherOutcomes();
             currentStep = 3;
             topicPlan = null;
+            kcCfgLoaded = false;
             updateWizardUI();
             await generateTopicPlan();
+            // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the activities settings panel on this same
+            // screen needs its data too - fetched after the topic plan so the panel can show
+            // while the (slower) topic plan is still the thing the teacher is looking at.
+            await loadActivitiesSettings();
+            updateWizardUI();
         }
     };
 
@@ -11504,6 +11788,28 @@ define([
                 updateGenerateTopicsButton();
             });
         });
+    };
+
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: fetch the activities (knowledge-check) settings and the
+     * type catalogue for the step-3 "before Generate" panel. Safe to call before any content has
+     * ever been generated - extras_teacher_get tolerates an empty manifest and still returns the
+     * saved/default config, the type list and the recommended defaults.
+     */
+    const loadActivitiesSettings = async() => {
+        try {
+            const r = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get', args: {cmid: cmid}}])[0];
+            const d = JSON.parse(r.json);
+            kcCfg = d.config;
+            kcTypesCatalog = d.types || [];
+            kcRecommended = d.recommended || [];
+        } catch (e) {
+            // Non-fatal: the panel just shows nothing to configure and generation proceeds with
+            // whatever is already saved (or the plugin's own defaults) rather than blocking Step 3.
+            CcState.createLogger(true).warn('[CC] could not load activities settings:', e && e.message ? e.message : e);
+            kcCfg = null;
+        }
+        kcCfgLoaded = true;
     };
 
     const generateTopicPlan = async() => {
@@ -13651,19 +13957,18 @@ define([
                     }
 
                     // Now save manifest with voiceovers included
-                    saveManifest(generatedManifest, (success) => {
+                    saveManifest(generatedManifest, async(success) => {
                         if (success) {
-                            // v16.3.55 FIX-CC-ACTIVITIES-FLOW (Jamie, 23 Dec 2026): a first-time
-                            // generation used to land here on the locked "Launch Learning Module"
-                            // screen with 0 activities configured and no way to get to Knowledge
-                            // Checks from it - the only way there was triggerFailedRegeneration's
-                            // "nothing left to regenerate" branch below, which never runs on a
-                            // normal first pass. Knowledge Checks (the 20 activity types, counts
-                            // per PC, placement) is the real next step after writing the content,
-                            // not an optional side screen a teacher has to find on their own, so
-                            // every successful first generation now goes there directly, exactly
-                            // like a regen-failed completion already does.
-                            window.location.href = 'checks.php?id=' + cmid + '&flow=1';
+                            // v16.3.57 FIX-CC-ACTIVITIES-FLOW (Jamie, 23 Dec 2026, 20:04/20:07):
+                            // supersedes the 16.3.55 redirect that used to be here. The teacher
+                            // already decided every activities setting on step 3 before pressing
+                            // Generate, so the AI writes the activities itself right here, in the
+                            // SAME run, rather than sending the teacher to checks.php to start a
+                            // second manual step. checks.php stays reachable (lib.php's
+                            // settings-nav link) for its real remaining job: reviewing/approving/
+                            // editing the AI-written questions afterwards - never for deciding
+                            // settings. See runActivitiesThenLock().
+                            await runActivitiesThenLock();
                         } else {
                             showError(s('errsavecontent'));
                             progressSection?.classList.add('cc-hidden');
@@ -13759,6 +14064,24 @@ define([
     const hideError = () => {
         const section = document.getElementById('cc-error-section');
         if (section) section.style.display = 'none';
+    };
+
+    /**
+     * v16.3.57 FIX-CC-ACTIVITIES-FLOW: bible point 215. The lesson content and the course module
+     * itself ARE saved and locked by this point - this is not a failed generation, it is a
+     * finished course with one or more topics short of activities. The teacher is told plainly,
+     * by name, rather than being shown a bare success that quietly has fewer questions than they
+     * asked for; Knowledge checks (always reachable from the activity's settings menu) is where
+     * they retry or review.
+     *
+     * @param {Array} errors One string per failed topic, from KcGenerator.generateAll().
+     */
+    const showActivitiesPartialFailureNotice = (errors) => {
+        Notification.alert(
+            s('msgkcheading'),
+            s('msgkcpartialfail') + '<br><br><ul>' + errors.map((e) => '<li>' + escapeHtml(e) + '</li>').join('') + '</ul>',
+            'OK'
+        );
     };
 
     // =======================================================================

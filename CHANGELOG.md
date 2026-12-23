@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.3.57 (2026-12-23)
+
+- Changed: every activities setting (question types, how many per PC, voiceover on/off, voiceover language) now lives in the main course wizard, as an input before Generate is pressed - not a second step reached only after generating, and not a forced redirect into Knowledge checks once it was done (16.3.55). The AI still writes the actual activities in the same single run; Knowledge checks is now purely for reviewing and approving what it wrote.
+- Changed: the credit estimate shown before Generate is now one combined number for the lesson and its activities together, so a teacher is never quoted a price for the lesson only to be charged again afterwards for activities they already chose.
+- Changed: reopening an existing course's wizard loads that course's own saved activities settings - including when there is nothing left to regenerate, which previously skipped activities entirely and went straight to Knowledge checks.
+- Added: if any topic's activities can't be written, the teacher is told by name which topics are short, with a way to retry them, instead of the course simply being marked ready.
+
 ## 16.3.56 (2026-12-23)
 
 - Fixed: fullscreen could clip or scroll horizontally on a screen narrower than about 640px - a hard-coded minimum zoom level forced the frame wider than the actual screen. Fullscreen now always scales to exactly what fits, with no minimum.
