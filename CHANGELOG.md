@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.52 (2026-12-23)
+
+- Fixed: the "Images" step called its free picture "every learning screen" / "every screen", which is not quite right - Activity and Challenge pages never get one, only text cards do. The toggle, its hint, its credits note and the matching builder label now all say "every text card".
+
 ## 16.3.51 (2026-12-23)
 
 - Fixed: the "Quality brief for ChatGPT" shown beside the downloadable prompt still told ChatGPT to write a seventh "decision point" card on every route, with a whole "write decision questions" section - even though 16.3.14 moved decision-point activities to the plugin's own AI, written afterwards on the Knowledge checks page, and the downloadable prompt itself has asked for slides only since then. A teacher pasting both together was giving ChatGPT contradictory instructions: the prompt's JSON schema expects the route's real slides-only card count (six on most routes, five on Policy, a 6-10 range of subtopic cards on Topics and Text), but the brief still demanded one more card with no JSON shape left for it. Every route's brief now states its correct final card count, with no decision-point card, and says plainly that decision questions are written separately afterwards.
