@@ -458,7 +458,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // page, zoomed to the screen and centred, so every slide breaks exactly as it does in the normal view.
                 var nw = Math.max(640, this.normalW || 1280);
                 var nh = Math.max(420, this.normalH || 700);
-                var z = Math.max(0.5, Math.min(window.innerWidth / nw, window.innerHeight / nh));
+                // v16.3.55 FIX-CC-FULLSCREEN-ZOOM-FLOOR: this used to be
+                // Math.max(0.5, ...), a floor meant to stop the frame getting
+                // too small to read on a tiny screen. But on anything
+                // narrower than nw/2 (320px when nw is the 640px minimum)
+                // the floor FORCES a bigger zoom than window.innerWidth /
+                // nw actually allows, so the scaled frame is wider than the
+                // screen and the fullscreen view clips/scrolls horizontally
+                // - exactly the "full screen, must never change" rule this
+                // code is supposed to guarantee. Fitting the screen always
+                // wins over a minimum legible size, so there is no floor:
+                // z is only ever the ratio that actually fits both axes.
+                var z = Math.min(window.innerWidth / nw, window.innerHeight / nh);
                 // The browser forces a fullscreen element to 100% x 100%, so the player is held to its normal
                 // size and centred with padding instead.
                 // v16.2.14: scaled to the screen, then given the whole screen: the frame is as tall and as wide as the
@@ -474,7 +485,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.root.style.boxSizing = '';
                 this.root.style.padding = '';
                 this.root.style.background = '';
-                h = Math.max(420, Math.floor(b.bottom - b.top));
+                // v16.3.55 FIX-CC-FRAME-HEIGHT-FLOOR: this floor used to be
+                // 420, but the CSS frame (.cc16) carries its own
+                // min-height: 520px. When the visible band was under
+                // 520px tall, the CSS floor silently won and the frame
+                // rendered 520px tall while this.frameh (and the
+                // cc16--short threshold, and --cc16-frame-h itself) still
+                // held the smaller, wrong number - every later layout
+                // decision was then made against a height the frame
+                // wasn't actually at. The two floors must be the same
+                // number so the JS-tracked height always matches what's
+                // on screen.
+                h = Math.max(520, Math.floor(b.bottom - b.top));
             }
             this.root.style.setProperty('--cc16-frame-h', h + 'px');
             // v16.3.28: how far the frame sits below the top of the band measured from the TOP OF THE PAGE, not from

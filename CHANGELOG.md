@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.56 (2026-12-23)
+
+- Fixed: fullscreen could clip or scroll horizontally on a screen narrower than about 640px - a hard-coded minimum zoom level forced the frame wider than the actual screen. Fullscreen now always scales to exactly what fits, with no minimum.
+- Fixed: when the visible area on the page was under 520px tall, the frame's CSS floor (520px) and its own internal height tracking (420px) disagreed, so later sizing decisions used a shorter height than the frame was actually rendered at. Both floors are now the same number.
+
 ## 16.3.55 (2026-12-23)
 
 - Fixed: a first-time generation landed on the locked "Launch Learning Module" screen with 0 activities configured and no way in to Knowledge Checks - a teacher had to already know to find checks.php themselves. Knowledge Checks (the 20 activity types, counts, placement) is now the step every successful first generation goes to directly, the same way a regenerate-failed completion already did.
