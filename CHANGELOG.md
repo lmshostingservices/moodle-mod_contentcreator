@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.71 (2026-12-24)
+
+- Fixed: the home icon, every expand chevron, and the step "done" checkmark in the contents menu (`.cc16-m-list`) could render as a blank or garbled box instead of their real icon. Root cause: a menu-wide typography rule (16.3.33, "Noto Sans, 14px rows") targets every element inside the menu, including icon-font tags, and its CSS specificity beats Moodle's own Font Awesome rule - so those icons were drawn in the body text font instead of the icon font, which has no matching character to show. Font Awesome's own CSS, webfont and codepoint generation were never at fault - this was entirely a `font-family` cascade conflict inside this plugin's own stylesheet. Fixed by excluding icon-font elements from the menu's typography rule. Confirmed live, before and after, on a real affected course: all 9 icons in the contents menu (home badge, 7 chevrons, 1 checkmark) now correctly render Font Awesome instead of Noto Sans.
+
 ## 16.3.70 (2026-12-24)
 
 - No functional change from 16.3.69 below - that release string was already the live version by the time the icon-radius and chevron-padding specificity fixes (described under 16.3.69, "second pass"/"third pass") were committed, so the release desk rejected re-shipping under the same release string ("v16.3.69 was not accepted because v16.3.69 is already the latest released version"). This version exists only to carry those two fixes live; see 16.3.69 below for what they actually fix.

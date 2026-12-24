@@ -13291,9 +13291,21 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 /* 16.3.33: contents menu on the Moodle Design System scale (Noto Sans, 14px rows, 4/8 spacing, 32px minimum). */
 .cc16.cc16.cc16 .cc16-m-top,
 .cc16.cc16.cc16 .cc16-m-list,
-.cc16.cc16.cc16 .cc16-m-list * {
+.cc16.cc16.cc16 .cc16-m-list *:not([class*="fa-"]) {
     font-family: var(--mds-font-family-base, "Noto Sans"), system-ui, sans-serif !important;
 }
+
+/* 16.3.71: the rule above's universal selector (`.cc16-m-list *`) had no exception for icon-font
+   elements, so it also set font-family on every <i class="fa-solid fa-..."> inside the menu (the
+   home-icon badge, every row's expand chevron, the "done" check). Moodle's own Font Awesome rule
+   for those classes (.fa-classic, .fas, .fa-solid, .far, .fa-regular) is a single class selector -
+   specificity (0,1,0) - and lost outright to this rule's tripled `.cc16` + `.cc16-m-list`
+   (0,4,0), so those icons rendered as invisible/tofu Noto Sans glyphs instead of their real Font
+   Awesome glyph. Confirmed live on the real reported-broken site via getComputedStyle: the
+   chevron's own computed font-family was "Noto Sans", not "Font Awesome 6 Free", despite Moodle's
+   Font Awesome CSS, webfont and codepoint generation all being completely correct - this was never
+   a server/theme/SCSS issue. Fixed here by excluding icon elements from the MDS-scale rule above,
+   rather than fighting it with a second override rule. */
 
 .cc16.cc16.cc16 .cc16-m-top > .cc16-m-title {
     margin: 8px 0 12px !important;
