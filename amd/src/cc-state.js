@@ -77,7 +77,7 @@ define([], function() {
     // system-prompt cache on this exact value, so every regeneration run under 16.3.70-16.3.72
     // was silently reusing prompt-cache entries keyed to 16.3.69, masking any prompt-affecting
     // fix shipped in those three releases until a cache miss happened for an unrelated reason.
-    var CC_VERSION = '16.3.74';
+    var CC_VERSION = '16.3.75';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was

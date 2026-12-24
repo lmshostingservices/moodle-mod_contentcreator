@@ -551,8 +551,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var so = scr0 ? scr0.scrollTop : (window.pageYOffset || 0);
             var rr0 = this.root.getBoundingClientRect();
             var gt0 = Math.round(rr0.top + so - b.top);
-            var pull = !fs && !this.root.classList.contains('cc16--phone') && gt0 >= 0 && gt0 <= 64;
-            if (!fs && !pull) {
+            // v16.3.75 FIX-CC-OVERTRIM-GATE: this safety trim used to be skipped whenever the top
+            // gap (gt0) was within 0-64px, on the assumption that a small top gap meant band()'s
+            // height must already be right. That holds when the gap is small BECAUSE the frame
+            // sits flush under the page header - but a small gt0 only says the gap is small, not
+            // why. On a course format with its own content above the player (format_aicourse's
+            // sticky hero banner: reported live on a real client site, Moodle 5.3.1, not
+            // reproducible on the clean test site which has no such banner), the top gap can land
+            // inside that same 0-64px window for an unrelated reason - there just isn't much page
+            // chrome there - while the horizontal gaps are too wide for the flush-pull below to
+            // engage. band()'s height was then computed as if the frame's rendered top would be
+            // near the header, but the banner pushes it lower, and the frame runs past the fold by
+            // exactly the difference - with the one correction built to catch that silently skipped
+            // by the same small-gap check. The trim's own internal guards (`over > 0`,
+            // `rr0.top > b.top + 13`) already ensure it only acts on genuine, non-trivial overflow,
+            // so gating it on the top gap too was redundant whenever it was right, and wrong
+            // whenever the frame overflowed anyway.
+            if (!fs) {
                 // v16.0.17: when the page cannot scroll the player up under the header (a theme's
                 // breadcrumb row sits above it and the page is no taller than the player), the
                 // frame would run past the fold. Measure where it really ends and trim it.

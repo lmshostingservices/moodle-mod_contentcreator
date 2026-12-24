@@ -183,3 +183,64 @@ CSS: the bar's own grid row collapses to `0px` outside fullscreen (freed automat
 **CI gate added.** While verifying "all files in the plugin are latest version" (prompted by a client console log reading a stale `[CC v16.3.69]` tag - see 16.3.73), found that `tests/js/test-version-mirror.js` - written specifically to catch `CC_VERSION` drifting from `$plugin->release`, after this exact bug recurred at least four times in this plugin's history - was present in the repo but **never run by CI**. `moodle-plugin-ci grunt`'s sha1 check only catches a forgotten rebuild (build output not matching source); it cannot catch a wrong value hardcoded in the source itself, which is this bug's actual shape. Added a dedicated `npm-tests` job to `.github/workflows/ci.yml` (checkout, `npm ci`, `grunt eslint`, `npm test`) that the full PHP/Moodle matrix now depends on (`needs: npm-tests`), so it fails fast on this class of bug before the expensive matrix even starts. Also fixed `package.json`'s own `version` field, which the test checks as a third mirror and which had itself been left at `16.3.69`.
 
 Proposed the same check (hardcoded version constants beyond `version.php`, and actually running a plugin's own JS test suite in CI rather than just having it exist in the repo) as an addition to the `moodle-plugin-live-everywhere` skill's "Source ready" checklist, so this generalizes to every LMS Labs plugin, not just this one.
+
+## 16.3.75 (2026-12-24) - root-caused the frame-overflow bug live on Casey College
+
+Following up on 16.3.74 (which made Back/Continue reachable regardless of the frame-height
+calculation), Jamie asked to attack the sizing bug itself directly rather than just mitigate it,
+and pushed back correctly when I said the root cause was still unconfirmed. Since the LMS Labs
+release-desk admin session (lms-labs.com) was already authenticated in this browser from earlier
+in the session, Casey College's own admin login (elearning.caseycollegeofbeauty.com) was also
+still authenticated - used that directly rather than waiting for Jamie, per his "full permissions,
+fix the whole thing" instruction.
+
+**Live reproduction** (course SHBBNLS007 "Provide Manicure and Pedicure Services", cmid=11,
+topic 1 slide 1, edit mode off): `getComputedStyle` + `getBoundingClientRect()` via
+`javascript_tool` on the real page showed:
+- `.cc16` root: `top: 105, bottom: 961, height: 856` (from `--cc16-frame-h: 856px`).
+- `window.innerHeight: 945`. The frame's bottom bar sat at `961`, **16px past the bottom of the
+  visible window** - the exact symptom reported ("sizing is always out", bar unreachable without
+  scrolling).
+- Forcing a `resize` event and re-measuring after a delay gave the identical numbers - ruled out
+  a one-off layout race; this is deterministic.
+- `#sticky-footer` (Moodle's own "Previous/Next activity" sticky footer, the thing the 16.0.0
+  Moodle-5.x handling in `band()` already watches for) was present in the DOM with the exact
+  class/id expected, but `getComputedStyle` showed `display: none` - not actually visible on this
+  page. **Not the cause here**, though it's a real, separate, already-handled mechanism.
+- A `position: sticky` element, `aicourse-hero-sticky-wrap` (belongs to the `format_aicourse`
+  course format Casey uses - its own topic "hero" banner above the player), sits in the page
+  between the Moodle header and the player. This is page content specific to this course format,
+  not whitespace/padding.
+
+**Mechanism**: `fit()` computes the frame's height from `band()` (navbar-bottom to viewport-bottom,
+minus any visible Moodle sticky footer), then separately decides whether to pull the frame flush
+against the page edges. A `pull` flag (top gap `gt0` within 0-64px) gated two things that should
+never have shared a gate: (1) whether to attempt the flush horizontal pull (reasonable - only try
+flush-pulling when the gap looks small), and (2) whether to run a *safety trim* that re-measures
+the frame's actual rendered bottom and shrinks it if it still overflows the fold (added in 16.0.17
+for exactly this class of bug). On Casey's page, the hero banner put `gt0` at 44px - inside the
+"small gap" window - which skipped the flush pull (correctly, since the horizontal gaps were too
+wide for it to apply) but ALSO skipped the safety trim (incorrectly - there's no reason a small top
+gap means the computed height can't still overflow the bottom). band()'s height formula implicitly
+assumes the frame's rendered top will land near `band().top` (just under the page header); the
+hero banner pushes the real top down by its own height instead, and nothing corrected for that
+because the one check built to catch it was gated on the wrong condition.
+
+**Fix**: removed `pull` from gating the safety-trim block entirely (`if (!fs && !pull)` →
+`if (!fs)`). The trim's own internal guards (`over > 0`, `rr0.top > b.top + 13`) already ensure it
+only fires on genuine, non-trivial overflow, so this doesn't reintroduce the 16.0.17 bug the trim
+exists to prevent - it only removes a redundant-when-right, wrong-when-overflowing second gate.
+The `pull` variable itself is now unused and was removed (`gt0` is still used by the flush-pull
+logic further down).
+
+**Why Casey (Moodle 5.3.1) and not the clean test site**: almost certainly `format_aicourse` (its
+sticky hero banner), not the Moodle version per se - Jamie's first instinct was Moodle 5.3's own
+sticky footer, which is a real and separate mechanism but was confirmed inactive on this page.
+Not independently confirmed that the test site (moodle.cbplugins.com) skips `format_aicourse`,
+but that's the working explanation pending a direct check there.
+
+**Still open**: the 16.3.74 bar-pin fix remains in place as defence in depth regardless - it makes
+Back/Continue reachable even if some other, not-yet-found interaction produces frame overflow
+again. Worth checking after this ships whether the `.cc16-toast` cosmetic trade-off noted in
+16.3.74 ever actually surfaces now that the underlying overflow is also fixed at its source for
+this specific case.
