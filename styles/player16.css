@@ -13315,7 +13315,16 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
     min-height: 32px;
-    padding: 12px 16px !important;
+    /* 24 Dec 2026 (second pass, found live after the fix at line ~7078 shipped in 16.3.69 and
+       still measured 16px padding-right on the real site): this MDS-scale pass (16.3.33) is
+       `.cc16.cc16.cc16` - three classes - which outranks the chevron-clearance rule's single
+       `.cc16` (one class) regardless of source order or !important, so this rule's flat
+       `12px 16px` always won and silently undid the chevron fix. Right padding raised to 56px
+       here too, for the same reason documented at line ~7078: the chevron is absolutely
+       positioned 8px off the row's right edge at 36px wide (~44px footprint), so anything less
+       than that plus a visible gap lets a long title run into it. Left/top/bottom padding is
+       untouched - this is a clearance fix, not a re-litigation of the 4/8-scale spacing. */
+    padding: 12px 56px 12px 16px !important;
     column-gap: 12px;
 }
 
