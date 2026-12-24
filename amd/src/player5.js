@@ -13249,7 +13249,7 @@ define([
                     // Content reopens slide 1, so slides 2-4 (and their challenges) were
                     // unreachable except through the slide number buttons, and the
                     // "score 100% on every Decision Challenge" rule could never be met.
-                    // Reported by GIE (elearn.gie.edu.au), HLTAID009 Learning 1.
+                    // Reported on a live client site.
                     self.navigateToSlide(self.currentSlideIndex + 1);
                 } else {
                     // v9.65: On the last slide the "Finish" chevron must navigate back to topics.

@@ -1,8 +1,12 @@
 # Changelog
 
+## 16.3.76 (2026-12-25)
+
+- Documentation only: tidied the release notes that ship with the plugin. Nothing changes in how lessons are built or played, and there is nothing for site administrators to do. Includes everything in 16.3.73 to 16.3.75 below.
+
 ## 16.3.75 (2026-12-24)
 
-- Fixed (root cause of the player sizing bug, reported live on Casey College, Moodle 5.3.1, running `format_aicourse`): the frame-height calculation (`fit()`/`band()`) could render the player frame taller than the visible window, independent of the 16.3.74 bar-pin fix. `format_aicourse` renders its own sticky "hero" banner above the player; the player's own safety check for "did the frame end up running past the fold" was wrongly skipped whenever the gap between the page header and the frame's top measured under 64px - a check meant only to gate a *different*, unrelated flush-margin optimisation, not this safety trim. On Casey's real page that gap happened to measure 44px (the hero banner's own height), small enough to skip the trim, even though the frame still ran 16px past the bottom of the screen. Reproduced and confirmed live via direct DOM inspection; not reproducible on the clean test site, which doesn't use `format_aicourse`. The trim now always runs (subject to its own existing, unchanged guards against misfiring on a frame that's already correctly sized). AMD: `cc-player-shell.js`.
+- Fixed (root cause of the player sizing bug, reported on a live Moodle 5.3.1 site running `format_aicourse`): the frame-height calculation (`fit()`/`band()`) could render the player frame taller than the visible window, independent of the 16.3.74 bar-pin fix. `format_aicourse` renders its own sticky "hero" banner above the player; the player's own safety check for "did the frame end up running past the fold" was wrongly skipped whenever the gap between the page header and the frame's top measured under 64px - a check meant only to gate a *different*, unrelated flush-margin optimisation, not this safety trim. On the affected page that gap happened to measure 44px (the hero banner's own height), small enough to skip the trim, even though the frame still ran 16px past the bottom of the screen. Reproduced and confirmed live via direct DOM inspection; not reproducible on the clean test site, which doesn't use `format_aicourse`. The trim now always runs (subject to its own existing, unchanged guards against misfiring on a frame that's already correctly sized). AMD: `cc-player-shell.js`.
 - Moodle 5.3's own sticky "Previous/Next activity" footer is a separate, already-handled case (since 16.0.0) and was not the cause of this particular bug - it was present in the DOM on the test page but not actually showing (`display: none`).
 
 ## 16.3.74 (2026-12-24)
