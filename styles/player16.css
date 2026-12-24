@@ -12992,13 +12992,18 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-right: 12px !important;
 }
 
-/* The slide-list toggle in the contents menu is never smaller than a 32 px target. */
+/* The slide-list toggle in the contents menu is never smaller than a 36 px target.
+   16.3.62 FIX: this is the actual menu list variant in live use (.cc16-m-list--v5), and its higher
+   specificity was silently pinning the chevron control back to 32px (with min-width/min-height
+   too, so even raising the base .cc16-m-drop rule to 36px in 16.3.61 had no visible effect here -
+   found by measuring live after installing 16.3.61, not assumed fixed from the code alone). Now
+   36px to match bible point 255 (more clear space around the icon) and the base rule. */
 
 .cc16.cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
 }
 
 /* A locked activity button looks locked: the premium button rule above must not paint it as active. */

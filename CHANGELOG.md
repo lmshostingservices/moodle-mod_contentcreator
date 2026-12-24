@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.63 (2026-12-24)
+
+- Fixed: the chevron control fix in 16.3.61 (32px to 36px) never took effect, because the menu list variant actually in use (`.cc16-m-list--v5`) carries its own, higher-specificity width/height/min-width/min-height rule that pins the control at 32px. Found the same way as the 16.3.62 frame-corner fix: by measuring the real live control after installing, not by trusting the code change alone. That v5-specific rule now reads 36px too, matching the base rule and bible point 255.
+
 ## 16.3.62 (2026-12-24)
 
 - Fixed: 16.3.61's square-by-default fix for the player frame did not actually reach the frame itself - the outer corner (what Jamie's screenshots showed as the top-left corner of the top bar) stayed rounded, because a separate, older rule (`.cc16.cc16:not(.cc16--fullscreen)`, from the v16.0.5 "approved skin") sets the frame's own border-radius directly and has higher CSS specificity than 16.3.61's new default, so it kept winning even after that fix. Found by re-measuring live immediately after installing 16.3.61, rather than assuming the code change had worked. That rule (and its `--flush` variant used when the player sits edge-to-edge against the page) now reads 0 as well, so the frame corner is square like every other major shape.
