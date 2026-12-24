@@ -64,6 +64,14 @@
     --cc16-radius-sm: 6px;
     --cc16-radius-md: 8px;
     --cc16-radius-lg: 16px;
+    /* 16.3.61 FIX-TEXT-SIZE (Jamie, 24 Dec 2026): the Large/Extra large text-size setting only ever
+       reached .cc5-slide-body p/li, .cc16-q-opt and .cc16-q-prompt via .cc16--text-lg/-xl rules below.
+       Every other card-text rule (the "Type: bigger" block further down) hardcoded a literal
+       font-size with !important and higher specificity, so it silently won regardless of the
+       setting - the root cause of "text size doesn't work" on actual lesson slide cards. Those
+       rules now read this scale instead of a literal px value, so the one setting reaches every
+       card type, current and future, instead of needing a parallel lg/xl override per selector. */
+    --cc16-text-scale: 1;
     --cc16-font: "Noto Sans", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-family: var(--cc16-font);
     color: var(--cc16-text);
@@ -1711,6 +1719,17 @@
     font-size: 17px;
     line-height: 28px;
     color: var(--cc16-text-subtle);
+}
+
+/* 16.3.61: the scale the "Type: bigger" card-text block further down now reads, kept at the same
+   ratio this rule already uses (19/17 and 21/17) so every card type scales exactly as much as this
+   plain paragraph already did. */
+.cc16.cc16--text-lg {
+    --cc16-text-scale: 1.1176;
+}
+
+.cc16.cc16--text-xl {
+    --cc16-text-scale: 1.2353;
 }
 
 .cc16.cc16--text-lg .cc5-slide-body p,
@@ -4542,21 +4561,30 @@
 }
 
 .cc16-m-drop {
+    /* 16.3.61 FIX-CHEVRON (Jamie, 24 Dec 2026, bible point 255-258): this control was flagged
+       "needs more padding", "too big" and "should be the primary colour not black" at 09:08 but no
+       commit since then actually touched it - this is that fix. Icon down to the MDS sm size (12px,
+       was 16px/md), hit box up from 32 to 36px so there is visibly more clear space around the
+       smaller icon, colour to Moodle blue instead of the muted grey it was rendering as. */
     position: absolute;
     top: 12px;
     right: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     border: 0;
     border-radius: var(--cc16-radius-md);
     background: none;
-    color: var(--cc16-text-muted);
+    color: var(--cc16-c-blue, #0f6cbf);
     cursor: pointer;
     transition: background 150ms, transform 200ms cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-m-drop > * {
+    font-size: 12px;
 }
 
 .cc16-m-drop:hover {
@@ -6683,19 +6711,24 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     object-fit: cover;
 }
 
-/* Type: bigger, to use the room. */
+/* Type: bigger, to use the room.
+   16.3.61: these five rules were literal px with !important - exactly the kind of card text the
+   Large/Extra large text-size setting is supposed to reach, but the hardcoded value always won
+   over the .cc16--text-lg/-xl rules above (same or lower specificity, earlier in the file). Each
+   now scales off --cc16-text-scale (1 by default, 1.1176 at Large, 1.2353 at Extra large - set
+   above) so this setting reaches every card type here instead of only plain paragraphs. */
 .cc16.cc16 .cc5-slide-body .cc5-unified-title.cc5-unified-title,
 .cc16.cc16 .cc5-slide-body .cc5-prose-header h4.cc16-h.cc16-h {
     margin: 0 0 16px !important;
-    font-size: 32px !important;
-    line-height: 40px !important;
+    font-size: calc(32px * var(--cc16-text-scale)) !important;
+    line-height: calc(40px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     letter-spacing: -.01em;
 }
 
 .cc16.cc16 .cc5-slide-body p.cc16-ds-lead.cc16-ds-lead {
-    font-size: 22px !important;
-    line-height: 32px !important;
+    font-size: calc(22px * var(--cc16-text-scale)) !important;
+    line-height: calc(32px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16 .cc5-slide-body p.cc16-ds-body.cc16-ds-body,
@@ -6705,15 +6738,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 .cc5-slide-body .cc16-ds-tile p,
 .cc16.cc16 .cc5-slide-body .cc5-do-item span:not(.cc5-list-icon),
 .cc16.cc16 .cc5-slide-body .cc5-dont-item span:not(.cc5-list-icon) {
-    font-size: 17px !important;
-    line-height: 26px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
+    line-height: calc(26px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16 .cc5-slide-body .cc5-ci-title.cc5-ci-title,
 .cc16.cc16 .cc5-slide-body .cc5-scene-part-title.cc5-scene-part-title,
 .cc16.cc16 .cc5-slide-body .cc5-mistake-text.cc5-mistake-text {
-    font-size: 18px !important;
-    line-height: 26px !important;
+    font-size: calc(18px * var(--cc16-text-scale)) !important;
+    line-height: calc(26px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
 }
 
@@ -13026,12 +13059,22 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-inline: 0 !important;
 }
 
-/* ==== v16.3.23: every shape is square, circles included (Jamie, 22 Dec 2026) ================== */
+/* ==== v16.3.23: every shape is square, circles included (Jamie, 22 Dec 2026) ====
+   FIXED 16.3.61 (Jamie, 24 Dec 2026, section AB): this rule's own comment always said "square",
+   but it applied var(--cc16-radius-md) - which became 8px once section X/AA (23 Dec, 21:29)
+   raised that variable from 0 to round the BUILDER. Every element in the player that 286dca5
+   (16.3.59) did not individually list stayed on this 8px default: the top bar, bottom bar, the
+   player's own outer frame, the left menu panel, its logo, its collapse chevron control - this is
+   the one root cause behind every "still rounded" report from 24 Dec (top/bottom bar, menu panel,
+   frame corner, chevron). The default for the PLAYER now really is 0 (square), matching point 246,
+   and the two exception blocks below (circles, then controls) explicitly re-round only what point
+   247/251 approve - so a future player element with no rule of its own is square by default,
+   never rounded by default. */
 .cc16.cc16,
 .cc16.cc16 *,
 .cc16.cc16 *::before,
 .cc16.cc16 *::after {
-    border-radius: var(--cc16-radius-md) !important;
+    border-radius: 0 !important;
 }
 
 /* ==== v16.3.25: progress and completion circles stay round; everything else stays square (Jamie, 22 Dec 2026) === */
@@ -13061,6 +13104,22 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16 .cc5-dp-option-letter,
 .cc16.cc16.cc16.cc16 .cc5-dp-result-icon,
 .cc16.cc16.cc16.cc16 .cc5-list-icon {
+    border-radius: 50% !important;
+}
+
+/* ==== v16.3.61: controls stay rounded; everything else (incl. the frame, bars, menu panel) is
+   square (Jamie, 24 Dec 2026, bible point 251) === Next/Back, play/pause/transport, mute,
+   fullscreen, contents and the menu collapse chevron are CONTROLS, not major structural shapes -
+   they are "fine to stay rounded" per 251. This is the one place that grants it; nothing else
+   does, so a future control only needs the existing .cc16-btn/.cc16-m-drop class to pick this up
+   automatically instead of needing its own override. */
+.cc16.cc16.cc16.cc16 .cc16-btn,
+.cc16.cc16.cc16.cc16 .cc16-m-drop {
+    border-radius: var(--cc16-radius-md) !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-btn--icon-only,
+.cc16.cc16.cc16.cc16 .cc16-btn.cc16-btn--round {
     border-radius: 50% !important;
 }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.3.61 (2026-12-24)
+
+- Fixed: the slide player's top bar, bottom bar, outer frame corner, left contents/menu panel and its logo were all still rendering rounded (8px) even after 16.3.59 squared the stage/cards/panels. Root cause: a single `.cc16, .cc16 *` rule from 16.3.23 ("every shape is square") actually applied the 8px radius variable to every element in the player by default - 16.3.59 only overrode specific selectors back to 0, so anything not on that list silently kept the 8px default. The default for the player is now 0 (square); only the two explicit exception lists (progress/completion circles, and controls - Next/Back, play/pause/transport, mute, fullscreen, contents, the menu collapse chevron) stay rounded, so a future element needs no new override to come in square by default.
+- Fixed: the Large/Extra large text-size setting changed the player's plain paragraph text but had no visible effect on most lesson-slide card text (card titles, lead text, body text, comparison/do-dont items). About 15 card-text rules hardcoded a literal pixel font-size with `!important`, which always won over the text-size setting. Those rules now scale off the same ratio the setting already used for plain paragraphs, so Large/Extra large reaches every card type.
+- Fixed: the left menu's collapse/anchor icon was still 16px, flush against its own edges with no padding, and grey rather than the primary colour. Now 12px, in a 36px control (more clear space around it), coloured Moodle blue.
+
 ## 16.3.60 (2026-12-24)
 
 - Fixed: in any non-student view (teacher, manager, any role switched away from student), the player sat inset by ~40px on both sides on the Welcome/Topics overview screen, even though the content below it ran edge-to-edge for a student looking at the exact same screen. The player decides whether to go full-bleed by checking the gap on all four sides at once; a teacher's own page chrome (course title, the activity's tab row, and the Welcome screen's Edit Settings/Download/Behaviour Settings row) is real and stays, but it was making the *top* gap measurement large enough to also cancel the otherwise-fine left/right flush, boxing the whole player in. Left and right now flush independently of the top, so the content fills the full width for every role while a non-student's own page header above it is unaffected.
