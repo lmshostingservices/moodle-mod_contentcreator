@@ -7339,7 +7339,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16:not(.cc16--fullscreen) {
     overflow: hidden;
     border: 0 !important;
-    border-radius: var(--cc16-radius-md) !important;
+    /* 16.3.62 FIX: this rule's own specificity (.cc16.cc16) beat the 16.3.61 universal-square
+       default on the frame itself, so the outer corner kept rendering at --cc16-radius-md (8px)
+       even after 16.3.61 - this is the actual cause of the "top-left corner still rounded" /
+       "top and bottom bars still rounded" reports, which 16.3.61 did not fully resolve because this
+       rule was never checked against it. The frame is a major structural shape (bible 247/251), not
+       an approved exception, so it is square like everything else by default. */
+    border-radius: 0 !important;
     box-shadow: 0 10px 28px -10px rgba(16, 24, 40, .22) !important;
 }
 
@@ -13008,8 +13014,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 /* v16.3.15: the player fills the whole space under the top bar, edge to edge. */
+/* 16.3.62 FIX: same bug as the base frame rule above - this flush variant also beat the
+   16.3.61 universal-square default with its own higher-specificity border-radius. Square now,
+   matching the non-flush frame. */
 .cc16.cc16.cc16--flush:not(.cc16--fullscreen) {
-    border-radius: var(--cc16-radius-md) !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
 }
 

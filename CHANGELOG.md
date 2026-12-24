@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.62 (2026-12-24)
+
+- Fixed: 16.3.61's square-by-default fix for the player frame did not actually reach the frame itself - the outer corner (what Jamie's screenshots showed as the top-left corner of the top bar) stayed rounded, because a separate, older rule (`.cc16.cc16:not(.cc16--fullscreen)`, from the v16.0.5 "approved skin") sets the frame's own border-radius directly and has higher CSS specificity than 16.3.61's new default, so it kept winning even after that fix. Found by re-measuring live immediately after installing 16.3.61, rather than assuming the code change had worked. That rule (and its `--flush` variant used when the player sits edge-to-edge against the page) now reads 0 as well, so the frame corner is square like every other major shape.
+
 ## 16.3.61 (2026-12-24)
 
 - Fixed: the slide player's top bar, bottom bar, outer frame corner, left contents/menu panel and its logo were all still rendering rounded (8px) even after 16.3.59 squared the stage/cards/panels. Root cause: a single `.cc16, .cc16 *` rule from 16.3.23 ("every shape is square") actually applied the 8px radius variable to every element in the player by default - 16.3.59 only overrode specific selectors back to 0, so anything not on that list silently kept the 8px default. The default for the player is now 0 (square); only the two explicit exception lists (progress/completion circles, and controls - Next/Back, play/pause/transport, mute, fullscreen, contents, the menu collapse chevron) stay rounded, so a future element needs no new override to come in square by default.
