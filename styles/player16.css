@@ -4794,8 +4794,8 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-challenge-start-title,
 .cc16 .cc5-prose-grid .cc5-prose-card .cc5-prose-header h4 {
     margin: 0 0 20px !important;
-    font-size: 28px !important;
-    line-height: 36px !important;
+    font-size: calc(28px * var(--cc16-text-scale)) !important;
+    line-height: calc(36px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     letter-spacing: -.01em !important;
     text-align: left !important;
@@ -4956,8 +4956,8 @@ body.cc16-page .activity-navigation {
     background: var(--cc16-surface) !important;
     box-shadow: none !important;
     color: var(--cc16-text-subtle) !important;
-    font-size: 15px !important;
-    line-height: 23px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
+    line-height: calc(23px * var(--cc16-text-scale)) !important;
 }
 
 .cc16 .cc5-slide-body .cc5-scenario-highlight.cc5-scenario-highlight::before,
@@ -4969,8 +4969,8 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .accent-card.accent-card p,
 .cc16 .cc5-slide-body .accent-card.accent-card span {
     color: var(--cc16-text-subtle) !important;
-    font-size: 15px !important;
-    line-height: 23px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
+    line-height: calc(23px * var(--cc16-text-scale)) !important;
 }
 
 .cc16 .cc5-slide-body .accent-card.accent-card :is(h4, h5, strong, .accent-title, .accent-label) {
@@ -5088,8 +5088,8 @@ body.cc16-page .activity-navigation {
     padding: 0 !important;
     border: 0 !important;
     background: none !important;
-    font-size: 15px !important;
-    line-height: 23px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
+    line-height: calc(23px * var(--cc16-text-scale)) !important;
     color: var(--cc16-text-subtle) !important;
 }
 
@@ -5197,8 +5197,8 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-dont-consequence.cc5-dont-consequence {
     display: block !important;
     margin-top: 2px !important;
-    font-size: 14px !important;
-    line-height: 20px !important;
+    font-size: calc(14px * var(--cc16-text-scale)) !important;
+    line-height: calc(20px * var(--cc16-text-scale)) !important;
     color: var(--cc16-text-muted) !important;
 }
 
@@ -5217,8 +5217,8 @@ body.cc16-page .activity-navigation {
 
 .cc16 .cc5-slide-body .cc5-challenge-start-lead.cc5-challenge-start-lead {
     margin: -12px 0 16px !important;
-    font-size: 16px !important;
-    line-height: 24px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
+    line-height: calc(24px * var(--cc16-text-scale)) !important;
     color: var(--cc16-text-subtle) !important;
     text-align: left !important;
 }
@@ -5238,7 +5238,7 @@ body.cc16-page .activity-navigation {
 
 .cc16 .cc5-slide-body .cc5-challenge-start-pct.cc5-challenge-start-pct,
 .cc16 .cc5-slide-body .cc5-challenge-start-req-text.cc5-challenge-start-req-text {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     color: inherit !important;
 }
 
@@ -5268,12 +5268,12 @@ body.cc16-page .activity-navigation {
     border-radius: 50% !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
 }
 
 .cc16 .cc5-slide-body .cc5-challenge-start-label.cc5-challenge-start-label {
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     color: var(--cc16-text) !important;
 }
@@ -5289,7 +5289,7 @@ body.cc16-page .activity-navigation {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-strong) !important;
     color: #fff !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 500 !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .06), inset 0 1px 0 rgba(255, 255, 255, .14) !important;
 }
@@ -5302,7 +5302,7 @@ body.cc16-page .activity-navigation {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 500 !important;
 }
 
@@ -6044,7 +6044,7 @@ body.cc16-page .activity-navigation {
 .cc16 .cc5-slide-body .cc5-challenge-start-num.cc5-challenge-start-num {
     width: 40px !important;
     height: 40px !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
 }
 
 .cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item) .cc5-list-icon.cc5-list-icon {
@@ -9175,18 +9175,18 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-activity-context,
 .cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-dp-option {
-    font-size: 18px !important;
+    font-size: calc(18px * var(--cc16-text-scale)) !important;
     line-height: 1.55 !important;
 }
 
 .cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-lead {
     margin: 0 0 20px !important;
-    font-size: 22px !important;
+    font-size: calc(22px * var(--cc16-text-scale)) !important;
     line-height: 1.4 !important;
 }
 
 .cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-label {
-    font-size: 20px !important;
+    font-size: calc(20px * var(--cc16-text-scale)) !important;
     line-height: 1.45 !important;
 }
 
@@ -9205,7 +9205,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-continue-btn {
     min-height: 52px !important;
     padding: 0 24px !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-slide-body {
@@ -9219,7 +9219,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16--phone .cc16-screen-in .cc5-slide-content[data-slide-type="activity"] .cc5-challenge-start-label {
-    font-size: 18px !important;
+    font-size: calc(18px * var(--cc16-text-scale)) !important;
 }
 
 /* ---- v16.0.10 standalone Activity slides: matching v16 start screen + full restyle ---- */
@@ -9296,7 +9296,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
-    font-size: 13px !important;
+    font-size: calc(13px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     letter-spacing: .02em !important;
     text-transform: uppercase !important;
@@ -9315,7 +9315,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text-subtle) !important;
-    font-size: 14px !important;
+    font-size: calc(14px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
 }
 
@@ -9323,8 +9323,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: 1 0 100% !important;
     margin: 4px 0 0 !important;
     color: var(--cc16-text) !important;
-    font-size: 28px !important;
-    line-height: 36px !important;
+    font-size: calc(28px * var(--cc16-text-scale)) !important;
+    line-height: calc(36px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     letter-spacing: -.01em !important;
 }
@@ -9348,7 +9348,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     background: var(--cc16-tint) !important;
     color: var(--cc16-text) !important;
     box-shadow: none !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
     line-height: 1.6 !important;
 }
 
@@ -9368,7 +9368,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 ) {
     margin: 0 !important;
     color: var(--cc16-text) !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
     line-height: 1.6 !important;
 }
 
@@ -9380,7 +9380,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text-subtle) !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
     line-height: 1.5 !important;
 }
 
@@ -9397,7 +9397,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-slide-body :is(.cc5-classification-legend, .cc5-decision-legend) .cc5-legend-title {
     margin: 0 0 12px !important;
     color: var(--cc16-text) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
 }
 
@@ -9425,7 +9425,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     .cc5-prompt-text
 ) {
     color: var(--cc16-text) !important;
-    font-size: 18px !important;
+    font-size: calc(18px * var(--cc16-text-scale)) !important;
     line-height: 1.55 !important;
     font-weight: 600 !important;
 }
@@ -9450,7 +9450,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: 0 !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
     line-height: 1.5 !important;
     text-align: left !important;
     box-shadow: var(--cc16-tile-sh) !important;
@@ -9473,7 +9473,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: 0 !important;
     background: var(--cc16-primary-l) !important;
     color: var(--cc16-strong) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
 }
 
@@ -9481,7 +9481,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     flex: 1 1 0 !important;
     min-width: 0 !important;
     color: var(--cc16-text) !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
     line-height: 1.5 !important;
 }
 
@@ -9498,7 +9498,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc5-slide-body .cc5-option-feedback {
     flex: 1 0 100% !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     line-height: 1.55 !important;
 }
 
@@ -9527,7 +9527,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc5-slide-body .cc5-sequence-step .cc5-step-text {
     color: var(--cc16-text) !important;
-    font-size: 17px !important;
+    font-size: calc(17px * var(--cc16-text-scale)) !important;
     line-height: 1.5 !important;
 }
 
@@ -9555,7 +9555,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     box-shadow: none !important;
 }
@@ -9581,7 +9581,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-height: 46px !important;
     padding: 12px 16px !important;
     color: var(--cc16-strong) !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     cursor: pointer !important;
 }
@@ -9591,7 +9591,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-top: 1px solid var(--cc16-line) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
     line-height: 1.6 !important;
 }
 
@@ -9603,7 +9603,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
     line-height: 1.55 !important;
 }
 
@@ -9621,7 +9621,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-strong) !important;
     color: #fff !important;
-    font-size: 16px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
     font-weight: 500 !important;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important;
 }
@@ -9633,7 +9633,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-surface) !important;
     color: var(--cc16-text) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
     font-weight: 500 !important;
     box-shadow: none !important;
 }
@@ -9659,12 +9659,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border-radius: var(--cc16-radius-md) !important;
     background: var(--cc16-tint) !important;
     color: var(--cc16-text-subtle) !important;
-    font-size: 15px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16--phone .cc5-slide-body .cc5-activity-title {
-    font-size: 22px !important;
-    line-height: 30px !important;
+    font-size: calc(22px * var(--cc16-text-scale)) !important;
+    line-height: calc(30px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16--phone .cc16-act-start .cc16-kci-h {
@@ -12579,8 +12579,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-label,
 .cc16.cc16.cc16 .cc5-slide-body .cc5-challenge-start-pct,
 .cc16.cc16.cc16 .cc5-slide-body .cc5-dp-option-text {
-    font-size: 16px !important;
-    line-height: 24px !important;
+    font-size: calc(16px * var(--cc16-text-scale)) !important;
+    line-height: calc(24px * var(--cc16-text-scale)) !important;
 }
 
 .cc16.cc16.cc16 .cc5-continuity-banner span {
