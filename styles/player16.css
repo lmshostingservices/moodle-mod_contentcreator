@@ -7106,7 +7106,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     background: none !important;
 }
 
-.cc16 .cc16-m-num {
+.cc16.cc16 .cc16-m-num {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -7117,9 +7117,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     /* 24 Dec 2026 (Jamie, 15:18): "icons in the left hand menu need to be slightly rounded as per
        mds premium" - this badge (topic number, the house/welcome icon, and the current/done/locked
        states) is a small icon tile, not a major structural shape (bible point 248/259, and the same
-       distinction just added to the MDS Premium skill) - it needs its own !important or the
-       player's square-by-default rule (point 259) wins and flattens it to 0, which is what was
-       happening here. var(--cc16-radius-sm) gives a slight round appropriate to a 28px badge,
+       distinction just added to the MDS Premium skill).
+       24 Dec 2026 (second pass, measured live on test site after 16.3.69 shipped): adding
+       !important here was NOT enough. The player's square-by-default reset (point 259) is
+       `.cc16.cc16, .cc16.cc16 *, ...` - TWO class selectors - the exact same specificity (0,2,0)
+       as the single-`.cc16` form of this rule. With equal specificity and both sides !important,
+       the later rule in the file wins regardless of !important, and the square reset sits ~190KB
+       further down the file, so it always won even after the "fix" shipped. Selector itself is
+       now bumped to `.cc16.cc16 .cc16-m-num` (0,3,0) so it outranks the reset outright, independent
+       of source order. var(--cc16-radius-sm) gives a slight round appropriate to a 28px badge,
        without rounding as much as a card. */
     border-radius: var(--cc16-radius-sm) !important;
     background: var(--cc16-surface);
