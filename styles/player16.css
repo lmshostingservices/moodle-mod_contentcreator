@@ -10461,11 +10461,21 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     }
 }
 
-/* v16.0.15: room below the menu list, so the topic being played can glide all the way to the top. */
+/* v16.0.15: room below the menu list, so the topic being played can glide all the way to the top.
+   16.3.65 FIX: this was 60vh - sized off the whole BROWSER WINDOW, not the menu panel itself - so on
+   a short or mostly-collapsed topic list (the common case once a learner is most of the way through)
+   it left a large, fixed block of empty grey space below "Your results" that you could keep scrolling
+   into for no reason. Found live: on a 972px-tall window the spacer measured 583px while the real
+   menu content (all topics + finish row) was only 955px tall - the dead zone was visible, measurable,
+   and exactly 60% of window height, confirming it was the cause of Jamie's screenshot, not the frame
+   height or anything inside .cc16-m-list--v5. Changed to scale off the list's OWN box (622px in that
+   same test) with a lower viewport cap as a ceiling, so the glide-to-top room shrinks with the panel
+   instead of with the browser window: still real room when there is a long list, roughly half the
+   size when there isn't. */
 .cc16-m-list.cc16-m-list::after {
     content: '';
     display: block;
-    block-size: 60vh;
+    block-size: min(60vh, 45%);
 }
 
 /* v16.3.3: on a phone the menu is a bottom sheet; the spare room only left a blank screen under the last item. */
