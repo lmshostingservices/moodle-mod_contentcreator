@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.3.68 (2026-12-24)
+
+- Fixed: an audit of all 20 knowledge-check question types against the moodle-design-system-premium skill found the "selected answer" accent colour (the lettered-key multi-choice fill, the true/false segmented control, drag-and-drop chips/buckets/targets, ordering items, fill-gap focus rings, hotspot pins, the slider's live value) hardcoded to Moodle's own blue on every single type, instead of following the site's own live theme colour the way the welcome-screen hover and menu chevron already do (16.3.67). All 13 instances across the 20 types now read the same theme-derived token; correct/wrong feedback colours (green/red) are deliberately left fixed, since right-or-wrong should read the same regardless of a site's brand colour.
+- Fixed: four question-type controls (the lettered multi-choice/true-false/ordering answer row, the drag-word chip, the risk-matrix cell) used their own one-off heights (56px, 44px, 36px) instead of one of the player's three declared control heights (32/42/48px). All four now round to the nearest declared height.
+- Fixed: 28 pill-shaped chips and badges across the question types hardcoded a literal `99px` corner radius instead of reading a token; added `--cc16-radius-pill` and pointed every instance at it.
+- phpcs fix: a missing docblock on the `store::MAXPER` constant (introduced in 16.3.67) failed Moodle's Code Checker; the explanatory comment was sitting between the docblock and the constant, so phpcs didn't read them as adjacent - the docblock now sits directly above it.
+
 ## 16.3.67 (2026-12-24)
 
 - Changed: the "questions per performance criterion" cap on the activities step raised from 5 to 20 - the old cap had no reason behind it (not a billing limit, not a UI constraint), it was simply the number the setting happened to be built with.
