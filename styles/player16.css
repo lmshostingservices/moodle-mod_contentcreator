@@ -13307,6 +13307,24 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    a server/theme/SCSS issue. Fixed here by excluding icon elements from the MDS-scale rule above,
    rather than fighting it with a second override rule. */
 
+/* 16.3.72: ICON SAFETY NET. Whole-file audit after 16.3.71 (every font-family rule, every broad
+   content:/::before/::after reset, every color/opacity/visibility change on a `*` or `:is()`
+   selector) found no other live instance of this bug class - but the underlying cause is
+   structural, not a one-off typo: this file has 1,600+ !important declarations and a long history
+   (PLUGIN_NOTES.md, 16.3.58-16.3.71) of new rules escalating `.cc16` specificity and reaching for
+   `!important` + broad/universal selectors to win a cascade fight, with no standing exception for
+   icon-font elements. A future rule built the same way (another `.cc16-m-list *`-style menu, a
+   slide-body typography rule, anything matching `*` or a broad `:is()` list) can silently re-break
+   icons again exactly as 16.3.33 did, and won't be caught until a client reports blank icons.
+   This rule is a standing floor rather than a per-selector patch: it re-asserts the Font Awesome
+   font-family directly on any element with an `fa-` class anywhere inside .cc16, at specificity
+   (0,5,0) - one class higher than the highest `.cc16.cc16.cc16.cc16` (0,4,0) escalation already
+   used elsewhere in this file - so it wins regardless of where a conflicting rule sits in the
+   cascade or how many `.cc16` copies it stacks, with no need to keep it last in the file. */
+.cc16.cc16.cc16.cc16 [class*="fa-"] {
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+
 .cc16.cc16.cc16 .cc16-m-top > .cc16-m-title {
     margin: 8px 0 12px !important;
     font-size: 16px !important;

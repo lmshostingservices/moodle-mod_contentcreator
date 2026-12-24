@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.72 (2026-12-24)
+
+- Hardening: added a standing "icon safety net" rule so a future typography/color rule built the same way as 16.3.33 (broad `*`/`:is()` selector + escalating `.cc16` specificity + `!important`, with no icon exception) cannot silently blank out Font Awesome icons again. Any element with an `fa-` class anywhere inside `.cc16` now always renders in the Font Awesome font family, at a specificity one class higher than this file's highest existing escalation level, independent of source order. Prompted by a whole-stylesheet audit following 16.3.71 - no other *live* instance of the font-family bug was found (every other font-family rule, every content/`::before`/`::after` reset, and every color/opacity/visibility change on a broad selector was checked and is clean), but this file's recurring specificity-war pattern (16.3.58-16.3.71) makes a repeat likely without a structural guard.
+
 ## 16.3.71 (2026-12-24)
 
 - Fixed: the home icon, every expand chevron, and the step "done" checkmark in the contents menu (`.cc16-m-list`) could render as a blank or garbled box instead of their real icon. Root cause: a menu-wide typography rule (16.3.33, "Noto Sans, 14px rows") targets every element inside the menu, including icon-font tags, and its CSS specificity beats Moodle's own Font Awesome rule - so those icons were drawn in the body text font instead of the icon font, which has no matching character to show. Font Awesome's own CSS, webfont and codepoint generation were never at fault - this was entirely a `font-family` cascade conflict inside this plugin's own stylesheet. Fixed by excluding icon-font elements from the menu's typography rule. Confirmed live, before and after, on a real affected course: all 9 icons in the contents menu (home badge, 7 chevrons, 1 checkmark) now correctly render Font Awesome instead of Noto Sans.
