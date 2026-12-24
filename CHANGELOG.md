@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.70 (2026-12-24)
+
+- No functional change from 16.3.69 below - that release string was already the live version by the time the icon-radius and chevron-padding specificity fixes (described under 16.3.69, "second pass"/"third pass") were committed, so the release desk rejected re-shipping under the same release string ("v16.3.69 was not accepted because v16.3.69 is already the latest released version"). This version exists only to carry those two fixes live; see 16.3.69 below for what they actually fix.
+
 ## 16.3.69 (2026-12-24)
 
 - Fixed: the remaining 5 non-question-type surfaces flagged alongside the 16.3.68 colour audit as using the same hardcoded-Moodle-blue pattern - the "flip card" hover/icon treatment (plain lesson content, not a knowledge-check type), the category-sort drag-over highlight, the course-map pin colour, the results-screen accent, and the AI content-regeneration prompt editor (focus ring, confirm button, "choose a picture" icon). All now follow the site's own live theme colour the same way the 20 question types already do.
