@@ -562,6 +562,41 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         this.root.style.setProperty('--cc16-frame-h', h + 'px');
                     }
                     flush = true;
+                } else if (gl >= 0 && gl <= 64 && gr >= 0 && gr <= 64) {
+                    // v16.3.60 (Jamie, 24 Dec 2026): gt alone can fail this check for a reason that
+                    // isn't a stray gap at all - a teacher (or anyone not in the student role) keeps
+                    // the ordinary Moodle course header and this activity's own tabs/toolbar above the
+                    // player, which the student's immersive view hides. That content is real and
+                    // should stay put, so the top is left exactly where the page puts it. But the
+                    // frame was ALSO sitting inset by the page's left/right padding in that case, which
+                    // has nothing to do with the header above it - so the player looked narrower and
+                    // boxed-in for a teacher than for a student on the very same screen. Pull just the
+                    // sides out when they alone qualify, independently of whether the top does.
+                    this.root.style.marginLeft = (-gl) + 'px';
+                    this.root.style.marginRight = (-gr) + 'px';
+                    var r2h = this.root.getBoundingClientRect();
+                    var mLh = -gl;
+                    var mRh = -gr;
+                    for (var passh = 0; passh < 4; passh++) {
+                        lim = this.edgeLimits();
+                        r2h = this.root.getBoundingClientRect();
+                        var dlh = Math.round(r2h.left - lim.l);
+                        var drh = Math.round(r2h.right - lim.r);
+                        if ((dlh === 0 && drh === 0) || Math.abs(dlh) > 40 || Math.abs(drh) > 40) {
+                            break;
+                        }
+                        mLh -= dlh;
+                        mRh += drh;
+                        this.root.style.marginLeft = mLh + 'px';
+                        this.root.style.marginRight = mRh + 'px';
+                    }
+                    this.root.classList.add('cc16--flush-h');
+                } else {
+                    this.root.classList.remove('cc16--flush-h');
+                }
+                if (flush) {
+                    // The full flush below already covers (and removes) the horizontal-only case.
+                    this.root.classList.remove('cc16--flush-h');
                 }
             }
             // v16.3.40 (Jamie, 22 Dec 2026): the page keeps room at its bottom for Moodle's Previous / Next footer, which the

@@ -7516,8 +7516,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
     display: grid !important;
     grid-template-columns: 28px minmax(0, 1fr) auto;
-    column-gap: 12px;
-    row-gap: 2px;
+    gap: 2px 12px !important;
     align-items: center !important;
 }
 
@@ -7564,10 +7563,6 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-row > .cc16-m-t > .cc16-m-bar {
     grid-column: 1 / -1;
     margin: 8px -16px 0 0;
-}
-
-.cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
-    gap: 0 12px !important;
 }
 
 /* Results, knowledge check and repeat screens keep their breathing room on the full stage. */
@@ -12990,6 +12985,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-bottom: 0 !important;
 }
 
+/* v16.3.60: the sides-only case (a teacher's own page chrome - course title, tabs, this activity's
+   toolbar - stays above the player instead of being pulled under, but the player still fills the
+   full width rather than sitting inset). The shadow would be clipped at the two edges it now
+   touches, so drop it the same as the full-flush case above. */
+.cc16.cc16.cc16--flush-h:not(.cc16--fullscreen):not(.cc16--flush) {
+    box-shadow: none !important;
+}
+
 /* v16.3.20: the collapsed contents rail: every icon sits on a white circle so it reads on the tinted rail. */
 .cc16 .cc16-mini,
 .cc16 .cc16-dot,
@@ -13148,11 +13151,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 16px;
 }
 
-.cc16.cc16.cc16 .cc16-m-num,
-.cc16.cc16.cc16 .cc16-m-num.is-cur,
-.cc16.cc16.cc16 .cc16-m-num.is-done {
-    border-width: 2px;
-}
+/* v16.3.60: the 2px border this rule set here never actually rendered - a later, equal-specificity
+   rule (16.3.35, further down) sets 1px !important on the same selectors, which always wins. Left in
+   place the two looked like a live, unresolved conflict between two icon-box sizes; removed, there is
+   one border-width for .cc16-m-num (1px, with .cc16-dot/.cc16-m-count i) and nothing contradicts it. */
 
 /* 16.3.31: logo sits at the left of the grey top section. */
 .cc16.cc16.cc16 .cc16-m-top .cc16-m-brand {
