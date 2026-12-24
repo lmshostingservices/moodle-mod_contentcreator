@@ -71,7 +71,13 @@ define([], function() {
     // so that never fired either.
     //
     // CHECK THIS ON EVERY RELEASE: it must match $plugin->release in version.php exactly.
-    var CC_VERSION = '16.3.69';
+    // 16.3.73: found stuck at '16.3.69' through 16.3.70, 16.3.71 and 16.3.72 - a whole-plugin
+    // audit prompted by a client report (console logs tagged [CC v16.3.69] on a site that was
+    // actually running newer code) caught it. This is not cosmetic: generator.js keys its
+    // system-prompt cache on this exact value, so every regeneration run under 16.3.70-16.3.72
+    // was silently reusing prompt-cache entries keyed to 16.3.69, masking any prompt-affecting
+    // fix shipped in those three releases until a cache miss happened for an unrelated reason.
+    var CC_VERSION = '16.3.73';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was

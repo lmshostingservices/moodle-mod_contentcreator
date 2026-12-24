@@ -149,3 +149,17 @@ Conclusion: no other *live* instance of the icon-invisibility bug exists right n
 **Fix**: rather than relying on every future broad typography/color rule to remember a `:not([class*="fa-"])` exception, added one standing rule that re-asserts the Font Awesome font-family on any `[class*="fa-"]` element anywhere inside `.cc16`, at specificity `.cc16.cc16.cc16.cc16 [class*="fa-"]` = (0,5,0) - one class higher than the highest existing `.cc16` escalation level (`.cc16.cc16.cc16.cc16`, (0,4,0)) used elsewhere in this file. This wins regardless of source order (no need to keep it last in the file) and regardless of how many `.cc16` copies a future conflicting rule stacks, up to that level. If a future rule ever escalates to five or more `.cc16` copies, this floor would need bumping again - noted here so the next person hitting this adds one more `.cc16`, not a different mechanism.
 
 Not yet confirmed live on an installed site at the time of this entry - see the live-everywhere table for this release's actual deployment status.
+
+## 16.3.73 (2026-12-24) - CC_VERSION was stuck at 16.3.69 for three releases
+
+While verifying that the 16.3.72 release ZIP had no stale files (Jamie asked directly), the client's own console log evidence (`[CC v16.3.69]` tag on a site whose installed plugin was NOT actually behind) led to checking the `CC_VERSION` constant itself rather than assuming a caching issue on the client's end.
+
+Found: `amd/src/cc-state.js` hardcodes `var CC_VERSION = '16.3.69';` with a comment directly above it reading "CHECK THIS ON EVERY RELEASE: it must match $plugin->release in version.php exactly" - and nobody had, across the 16.3.70, 16.3.71 and 16.3.72 releases. `git log -S` confirms it has not changed since whenever this value was last set; this file's own history (going back to the v11.x/v12.x/v13.x numbering era) shows at least five prior incidents of exactly this same staleness (v11.56, v11.58-60, v12.47-49, v13.52 FIX-CC-CCLOG-PLAYER5), each requiring its own manual catch-and-fix - this is a recurring release-process gap, not a one-off.
+
+This matters beyond the log tag: `generator.js` imports `CC_VERSION` from `cc-state.js` (single source of truth, confirmed - no other file hardcodes its own copy) and uses it directly as part of the AI system-prompt cache key (`cacheKey = CC_VERSION + '_' + mode + ...`). A stale CC_VERSION means prompt-cache entries from an older release keep being hit after a newer release ships, silently masking any prompt-affecting fix in the releases between the stale value and the real one, until something else happens to invalidate the cache.
+
+**Fix**: bumped to `16.3.73` in both `amd/src/cc-state.js` and the built `amd/build/cc-state.min.js` (hand-patched with the same string substitution - the structure doesn't change, only the literal value, consistent with past releases' "CRC verified: src = build = min" practice for version-only bumps).
+
+**Process gap this points at**: this has now recurred often enough (5+ times across the plugin's history) that it is a candidate for a build-time check rather than a release-note reminder - e.g. a CI step that fails the build if `CC_VERSION` in `cc-state.js` doesn't match `$plugin->release` in `version.php`. Not implemented here; flagging for the next time this plugin's CI config is touched.
+
+Not yet confirmed live on an installed site at the time of this entry - see the live-everywhere table for this release's actual deployment status.
