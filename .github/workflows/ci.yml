@@ -288,6 +288,23 @@ jobs:
         if: ${{ always() }}
         run: moodle-plugin-ci grunt --max-lint-warnings 0
 
+      - name: TEMP dump correct AMD build (base64, to be removed)
+        if: ${{ always() }}
+        run: |
+          COMPONENT=$(sed -n "s/.*\$plugin->component *= *'\([^']*\)'.*/\1/p" plugin/version.php | head -1)
+          PLUGIN_PATH=$(cd moodle && find . -name version.php -not -path "./node_modules/*" \
+            -exec grep -l "component *= *'$COMPONENT'" {} \; 2>/dev/null | head -1 | xargs -r dirname)
+          PLUGIN_PATH="${PLUGIN_PATH#./}"
+          ( cd "moodle/$PLUGIN_PATH/amd" && "$GITHUB_WORKSPACE/moodle/node_modules/.bin/grunt" amd ) || true
+          echo "===DUMP-START-JS==="
+          base64 -w0 "moodle/$PLUGIN_PATH/amd/build/cc-player-shell.min.js"
+          echo
+          echo "===DUMP-END-JS==="
+          echo "===DUMP-START-MAP==="
+          base64 -w0 "moodle/$PLUGIN_PATH/amd/build/cc-player-shell.min.js.map"
+          echo
+          echo "===DUMP-END-MAP==="
+
       # moodle-plugin-ci backs the plugin up, runs Grunt, compares sha1 hashes,
       # and then RESTORES the backup - so by the time any later step runs, its
       # Grunt output is already gone. Re-run Moodle's own Grunt directly to
