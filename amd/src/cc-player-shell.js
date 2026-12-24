@@ -89,6 +89,46 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
     };
 
     /**
+     * The live Moodle site theme's own primary colour, read off the page itself (same
+     * technique builder.js's getMoodlePrimaryColor() already uses for the wizard's header-colour
+     * default) - used ONLY as the fallback when a course has no explicit brandcolour set, so the
+     * player's accent follows the real site theme instead of always defaulting to a fixed blue.
+     * Returns '' (never a made-up colour) when nothing can be read, so callers fall through to
+     * the existing hardcoded CSS default unchanged.
+     *
+     * @return {String}
+     */
+    var getLiveThemePrimaryColor = function() {
+        try {
+            var cs = getComputedStyle(document.documentElement);
+            var primary = (cs.getPropertyValue('--primary') || '').trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(primary)) {
+                return primary;
+            }
+            primary = (cs.getPropertyValue('--bs-primary') || '').trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(primary)) {
+                return primary;
+            }
+            var tempBtn = document.createElement('button');
+            tempBtn.className = 'btn btn-primary';
+            tempBtn.style.display = 'none';
+            document.body.appendChild(tempBtn);
+            var bg = getComputedStyle(tempBtn).backgroundColor;
+            document.body.removeChild(tempBtn);
+            var m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(bg || '');
+            if (m) {
+                return '#' + [m[1], m[2], m[3]].map(function(v) {
+                    var h = parseInt(v, 10).toString(16);
+                    return h.length === 1 ? '0' + h : h;
+                }).join('');
+            }
+        } catch (e) {
+            // Ignore errors; caller falls through to the hardcoded CSS default.
+        }
+        return '';
+    };
+
+    /**
      * AA-safe shade of a brand colour: darkened until white text on it is at least 4.5:1.
      *
      * @param {String} hex
@@ -185,7 +225,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.root = root;
             this.screenIn = root.querySelector('.cc16-screen-in');
             this.layer = root.querySelector('.cc16-layer');
-            this.applyBrand(this.cfg.brandcolour || '');
+            // 24 Dec 2026 (Jamie): when a course has no explicit brand colour, the player now
+            // follows the SITE's own live theme colour (same read technique builder.js already
+            // uses) instead of always defaulting to a fixed blue - this is what makes hover and
+            // every other --cc16-accent/--cc16-strong-derived colour match the site, magenta
+            // included, rather than a hardcoded brand that happens to also be blue.
+            this.applyBrand(this.cfg.brandcolour || getLiveThemePrimaryColor());
             this.applyOpts();
             // Size from the player's own width (inside a narrow course page or drawer this is
             // what matters, not the window).

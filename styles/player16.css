@@ -4565,7 +4565,13 @@
        "needs more padding", "too big" and "should be the primary colour not black" at 09:08 but no
        commit since then actually touched it - this is that fix. Icon down to the MDS sm size (12px,
        was 16px/md), hit box up from 32 to 36px so there is visibly more clear space around the
-       smaller icon, colour to Moodle blue instead of the muted grey it was rendering as. */
+       smaller icon, colour to Moodle blue instead of the muted grey it was rendering as.
+       24 Dec 2026, 15:12 (Jamie): "should adopt moodle primary colour" - a hardcoded blue is the
+       same category of mistake as the welcome-card hover fix (section AP) - now reads the
+       theme-derived --cc16-strong token (set from the course's own brand colour, or the live site
+       theme, per applyBrand()/getLiveThemePrimaryColor() in cc-player-shell.js) instead of the
+       fixed --cc16-c-blue. The icon shape itself stays rounded (var(--cc16-radius-md)) - this is an
+       approved control per bible point 259, same category as Next/Back and play/pause. */
     position: absolute;
     top: 12px;
     right: 8px;
@@ -4578,7 +4584,7 @@
     border: 0;
     border-radius: var(--cc16-radius-md);
     background: none;
-    color: var(--cc16-c-blue, #0f6cbf);
+    color: var(--cc16-strong, #0f6cbf);
     cursor: pointer;
     transition: background 150ms, transform 200ms cubic-bezier(.2, 0, 0, 1);
 }
@@ -7098,7 +7104,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     width: 28px;
     height: 28px;
     border: 1px solid var(--cc16-skin-line);
-    border-radius: var(--cc16-radius-md);
+    /* 24 Dec 2026 (Jamie, 15:18): "icons in the left hand menu need to be slightly rounded as per
+       mds premium" - this badge (topic number, the house/welcome icon, and the current/done/locked
+       states) is a small icon tile, not a major structural shape (bible point 248/259, and the same
+       distinction just added to the MDS Premium skill) - it needs its own !important or the
+       player's square-by-default rule (point 259) wins and flattens it to 0, which is what was
+       happening here. var(--cc16-radius-sm) gives a slight round appropriate to a 28px badge,
+       without rounding as much as a card. */
+    border-radius: var(--cc16-radius-sm) !important;
     background: var(--cc16-surface);
     color: var(--cc16-text-subtle);
     font-size: 14px;
@@ -7209,7 +7222,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-m-list--v5 .cc16-m-card.cc16-m-card {
     min-height: 32px;
     padding: 6px 8px !important;
-    border-radius: var(--cc16-radius-md) !important;
+    /* 24 Dec 2026 (Jamie): the contents-menu/course-index rows must be square like every other
+       major player shape (bible point 246) - this rule's own !important was beating the square
+       default (point 259) and re-rounding the sub-slide row highlight. */
+    border-radius: 0 !important;
     font-size: 14px !important;
     line-height: 18px !important;
 }
@@ -7425,7 +7441,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     border: 0 !important;
     border-top: 1px solid var(--cc16-brand-edge) !important;
     border-bottom: 1px solid var(--cc16-brand-edge) !important;
-    border-radius: var(--cc16-radius-md) !important;
+    /* 24 Dec 2026 (Jamie): square, like every other major course-index/contents-menu shape. */
+    border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
 }
@@ -7436,7 +7453,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-item {
     margin: 0 !important;
-    border-radius: var(--cc16-radius-md) !important;
+    /* 24 Dec 2026 (Jamie): square, like every other major course-index/contents-menu shape. */
+    border-radius: 0 !important;
     box-shadow: none !important;
 }
 
@@ -7451,7 +7469,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-row.cc16-m-row {
     padding: 12px 40px 12px 24px !important;
-    border-radius: var(--cc16-radius-md) !important;
+    /* 24 Dec 2026 (Jamie): square, like every other major course-index/contents-menu shape. */
+    border-radius: 0 !important;
 }
 
 .cc16.cc16 .cc16-m-list--v5 .cc16-m-drop.cc16-m-drop {
@@ -13354,9 +13373,20 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), transform .2s cubic-bezier(.2, 0, 0, 1), border-color .2s;
 }
 
+/* 24 Dec 2026 (Jamie): the "Your progress" card got the border/shadow treatment above in 16.3.36
+   but was never given matching inner padding, so its text and progress bar sat flush against the
+   card's own implied edge - same 20px/22px padding as every other welcome card (.cc16-wl-cardbtn). */
+.cc16.cc16.cc16 .cc16-wl-side .cc16-wl-prog {
+    padding: 20px 22px !important;
+}
+
+/* 24 Dec 2026 (Jamie): hover must follow the SITE's own theme colour, not a hardcoded green -
+   --cc16-strong is the per-course brand/accent token, set from the course's own brandcolour or,
+   failing that, the live Moodle theme colour (see cc-player-shell.js applyBrand/
+   getLiveThemePrimaryColor) - the #0f6cbf fallback here only applies if neither exists. */
 .cc16.cc16.cc16 .cc16-wl-cardbtn:hover:not([aria-disabled="true"]) {
     transform: translateY(-2px);
-    border-color: var(--cc16-green, #357a32) !important;
+    border-color: var(--cc16-strong, #0f6cbf) !important;
     box-shadow: 0 2px 4px rgba(16, 24, 40, .1), 0 10px 20px -4px rgba(16, 24, 40, .16), 0 24px 40px -12px rgba(16, 24, 40, .2) !important;
 }
 

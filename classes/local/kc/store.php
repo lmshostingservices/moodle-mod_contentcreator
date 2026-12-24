@@ -28,7 +28,15 @@ use mod_contentcreator\manifest_storage;
  */
 class store {
     /** @var int Most questions a teacher can ask for per criterion or topic. */
-    const MAXPER = 5;
+    // v16.3.67 FIX-CC-KC-MAXPER: raised 5 -> 20 (Jamie, 24 Dec 2026, screenshot of the step-3
+    // panel capped at 5: "questions per performance criterion is limited to 5. why? make it 20").
+    // No other reason for 5 was found in this file's history - not a billing limit (the credit
+    // formula in builder.js's kcActivitiesCredits()/KcGenerator.plan() already scales off this
+    // same count, no separate hardcoded cap there) and not a UI-overflow limit (the dropdown is a
+    // plain <select>, not a fixed-width row of boxes). Raising it here is the one source of truth
+    // both the client <select> (builder.js's perPcCount, same release) and the server clamp below
+    // read from - never a second number invented in two places.
+    const MAXPER = 20;
 
     /** @var int Longest note a learner can keep on one screen. */
     const MAXNOTE = 4000;

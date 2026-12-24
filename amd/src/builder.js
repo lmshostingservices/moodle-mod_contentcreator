@@ -8479,7 +8479,9 @@ define([
         }
         const enabled = kcCfg.enabled !== false;
         const selectedTypes = Array.isArray(kcCfg.types) && kcCfg.types.length ? kcCfg.types : kcRecommended;
-        const perPcCount = Math.max(0, Math.min(5, parseInt(kcCfg.defaultcount, 10) || 1));
+        // v16.3.67 FIX-CC-KC-MAXPER: cap raised 5 -> 20 (Jamie, 24 Dec 2026) to match the new
+        // server-side store::MAXPER. Mirrors the server, never invents its own ceiling.
+        const perPcCount = Math.max(0, Math.min(20, parseInt(kcCfg.defaultcount, 10) || 1));
         return `
             <div class="cc-kc-settings" id="cc-kc-settings">
                 <h3 class="cc-section-title" style="margin-top:28px;">${s('msgkcheading')}</h3>
@@ -8504,7 +8506,7 @@ define([
                     <div class="cc-voice-setting" style="margin-top:16px;max-width:360px;">
                         <label class="cc-form-label">${s('msgkcperpc')}</label>
                         <select id="cc-kc-per-pc-count" class="cc-select" data-testid="select-kc-per-pc">
-                            ${[0, 1, 2, 3, 4, 5].map((n) => `
+                            ${Array.from({length: 21}, (_, n) => n).map((n) => `
                                 <option value="${n}" ${n === perPcCount ? 'selected' : ''}>${n}</option>
                             `).join('')}
                         </select>
@@ -9094,6 +9096,45 @@ define([
                     </div>
                 </div>
 
+                ${renderActivitiesPanel()}
+
+                <!-- v7.5.xx: Credit Cost Estimation Panel -->
+                <!-- v13.97.1: this legacy panel carried id="cc-credit-estimation", the SAME id as
+                     the live estimate span above it. Duplicate ids are invalid HTML and
+                     getElementById returns whichever comes first in the document - so a single
+                     reordering would have made updateCreditEstimation() overwrite this whole
+                     panel instead of the estimate line. It is display:none and referenced by
+                     nothing, so the id is simply removed. -->
+                <div class="cc-credit-estimation" style="margin-bottom: 16px; padding: 12px 16px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b; border-radius: 8px; display: none;">
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="width: 20px; height: 20px;">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            <span style="font-weight: 600; color: #92400e;">${s('msgestimatedcost')}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                            <span id="cc-credit-estimate-value" style="font-size: 1.25rem; font-weight: 700; color: #b45309;" data-testid="text-credit-estimate">${s('msgzerocredits')}</span>
+                            <span id="cc-credit-breakdown" style="font-size: 0.875rem; color: #78350f;"></span>
+                        </div>
+                    </div>
+                    <p style="margin: 8px 0 0 0; font-size: 0.75rem; color: #78350f; opacity: 0.8;">
+                        Based on <span id="cc-pc-count">0</span> PCs  x  credits per PC. Actual cost may vary with AI retries.
+                    </p>
+                </div>
+
+                <!-- v16.3.67 FIX-CC-PROGRESS-ORDER: moved from above renderActivitiesPanel() to
+                     here, immediately before the wizard-action buttons. Root cause (Jamie, 24 Dec
+                     2026, screenshot: the hidden-until-Generate progress table rendering ABOVE the
+                     Knowledge check activities panel): this block is normally display:none/
+                     cc-hidden and only un-hidden by JS once Generate is pressed, but its DOM
+                     position - above renderActivitiesPanel() - was always wrong regardless of
+                     visibility, since every setting a teacher decides (bible section S: question
+                     types, per-PC count, voiceover, credit estimate) belongs BEFORE the one thing
+                     that shows what Generate is doing, never sandwiched in the middle of deciding
+                     those settings. Now the very last thing in the step-3 flow, right before
+                     Generate/Back, matching the actual order of events on screen. -->
                 <div id="cc-progress-section" class="cc-progress-section cc-hidden">
                     <h3 class="cc-progress-title">${s('msggeneratingcontent')}</h3>
                     <div class="cc-progress-bar">
@@ -9128,34 +9169,6 @@ define([
                         </div>
                         <div id="cc-progress-table-body"></div>
                     </div>
-                </div>
-
-                ${renderActivitiesPanel()}
-
-                <!-- v7.5.xx: Credit Cost Estimation Panel -->
-                <!-- v13.97.1: this legacy panel carried id="cc-credit-estimation", the SAME id as
-                     the live estimate span above it. Duplicate ids are invalid HTML and
-                     getElementById returns whichever comes first in the document - so a single
-                     reordering would have made updateCreditEstimation() overwrite this whole
-                     panel instead of the estimate line. It is display:none and referenced by
-                     nothing, so the id is simply removed. -->
-                <div class="cc-credit-estimation" style="margin-bottom: 16px; padding: 12px 16px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b; border-radius: 8px; display: none;">
-                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="width: 20px; height: 20px;">
-                                <circle cx="12" cy="12" r="10"/>
-                                <path d="M12 6v6l4 2"/>
-                            </svg>
-                            <span style="font-weight: 600; color: #92400e;">${s('msgestimatedcost')}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-                            <span id="cc-credit-estimate-value" style="font-size: 1.25rem; font-weight: 700; color: #b45309;" data-testid="text-credit-estimate">${s('msgzerocredits')}</span>
-                            <span id="cc-credit-breakdown" style="font-size: 0.875rem; color: #78350f;"></span>
-                        </div>
-                    </div>
-                    <p style="margin: 8px 0 0 0; font-size: 0.75rem; color: #78350f; opacity: 0.8;">
-                        Based on <span id="cc-pc-count">0</span> PCs  x  credits per PC. Actual cost may vary with AI retries.
-                    </p>
                 </div>
 
                 <div class="cc-wizard-actions">
