@@ -9776,9 +9776,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     --lx-line: #e1e4e8;
 }
 
+/* 16.3.63 FIX-TEXT-SCALE: this duplicate (card-specific) title rule has higher specificity
+   (6 class-selectors) than the 16.3.61 scale fix at .cc5-unified-title.cc5-unified-title (5), so
+   it silently won and the slide heading never responded to Large/Extra large - found live, after
+   installing 16.3.61, on the actual "Unexpected Feedback" card title. Now scales too. */
 .cc16.cc16.cc16 .cc5-slide-body .cc5-card .cc5-unified-title {
     margin: 0 0 16px !important;
-    font-size: 26px !important;
+    font-size: calc(26px * var(--cc16-text-scale)) !important;
     line-height: 1.25 !important;
     font-weight: 600 !important;
     letter-spacing: -.02em !important;
@@ -11277,10 +11281,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-shadow: inset 0 0 0 1.5px var(--tone-b) !important;
 }
 
+/* 16.3.63 FIX-TEXT-SCALE: same duplicate-specificity bug as the card title above - this
+   mistake-half variant of .cc5-mistake-text (6 class-selectors) beat the base scale fix (5) and
+   never grew with Large/Extra large. */
 .cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-text {
     margin: 0 !important;
-    font-size: 15px !important;
-    line-height: 20px !important;
+    font-size: calc(15px * var(--cc16-text-scale)) !important;
+    line-height: calc(20px * var(--cc16-text-scale)) !important;
     font-weight: 600 !important;
     color: var(--tone) !important;
 }

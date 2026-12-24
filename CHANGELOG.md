@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.64 (2026-12-24)
+
+- Fixed: two more duplicate card-specific text rules that beat the 16.3.61 text-scale fix the same way the chevron and frame-corner bugs did - a slide's actual card title (`.cc5-card .cc5-unified-title`, the real selector in use, confirmed live on "Unexpected Feedback") stayed fixed at 26px regardless of the Large/Extra large setting, and the "mistake-half" variant of mistake text (`.cc5-mistake-half .cc5-mistake-text`) stayed fixed at 15px. Both now scale. Other duplicate font-size rules deeper in the stylesheet were checked and are either not `!important` (so the scale fix already wins) or do not set font-size at all; a few genuinely separate text blocks outside the original 13 tracked selectors (e.g. decision-point option text) were not part of this fix and remain a known, separate gap.
+
 ## 16.3.63 (2026-12-24)
 
 - Fixed: the chevron control fix in 16.3.61 (32px to 36px) never took effect, because the menu list variant actually in use (`.cc16-m-list--v5`) carries its own, higher-specificity width/height/min-width/min-height rule that pins the control at 32px. Found the same way as the 16.3.62 frame-corner fix: by measuring the real live control after installing, not by trusting the code change alone. That v5-specific rule now reads 36px too, matching the base rule and bible point 255.
