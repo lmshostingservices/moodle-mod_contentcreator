@@ -6455,9 +6455,9 @@ body.cc16-page .cc5-regen-prompt-input.cc5-regen-prompt-input {
 }
 
 body.cc16-page .cc5-regen-prompt-input.cc5-regen-prompt-input:focus {
-    border-color: #0f6cbf !important;
+    border-color: var(--cc16-strong, #0f6cbf) !important;
     outline: 0 !important;
-    box-shadow: 0 0 0 3px rgba(15, 108, 191, .22) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-strong, #0f6cbf) 22%, transparent) !important;
 }
 
 body.cc16-page .cc5-regen-cost-notice.cc5-regen-cost-notice {
@@ -6491,13 +6491,13 @@ body.cc16-page .cc5-regen-cancel-btn.cc5-regen-cancel-btn {
 }
 
 body.cc16-page .cc5-regen-confirm-btn.cc5-regen-confirm-btn {
-    border: 1px solid #0f6cbf !important;
-    background: #0f6cbf !important;
+    border: 1px solid var(--cc16-strong, #0f6cbf) !important;
+    background: var(--cc16-strong, #0f6cbf) !important;
     color: #fff !important;
 }
 
 body.cc16-page .cc5-regen-confirm-btn.cc5-regen-confirm-btn:hover {
-    background: #0c5ba1 !important;
+    background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 85%, black) !important;
 }
 
 /* Choose a picture: each source is an MDS choice card. */
@@ -6528,8 +6528,8 @@ body.cc16-page .cc5-image-option-icon.cc5-image-option-icon {
     width: 40px !important;
     height: 40px !important;
     border-radius: var(--cc16-radius-md) !important;
-    background: #e7f1fa !important;
-    color: #0f6cbf !important;
+    background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 9%, white) !important;
+    color: var(--cc16-strong, #0f6cbf) !important;
 }
 
 body.cc16-page .cc5-image-option-icon svg {
@@ -11047,11 +11047,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     transition: box-shadow .2s cubic-bezier(.2, 0, 0, 1), border-color .2s cubic-bezier(.2, 0, 0, 1);
 }
 .cc16 .cc5-flip-card:not(.cc5-flipped):hover .cc5-flip-front {
-    border-color: #0f6cbf; box-shadow: 0 0 0 3px rgba(15, 108, 191, .16), 0 8px 16px -6px rgba(16, 24, 40, .14);
+    border-color: var(--cc16-strong, #0f6cbf); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-strong, #0f6cbf) 16%, transparent), 0 8px 16px -6px rgba(16, 24, 40, .14);
 }
 .cc16 .cc5-flip-front-icon {
     flex: none; inline-size: 40px; block-size: 40px; border-radius: var(--cc16-radius-md); display: grid; place-items: center;
-    background: rgba(15, 108, 191, .08); box-shadow: inset 0 0 0 1px rgba(15, 108, 191, .25); color: #0f6cbf;
+    background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc16-strong, #0f6cbf) 25%, transparent); color: var(--cc16-strong, #0f6cbf);
 }
 .cc16 .cc5-flip-front-icon svg { inline-size: 20px; block-size: 20px; }
 .cc16 .cc5-flip-front-text { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #1d2125; flex: 1 1 auto; }
@@ -11118,8 +11118,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc5-sort-dropped-item.cc5-drop-incorrect { border-color: rgba(202, 49, 32, .45); }
 @keyframes cc16-snap { 0% { transform: translateY(-10px) scale(.94); opacity: 0; } 60% { transform: translateY(2px) scale(1.02); } 100% { transform: none; opacity: 1; } }
 .cc16 .cc5-sort-column.cc5-sort-column-over {
-    border-style: solid; border-color: #0f6cbf; background: rgba(15, 108, 191, .05);
-    box-shadow: 0 0 0 4px rgba(15, 108, 191, .16);
+    border-style: solid; border-color: var(--cc16-strong, #0f6cbf); background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 5%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cc16-strong, #0f6cbf) 16%, transparent);
 }
 .cc16 .cc5-sort-current-item {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
@@ -11467,7 +11467,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16 .cc16-map b { font-weight: 700; }
-.cc16 .cc16-map--pc { --map-c: #0f6cbf; }
+.cc16 .cc16-map--pc { --map-c: var(--cc16-strong, #0f6cbf); }
 .cc16 .cc16-map--ke { --map-c: #6f42c1; }
 .cc16 .cc16-map--pe { --map-c: #357a32; }
 
@@ -12415,7 +12415,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16 .cc16-rs-t {
-    --rs: #0f6cbf;
+    --rs: var(--cc16-strong, #0f6cbf);
     --rs-bg: #eef5fc;
     display: flex;
     flex-direction: column;

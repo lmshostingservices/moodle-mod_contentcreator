@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.69 (2026-12-24)
+
+- Fixed: the remaining 5 non-question-type surfaces flagged alongside the 16.3.68 colour audit as using the same hardcoded-Moodle-blue pattern - the "flip card" hover/icon treatment (plain lesson content, not a knowledge-check type), the category-sort drag-over highlight, the course-map pin colour, the results-screen accent, and the AI content-regeneration prompt editor (focus ring, confirm button, "choose a picture" icon). All now follow the site's own live theme colour the same way the 20 question types already do.
+
 ## 16.3.68 (2026-12-24)
 
 - Fixed: an audit of all 20 knowledge-check question types against the moodle-design-system-premium skill found the "selected answer" accent colour (the lettered-key multi-choice fill, the true/false segmented control, drag-and-drop chips/buckets/targets, ordering items, fill-gap focus rings, hotspot pins, the slider's live value) hardcoded to Moodle's own blue on every single type, instead of following the site's own live theme colour the way the welcome-screen hover and menu chevron already do (16.3.67). All 13 instances across the 20 types now read the same theme-derived token; correct/wrong feedback colours (green/red) are deliberately left fixed, since right-or-wrong should read the same regardless of a site's brand colour.
