@@ -13471,3 +13471,46 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.mds-dark .cc16-m-panel {
     background: #161a1f !important;
 }
+
+/* 16.3.74 FIX-CC-BAR-PIN: the Back/Continue bar no longer lives inside the frame's own reserved
+   grid row (whose height, like the rest of the frame, depends on fit()/band()'s best-effort read
+   of the surrounding page chrome - right most of the time, but wrong often enough on an unfamiliar
+   theme or course format that a client reported the whole frame running taller than the visible
+   window, taking Back/Continue off the bottom of the screen with it). It is pinned directly to the
+   real browser viewport instead, by cc-player-shell.js's pinBar() (left/width tracked to the stage
+   column, bottom kept clear of Moodle's own sticky activity-navigation footer) - so it stays
+   reachable even when --cc16-frame-h is wrong. Fullscreen is untouched: pinBar() leaves it alone
+   there and the original in-flow grid row still applies.
+   The bar's own grid row collapses to 0 height outside fullscreen (freed into the stage's `1fr`
+   row automatically) since the bar no longer occupies that space; the stage gets matching extra
+   bottom padding so ordinary content clears the now-floating bar. */
+.cc16:not(.cc16--fullscreen) {
+    grid-template-rows: var(--cc16-top-h) minmax(0, 1fr) 0px;
+}
+
+.cc16.cc16 .cc16-bar {
+    position: fixed;
+    z-index: 40;
+}
+
+.cc16.cc16--fullscreen .cc16-bar {
+    position: static;
+    z-index: auto;
+}
+
+.cc16-stage {
+    padding-bottom: calc(16px + var(--cc16-bar-h));
+}
+
+.cc16--phone .cc16-stage {
+    padding-bottom: calc(10px + var(--cc16-bar-h));
+}
+
+.cc16.cc16--fullscreen .cc16-stage,
+.cc16.cc16--fullscreen.cc16--phone .cc16-stage {
+    padding-bottom: 16px;
+}
+
+.cc16.cc16--fullscreen.cc16--phone .cc16-stage {
+    padding-bottom: 10px;
+}

@@ -702,6 +702,63 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.root.style.setProperty('--cc16-stage-h', sh + 'px');
                 }
             }
+            this.pinBar();
+        },
+
+        /**
+         * 16.3.74 FIX-CC-BAR-PIN: pins the Back/Continue bar to the real viewport bottom instead
+         * of leaving it inside the frame's own grid row. The frame's total height (--cc16-frame-h)
+         * is a best-effort read of the surrounding page chrome done above in fit()/band() - right
+         * most of the time, but wrong often enough (an unfamiliar theme, a course format with its
+         * own sticky elements, a sticky-footer selector that doesn't match this site's markup)
+         * that a client has reported the frame running taller than the visible window, taking the
+         * bar with it below the fold. Reported: client site, Moodle 5.3.1, real course page -
+         * reproducible there, not on the clean test site, consistent with page-chrome-dependent
+         * mis-measurement rather than a bug in the player's own content.
+         *
+         * Rather than keep chasing every theme/format combination that can throw fit()'s band()
+         * off, the bar is taken out of that dependency entirely: fixed to the window, horizontally
+         * aligned to the stage column (not the menu sidebar, which is a separate grid column), and
+         * clear of Moodle's own sticky activity-navigation footer using the exact same selector
+         * fit()/band() already matches against. It is correct even when --cc16-frame-h is wrong,
+         * because it no longer reads that value at all.
+         *
+         * Known trade-off: .cc16-toast (the celebration/milestone toast) still positions itself
+         * with `bottom: calc(var(--cc16-bar-h) + 16px)` relative to the frame's own bottom edge,
+         * so in the specific case where --cc16-frame-h is wrong AND a toast fires, the toast can
+         * sit slightly away from the now independently-positioned bar. Left as-is for 16.3.74 -
+         * cosmetic, and far better than Back/Continue being unreachable.
+         */
+        pinBar: function() {
+            var bar = this.root.querySelector('.cc16-bar');
+            if (!bar) {
+                return;
+            }
+            if (document.fullscreenElement === this.root) {
+                // Fullscreen already lays the bar out inside the zoomed frame; leave it alone.
+                bar.style.position = '';
+                bar.style.left = '';
+                bar.style.width = '';
+                bar.style.bottom = '';
+                return;
+            }
+            var stage = this.root.querySelector('.cc16-stage');
+            var r = (stage || this.root).getBoundingClientRect();
+            if (!r.width) {
+                return;
+            }
+            var foot = 0;
+            document.querySelectorAll('#sticky-footer, .stickyfooter, [data-region="sticky-footer"]').forEach(function(e) {
+                var st = getComputedStyle(e);
+                var fr = e.getBoundingClientRect();
+                if ((st.position === 'fixed' || st.position === 'sticky') && st.display !== 'none' && fr.height > 0 &&
+                        fr.top < window.innerHeight - 1) {
+                    foot = Math.max(foot, window.innerHeight - fr.top);
+                }
+            });
+            bar.style.left = Math.round(r.left) + 'px';
+            bar.style.width = Math.round(r.width) + 'px';
+            bar.style.bottom = foot + 'px';
         },
 
         /**
@@ -759,6 +816,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (was !== this.root.className && this.player) {
                 this.menu();
             }
+            // 16.3.74: menu width (--cc16-menu-w) can change here independently of a fit() pass;
+            // re-sync the pinned bar's left/width so it stays aligned with the stage column.
+            this.pinBar();
         },
 
         applyOpts: function() {

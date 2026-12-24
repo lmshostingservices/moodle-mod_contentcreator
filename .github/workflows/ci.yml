@@ -163,7 +163,39 @@ jobs:
           test ! -e generated-artifacts
           test ! -e candidate.zip
 
+  # Fast, Node-only gate. Added 16.3.74: this plugin keeps its own JS test suite
+  # (tests/js/, run via `npm test`) including test-version-mirror.js, written
+  # specifically to catch CC_VERSION (amd/src/cc-state.js) drifting behind
+  # $plugin->release in version.php - a bug that has recurred at least four
+  # times in this plugin's history (see that test file's own header) because
+  # nothing ran it. moodle-plugin-ci's own `grunt` step below rebuilds amd/src
+  # with Moodle's Grunt and diffs the sha1 against amd/build/, which catches a
+  # forgotten rebuild - but it cannot catch a hardcoded value inside the
+  # source itself being wrong, which is this bug's actual shape. This job
+  # closes that gap: it fails fast, before the 28-way PHP/Moodle matrix below
+  # even starts, on exactly the class of staleness that keeps recurring.
+  npm-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Lint AMD sources
+        run: npx grunt eslint
+
+      - name: Run plugin JS test suite
+        run: npm test
+
   test:
+    needs: npm-tests
     runs-on: ubuntu-24.04
 
     services:
