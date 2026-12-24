@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.59 (2026-12-24)
+
+- Changed: 16.3.58 rounded every card, panel and tile in the player, including the ones that frame the slide itself. The player's own structural shapes are now square (flat 0px) again: the stage card that frames the picture and text together (and the picture inside it), the note/feedback cards, the generic content card, the results panel, and every AI-generated lesson-content card type (scene-part, concept-insight, prose-card, mental-model and applied-scenario cards, scenario-branching option tiles). Left rounded on purpose: tick icons, the current-item highlight in the contents menu, individual menu rows, Next/Back and play/transport buttons, and small decorative elements (chips, badges, progress dots). Only the player's own chrome and content cards changed - the course-builder wizard keeps 16.3.58's rounding.
+
 ## 16.3.58 (2026-12-23)
 
 - Changed: every card, panel, tile, button and icon container in the player and builder now has a gentle corner radius instead of a flat 0px corner, matching the real radius values mod_visuallearning (AI Visual Learning) already ships - 6px for small tags/chips, 8px for buttons and most panels, 16px for cards and large icon tiles. The fullscreen outer frame, the phone frame and the phone slide-content area stay flush on purpose (they run edge-to-edge against the real screen). Covers `tokens.css` and `player5.css`'s own radius tokens (so `cards.css`, `builder.css` and every token-based use in `player5.css` picked this up at the root), plus a direct pass over `player16.css`'s and `player5.css`'s remaining literal 0px corners.
