@@ -2454,7 +2454,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // second before the new clip began, then hid them again (Jamie: cards "appear, disappear, then animate in").
             var carried = this.player && this.player.currentAudio && !this.player.currentAudio.paused ?
                 this.player.currentAudio : null;
-            var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null, carried: carried};
+            var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null, carried: carried,
+                carriedSrc: carried ? (carried.currentSrc || carried.src) : null};
             this.subFor = scope;
             this.subU = st;
             // 16.4.4: the text card being read decides which of the slide's pictures is shown.
@@ -2575,8 +2576,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     a = self.player.currentAudio;
                     ps = null;
                 }
-                if (!ps && a && st.carried === a) {
-                    if (a.currentTime < 1.5 && !a.ended) {
+                // The clip that was still playing when this slide was built belongs to the last slide (auto-advance
+                // builds the new slide as the old clip finishes). Ignore it until its source changes or it ends. An old
+                // clip's tail never lasts two seconds, so after that it is this slide's own clip (a slide built late,
+                // say in a background tab) and is used again; before 16.4.26 such a slide never showed its later cards.
+                if (!ps && a && st.carried) {
+                    if ((a.currentSrc || a.src) !== st.carriedSrc || a.ended || a.paused ||
+                        Date.now() - st.born > 2000) {
                         st.carried = null;
                     } else {
                         a = null;

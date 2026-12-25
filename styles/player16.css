@@ -14345,3 +14345,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-block: 4px !important;
     padding-inline: 2px !important;
 }
+
+/* 16.4.26: mistakes stack in one column. The text column sits beside a picture (at most half the slide), so two
+   columns made each mistake a tall, narrow strip of a few words per line. */
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-mistakes-list.cc5-mistakes-list {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+}

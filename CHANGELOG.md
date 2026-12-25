@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.26 (2026-12-25)
+
+- Mistake slides: mistakes stack in one column beside the picture. Two columns made each mistake a tall, narrow strip of a few words per line.
+- A slide that opened while its voice was already playing (for example after the browser tab had been in the background) shows all its cards in time; before, only the first card appeared.
+- What you need to do: nothing.
+
 ## 16.4.25 (2026-12-25)
 
 - Card timing on every slide type: each card's start is found by matching the punctuation of the slide's text (full stops, colons, titles) to the pauses in the recording, at the voice's own speaking rate. Cards without titles (chips, lists) now keep time as well as titled cards.
