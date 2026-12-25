@@ -13488,9 +13488,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     grid-template-rows: var(--cc16-top-h) minmax(0, 1fr) 0px;
 }
 
-.cc16.cc16 .cc16-bar {
+/* 16.3.76: the :not() keeps this level with the older desktop rule that sets position: relative
+   (.cc16.cc16:not(.cc16--phone) .cc16-bar), so source order decides and the pin applies on desktop
+   too. The height is set here because the bar no longer gets one from its grid row. */
+.cc16.cc16:not(.cc16--fullscreen) .cc16-bar {
     position: fixed;
     z-index: 40;
+    height: var(--cc16-bar-h);
 }
 
 .cc16.cc16--fullscreen .cc16-bar {
@@ -13498,19 +13502,9 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     z-index: auto;
 }
 
-.cc16-stage {
-    padding-bottom: calc(16px + var(--cc16-bar-h));
-}
-
-.cc16--phone .cc16-stage {
-    padding-bottom: calc(10px + var(--cc16-bar-h));
-}
-
-.cc16.cc16--fullscreen .cc16-stage,
-.cc16.cc16--fullscreen.cc16--phone .cc16-stage {
-    padding-bottom: 16px;
-}
-
-.cc16.cc16--fullscreen.cc16--phone .cc16-stage {
-    padding-bottom: 10px;
+/* 16.3.76: the stage reserves exactly the bar's height, so the end of a slide or the topic list is
+   never hidden behind the pinned bar. !important because the stage's own `padding: 0 !important`
+   would win otherwise. fit() subtracts this padding when it sizes a slide. */
+.cc16.cc16:not(.cc16--fullscreen) .cc16-stage.cc16-stage {
+    padding-bottom: var(--cc16-bar-h) !important;
 }

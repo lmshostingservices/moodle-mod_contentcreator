@@ -240,3 +240,7 @@ Back/Continue reachable even if some other, not-yet-found interaction produces f
 again. Worth checking after this ships whether the `.cc16-toast` cosmetic trade-off noted in
 16.3.74 ever actually surfaces now that the underlying overflow is also fixed at its source for
 this specific case.
+
+## 16.3.76 (2026-12-25) - the pinned bar now works on desktop
+
+A check on clean Moodle 4.5 and 5.3 sites found the 16.3.74 pin never applied above the phone/tablet layout: `.cc16.cc16:not(.cc16--phone) .cc16-bar { position: relative; }` (0,4,0) beat the pin rule (0,3,0), while the bar's grid row had already been collapsed to 0. The bar was 1px tall and Back/Start could not be clicked. On phones it was pinned but only 43px tall. The room 16.3.74 reserved for the bar in the stage was also lost to `padding: 0 !important`, so the last 48px of a slide could sit behind it. Fixed by matching the specificity, giving the bar its own height and reserving that height in the stage. When a rule moves the bar, check that the Next button is the element at its own centre (`document.elementFromPoint`) at desktop, tablet and phone widths.

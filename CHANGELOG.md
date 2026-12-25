@@ -2,7 +2,9 @@
 
 ## 16.3.76 (2026-12-25)
 
-- Documentation only: tidied the release notes that ship with the plugin. Nothing changes in how lessons are built or played, and there is nothing for site administrators to do. Includes everything in 16.3.73 to 16.3.75 below.
+- Fixed: on desktop screens the Back/Continue bar at the bottom of the player was collapsed and could not be used in the 16.3.74 and 16.3.75 builds that pin the bar to the bottom of the window. The bar now stays pinned at its full height on desktop, tablet and phone, and the player leaves room for it so the end of a slide is never hidden behind it. Those builds were never released, so no released version had this fault.
+- Tidied the release notes that ship with the plugin.
+- Includes everything in 16.3.73 to 16.3.75 below. Nothing for site administrators to do.
 
 ## 16.3.75 (2026-12-24)
 
