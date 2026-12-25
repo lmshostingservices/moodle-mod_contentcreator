@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.3.78 (2026-12-25)
+
+- Fixed: when a Moodle course was in Edit mode, the activity's own settings/edit controls could be pushed off screen or squeezed by the slide player's sizing, and the player itself could show dead space at the bottom with the left menu not reaching the bottom bar. The player no longer resizes itself in Edit mode at all.
+- Changed: the small progress dots in the player's bottom bar (showing which card of the current slide you're on) are now numbered circles in the site's own theme colour, instead of plain unlabelled dots.
+- Fixed: a new slide's picture and text cards could appear out of sync - sometimes every card flashing briefly before settling, sometimes the picture popping in late after the first card. The picture now always appears first; the first text card only starts animating in once the picture is ready (or after a short timeout if it fails to load).
+- Improved (Bring Your Own API Key only): AI-generated slide images are more likely to actually depict the one specific fact a card states (a figure, a named step, a reading on a gauge) rather than only a generic scene around the topic.
+
+## 16.3.77 (2026-12-25)
+
+- Changed: the welcome page's "Welcome"/progress cards and topic grid are more compact - up to 10 topic cards now show above the fold on a typical desktop screen (was 5), with smaller card heading text and tighter padding throughout. The welcome and progress cards are roughly half their previous height.
+- Added: the welcome page now greets a signed-in learner by their first name ("Welcome, Jamie") instead of the plain "Welcome" label, read from their Moodle profile. Falls back to the plain label for a guest or when no first name is available.
+
 ## 16.3.76 (2026-12-25)
 
 - Fixed: on desktop screens the Back/Continue bar at the bottom of the player was collapsed and could not be used in the 16.3.74 and 16.3.75 builds that pin the bar to the bottom of the window. The bar now stays pinned at its full height on desktop, tablet and phone, and the player leaves room for it so the end of a slide is never hidden behind it. Those builds were never released, so no released version had this fault.

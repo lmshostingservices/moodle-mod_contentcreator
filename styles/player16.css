@@ -1644,6 +1644,27 @@
     min-width: 0;
     padding: 28px 32px 40px;
     background: transparent;
+    opacity: 1;
+    transition: opacity .25s cubic-bezier(.2, 0, 0, 1);
+}
+
+/* V16.3.78 FIX-CC-IMAGE-FIRST (Jamie, 25 Dec 2026, 09:26-09:28, bible section AV): the slide
+   body (every text card) and the slide's own picture both stay invisible until
+   armSlideEntrance() (player5.js) confirms the picture has actually loaded (or a slow/broken
+   image times out) - removing the earlier accidental "whichever finishes decoding first wins"
+   ordering in favour of a deliberate image-first, then-cards sequence. A slide with no picture
+   never gets this class at all, so activity/challenge slides are unaffected. */
+.cc16 .cc5-player.cc5-img-pending .cc5-slide-body {
+    opacity: 0;
+}
+
+.cc16 .cc5-slide-image-wrapper img.cc5-slide-image {
+    opacity: 1;
+    transition: opacity .35s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16 .cc5-player.cc5-img-pending .cc5-slide-image-wrapper img.cc5-slide-image {
+    opacity: 0;
 }
 
 .cc16--phone .cc5-slide-body {
@@ -8702,24 +8723,27 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 32px 48px 40px;
+    gap: 14px;
+    padding: 20px 32px 28px;
     color: var(--cc16-text);
 }
 
 .cc16 .cc16-wl-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 24px;
+    gap: 14px;
     align-items: stretch;
 }
 
+/* v16.3.71: welcome + progress cards halved (Jamie, 25 Dec 09:09) so the topic grid starts higher
+   and more cards show above the fold. The shared card rule stays square (major player component,
+   bible section AB/246-251, unchanged by the MDS Premium pass below) - only size shrinks. */
 .cc16 .cc16-wl-hero,
 .cc16 .cc16-wl-side,
 .cc16 .cc16-wl-cardbtn {
     background: var(--cc16-surface);
     border: 1px solid var(--cc16-line);
-    border-radius: var(--cc16-radius-md);
+    border-radius: 0;
     box-shadow: var(--cc16-sh-sm);
 }
 
@@ -8728,85 +8752,99 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 32px 36px;
+    gap: 8px;
+    padding: 14px 18px;
 }
 
 .cc16 .cc16-wl-h1 {
     margin: 0;
-    font-size: 40px;
-    line-height: 48px;
+    font-size: 19px;
+    line-height: 24px;
     font-weight: 700;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
     color: var(--cc16-text);
+}
+
+/* v16.3.71: "Welcome, {firstname}" eyebrow - theme-derived accent colour (point 295 rule),
+   not a hardcoded hex, same token the hover/chevron fixes (AP/AQ) already read. */
+.cc16 .cc16-wl-hero .cc16-eyebrow {
+    color: var(--cc16-strong, #0f6cbf);
 }
 
 .cc16 .cc16-wl-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
 }
 
 .cc16 .cc16-wl-chip {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    padding: 0 14px;
+    gap: 6px;
+    min-height: 26px;
+    padding: 0 10px;
     border: 1px solid var(--cc16-line);
     border-radius: var(--cc16-radius-md);
-    font-size: 15px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--cc16-text);
 }
 
 .cc16 .cc16-wl-chip i {
     color: var(--cc16-text-subtle);
-    font-size: 14px;
+    font-size: 11px;
 }
 
+/* v16.3.71: kept (not removed) but clamped to one line so it no longer costs the card its height. */
 .cc16 .cc16-wl-intro {
     margin: 0;
     max-width: 680px;
-    font-size: 17px;
-    line-height: 26px;
+    font-size: 12px;
+    line-height: 16px;
     color: var(--cc16-text-subtle);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .cc16 .cc16-wl-cta {
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
+/* v16.3.71: the CTA is a CONTROL, not a major shape - MDS control height/radius (point 112/1b),
+   not the square major-component rule above. */
 .cc16 .cc16-wl .cc16-btn--lg {
-    min-height: var(--cc16-h-lg);
-    padding: 0 24px;
-    font-size: 16px;
+    min-height: var(--cc16-h);
+    border-radius: var(--cc16-radius-md);
+    padding: 0 18px;
+    font-size: 13px;
     font-weight: 600;
-    gap: 8px;
+    gap: 6px;
 }
 
 .cc16 .cc16-wl-side {
-    flex: 1 1 360px;
+    flex: 1 1 280px;
     max-width: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 20px;
-    padding: 28px 32px;
+    gap: 10px;
+    padding: 12px 16px;
 }
 
 .cc16 .cc16-wl-listen {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 10px;
 }
 
 .cc16 .cc16-wl-listen-i {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 28px;
+    height: 28px;
     border: 1px solid var(--cc16-line);
     border-radius: 50%;
     color: var(--cc16-strong);
@@ -8815,37 +8853,37 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-listen b,
 .cc16 .cc16-wl-prog-t b {
     display: block;
-    font-size: 16px;
-    line-height: 24px;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: 600;
 }
 
 .cc16 .cc16-wl-listen div span,
 .cc16 .cc16-wl-left {
     display: block;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 11px;
+    line-height: 16px;
     color: var(--cc16-text-muted);
 }
 
 .cc16 .cc16-wl-prog {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .cc16 .cc16-wl-prog-t {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: 12px;
-    font-size: 14px;
-    line-height: 20px;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 16px;
 }
 
 .cc16 .cc16-wl-prog-t b {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 12px;
+    line-height: 16px;
 }
 
 .cc16 .cc16-wl-prog-t span {
@@ -8855,7 +8893,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-bar,
 .cc16 .cc16-wl-cbar {
     display: block;
-    height: 8px;
+    height: 6px;
     border-radius: var(--cc16-radius-md);
     background: var(--cc16-strong-bg);
     overflow: hidden;
@@ -8880,22 +8918,28 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-wl-sh h2 {
     margin: 0;
-    font-size: 24px;
-    line-height: 32px;
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 600;
     letter-spacing: -.01em;
+    text-transform: uppercase;
+    letter-spacing: .02em;
 }
 
 .cc16 .cc16-wl-sh span {
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 12px;
+    line-height: 16px;
     color: var(--cc16-text-muted);
 }
 
+/* v16.3.71: card min-width 280->200 and gap 24->14 so a 5x2 grid (10 cards) shows above the
+   fold at the same vertical space the old 5-card single row used (point 7/177's 24px card-gap
+   rule stays the standard elsewhere; the welcome grid is the one place Jamie explicitly asked
+   to tighten it so more cards fit, 25 Dec 09:09). */
 .cc16 .cc16-wl-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -8909,9 +8953,9 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-cardbtn {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 8px;
     width: 100%;
-    padding: 20px 22px;
+    padding: 12px 14px;
     font: inherit;
     text-align: left;
     color: inherit;
@@ -8949,13 +8993,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    width: 32px;
-    height: 32px;
+    width: 22px;
+    height: 22px;
     border: 2px solid var(--cc16-ctl);
     border-radius: 50%;
     background: var(--cc16-surface);
     color: var(--cc16-text-muted);
-    font-size: 14px;
+    font-size: 11px;
     font-weight: 700;
 }
 
@@ -8971,10 +9015,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16 .cc16-wl-status {
-    font-size: 13px;
-    line-height: 16px;
+    font-size: 10px;
+    line-height: 14px;
     font-weight: 600;
-    letter-spacing: .06em;
+    letter-spacing: .05em;
     text-transform: uppercase;
     color: var(--cc16-text-muted);
 }
@@ -8987,14 +9031,16 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     color: var(--cc16-ok-text);
 }
 
+/* v16.3.71: title font/min-height reduced (point: "making the card heading font size less",
+   25 Dec 09:09) - 2-line clamp instead of 3 since the card itself is far shorter now. */
 .cc16 .cc16-wl-title {
-    min-height: 78px;
-    font-size: 18px;
-    line-height: 26px;
+    min-height: 34px;
+    font-size: 13px;
+    line-height: 17px;
     font-weight: 600;
     letter-spacing: -.005em;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -9002,42 +9048,42 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 .cc16-wl-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
-    font-size: 14px;
-    line-height: 22px;
+    gap: 2px 10px;
+    font-size: 11px;
+    line-height: 15px;
     color: var(--cc16-text-subtle);
 }
 
 .cc16 .cc16-wl-meta span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
 }
 
 .cc16 .cc16-wl-meta i {
     color: var(--cc16-text-muted);
-    font-size: 14px;
+    font-size: 11px;
 }
 
 .cc16 .cc16-wl-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    padding-top: 12px;
+    gap: 4px;
+    padding-top: 8px;
     border-top: 1px solid var(--cc16-line-subtle);
 }
 
 .cc16 .cc16-wl-tag {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 26px;
-    padding: 0 8px;
+    gap: 4px;
+    min-height: 20px;
+    padding: 0 6px;
     border: 1px solid var(--cc16-line);
     border-radius: var(--cc16-radius-md);
     background: var(--cc16-subtle);
-    font-size: 14px;
-    line-height: 18px;
+    font-size: 11px;
+    line-height: 14px;
     color: var(--cc16-text-subtle);
 }
 
@@ -9068,25 +9114,30 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16--phone .cc16-wl,
 .cc16.cc16--mid .cc16-wl {
-    padding: 20px 16px 32px;
+    padding: 14px 16px 24px;
 }
 
 .cc16.cc16--phone .cc16-wl-teacher {
-    padding: 12px 16px 0;
+    padding: 10px 16px 0;
 }
 
 .cc16.cc16--phone .cc16-wl-hero,
 .cc16.cc16--phone .cc16-wl-side {
-    padding: 22px 20px;
+    padding: 14px 16px;
 }
 
 .cc16.cc16--phone .cc16-wl-h1 {
-    font-size: 28px;
-    line-height: 36px;
+    font-size: 17px;
+    line-height: 22px;
 }
 
 .cc16.cc16--phone .cc16-wl-title {
     min-height: 0;
+}
+
+.cc16.cc16--phone .cc16-wl-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
 }
 
 /* v16.0.7: the tiles of a card come in one at a time as the narration reaches them. They keep their
@@ -10263,12 +10314,19 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-sizing: border-box;
 }
 
-/* v16.0.13: card dots in the footer. One dot per card: filled when read, ringed when on screen. */
+/* V16.3.78 FIX-CC-DOTS-NUMBERED (Jamie, 25 Dec 2026, 09:39): "change it from square dots to
+   numbered circles... lighter pink if pink was the primary color circles for indicating that
+   we're not on that slide, and then a white numbered icon for the slide that they're currently
+   on." Card dots in the footer, one per card: a numbered circle, light tint of the site's own
+   live theme colour (--cc16-strong, already read from the real theme by getLiveThemePrimaryColor()
+   elsewhere in this file - never a hardcoded pink) when not the current card, solid white with
+   the number in that same theme colour when it IS the current card - so it reads clearly against
+   the coloured footer bar regardless of which colour the site's theme actually uses. */
 .cc16 .cc16-cds {
     display: flex;
     align-items: center;
     flex: 0 0 auto;
-    gap: 0;
+    gap: 6px;
 }
 
 .cc16 .cc16-cd {
@@ -10276,42 +10334,45 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 26px;
+    block-size: 26px;
     padding: 0;
     border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-
-.cc16 .cc16-cd::before {
-    content: "";
-    inline-size: 10px;
-    block-size: 10px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, .32);
-    transition: transform .2s cubic-bezier(.2, 0, 0, 1), background-color .2s cubic-bezier(.2, 0, 0, 1);
+    background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 28%, #fff);
+    color: var(--cc16-strong, #0f6cbf);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .2s cubic-bezier(.2, 0, 0, 1), background-color .2s cubic-bezier(.2, 0, 0, 1),
+        color .2s cubic-bezier(.2, 0, 0, 1);
 }
 
-.cc16 .cc16-cd.is-done::before {
-    background: #fff;
-    opacity: .7;
+.cc16 .cc16-cd.is-done {
+    background: color-mix(in srgb, var(--cc16-strong, #0f6cbf) 40%, #fff);
 }
 
-.cc16 .cc16-cd.is-cur::before {
+.cc16 .cc16-cd.is-cur {
     background: #fff;
-    opacity: 1;
-    transform: scale(1.4);
+    color: var(--cc16-strong, #0f6cbf);
+    transform: scale(1.15);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+}
+
+.cc16 .cc16-cd--act {
+    font-size: 13px;
 }
 
 .cc16 .cc16-cd[aria-disabled="true"] {
     cursor: default;
+    opacity: .5;
 }
 
 .cc16 .cc16-cd:focus-visible {
     outline: 2px solid #fff;
-    outline-offset: -4px;
-    border-radius: var(--cc16-radius-md);
+    outline-offset: 2px;
 }
 
 .cc16.cc16--phone .cc16-cds {

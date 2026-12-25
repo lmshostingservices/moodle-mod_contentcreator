@@ -246,6 +246,10 @@ if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
         'brandcolour' => preg_match('/^#[0-9a-fA-F]{6}$/', $brand) ? $brand : '',
         'isStaff' => (bool)$isstaff,
         'userid' => (int)$USER->id,
+        // V16.3.71: "Welcome, {firstname}" on the welcome page (Jamie, 25 Dec 2026, 09:10).
+        // Same pattern as activityName above: format_string() for safe output, empty string
+        // (never a placeholder) when there is no real name to show, e.g. a guest.
+        'userFirstName' => isloggedin() && !isguestuser() ? format_string($USER->firstname) : '',
         'sendBack' => $sendback,
         'canManage' => (bool)$canmanage,
         'canReview' => (bool)$canreview,

@@ -315,6 +315,7 @@ class strings {
             'type_swipe' => 'p16_type_swipe',
             'type_true_false' => 'p16_type_true_false',
             'welcome' => 'p16_welcome',
+            'wlWelcomeName' => 'p16_wlwelcomename',
             'whatItCovers' => 'p16_whatitcovers',
             'wlAbout' => 'p16_wlabout',
             'wlActivityNote' => 'p16_wlactivitynote',

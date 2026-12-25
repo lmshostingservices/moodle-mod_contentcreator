@@ -490,6 +490,31 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /** Make the player fill the visible band, so the whole frame is above the fold. */
         fit: function() {
+            // V16.3.77 FIX-CC-EDITMODE-SIZING (Jamie, 25 Dec 2026, 09:33-09:35): every rule
+            // below this point assumes the player is embedded in a VIEWING context (student,
+            // teacher-viewing, fullscreen) where claiming the whole band is correct. Moodle's
+            // own course Edit mode is not a viewing context - the page also shows the
+            // activity's own settings/edit controls, in a layout this code has never measured
+            // - and claiming/trimming to a custom height here can both overlap that control
+            // (pulling the frame up under it) and leave dead space below it (computing too
+            // short a height), reported as two separate-looking bugs that share this one cause.
+            // Rather than teach this function a new layout to measure, it simply does not run
+            // its custom sizing at all while Moodle's own Edit mode is on - the frame falls
+            // back to its plain CSS size (the existing 520px floor / natural content height).
+            // `editing` is Moodle core's own long-standing body class for this state.
+            if (document.body.classList.contains('editing')) {
+                this.root.style.marginLeft = '';
+                this.root.style.marginRight = '';
+                this.root.style.marginTop = '';
+                this.root.style.marginBottom = '';
+                this.root.style.zoom = '';
+                this.root.style.width = '';
+                this.root.style.boxSizing = '';
+                this.root.style.padding = '';
+                this.root.style.background = '';
+                this.root.style.removeProperty('--cc16-frame-h');
+                return;
+            }
             // v16.3.15: undo last time's edge-to-edge shift so the page's own padding can be measured.
             this.root.style.marginLeft = '';
             this.root.style.marginRight = '';
@@ -1949,6 +1974,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var acts = this.screenIn.querySelector('.cc5-prose-activities');
             var actsShown = !!acts && !acts.classList.contains('cc5-prose-hidden');
             var view = this.state.peek !== null ? this.state.peek : (actsShown ? -1 : ai);
+            // V16.3.78 FIX-CC-DOTS-NUMBERED (Jamie, 25 Dec 2026, 09:39): "the progress square
+            // dots... is pretty useless... change it from square dots to numbered circles."
+            // Every dot now shows its own card number so a learner can actually tell which
+            // card they're on and how many are left, instead of reading a row of identical
+            // marks. Colour is handled entirely by CSS (.cc16-cd / .is-cur / .is-done) reading
+            // the live theme's own accent colour - nothing here picks a colour.
             var h = '<div class="cc16-cds" role="group" aria-label="' + esc(S.cardsOnScreen) + '">';
             cards.forEach(function(c) {
                 var k = +c.getAttribute('data-prose-index');
@@ -1956,14 +1987,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var open = k <= ai;
                 h += '<button type="button" class="cc16-cd' + (here ? ' is-cur' : '') + (k < ai || (k === ai && actsShown) ? ' is-done' : '') +
                     '" data-card="' + k + '"' + (here ? ' aria-current="true"' : '') + (open ? '' : ' aria-disabled="true" tabindex="-1"') +
-                    ' aria-label="' + esc(S.cardN.replace('{$a}', k + 1)) + '"></button>';
+                    ' aria-label="' + esc(S.cardN.replace('{$a}', k + 1)) + '"><span aria-hidden="true">' + (k + 1) + '</span></button>';
             });
             if (acts) {
                 // v16.0.15: the activity is the last screen of the topic, so it has its own dot.
                 var ao = actsShown || ai >= cards.length - 1;
                 h += '<button type="button" class="cc16-cd cc16-cd--act' + (view === -1 ? ' is-cur' : '') + '" data-card="acts"' +
                     (view === -1 ? ' aria-current="true"' : '') + (ao ? '' : ' aria-disabled="true" tabindex="-1"') +
-                    ' aria-label="' + esc(S.kindActivity) + '"></button>';
+                    ' aria-label="' + esc(S.kindActivity) + '">' + fa('trophy') + '</button>';
             }
             return h + '</div>';
         },
@@ -2336,7 +2367,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
             var h = '<div class="cc16-wl">';
             h += '<div class="cc16-wl-head"><section class="cc16-wl-hero" aria-labelledby="cc16-wl-h1">';
-            h += '<div class="cc16-eyebrow">' + esc(S.welcome) + '</div>';
+            // V16.3.71: "Welcome, {firstname}" (Jamie, 25 Dec 2026, 09:10) - only the eyebrow
+            // label changes; the <h1> below stays the activity name, matching the approved
+            // mockup. Falls back to the plain "Welcome" string when there is no first name
+            // (guest, or a site that strips it) rather than ever showing "Welcome, ".
+            var welcomeLabel = this.cfg.userFirstName ? S.wlWelcomeName.replace('{$a}', this.cfg.userFirstName) : S.welcome;
+            h += '<div class="cc16-eyebrow">' + esc(welcomeLabel) + '</div>';
             h += '<h1 id="cc16-wl-h1" class="cc16-wl-h1">' + esc(this.cfg.activityName || S.welcome) + '</h1>';
             h += '<div class="cc16-wl-chips">' + chip('list-ul', tops.length === 1 ? S.wlOneTopic : S.wlNTopics.replace('{$a}', tops.length));
             if (t.total) {

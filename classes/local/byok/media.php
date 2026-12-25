@@ -57,6 +57,12 @@ class media extends engine {
         "Write ONE image prompt (under 200 words) following these rules:\n\n" .
         '1. Describe a SPECIFIC academic or professional scene showing the actual concept, research activity, ' .
         "or practice from the sub-topic - NOT generic stock photos of students at desks\n" .
+        '1a. Read the Description and Scenario context for the ONE most specific, concrete detail they state - ' .
+        'a number, a measurement, a named step, a label, a quantity, an instrument reading - and make THAT ' .
+        'detail the visual focal point of the scene (e.g. a hand pointing at a specific written number or line ' .
+        'on a form, a dial showing a specific reading, a label showing a specific term). A prompt that only ' .
+        'illustrates the general topic, with no trace of the one fact this card actually states, has failed - ' .
+        "the picture must teach that fact, not just set a scene around it\n" .
         '2. Name the EXACT setting authentic to the discipline (e.g. "modern university biochemistry ' .
         "laboratory with fume hoods and spectrophotometers\" not just \"science lab\")\n" .
         '3. Show a person ACTIVELY engaged in the discipline-specific task - conducting research, analysing ' .
@@ -97,6 +103,12 @@ class media extends engine {
         "Write ONE image prompt (under 200 words) following these rules:\n\n" .
         '1. Describe a SPECIFIC real workplace scene showing the actual task, hazard, or procedure from the ' .
         "sub-topic - NOT generic people reading documents or looking at plans\n" .
+        '1a. Read the Description and Scenario context for the ONE most specific, concrete detail they state - ' .
+        'a number, a measurement, a named step, a label, a quantity, a reading, a named tool or document - and ' .
+        'make THAT detail the visual focal point of the scene (e.g. a hand pointing at a specific written number ' .
+        'or line on a form or record card, a gauge showing a specific reading, a label showing a specific term). ' .
+        'A prompt that only illustrates the general topic, with no trace of the one fact this card actually ' .
+        "states, has failed - the picture must teach that fact, not just set a scene around it\n" .
         '2. Name the EXACT workplace setting authentic to the country and industry (e.g. "Australian civil ' .
         "construction site with scaffolding around a concrete bridge pier\" not just \"construction site\")\n" .
         '3. Show a worker ACTIVELY performing the specific task - inspecting, operating, measuring, ' .

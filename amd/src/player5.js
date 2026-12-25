@@ -4789,6 +4789,14 @@ define([
             html += '</div>'; // .cc5-player
             
             this.container.html(html);
+            // V16.3.78 FIX-CC-IMAGE-FIRST (Jamie, 25 Dec 2026, 09:26-09:28): "we need to have
+            // the image appearing first. Then once the image is on the slide, then the first
+            // text card can animate in." Gate the whole slide body's visibility on the slide's
+            // own picture being ready, BEFORE any of the reveal logic below runs - this does
+            // not change what that reveal logic does or when it's armed, only when the result
+            // becomes visible, so dwell locks/gating/narration-sync state are set up exactly
+            // as before, just invisibly until the image is ready (or times out).
+            this.armSlideEntrance();
             this.breakLongParagraphs();
             this.setupActivityImageVisibility();
             this.initScrollReveal(); // v10.92: gentle rise-in animation for card elements
@@ -4860,6 +4868,62 @@ define([
             };
         },
 
+        /**
+         * V16.3.78 FIX-CC-IMAGE-FIRST (Jamie, 25 Dec 2026, 09:26-09:28, section AV of the
+         * quality bible): root cause was that the slide's picture had NO entrance logic at
+         * all - it simply appeared whenever the browser finished decoding it, with zero
+         * coordination with the text cards' own reveal timing, so the two elements' arrival
+         * order on screen was pure network/decode luck rather than a designed sequence.
+         *
+         * This adds exactly one rule: if the slide has a picture, the whole slide body stays
+         * invisible (opacity 0, via the `.cc5-img-pending` CSS gate) until that picture's own
+         * `load` (or `error`) event fires, or a timeout fallback elapses - whichever comes
+         * first, so a slow or broken image can never block the slide forever. A slide with no
+         * picture (activity/challenge slides, or one whose image was removed) is completely
+         * unaffected - the gate is never applied, exactly as before this fix.
+         *
+         * Deliberately a pure visibility gate: it does not touch initStepReveal(),
+         * initScrollReveal(), the dwell lock, or narration-sync state at all. Those still run
+         * immediately, in the same order as before - the cards/locks they set up are simply
+         * hidden behind the image-ready gate until it lifts, so none of that other logic
+         * needed to change to get a deliberate "image first, then card" sequence.
+         *
+         * @return {void}
+         */
+        armSlideEntrance: function() {
+            var root = this.container && this.container[0];
+            if (!root) { return; }
+            if (this._imgEntranceTimer) {
+                clearTimeout(this._imgEntranceTimer);
+                this._imgEntranceTimer = null;
+            }
+            var img = root.querySelector('.cc5-slide-image-wrapper img.cc5-slide-image');
+            if (!img) {
+                // No picture on this slide - nothing to wait for, show it immediately.
+                root.classList.remove('cc5-img-pending');
+                return;
+            }
+            root.classList.add('cc5-img-pending');
+            var settled = false;
+            var reveal = function() {
+                if (settled) { return; }
+                settled = true;
+                root.classList.remove('cc5-img-pending');
+            };
+            if (img.complete) {
+                // Already decoded (cached, or decoded before this handler was attached) -
+                // nothing to wait for.
+                reveal();
+                return;
+            }
+            img.addEventListener('load', reveal, { once: true });
+            img.addEventListener('error', reveal, { once: true });
+            // A slow or genuinely failed image must never leave the slide blank forever - 3s is
+            // generous for a real photo over an ordinary connection, short enough that a real
+            // failure still resolves quickly.
+            this._imgEntranceTimer = setTimeout(reveal, 3000);
+        },
+
         // v10.92: Gentle rise-in entrance animation for card elements within the current slide.
         // Uses IntersectionObserver so elements animate as they enter the viewport  -  works
         // correctly inside Moodle regardless of whether scroll is on window or a parent container.
@@ -4875,9 +4939,16 @@ define([
             var containerEl = this.container && this.container[0];
             if (!containerEl) return;
 
-            // Target the individual card/item elements across all slide types
+            // Target the individual card/item elements across all slide types.
+            // V16.3.78 FIX-CC-IMAGE-FIRST (section AV): ":not(.cc5-prose-card)" added to the
+            // ".cc5-card" clause - prose-grid cards carry the literal class "cc5-card" too, but
+            // they already own their own correct, dedicated entrance animation (cc5-prose-rise,
+            // fires the instant `display` flips from none - see styles/player5.css) and were
+            // being double-animated by this older, generic mechanism as well. This selector is
+            // the only thing that changed here; the IntersectionObserver/stagger logic below is
+            // untouched.
             var targets = Array.from(containerEl.querySelectorAll(
-                '.cc5-step-card, .cc5-card, .cc5-accent-card, .cc5-requirement-card, ' +
+                '.cc5-step-card, .cc5-card:not(.cc5-prose-card), .cc5-accent-card, .cc5-requirement-card, ' +
                 '.cc5-action-item, .cc5-standard-checklist > li, .cc5-scene-part, ' +
                 '.cc5-concept-insight, .cc5-mistake-item, .cc5-summary-item, ' +
                 '.cc5-good-bad-item, .cc5-flow-step'

@@ -1864,6 +1864,7 @@ $string['p16_type_spot_mistake'] = 'Spot the mistake';
 $string['p16_type_swipe'] = 'Swipe cards';
 $string['p16_type_true_false'] = 'True or false';
 $string['p16_welcome'] = 'Welcome';
+$string['p16_wlwelcomename'] = 'Welcome, {$a}';
 $string['p16_whatitcovers'] = 'What it covers';
 $string['p16_wlabout'] = 'About {$a}';
 $string['p16_wlactivitynote'] = 'Topics end with a short activity.';
