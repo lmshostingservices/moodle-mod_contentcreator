@@ -3591,6 +3591,28 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // v16.3.39: remember whether the learner was listening, so Next can hand that on. Pausing clears the
             // flag the next card reads, and the next slide's voiceover then never started if this one was unfinished.
             this._wasListening = p._narrationActive === true || !!(p.currentAudio && !p.currentAudio.paused);
+            // 16.4.2 (Jamie, 25 Dec 2026, "the next button is not stopping the current voiceover ... it needs to be a
+            // clear slate"): pausing only player5's currentAudio left other narration sources talking (the slide's
+            // section clip behind prose sync, a feedback clip), and a paused clip kept its place. Leaving a slide now
+            // stops every one of them and rewinds it, so the new slide starts from the beginning of its own voiceover.
+            var stopClip = function(a) {
+                if (a && typeof a.pause === 'function') {
+                    try {
+                        a.pause();
+                        a.currentTime = 0;
+                    } catch (e) {
+                        // A detached clip has nothing left to stop.
+                        return;
+                    }
+                }
+            };
+            stopClip(p.currentAudio);
+            stopClip(p._proseSync && p._proseSync.audio);
+            stopClip(p._quizFbAudio);
+            Array.prototype.forEach.call(this.root.querySelectorAll('audio'), stopClip);
+            if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
             if (typeof p.pauseNarrationRun === 'function') {
                 p.pauseNarrationRun();
                 return;
@@ -3841,6 +3863,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         prev: function() {
             var p = this.player;
             var st = this.state;
+            // 16.4.2: Back gives the same clean slate as Next: whatever is talking stops and rewinds.
+            this.pauseVoiceoverForNavigation();
+            this._wasListening = false;
             if (st.layer === 'check' && st.qi > 0) {
                 st.qi--;
                 this.renderCheck();
