@@ -1664,7 +1664,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         },
 
         /**
-         * 16.4.19: the pauses in a narration clip (silences of at least 0.3s), found once per clip by decoding it.
+         * 16.4.19: the pauses in a narration clip (silences of at least 0.2s (breaths included; the aligner may leave those unmatched)), found once per clip by decoding it.
          * Returns null until they are known; the clip is fetched with the learner's login (pluginfile) or from memory
          * (a cut clip).
          *
@@ -1729,7 +1729,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         run++;
                         continue;
                     }
-                    if (run * 0.02 >= 0.3) {
+                    if (run * 0.02 >= 0.2) {
                         pauses.push({s: (k - run) * 0.02, e: k * 0.02});
                     }
                     run = 0;
@@ -1764,109 +1764,181 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!pauses) {
                 return null;
             }
-            var span = s1 - s0;
-            var inWin = pauses.filter(function(p) {
-                return p.e > s0 + 0.3 && p.s < s1 - 0.3;
-            });
-            // 16.4.21 (Jamie, 25 Dec 2026, 22:49: "the Pressure card is arriving about 10 seconds late"): the voice
-            // pauses every few seconds (commas, full stops), and longest between cards (about 0.7s against 0.35s).
-            // The boundaries are therefore the LONGEST pauses, in order, near where the words put them; the nearest
-            // pause of any length (16.4.20) landed on a comma near a poor guess. The guesses also allow for the slide
-            // heading, read before the first card.
-            var heading = this.screenIn && this.screenIn.querySelector('.cc5-slide-body .cc5-unified-title');
-            var headWords = heading ? (heading.textContent || '').trim().split(/\s+/).length : 0;
-            var total = steps.reduce(function(acc, st) {
-                return acc + st.words;
-            }, 0) + headWords;
-            var before = headWords;
-            var guesses = [s0];
-            for (var g = 1; g < steps.length; g++) {
-                before += steps[g - 1].words;
-                guesses.push(s0 + span * before / total);
-            }
-            // Best ordered choice of one pause per boundary: long pauses score high, distance from the guess costs.
-            var n = steps.length - 1;
-            var m = inWin.length;
-            // A card that opens with a title is read as: pause, the title (a second or so), another pause. A pause
-            // followed that soon by another is where a titled card starts; a paragraph break inside a card is not.
-            var titleWords = steps.map(function(st) {
-                var t = st.el && st.el.querySelector('.cc5-scene-part-title, .cc5-ci-title, .cc5-column-header, ' +
-                    '.cc5-mistake-header .cc5-mistake-text, h4, h5');
-                return t ? (t.textContent || '').trim().split(/\s+/).length : 0;
-            });
-            var titled = function(k, j) {
-                var tw = titleWords[k + 1];
-                if (!tw) {
-                    return 0;
-                }
-                var after = inWin[j].e;
-                var limit = 0.35 + 0.35 * tw;
-                for (var q = j + 1; q < m; q++) {
-                    var gap = inWin[q].s - after;
-                    if (gap > limit) {
-                        break;
-                    }
-                    if (gap >= 0.25) {
-                        return 0.6;
-                    }
-                }
-                return 0;
-            };
-            var score = function(k, j) {
-                var dist = Math.abs(inWin[j].e - guesses[k + 1]);
-                if (dist > 0.3 * span) {
-                    return null;
-                }
-                // The title pattern decides when the card has a title; pause length only breaks ties.
-                var tb = titled(k, j);
-                var miss = titleWords[k + 1] && !tb ? -0.4 : 0;
-                return 2 * tb + 0.6 * (inWin[j].e - inWin[j].s) + miss - 1.5 * dist / span;
-            };
-            var best = [];
-            var from = [];
-            for (var k = 0; k < n; k++) {
-                best.push([]);
-                from.push([]);
-                for (var j = 0; j < m; j++) {
-                    best[k][j] = null;
-                    from[k][j] = -1;
-                    var sc = score(k, j);
-                    if (sc === null) {
-                        continue;
-                    }
-                    if (k === 0) {
-                        best[k][j] = sc;
-                        continue;
-                    }
-                    for (var i = 0; i < j; i++) {
-                        if (best[k - 1][i] !== null && inWin[j].e - inWin[i].e > 1 &&
-                                (best[k][j] === null || best[k - 1][i] + sc > best[k][j])) {
-                            best[k][j] = best[k - 1][i] + sc;
-                            from[k][j] = i;
-                        }
-                    }
-                }
-            }
-            var out = null;
-            if (n > 0 && m > 0) {
-                var endJ = -1;
-                for (var jj = 0; jj < m; jj++) {
-                    if (best[n - 1][jj] !== null && (endJ < 0 || best[n - 1][jj] > best[n - 1][endJ])) {
-                        endJ = jj;
-                    }
-                }
-                if (endJ >= 0) {
-                    out = new Array(steps.length);
-                    out[0] = s0;
-                    var cur = endJ;
-                    for (var kk = n - 1; kk >= 0; kk--) {
-                        out[kk + 1] = inWin[cur].e;
-                        cur = from[kk][cur];
-                    }
-                }
-            }
+            var out = this.alignCards(steps, pauses, s0, s1);
             this.snapCache[key] = out;
             return out;
+        },
+
+        /**
+         * 16.4.25 (Jamie, 25 Dec 2026, 22:28-22:49: cards "a little bit out", "about 10 seconds late"): a small aligner.
+         * The script is known: the slide heading, each card's title and every comma and full stop. Those breaks are
+         * matched, in order, to the real pauses in the recording (full stops and titles must match a pause, commas may),
+         * with each break's expected time taken from its place in the script. A card starts at the pause matched to the
+         * last full stop of the card before it.
+         *
+         * @param {Array} steps With .el (the card) and .words.
+         * @param {Array} pauses [{s, e}] seconds, in order.
+         * @param {Number} s0 Window start.
+         * @param {Number} s1 Window end.
+         * @return {Array|null} Start time of each step, or null when the script cannot be matched.
+         */
+        alignCards: function(steps, pauses, s0, s1) {
+            var titleSel = '.cc5-scene-part-title, .cc5-ci-title, .cc5-column-header, .cc5-mistake-header .cc5-mistake-text, h4, h5';
+            var breaks = [];
+            var chars = 0;
+            var addText = function(text, step, isTitle) {
+                var t = String(text || '').replace(/\s+/g, ' ').trim();
+                if (!t) {
+                    return;
+                }
+                var re = /[^.,;:!?]+([.,;:!?]+|$)/g;
+                var m;
+                while ((m = re.exec(t)) !== null) {
+                    if (!m[0]) {
+                        re.lastIndex++;
+                        continue;
+                    }
+                    chars += m[0].trim().length + 1;
+                    var punct = m[1] || '';
+                    var hard = isTitle || /[.!?:]/.test(punct) || (punct === '' && re.lastIndex >= t.length);
+                    breaks.push({at: chars, hard: hard, step: step});
+                    if (re.lastIndex >= t.length) {
+                        break;
+                    }
+                }
+            };
+            var heading = this.screenIn && this.screenIn.querySelector('.cc5-slide-body .cc5-unified-title');
+            if (heading) {
+                addText(heading.textContent, -1, true);
+            }
+            var cardStartChar = [];
+            steps.forEach(function(st, k) {
+                cardStartChar.push(chars);
+                var el = st.el;
+                var tEl = el && el.querySelector(titleSel);
+                var title = tEl ? tEl.textContent : '';
+                var all = el ? (el.textContent || '') : '';
+                var body = title && all.indexOf(title) > -1 ? all.replace(title, ' ') : all;
+                if (title) {
+                    addText(title, k, true);
+                }
+                addText(body, k, false);
+            });
+            var B = breaks.length;
+            var inWin = pauses.filter(function(p) {
+                return p.e > s0 + 0.2 && p.s < s1 - 0.2;
+            });
+            var P = inWin.length;
+            if (!B || !P || !chars) {
+                return null;
+            }
+            var span = s1 - s0;
+            // Speaking rate: characters per second of speech (the window minus its pauses).
+            var pauseTime = inWin.reduce(function(acc, p) {
+                return acc + Math.min(p.e, s1) - Math.max(p.s, s0);
+            }, 0);
+            var rate = chars / Math.max(1, span - pauseTime);
+            // Path search. State (i, j): break i matched to pause j. A step from (i', j') to (i, j) costs the breaks
+            // skipped between them (full stops dearly, commas cheaply), the pauses left unmatched, and how far the speech
+            // time between the two pauses is from what the characters between the two breaks need at this rate.
+            var node = function(i, j) {
+                return {i: i, j: j, cost: 1e9, from: null};
+            };
+            var nodes = [];
+            var start = node(-1, -1);
+            start.cost = 0;
+            var timeOf = function(j) {
+                return j < 0 ? s0 : inWin[j].e;
+            };
+            var charsOf = function(i) {
+                return i < 0 ? 0 : breaks[i].at;
+            };
+            var speechBetween = function(j0, j1) {
+                var t = (j1 < 0 ? s0 : inWin[j1].s) - timeOf(j0);
+                for (var q = j0 + 1; q < j1; q++) {
+                    t -= inWin[q].e - inWin[q].s;
+                }
+                return t;
+            };
+            var skipCost = function(i0, i1) {
+                var c = 0;
+                for (var q = i0 + 1; q < i1; q++) {
+                    c += breaks[q].hard ? 6 : 0.15;
+                }
+                return c;
+            };
+            // A breath (a short pause with no punctuation) may go unmatched cheaply; a long one should not.
+            var unmatched = function(j0, j1) {
+                var c = 0;
+                for (var q = j0 + 1; q < j1; q++) {
+                    c += inWin[q].e - inWin[q].s < 0.3 ? 0.15 : 0.5;
+                }
+                return c;
+            };
+            var all = [start];
+            for (var i = 0; i < B; i++) {
+                nodes.push([]);
+                for (var j = 0; j < P; j++) {
+                    var nd = node(i, j);
+                    for (var a2 = all.length - 1; a2 >= 0; a2--) {
+                        var pr = all[a2];
+                        if (pr.i >= i || pr.j >= j || i - pr.i > 8 || j - pr.j > 10) {
+                            continue;
+                        }
+                        var need = (charsOf(i) - charsOf(pr.i)) / rate;
+                        var got = speechBetween(pr.j, j);
+                        if (got <= 0) {
+                            continue;
+                        }
+                        var c = pr.cost + skipCost(pr.i, i) + unmatched(pr.j, j) +
+                            Math.abs(got - need) / Math.max(0.8, 0.2 * need) +
+                            (breaks[i].hard && inWin[j].e - inWin[j].s < 0.28 ? 0.6 : 0);
+                        if (c < nd.cost) {
+                            nd.cost = c;
+                            nd.from = pr;
+                        }
+                    }
+                    if (nd.from) {
+                        nodes[i].push(nd);
+                        all.push(nd);
+                    }
+                }
+            }
+            // The path may end on any node; what is left (breaks, pauses) is charged as skipped or unmatched.
+            var best = start;
+            var bestCost = skipCost(-1, B) + unmatched(-1, P);
+            all.forEach(function(nd) {
+                if (nd === start) {
+                    return;
+                }
+                var c = nd.cost + skipCost(nd.i, B) + unmatched(nd.j, P);
+                if (c < bestCost) {
+                    bestCost = c;
+                    best = nd;
+                }
+            });
+            var matched = new Array(B).fill(null);
+            for (var cur = best; cur && cur.i >= 0; cur = cur.from) {
+                matched[cur.i] = inWin[cur.j].e;
+            }
+            var starts = [s0];
+            var prev = s0;
+            for (var k = 1; k < steps.length; k++) {
+                var at = null;
+                for (var q = B - 1; q >= 0; q--) {
+                    if (breaks[q].at <= cardStartChar[k] && breaks[q].step === k - 1) {
+                        at = matched[q];
+                        break;
+                    }
+                }
+                if (at === null) {
+                    at = s0 + span * cardStartChar[k] / chars;
+                }
+                at = Math.max(at, prev + 0.3);
+                starts.push(at);
+                prev = at;
+            }
+            return starts;
         },
 
         picBusy: function(root5) {
@@ -2377,7 +2449,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 s.el.classList.add('cc16-sub-has');
                 s.icon = s.el.querySelector(self.subIcon);
             });
-            var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
+            // 16.4.25: the clip already playing when this slide opened (the previous slide's, in its last moment) is not
+            // this slide's narration. Read as this slide's, its position (the end) showed every card at once for half a
+            // second before the new clip began, then hid them again (Jamie: cards "appear, disappear, then animate in").
+            var carried = this.player && this.player.currentAudio && !this.player.currentAudio.paused ?
+                this.player.currentAudio : null;
+            var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null, carried: carried};
             this.subFor = scope;
             this.subU = st;
             // 16.4.4: the text card being read decides which of the slide's pictures is shown.
@@ -2497,6 +2574,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // A card with its own clip: the clip is the card's whole window.
                     a = self.player.currentAudio;
                     ps = null;
+                }
+                if (!ps && a && st.carried === a) {
+                    if (a.currentTime < 1.5 && !a.ended) {
+                        st.carried = null;
+                    } else {
+                        a = null;
+                    }
                 }
                 var playing = !!a && !a.paused && !a.ended && a.currentTime > 0;
                 if (playing) {

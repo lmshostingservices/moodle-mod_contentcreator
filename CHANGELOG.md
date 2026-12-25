@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.25 (2026-12-25)
+
+- Card timing on every slide type: each card's start is found by matching the punctuation of the slide's text (full stops, colons, titles) to the pauses in the recording, at the voice's own speaking rate. Cards without titles (chips, lists) now keep time as well as titled cards.
+- After a slide moves on by itself, the new slide's cards no longer all flash on for a moment while the last slide's voice finishes.
+- What you need to do: nothing.
+
 ## 16.4.24 (2026-12-25)
 
 - Knowledge Check: each question's voice is prepared while the learner is on the previous screen, so it starts as soon as the question opens.
