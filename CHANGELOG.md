@@ -8,6 +8,12 @@
 - Older courses: on upgrade, the 3-part activity at the end of each PC (Quiz, Flip & Learn, Category Sort) is turned into that PC's knowledge check automatically. Learners keep their results: quiz answers carry over exactly, Flip cards count as done for learners who had passed, and Category Sort shows "Passed: carried over from the old activity". Nothing is deleted, and the change can be undone.
 - Pictures: a missing picture is now added when anyone who can edit the course opens it (not only teachers). Good-vs-bad cards get one picture per side. The decision-point card no longer gets a picture.
 - Knowledge checks page says "Element" on VET courses and "Topic" on others.
+- Feedback: the grey "Your feedback appears here" box is gone. The feedback appears on the right only once the question has been answered, and slides in. The same applies to the old quiz.
+- Flip cards use the full width, mark themselves when every card is open and show one "Correct · 7 / 7" line. Question text is 20px everywhere.
+- Category Sort made from an old activity keeps its green "Do's" and red "Don'ts" headers, the same look as the old activity, and the empty tray disappears once every item is sorted.
+- Question parts have Moodle Design System Premium corners (cards 12px, controls 8px, badges 6px).
+- Fixed: "Correct" no longer hides behind the bottom bar, and there is no gap under the player in Edit mode or under the menu in student view.
+- Pages copied from a browser's "Print to PDF" no longer show the browser's date, title and page-number lines. Narrations that still read them out can be redone from the teacher's button on the course home page (this uses credits, so it is never done automatically).
 - What you need to do: nothing. Run the Moodle upgrade as usual.
 
 ## 16.3.88 (2026-12-25)

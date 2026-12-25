@@ -14132,3 +14132,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         animation: none;
     }
 }
+
+/* 16.4.0: once every item has been placed, the empty tray goes, as the old Category Sort's did. */
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-bank:has(> .cc16-q-bank-items:empty) {
+    display: none;
+}
