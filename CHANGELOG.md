@@ -1,5 +1,16 @@
 # Changelog
 
+## 16.4.2 (2026-12-25)
+
+- Slides: the picture fades in first and the first text card follows it, every time (cached pictures too). Cards no longer flash up, disappear and come in again.
+- Next, Back and the play button: every click registers. The bottom bar was being redrawn several times a second while narration played, so a click could be lost or counted twice, and the button flickered.
+- Text cards: the coloured scene cards and insight chips have rounded corners like the other cards; good / avoid lists and mistake cards take one even height.
+- Mistake cards: text pasted from a PDF no longer spills half a sentence into a false "Instead" box; a closing quotation mark stays with its sentence.
+- No more 1px gap between the picture and the bottom bar; the player fills the page beside an open course index or blocks drawer.
+- "Knowledge Check" with a capital C; the small sentence beside TOPICS is gone.
+- Clean-up of pasted text now also removes ChatGPT document titles ("ChatGPT-Prompt-VET (1)", "Document") and PDF page numbers, in new and existing courses. The paste boxes say how to copy from a PDF.
+- What you need to do: nothing. Narrations that still read pasted titles are listed on the course home page for the teacher's Re-record button.
+
 ## 16.4.1 (2026-12-25)
 
 - Phones: after an answer, the feedback scrolls fully into view above the Try again button (its last line could sit under the button).

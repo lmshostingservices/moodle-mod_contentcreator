@@ -42,6 +42,9 @@ const cases = [
     ['Soil and 5/5/26, 2:45 PM Excavator Operations Preparation https://chatgpt.', 'Soil and'],
     ['Start at 6:30am and check https://example.com/plan first.', 'Start at 6:30am and check https://example.com/plan first.'],
     ['On 5/5/26, 2:45 PM the crew met.', 'On 5/5/26, 2:45 PM the crew met.'],
+    ['right matters. ChatGPT-Prompt-VET (1)\nChatGPT-Prompt-VET (1)(\u2026\nDocument', 'right matters.'],
+    ['Intro\nPage 3 of 12\nMore\n7/49\nThe 24/7 service runs.', 'Intro\n\nMore\n\nThe 24/7 service runs.'],
+    ['A normal sentence about ChatGPT and a Document review.', 'A normal sentence about ChatGPT and a Document review.'],
 ];
 let bad = 0;
 cases.forEach(function(c) {

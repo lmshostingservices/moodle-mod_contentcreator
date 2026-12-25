@@ -485,6 +485,25 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     lim.b = Math.min(lim.b, per.top + pe.clientTop + pe.clientHeight);
                 }
             }
+            // 16.4.2 (Jamie, 25 Dec 2026, "when I open the course index the player loses all its proper sizing"): an
+            // open Moodle drawer (the course index on the left, the blocks drawer on the right) is the edge of the room,
+            // not a gap to leave. Measured from the drawer, the space beside it is ordinary padding and the player
+            // fills it, as it does with the drawer closed. Phones are left alone: there the drawer covers the page.
+            if (!this.root.classList.contains('cc16--phone')) {
+                var rr = this.root.getBoundingClientRect();
+                document.querySelectorAll('.drawer.drawer-left.show, .drawer.drawer-right.show').forEach(function(dr) {
+                    var dcs = window.getComputedStyle(dr);
+                    var drr = dr.getBoundingClientRect();
+                    if (dcs.display === 'none' || dcs.visibility === 'hidden' || drr.width < 40 || drr.height < 100) {
+                        return;
+                    }
+                    if (dr.classList.contains('drawer-left') && drr.right <= rr.left + 2) {
+                        lim.l = Math.max(lim.l, drr.right);
+                    } else if (dr.classList.contains('drawer-right') && drr.left >= rr.right - 2) {
+                        lim.r = Math.min(lim.r, drr.left);
+                    }
+                });
+            }
             return lim;
         },
 
@@ -816,6 +835,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var barH = bar.offsetHeight || 56;
             var barTop = window.innerHeight - foot - barH;
             var over = Math.max(0, Math.min(Math.ceil(r.bottom - barTop), Math.max(barH, Math.floor(r.height) - 320)));
+            // 16.4.2 (Jamie, 25 Dec 2026, "there is a tiny gap at the bottom of the image"): fit() rounds heights down,
+            // so the frame could stop a pixel short of the pinned bar (measured: frame 888px, bar 889px, at 1920x945).
+            // A frame that stops 1-4px short is grown to meet the bar; the bar sits on top, so meeting it is safe.
+            var short = barTop - r.bottom;
+            if (short > 0.01 && short <= 4) {
+                var fh = parseFloat(this.root.style.getPropertyValue('--cc16-frame-h'));
+                if (fh > 0) {
+                    this.root.style.setProperty('--cc16-frame-h', Math.ceil(fh + short) + 'px');
+                }
+            }
             if (this.barOver !== over) {
                 this.barOver = over;
                 this.root.style.setProperty('--cc16-bar-over', over + 'px');
@@ -986,6 +1015,19 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     self.queueSync();
                 }).observe(this.screenIn, {subtree: true, childList: true, attributes: true,
                     attributeFilter: ['disabled', 'class', 'aria-disabled', 'hidden']});
+            }
+            // 16.4.2: opening or closing a Moodle drawer changes the room; fit again once its slide has finished.
+            if (window.MutationObserver) {
+                var drawerFit = 0;
+                var drawerObs = new window.MutationObserver(function() {
+                    window.clearTimeout(drawerFit);
+                    drawerFit = window.setTimeout(function() {
+                        self.fit();
+                    }, 400);
+                });
+                document.querySelectorAll('.drawer').forEach(function(dr) {
+                    drawerObs.observe(dr, {attributes: true, attributeFilter: ['class']});
+                });
             }
             this.audioTimer = window.setInterval(function() {
                 self.tickAudio();
@@ -1857,6 +1899,53 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.subU = null;
         },
 
+        /**
+         * 16.4.2 (Jamie, 25 Dec 2026, "make all text cards the same height so everything looks even"): the items of a
+         * good / avoid list, and the halves of the mistake cards, take the height of the tallest one, so rows line up
+         * across both columns whatever the text length. Measured again on every resize.
+         *
+         * @param {Element} scope The slide body.
+         */
+        evenCards: function(scope) {
+            var sets = [
+                scope.querySelectorAll('.cc5-dos-donts .cc5-do-item, .cc5-dos-donts .cc5-dont-item'),
+                scope.querySelectorAll('.cc5-mistakes-list .cc5-mistake-half')
+            ];
+            var phone = this.root.classList.contains('cc16--phone');
+            sets.forEach(function(list) {
+                var items = Array.prototype.slice.call(list);
+                items.forEach(function(e) {
+                    e.style.minHeight = '';
+                });
+                if (phone || items.length < 2) {
+                    return;
+                }
+                // offsetHeight, not getBoundingClientRect: the slide is scaled with zoom, and min-height is in the
+                // element's own (unscaled) pixels.
+                var tallest = items.reduce(function(m, e) {
+                    return Math.max(m, e.offsetHeight);
+                }, 0);
+                if (tallest > 0) {
+                    items.forEach(function(e) {
+                        e.style.minHeight = Math.ceil(tallest) + 'px';
+                    });
+                }
+            });
+            if (!this.evenWired) {
+                this.evenWired = true;
+                var self = this;
+                var t = 0;
+                window.addEventListener('resize', function() {
+                    window.clearTimeout(t);
+                    t = window.setTimeout(function() {
+                        if (self.subFor) {
+                            self.evenCards(self.subFor);
+                        }
+                    }, 150);
+                });
+            }
+        },
+
         subCards: function() {
             var self = this;
             var scope = this.state.layer ? null : this.state.peek !== null ?
@@ -1870,6 +1959,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             this.subStop();
+            this.evenCards(scope);
             // v16.0.18: each card on a slide takes the next colour in a fixed order, so neighbours never
             // match and a learner sees the same pattern on every slide. Heading, shade and outline all come
             // from the one colour. Mistakes stay red, do columns green, don't columns red.
@@ -1907,6 +1997,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             });
             if (!steps.length) {
+                scope.setAttribute('data-cc16-subs', '1');
                 return;
             }
             var wc = function(e) {
@@ -1938,6 +2029,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
             this.subFor = scope;
             this.subU = st;
+            // 16.4.2: the cards are now in the shell's hands; the CSS that kept them hidden until this point lets go.
+            scope.setAttribute('data-cc16-subs', '1');
+            var body5 = scope.closest('.cc5-slide-body');
+            if (body5) {
+                body5.setAttribute('data-cc16-subs', '1');
+            }
             var whole = this.state.peek !== null;
             var showBox = function(bx) {
                 if (bx && bx.classList.contains('cc16-sub-wait')) {
@@ -1976,13 +2073,34 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 });
             };
             if (!whole) {
+                // 16.4.2 (Jamie, 25 Dec 2026, "the first text card is still animating in before the image"): every
+                // card waits, including the first, until the slide's picture has faded in; then the first card comes
+                // in. One sequence, owned here: picture, then card 1, then the rest with the narration.
                 steps.forEach(function(s, i) {
-                    if (i > 0) {
-                        hide(i);
-                    }
+                    hide(i);
                 });
-                fixBoxes(0);
-                show(0);
+                fixBoxes(-1);
+                var root5 = this.screenIn.querySelector('.cc5-player');
+                var hasImg = !!this.screenIn.querySelector('.cc5-slide-image-wrapper img.cc5-slide-image');
+                var waited = 0;
+                var firstIn = function() {
+                    if (self.subU !== st) {
+                        return;
+                    }
+                    if (hasImg && root5 && root5.classList.contains('cc5-img-pending') && waited < 3500) {
+                        waited += 50;
+                        window.setTimeout(firstIn, 50);
+                        return;
+                    }
+                    // The picture's own fade takes .35s; the card follows it.
+                    window.setTimeout(function() {
+                        if (self.subU === st && steps[0].el.classList.contains('cc16-sub-wait')) {
+                            fixBoxes(0);
+                            show(0);
+                        }
+                    }, hasImg ? 380 : 0);
+                };
+                firstIn();
             }
             st.shown = whole ? steps.length : 1;
             var mark = function(idx) {
@@ -2593,8 +2711,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     esc(S.voJunkBtn.replace('{$a}', voJunk)) + '</button></div></div>';
             }
 
-            h += '<div class="cc16-wl-sh"><h2>' + esc(S.screens) + '</h2><span>' + esc(mapped ? S.wlTopicsHelpMap : S.wlTopicsHelp) +
-                '</span></div><ol class="cc16-wl-grid">';
+            // 16.4.2 (Jamie, 25 Dec 2026): the small sentence beside TOPICS is gone; the cards already show time and mapping.
+            h += '<div class="cc16-wl-sh"><h2>' + esc(S.screens) + '</h2></div><ol class="cc16-wl-grid">';
             cards.forEach(function(c) {
                 var it = c.it;
                 var isNext = it.key === upNextKey;
@@ -3183,6 +3301,31 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var unlocked = this.nextLocked === true && !disabled && (f.kind === 'card' || f.kind === 'slide');
             this.nextLocked = disabled;
             var bar = this.root.querySelector('.cc16-bar');
+            // 16.4.2 (Jamie, 25 Dec 2026, "sometimes doesn't register as a click and the button flashes"): the audio
+            // ticker calls bar() several times a second while narration plays, and rewriting the whole bar replaced the
+            // play button under the pointer: a press and release on two different buttons is no click, and the hover
+            // style reset each time (the flash). Now the bar is only rebuilt when something other than the time and
+            // progress changed; those two are updated in place.
+            var key = h.replace(/aria-valuenow="\d+"/, '').replace(/<i style="width:[^"]*"><\/i>/, '')
+                .replace(/<span class="cc16-time">[^<]*<\/span>/, '');
+            if (key === this.barKey && !unlocked && bar.firstChild) {
+                var sc = bar.querySelector('.cc16-scrub');
+                var tm = bar.querySelector('.cc16-time');
+                var mNow = h.match(/aria-valuenow="(\d+)"/);
+                var mW = h.match(/<i style="width:([^"]*)"><\/i>/);
+                var mT = h.match(/<span class="cc16-time">([^<]*)<\/span>/);
+                if (sc && mNow) {
+                    sc.setAttribute('aria-valuenow', mNow[1]);
+                }
+                if (sc && mW && sc.firstElementChild) {
+                    sc.firstElementChild.style.width = mW[1];
+                }
+                if (tm && mT) {
+                    tm.textContent = mT[1].replace(/&nbsp;/g, '\u00a0');
+                }
+                return;
+            }
+            this.barKey = key;
             var hadFocus = bar.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : null;
             bar.innerHTML = h;
             if (unlocked) {
@@ -4995,10 +5138,19 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     });
                     break;
                 case 'next':
-                    this.next();
-                    break;
                 case 'prev':
-                    this.prev();
+                    // 16.4.2 (Jamie, 25 Dec 2026, "every time I click Next weird things happen"): one press could arrive
+                    // twice (the bar was rebuilt under the pointer), jumping a step and replaying the cards. A second
+                    // Back or Next within 450ms is the same press.
+                    if (this.navAt && Date.now() - this.navAt < 450) {
+                        break;
+                    }
+                    this.navAt = Date.now();
+                    if (act === 'next') {
+                        this.next();
+                    } else {
+                        this.prev();
+                    }
                     break;
                 case 'play':
                     // v16.3.58 FIX-CC-PAUSE-RACE: root cause of "click once, doesn't stop" -

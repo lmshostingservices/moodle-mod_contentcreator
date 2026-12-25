@@ -14153,3 +14153,32 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16 .cc16-fb-in.is-bad .cc16-fb-badge {
     box-shadow: 0 0 0 4px rgba(240, 173, 78, .18);
 }
+
+/* 16.4.2 (Jamie, 25 Dec 2026, "the text cards are still not rounded corners!!!"): the coloured scene cards (The Setting,
+   The Details, What Happened, The Pressure...) and the coloured insight chips were missing from the 16.3.84 list, so the
+   v16.3.23 blanket square reset still won. Same 8px as every other text card. Found by sweeping every bordered or
+   tinted box on all six slides of a topic, not by guessing names. */
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-scene-part,
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-insight-chip,
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc16-ds-tile,
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-prose-card {
+    border-radius: var(--cc16-radius-md, 8px) !important;
+}
+
+/* 16.4.2: until the shell has taken charge of a new slide's cards (data-cc16-subs), they are not painted, so no card
+   can flash up before the picture and then start again. A fail-safe shows them after 1.2s whatever happens, so a card
+   can never stay hidden by mistake. Activity screens are left alone. */
+.cc16.cc16 .cc16-screen-in .cc5-slide-body:not([data-cc16-subs]) :is(.cc5-scene-part, .cc5-concept-insight,
+    .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column):not(.cc5-prose-activities *) {
+    animation: cc16-subs-failsafe 0s linear 1.2s both !important;
+}
+
+@keyframes cc16-subs-failsafe {
+    from {
+        visibility: hidden;
+    }
+
+    to {
+        visibility: visible;
+    }
+}

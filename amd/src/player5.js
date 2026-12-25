@@ -4911,9 +4911,12 @@ define([
                 root.classList.remove('cc5-img-pending');
             };
             if (img.complete) {
-                // Already decoded (cached, or decoded before this handler was attached) -
-                // nothing to wait for.
-                reveal();
+                // 16.4.2: already decoded (cached). Still fade it in: revealing in the same frame meant a cached
+                // picture never had an entrance, so the first card could look as if it came first (Jamie, 25 Dec
+                // 2026). Two frames let the hidden state paint before the fade starts.
+                window.requestAnimationFrame(function() {
+                    window.requestAnimationFrame(reveal);
+                });
                 return;
             }
             img.addEventListener('load', reveal, { once: true });
@@ -5004,6 +5007,14 @@ define([
                     return;
                 }
                 var text = paragraph.textContent || '';
+                // 16.4.2: a closing quote belongs to the sentence it closes. AI text often has a stray space before
+                // it ("depths. ” Jake nods"), which showed the quote at the start of the next paragraph. On screen
+                // only: the saved text and the narration are unchanged.
+                var tidy = text.replace(/([.!?])\s+([”’])/g, '$1$2');
+                if (tidy !== text) {
+                    text = tidy;
+                    paragraph.textContent = text;
+                }
                 var sentenceEnds = [];
                 for (var i = 0; i < text.length; i++) {
                     var mark = text.charAt(i);
@@ -5012,7 +5023,12 @@ define([
                         continue;
                     }
                     var isCjkMark = mark === '。' || mark === '！' || mark === '？';
-                    if (i + 1 < text.length && !/\s/.test(text.charAt(i + 1)) && !isCjkMark) {
+                    // Closing quotes and brackets straight after the mark stay with this sentence.
+                    var closeAt = i + 1;
+                    while (closeAt < text.length && /["”’')\]]/.test(text.charAt(closeAt))) {
+                        closeAt++;
+                    }
+                    if (closeAt < text.length && !/\s/.test(text.charAt(closeAt)) && !isCjkMark) {
                         continue;
                     }
                     if (mark === '.') {
@@ -5024,14 +5040,15 @@ define([
                             continue;
                         }
                     }
-                    var next = i + 1;
+                    var next = closeAt;
                     while (next < text.length && /\s/.test(text.charAt(next))) {
                         next++;
                     }
                     if (next < text.length && /[a-z]/.test(text.charAt(next))) {
                         continue;
                     }
-                    sentenceEnds.push(i + 1);
+                    sentenceEnds.push(closeAt);
+                    i = closeAt - 1;
                 }
                 // Keep short copy intact. CJK text has few or no spaces, so use a
                 // character-length floor as well as a word count.

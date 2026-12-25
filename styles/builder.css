@@ -7178,3 +7178,11 @@ body.dark .cc-mode-need-label, [data-theme="dark"] .cc-mode-need-label,
     color: var(--cc-text);
     font-weight: 600;
 }
+
+/* 16.4.2: under each paste box, a short tip about copying from a PDF (MDS helper text: 14px, muted, 8px above). */
+.cc-paste-tip {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--mds-text-muted, #6a737b);
+}

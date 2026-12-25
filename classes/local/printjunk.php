@@ -45,6 +45,15 @@ class printjunk {
     const TAIL = '~\s*\d{1,2}/\d{1,2}/\d{2,4},\s*\d{1,2}:\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?[ \t]+[^\n]{0,160}?\s*' .
         'https?://\S*(?:\s[a-z]{2,6}/\S*)?\s*$~u';
 
+    /** @var string 16.4.2: ChatGPT document chrome: the title, the same title cut short with "(…", then "Document". */
+    const CHATCHROME = '~(^|\s)(\S[^\n]{2,80}?)[ \t]*\n[ \t]*\2[ \t]*\((?:…|\.\.\.)[^\n]*\n[ \t]*Document\b[ \t]*~u';
+
+    /** @var string 16.4.2: a stray ChatGPT file name ("ChatGPT-Prompt-VET (1)"). */
+    const CHATFILE = '~[ \t]*\bChatGPT-[A-Za-z0-9][\w-]*(?: \(\d+\))?(?:\((?:…|\.\.\.))?~u';
+
+    /** @var string 16.4.2: a PDF page number on a line of its own ("Page 3 of 12", "7/49", "Page 4"). */
+    const PAGELINE = '~^[ \t]*(?:page[ \t]+)?\d{1,4}[ \t]*(?:/|of)[ \t]*\d{1,4}[ \t]*$|^[ \t]*page[ \t]+\d{1,4}[ \t]*$~imu';
+
     /** @var string Key in the manifest listing the pages whose narration still holds a header. */
     const VOICEKEY = 'printJunkVoice';
 
@@ -55,15 +64,29 @@ class printjunk {
      * @return string
      */
     public static function strip(string $s): string {
-        if (strpos($s, '://') === false || !preg_match('~\d{1,2}:\d{2}~', $s)) {
+        $out = $s;
+        if (strpos($out, '://') !== false && preg_match('~\d{1,2}:\d{2}~', $out)) {
+            $out = (string)preg_replace(self::HEADER, ' ', $out);
+            $out = (string)preg_replace(self::TAIL, '', $out);
+        }
+        if (strpos($out, 'ChatGPT-') !== false || preg_match('~\n[ \t]*Document\b~', $out)) {
+            $out = (string)preg_replace(self::CHATCHROME, '$1', $out);
+            if (strpos($out, 'ChatGPT-') !== false) {
+                $out = (string)preg_replace(self::CHATFILE, '', $out);
+                $out = (string)preg_replace('~(^|\n)[ \t]*Document[ \t]*(?=\n|$)~u', '$1', $out);
+            }
+        }
+        if (preg_match('~\d~', $out) && strpos($out, "\n") !== false) {
+            $out = (string)preg_replace(self::PAGELINE, '', $out);
+        }
+        if ($out === '' && $s !== '') {
             return $s;
         }
-        $out = preg_replace(self::HEADER, ' ', $s);
-        $out = preg_replace(self::TAIL, '', (string)$out);
-        if ($out === null || $out === $s) {
+        if ($out === $s) {
             return $s;
         }
-        return trim(preg_replace('~[ \t]{2,}~', ' ', $out));
+        $out = preg_replace('~[ \t]{2,}~', ' ', $out);
+        return trim((string)preg_replace('~\n{3,}~', "\n\n", (string)$out));
     }
 
     /**

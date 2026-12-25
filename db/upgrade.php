@@ -549,5 +549,25 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122517, 'contentcreator');
     }
 
+    if ($oldversion < 2026122519) {
+        // V16.4.2: clean again with the new patterns: ChatGPT's document chrome ("ChatGPT-Prompt-VET (1)", the same
+        // title cut short, then "Document") and PDF page numbers on a line of their own. Backed up first; narration
+        // is listed for the teacher's button, as before.
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, course, manifestjson, kcconfig');
+        foreach ($rs as $cc) {
+            try {
+                $out = \mod_contentcreator\local\printjunk::clean($cc);
+                if ($out['strings'] || $out['questions'] || $out['voice']) {
+                    mtrace('mod_contentcreator: activity ' . $cc->id . ': cleaned ' . $out['strings'] . ' texts and ' .
+                        $out['questions'] . ' questions; ' . $out['voice'] . ' narrations left for the teacher');
+                }
+            } catch (\Throwable $e) {
+                mtrace('mod_contentcreator: activity ' . $cc->id . ' not cleaned: ' . $e->getMessage());
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122519, 'contentcreator');
+    }
+
     return true;
 }

@@ -42,6 +42,12 @@ namespace mod_contentcreator\local {
             'Start at 6:30am and check https://example.com/plan first.'],
         'date without address' => ['On 5/5/26, 2:45 PM the crew met.', 'On 5/5/26, 2:45 PM the crew met.'],
         'no junk' => ['Check the drawings before digging.', 'Check the drawings before digging.'],
+        'chatgpt document chrome' => ["right matters. ChatGPT-Prompt-VET (1)\nChatGPT-Prompt-VET (1)(\u{2026}\nDocument",
+            'right matters.'],
+        'pdf page numbers' => ["Intro\nPage 3 of 12\nMore\n7/49\nThe 24/7 service runs.",
+            "Intro\n\nMore\n\nThe 24/7 service runs."],
+        'chatgpt as a word' => ['A normal sentence about ChatGPT and a Document review.',
+            'A normal sentence about ChatGPT and a Document review.'],
     ];
     $fail = 0;
     foreach ($cases as $name => [$in, $want]) {

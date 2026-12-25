@@ -77,7 +77,7 @@ define([], function() {
     // system-prompt cache on this exact value, so every regeneration run under 16.3.70-16.3.72
     // was silently reusing prompt-cache entries keyed to 16.3.69, masking any prompt-affecting
     // fix shipped in those three releases until a cache miss happened for an unrelated reason.
-    var CC_VERSION = '16.4.1';
+    var CC_VERSION = '16.4.2';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was
@@ -2281,12 +2281,31 @@ define([], function() {
      * @param {string} s
      * @return {string}
      */
+    // 16.4.2: ChatGPT's document chrome copied with the text: the document title, the same title cut short with "(…",
+    // then "Document" (found live in a Harbourline card, 25 Dec 2026), and stray "ChatGPT-Name (1)" file names.
+    var CHAT_CHROME = /(^|\s)(\S[^\n]{2,80}?)[ \t]*\n[ \t]*\2[ \t]*\((?:…|\.\.\.)[^\n]*\n[ \t]*Document\b[ \t]*/g;
+    var CHAT_FILE = /[ \t]*\bChatGPT-[A-Za-z0-9][\w-]*(?: \(\d+\))?(?:\((?:…|\.\.\.))?/g;
+    // 16.4.2: page numbers from a PDF ("Page 3 of 12", "7/49", "Page 4") on a line of their own.
+    var PAGE_LINE = /^[ \t]*(?:page[ \t]+)?\d{1,4}[ \t]*(?:\/|of)[ \t]*\d{1,4}[ \t]*$|^[ \t]*page[ \t]+\d{1,4}[ \t]*$/gim;
+
     function stripPrintJunk(s) {
-        if (typeof s !== 'string' || s.indexOf('://') < 0 || !/\d{1,2}:\d{2}/.test(s)) {
+        if (typeof s !== 'string') {
             return s;
         }
-        var out = s.replace(PRINT_HEADER, ' ').replace(PRINT_TAIL, '');
-        return out === s ? s : out.replace(/[ \t]{2,}/g, ' ').trim();
+        var out = s;
+        if (out.indexOf('://') >= 0 && /\d{1,2}:\d{2}/.test(out)) {
+            out = out.replace(PRINT_HEADER, ' ').replace(PRINT_TAIL, '');
+        }
+        if (out.indexOf('ChatGPT-') >= 0 || /\n[ \t]*Document\b/.test(out)) {
+            out = out.replace(CHAT_CHROME, '$1');
+            if (out.indexOf('ChatGPT-') >= 0) {
+                out = out.replace(CHAT_FILE, '').replace(/(^|\n)[ \t]*Document[ \t]*(?=\n|$)/g, '$1');
+            }
+        }
+        if (/\d/.test(out) && /\n/.test(out)) {
+            out = out.replace(PAGE_LINE, '');
+        }
+        return out === s ? s : out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
     }
 
     /**

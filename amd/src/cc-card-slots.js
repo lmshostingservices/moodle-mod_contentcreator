@@ -1255,6 +1255,10 @@ define([], function() {
             var cost = typeof item === 'string' ? '' : (item.consequence || '');
             var fix = typeof item === 'string' ? '' : (item.fix || item.instead || item.action || '');
             var fixHead = typeof item === 'string' ? '' : (item.fixTitle || '');
+            // 16.4.2: text pasted from a PDF keeps the PDF's line wraps ("and begins\ndigging at full depth"). A line
+            // break in the middle of a sentence is a wrap, not a paragraph, so it is read as a space; otherwise the
+            // first wrapped line showed in the red box and the rest in a false "Instead" box (Jamie, 25 Dec 2026).
+            cost = String(cost).replace(/([^\n.!?:;])[ \t]*\n[ \t]*(?=[a-z])/g, '$1 ');
             // Older courses hold the better move as the second paragraph of the consequence.
             if (!fix && cost) {
                 var paras = String(cost).split(/\n+/).map(function(t) {
@@ -2084,8 +2088,11 @@ define([], function() {
         paras.forEach(function(p) {
             var t = typeof p === 'string' ? p : ((p && (p.text || p.paragraph || p.body)) || '');
             if (!t) { return; }
+            // 16.4.2: a PDF's line wraps (a break in the middle of a sentence) are joined, so one sentence is never
+            // broken into several paragraphs. A wrap is a break before a lowercase letter; bullets and new sentences stay separate.
             t.replace(/\\r\\n|\\n|\\r/g, '\n')
              .replace(/<br\s*\/?>/gi, '\n')
+             .replace(/([^\n.!?:;])[ \t]*\n[ \t]*(?=[a-z])/g, '$1 ')
              .split(/\n+/)
              .forEach(function(part) {
                 var c = part.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '')

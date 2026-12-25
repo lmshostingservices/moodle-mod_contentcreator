@@ -301,7 +301,7 @@ define([
         'msgblremember', 'msgblunderstand', 'msgblapply', 'msgblanalyze', 'msgblevaluate',
         'msgblcreate', 'msgclcertificate', 'msgclundergraduate', 'msgclpostgraduate',
         'msgclprofessional', 'msglevelworker', 'msglevelsupervisor', 'msglevelmanager',
-        'msgwordsuffix', 'msgzerowords', 'msgitemssuffix', 'msgzeroitems', 'msgoneitem',
+        'msgwordsuffix', 'msgzerowords', 'msgpastepdftip', 'msgitemssuffix', 'msgzeroitems', 'msgoneitem',
         'msgnselected', 'msgnofmselected', 'msguploadeddocument', 'msgtrainingtopicdefault',
         'msguntitledtopic', 'msgvalid', 'msgunitdefault', 'msgbasedondefault', 'msgbasedon',
         'msgbasedonworkplacedoc', 'msgnsubtopic', 'msgnsubtopics',
@@ -1041,6 +1041,7 @@ define([
         msglevelmanager: 'Manager',
         msgwordsuffix: ' words',
         msgzerowords: '0 words',
+        msgpastepdftip: 'Copying from a PDF? Paste it into a plain text file first and delete the header and footer lines (titles, dates, web addresses, page numbers) before pasting it here.',
         msgitemssuffix: ' items detected',
         msgzeroitems: '0 items detected',
         msgoneitem: '1 item detected',
@@ -6837,6 +6838,7 @@ define([
                                 <span class="cc-paste-word-count" id="cc-vet-paste-count">${vetPastedContent ? countWords(vetPastedContent) + s('msgwordsuffix') : s('msgzerowords')}</span>
                                 ${vetPastedContent ? '<button type="button" class="cc-btn cc-btn-ghost cc-btn-sm" id="cc-vet-paste-clear" data-testid="button-vet-paste-clear">' + s('msgclear') + '</button>' : ''}
                             </div>
+                            <p class="cc-paste-tip" data-testid="text-vet-paste-pdf-tip">${s('msgpastepdftip')}</p>
                         </div>
                     </div>
                 </div>
@@ -7391,6 +7393,7 @@ define([
                             <div class="cc-paste-footer">
                                 <span class="cc-paste-word-count" id="cc-wp-paste-count">${workplacePastedContent ? countWords(workplacePastedContent) + s('msgwordsuffix') : s('msgzerowords')}</span>
                             </div>
+                            <p class="cc-paste-tip" data-testid="text-wp-paste-pdf-tip">${s('msgpastepdftip')}</p>
                         </div>
                     </div>
                 </div>
@@ -7612,6 +7615,7 @@ define([
                                 <span class="cc-paste-word-count" id="cc-uni-paste-count">${uniPastedContent ? countWords(uniPastedContent) + s('msgwordsuffix') : s('msgzerowords')}</span>
                                 ${uniPastedContent ? '<button type="button" class="cc-btn cc-btn-ghost cc-btn-sm" id="cc-uni-paste-clear" data-testid="button-uni-paste-clear">' + s('msgclear') + '</button>' : ''}
                             </div>
+                            <p class="cc-paste-tip" data-testid="text-uni-paste-pdf-tip">${s('msgpastepdftip')}</p>
                         </div>
                     </div>
                 </div>
