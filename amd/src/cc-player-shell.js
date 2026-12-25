@@ -1817,7 +1817,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (dist > 0.3 * span) {
                     return null;
                 }
-                return (inWin[j].e - inWin[j].s) + titled(k, j) - 1.5 * dist / span;
+                // The title pattern decides when the card has a title; pause length only breaks ties.
+                var tb = titled(k, j);
+                var miss = titleWords[k + 1] && !tb ? -0.4 : 0;
+                return 2 * tb + 0.6 * (inWin[j].e - inWin[j].s) + miss - 1.5 * dist / span;
             };
             var best = [];
             var from = [];

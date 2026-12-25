@@ -1361,13 +1361,17 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
             // first wrapped line showed in the red box and the rest in a false "Instead" box (Jamie, 25 Dec 2026).
             cost = String(cost).replace(/([^\n.!?:;])[ \t]*\n[ \t]*(?=[a-z])/g, '$1 ');
             // Older courses hold the better move as the second paragraph of the consequence.
+            // 16.4.23 (Jamie, 25 Dec 2026, 22:58, "What goes wrong without proper signage": the green "Instead" box
+            // held more of the consequence): only a second paragraph that reads as an action is the better move.
+            // Anything else stays with the consequence, in the red box.
             if (!fix && cost) {
                 var paras = String(cost).split(/\n+/).map(function(t) {
                     return t.trim();
                 }).filter(Boolean);
-                if (paras.length > 1) {
-                    cost = paras[0];
-                    fix = paras.slice(1).join(' ');
+                var actionRe = /^(instead|always|never|make sure|ensure|check|confirm|stop|set up|use|take|plan|place|keep|talk|ask|communicate|before|follow|apply|wear|inspect|review|identify|install|position|report|record|speak|tell|get|walk|look|read|clarify|agree|wait|slow|move|adjust|update|reposition|brief|consult|seek|establish|put|start|treat|test|replace|request)\b/i;
+                if (paras.length > 1 && actionRe.test(paras[paras.length - 1])) {
+                    cost = paras.slice(0, -1).join('\n');
+                    fix = paras[paras.length - 1];
                 }
             }
             var xIcon = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -1377,7 +1381,11 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
             html += '<div class="cc5-mistake-header"><div class="cc5-mistake-icon">' + xIcon + '</div>';
             html += '<p class="cc5-mistake-text">' + escapeHtml(fixGrammar(mistake)) + '</p></div>';
             if (cost) {
-                html += '<p class="cc5-mistake-sub">' + escapeHtml(fixGrammar(cost)) + '</p>';
+                String(cost).split(/\n+/).forEach(function(cp) {
+                    if (cp.trim()) {
+                        html += '<p class="cc5-mistake-sub">' + escapeHtml(fixGrammar(cp.trim())) + '</p>';
+                    }
+                });
             }
             html += '</div>';
             if (fix) {
