@@ -1,6 +1,6 @@
 # Changelog
 
-## 16.4.4 (2026-12-25)
+## 16.4.5 (2026-12-25)
 
 - Every text card now has a picture of its own. As the narration reaches each card, its picture fades in beside it.
 - Pictures are now landscape. The picture runs as wide as the slide allows without pushing any text below the fold, and it is always shown whole (never cropped): with the menu or course index open it gets smaller, on a soft blurred copy of itself.

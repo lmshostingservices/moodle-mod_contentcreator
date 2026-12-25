@@ -10027,10 +10027,10 @@ define([
                 // 16.4.4 (Jamie, 25 Dec 2026, "older courses redraw of images is no cost to the teacher"): every
                 // picture goes out with a billing key (older courses get their stable legacy key) and a reference
                 // of its own. The server makes the first picture for each reference free; the landscape pictures
-                // ("-w") and the per-text-card pictures ("-p<n>") are new references, so they cost nothing.
+                // ("-l") and the per-text-card pictures ("-p<n>-l") are new references, so they cost nothing.
                 subtopicKey: this.legacyFirstImageBillingKey(section),
                 sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
-                    (isPart ? '-p' + part : '') + '-w',
+                    (isPart ? '-p' + part : '') + '-l',
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
                 requirements: '',
@@ -10045,8 +10045,9 @@ define([
                 state: context.state || '',
                 route: context.route || this.manifest.mode || 'vet',
                 scenarioContext: (title + '. ' + body).substring(0, 600),
-                // 16.4.4: landscape, so the picture can run wide beside the text (and redrawn with the logo).
-                aspectRatio: '3:2'
+                // 16.4.4: landscape, so the picture can run wide beside the text (and redrawn with the logo). 16:9:
+                // the lms-labs.com picture service accepts 16:9 and 2:3 only ("Invalid request parameters" for 3:2).
+                aspectRatio: '16:9'
             };
             var formData = new FormData();
             formData.append('action', 'generate_image');
