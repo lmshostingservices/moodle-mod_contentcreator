@@ -4165,9 +4165,24 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.layer.querySelector('[data-q="retry"]').hidden = full || !(this.extras.config || {}).retry;
             this.layer.querySelector('.cc16-q-hint').innerHTML = '';
             var fb = this.layer.querySelector('.cc16-q-fb');
-            window.setTimeout(function() {
-                fb.scrollIntoView({block: 'nearest'});
-            }, 30);
+            var layer = this.layer;
+            // 16.4.0: bring the whole feedback clear of the sticky footer (Try again). Measured, and measured again once
+            // the question has re-fitted, because a single early scroll could leave its last line under the footer.
+            var clear = function() {
+                var scroller = fb.closest('.cc16-scroll');
+                if (!scroller || !fb.firstElementChild) {
+                    return;
+                }
+                var foot = layer.querySelector('.cc16-q-foot');
+                var limit = foot && window.getComputedStyle(foot).display !== 'none' ? foot.getBoundingClientRect().top :
+                    scroller.getBoundingClientRect().bottom;
+                var over = fb.getBoundingClientRect().bottom - (limit - 12);
+                if (over > 0) {
+                    scroller.scrollTop += over;
+                }
+            };
+            window.setTimeout(clear, 30);
+            window.setTimeout(clear, 400);
             if (row && !row.attempt) {
                 row.attempt = {first: res.fraction, best: res.fraction, count: 1};
             }

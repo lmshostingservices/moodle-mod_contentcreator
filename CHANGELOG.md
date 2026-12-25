@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.1 (2026-12-25)
+
+- Phones: after an answer, the feedback scrolls fully into view above the Try again button (its last line could sit under the button).
+- Phones: the reason for the learner's answer shows once, in the feedback under the answers, not also inside the answer.
+- What you need to do: nothing.
+
 ## 16.4.0 (2026-12-25)
 
 - Knowledge checks now come after each PC (or after each topic on non-VET courses) instead of once at the end of the whole Element. Results show one line per PC.
