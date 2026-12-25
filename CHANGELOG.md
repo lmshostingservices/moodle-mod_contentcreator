@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.3.84 (2026-12-25)
+
+- Fixed: the slide title icon, the text cards, and the top-bar PC/KE/PE mapping pills were all perfectly square. They now have the same slight corner rounding as every other control in the player (buttons, back/next, etc).
+
+## 16.3.83 (2026-12-25)
+
+- Fixed: when moving to a new slide, the image would pop in abruptly with no animation while the text card faded in smoothly - the mismatch read as a jarring flash. The image now fades in first, then the title, then the text card, in that order.
+
+## 16.3.82 (2026-12-25)
+
+- Fixed: the numbered progress pips at the bottom of the player (1, 2, 3... plus the trophy) were rendering as plain squares instead of the circular badges they were designed as. They now show correctly.
+
 ## 16.3.81 (2026-12-25)
 
 - Fixed: the welcome page's title was still showing at its old, larger size after 16.3.79's fix. The real cause was a site-wide font-size rule from the "Change Site Font" plugin, which overrides any ordinary rule regardless of how specific it is. The title now renders at its intended compact size.

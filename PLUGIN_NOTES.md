@@ -287,3 +287,108 @@ ROOT CAUSE (found via `document.styleSheets` iteration against the real rendered
 FIXED: `.cc16 .cc16-wl-h1`, the hero-scoped override, and the phone override all made `!important` (font-size, line-height, margin) so they now outrank `local_sitefont`'s global rule. This is the first `!important` added to this rule family - flagged in case `local_sitefont` itself later escalates further (it shouldn't need to; its rule exists to size ordinary page headings, not a plugin's own internal chrome, which per MDS Premium scoping should arguably be exempt from a site-wide heading-scale setting in the first place - worth raising with Jamie as a separate question, not assumed).
 
 **Live-measured after this release** (point 116, 1920x945 desktop, moodle.cbplugins.com): see the Claude Project bible for the actual numbers from this install - re-measure before calling this done, same as every other item in this file.
+
+## 16.3.82 (2026-12-25) - bottom-bar numbered progress pips (.cc16-cd) were square, not circular
+
+Jamie flagged (screenshot) that the bottom-bar numbered progress pips (1-6 + trophy) were
+"perfectly square" and asked why they don't match the MDS Premium rounded treatment used on the
+play/back/next/speed buttons.
+
+ROOT CAUSE (found via live `document.querySelectorAll('.cc16-bar button')` measurement, not
+guessed): `.cc16-cd` (player16.css ~10340) already declares `border-radius: 50%` in its own rule -
+a deliberate circular numbered-badge design, consistent with every other numbered pip in this
+player (`.cc16-dot`, `.cc16-wl-num`, `.cc16-mini`, `.cc5-prose-num`, etc. - all explicitly kept
+circular in the v16.3.25 "progress/completion circles stay round" exceptions list). `.cc16-cd` was
+simply never added to that list when it was created, so the blanket square-everything reset
+(`.cc16.cc16 * { border-radius: 0 !important; }`, v16.3.23) squared it by accident - same bug
+pattern as several entries already in this file, just on a different element. Confirmed live before
+fixing: `.cc16-cd` measured `border-radius: 0px` at 26x26px.
+
+FIXED: added `.cc16-cd` to the v16.3.25 exceptions list so its own already-correct 50% rule
+actually applies.
+
+**New standing rule (added to the bible and to moodle-design-system-premium per Jamie's explicit
+instruction, 25 Dec 2026):** every NEW element added to this player must be checked against the
+MDS Premium exceptions/reset lists before shipping - specifically, if it's a numbered badge/pip/
+step-indicator, it needs adding to the "stays round" list, or it silently inherits the square
+default and nobody notices until a screenshot catches it. This is now a release-gate checklist
+item, not just a note.
+
+**Also answered (no fix needed):** Jamie asked whether slide titles and icons render at the right
+size at the top of a slide. Live-measured: `.cc5-unified-title` (the main slide title, H3) is
+26px/32.5px line-height; `.cc5-scene-part-icon` (the small icon beside a section like "The
+Setting"/"The Details") is a clean 40x40px SVG container paired with `.cc5-scene-part-title` at
+18px/26px. Both are correctly sized - not oversized. The `.cc5-flow-badge` pill some slide types
+show near the title is intentionally `display:none` on hook/scene-setting slides (no pill
+configured for that slide type), which is why none was visible in the screenshot - not a bug.
+
+## 16.3.83 (2026-12-25) - slide entrance order: image was never animated at all, read as a "flash"
+
+Jamie reported: clicking Next, the title and first text card visibly animate in, but the image
+just flashes in - backwards from the image -> title -> card order he'd asked for.
+
+ROOT CAUSE (confirmed live via getComputedStyle immediately after a real Next click, not
+guessed): `.cc5-slide-image-container` and `.cc5-unified-title` both had **no entrance animation
+at all** (`animationName: "none"`) - they simply appeared at full opacity the instant the new
+slide's DOM painted. Only `.cc5-card` (and its sibling card-type classes) had a real entrance
+animation (`cc5-card-enter`, 0.67s fade/translateY/scale, staggered 0.04-0.34s by nth-child). So
+the image's abrupt, unanimated pop-in read as a "flash" right next to the card's visibly smooth
+motion - and no image -> title -> card sequencing existed anywhere in the CSS to begin with;
+nothing had ever staged these three independently.
+
+FIXED (player16.css... actually player5.css, the cc5 layer):
+- `.cc5-slide-image-container` now gets `cc5-fade-in-up 0.45s ... backwards` at delay 0 (first).
+- `.cc5-unified-title` now gets `cc5-fade-in-up 0.4s ... 0.18s backwards` (second, after the image).
+- Every `.cc5-card:nth-child(N)` stagger delay shifted +0.30s (0.34s/0.40s/0.46s/0.52s/0.58s/0.64s)
+  so cards start only after the title (third).
+
+**Known remaining scope (not fixed this release, flagged rather than silently left):** the other
+18 card types sharing the base `cc5-card-enter` animation declaration (`.cc5-scenario-card`,
+`.cc5-response-card`, `.cc5-mistake-card`, `.cc5-analysis-item`, `.cc5-activity-section`,
+`.cc5-situation-item`) have no nth-child stagger of their own, so they still default to the base
+rule's implicit 0s delay and could still race the title on slide types that use one of THOSE card
+classes instead of plain `.cc5-card`. Jamie's reported case (`.cc5-card.cc5-hook-scenario-card`)
+is fixed; a full sweep across all 19 card types for the same +0.30s-after-title treatment is a
+follow-up, not yet done.
+
+**New standing rule (added to the bible, release-gate checklist):** any element added to a slide's
+entrance sequence needs an explicit, intentional animation-delay relative to its siblings -
+"no animation at all" is not a neutral default, it reads as a flash/pop next to anything that IS
+animated. Check every new visual element against this before shipping, same as the MDS Premium
+round-corners check added earlier today.
+
+## 16.3.84 (2026-12-25) - title icon, text cards, and PC/KE/PE pills were perfectly square
+
+Jamie flagged (two screenshots): the small icon box beside a slide title, the text cards
+("The Setting"/"The Details" etc), and the top-bar PC/KE/PE mapping chips were all perfectly
+square, while he wanted the same slight rounding the player's own buttons already have
+("Return to my view"/"View as" was given as the reference amount - though those two are Moodle
+CORE buttons outside the plugin entirely; the actual in-plugin reference is .cc16-btn, e.g.
+Contents/Next/Back, which already measures var(--cc16-radius-md) = 8px).
+
+ROOT CAUSE (confirmed live via getComputedStyle, not guessed): `.cc16-ti` (title icon box),
+`.cc5-card` and its sibling card-type classes, and `.cc16-map` (the PC/KE/PE chips, found at
+`.cc16-maps > .cc16-map.cc16-map--pc/ke/pe` in the top bar markup) were never added to ANY
+rounding exception list, so the v16.3.23 blanket square reset left them all at 0px - the exact
+same bug pattern as the progress-dot fix earlier today (16.3.82) and the welcome-title fix
+(16.3.79/81), just on three more elements.
+
+FIXED: added `.cc16-ti`, `.cc16-map`, `.cc5-card` and its sibling card classes to the existing
+v16.3.61 "controls stay rounded" exceptions list (the same list `.cc16-btn` already uses), giving
+them the same `var(--cc16-radius-md)` (8px) treatment - slight rounding, not a full circle, since
+these are small cards/pills/icon-boxes rather than major structural shapes (frame/bars/menu panel
+correctly stay square per point 251) or numbered step-indicators (which correctly stay circular
+per the separate v16.3.25 list).
+
+**Title icon registry (answered for Jamie, no fix needed):** the slide title icon is driven by
+`cc-player-shell.js` `titleIcons()`, keyed purely by the slide's card CSS class - no role branch,
+so it's identical across student/teacher-edit-off/teacher-edit-on:
+cc5-hook-scenario-card->book-open, cc5-concept-explainer-card->lightbulb,
+cc5-mental-model-card->steps, cc5-applied-scenario-card->briefcase, cc5-mistakes-card->warning,
+cc5-competency-summary-card->check. The title TEXT itself is AI-generated per slide, not fixed.
+
+**Standing rule reinforced again:** every new visual element (icon box, card, chip, badge) needs
+an explicit, deliberate corner-radius decision - square (major structural shape), circular
+(numbered step/progress indicator), or slight-rounded (control-like card/pill/icon-box) - checked
+against the existing exception lists before shipping. "No rule added" silently means square, which
+is only sometimes right.

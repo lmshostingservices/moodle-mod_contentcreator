@@ -8989,11 +8989,22 @@ body.dark .cc5-edit-modal-cancel:hover,
    Responsive images for PC, tablet, and mobile with teacher controls
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* v16.3.83 FIX-IMAGE-TITLE-ENTRANCE (bible, Jamie 25 Dec 2026): the image and title had NO
+   entrance animation at all - confirmed live via getComputedStyle right after a real Next click:
+   .cc5-slide-image-container and .cc5-unified-title both showed animationName:"none" (they just
+   appeared instantly, full-opacity, the moment the slide's new DOM painted), while .cc5-card got
+   a smooth fade/scale-in (cc5-card-enter, 0.67s, delay varying by nth-child). The image's abrupt
+   unanimated pop-in read as a "flash" next to the card's visible motion, and the image-then-
+   title-then-card sequence Jamie asked for never existed - nothing staged them at all. Fixed by
+   giving the image its own fade-in starting at delay 0 (first), the title a fade-in starting
+   after the image (second), and pushing every .cc5-card nth-child delay below by +0.30s so cards
+   start after the title (third) - see the nth-child block further down this file. */
 .cc5-slide-image-container {
     width: 100%;
     margin-bottom: var(--cc5-space-md);
     position: relative; /* v13.29: z-index lift so image renders above card ::before decorative circles */
     z-index: 1;
+    animation: cc5-fade-in-up 0.45s cubic-bezier(.22, 1, .36, 1) backwards;
 }
 
 /* v15.4.6 "wasted space" - the gap under the hero image was being paid for TWICE.
@@ -16577,13 +16588,16 @@ body.dark .cc5-docactivity-question,
     animation: cc5-card-enter 0.67s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-/* Stagger card entries in sequence using delay multipliers */
-.cc5-player .cc5-card:nth-child(1)  { animation-delay: 0.04s; }
-.cc5-player .cc5-card:nth-child(2)  { animation-delay: 0.10s; }
-.cc5-player .cc5-card:nth-child(3)  { animation-delay: 0.16s; }
-.cc5-player .cc5-card:nth-child(4)  { animation-delay: 0.22s; }
-.cc5-player .cc5-card:nth-child(5)  { animation-delay: 0.28s; }
-.cc5-player .cc5-card:nth-child(n+6){ animation-delay: 0.34s; }
+/* Stagger card entries in sequence using delay multipliers.
+   v16.3.83: every delay below shifted +0.30s (bible/MDS Premium: image -> title -> card
+   entrance order) so the first card starts only after the image's 0.45s fade and the title's
+   0.18s+0.4s fade have both visibly begun/settled, instead of racing them. */
+.cc5-player .cc5-card:nth-child(1)  { animation-delay: 0.34s; }
+.cc5-player .cc5-card:nth-child(2)  { animation-delay: 0.40s; }
+.cc5-player .cc5-card:nth-child(3)  { animation-delay: 0.46s; }
+.cc5-player .cc5-card:nth-child(4)  { animation-delay: 0.52s; }
+.cc5-player .cc5-card:nth-child(5)  { animation-delay: 0.58s; }
+.cc5-player .cc5-card:nth-child(n+6){ animation-delay: 0.64s; }
 
 /* Introduction card — fade in from left */
 .cc5-player .cc5-introduction-card {
@@ -17644,6 +17658,9 @@ body[data-bs-theme="dark"] .cc5-player .cc5-topic-card:hover {
     color: var(--cc5-text);
     margin: 0 0 14px 0;
     letter-spacing: -0.01em;
+    /* v16.3.83: second in the image -> title -> card entrance sequence; see the image-container
+       rule above for the root cause this fixes. */
+    animation: cc5-fade-in-up 0.4s cubic-bezier(.22, 1, .36, 1) 0.18s backwards;
 }
 
 /* ── Unified Body (narrative paragraphs) ────────────────────────────────── */

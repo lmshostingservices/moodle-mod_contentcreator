@@ -13218,6 +13218,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 /* ==== v16.3.25: progress and completion circles stay round; everything else stays square (Jamie, 22 Dec 2026) === */
+/* v16.3.82 FIX-CD-SQUARE (bible, new rule "measure every new element against MDS Premium"):
+   .cc16-cd (the bottom-bar numbered progress pips, added after this list was written) already
+   declared border-radius:50% in its own rule (player16.css ~10347) - a deliberate circular
+   numbered-badge design matching every other numbered pip here (.cc16-dot, .cc16-wl-num,
+   .cc16-mini, .cc5-prose-num...). It was just never added to this exceptions list, so the
+   blanket square-everything reset above (higher specificity + !important) squared it by
+   accident. Confirmed live: .cc16-cd measured border-radius:0px/26x26px while its own CSS says
+   50%. Added here to restore the already-intended, already-consistent circular shape. */
+.cc16.cc16.cc16.cc16 .cc16-cd,
 .cc16.cc16.cc16.cc16 .cc16-dot,
 .cc16.cc16.cc16.cc16 .cc16-qdots span,
 .cc16.cc16.cc16.cc16 .cc16-wl-ring,
@@ -13255,6 +13264,27 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    automatically instead of needing its own override. */
 .cc16.cc16.cc16.cc16 .cc16-btn,
 .cc16.cc16.cc16.cc16 .cc16-m-drop {
+    border-radius: var(--cc16-radius-md) !important;
+}
+
+/* v16.3.84 FIX-CARD-MAP-TI-SQUARE (bible, Jamie 25 Dec 2026, "MDS Premium applies to every new
+   element"): the slide title icon (.cc16-ti), the text cards (.cc5-card and its 18 sibling card-
+   type classes - same list as the v16.3.83 entrance-animation fix above), and the top-bar PC/KE/PE
+   mapping chips (.cc16-map) were never added to any rounding exception, so the v16.3.23 blanket
+   square reset left them at 0px. Confirmed live: all three measured border-radius:0px while
+   .cc16-btn (Return/Contents/Next/etc - the example Jamie pointed to) measures 8px via this same
+   var(--cc16-radius-md) token. These are small cards/pills/icon-boxes, not major structural shapes
+   (the frame, bars, menu panel stay square per point 251/v16.3.61) - they get the SAME slight
+   control-radius treatment as buttons, not a full circle. */
+.cc16.cc16.cc16.cc16 .cc16-ti,
+.cc16.cc16.cc16.cc16 .cc16-map,
+.cc16.cc16.cc16.cc16 .cc5-card,
+.cc16.cc16.cc16.cc16 .cc5-scenario-card,
+.cc16.cc16.cc16.cc16 .cc5-response-card,
+.cc16.cc16.cc16.cc16 .cc5-mistake-card,
+.cc16.cc16.cc16.cc16 .cc5-analysis-item,
+.cc16.cc16.cc16.cc16 .cc5-activity-section,
+.cc16.cc16.cc16.cc16 .cc5-situation-item {
     border-radius: var(--cc16-radius-md) !important;
 }
 
