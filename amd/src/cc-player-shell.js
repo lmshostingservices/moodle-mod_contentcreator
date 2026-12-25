@@ -4609,6 +4609,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * @param {String} key Short alphanumeric key that names this clip.
          * @param {Number} qid Question id.
          */
+        /**
+         * The instruction shown under a question of this type (the same wording cc-questions shows).
+         *
+         * @param {String} type Question type.
+         * @return {String} Instruction, or empty.
+         */
+        kcInstr: function(type) {
+            var map = {single: 'qChooseOne', scenario: 'qChooseOne', 'odd_one_out': 'qOddOneOut', 'spot_mistake': 'qSpotMistake',
+                multiple: 'qSelectAll', 'image_cards': 'qChoosePicture', 'true_false': 'qTrueOrFalse',
+                'multi_true_false': 'qEachTrueFalse', matching: 'qMatchEach', 'category_sort': 'qSortEach', ordering: 'qOrder',
+                'fill_gap': 'qTypeGaps', 'dropdown_gaps': 'qChooseGaps', 'drag_words': 'qDragWords', 'select_words': 'qSelectWords',
+                hotspot: 'qHotspot', 'label_diagram': 'qLabelDiagram', slider: 'qSlider', 'risk_matrix': 'qRiskMatrix', swipe: 'qSwipe',
+                'flip_cards': 'qFlipCards'};
+            return (map[type] && this.S[map[type]]) || '';
+        },
+
         speakKc: function(text, key, qid, ahead) {
             var self = this;
             var p = this.player;
@@ -4703,7 +4719,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // 16.4.23: the first question's voice is fetched while the learner reads the start screen.
                 var firstQ = qs[0].question || qs[0];
                 if (firstQ && firstQ.prompt) {
-                    this.speakKc(firstQ.prompt, 'kcq' + qs[0].id, qs[0].id, true);
+                    var fp = String(firstQ.prompt).trim();
+                    if (fp.split(/\s+/).length <= 4 && this.kcInstr(firstQ.type)) {
+                        fp = fp.replace(/[.!?]*$/, '.') + ' ' + this.kcInstr(firstQ.type);
+                    }
+                    this.speakKc(fp, 'kcq' + qs[0].id, qs[0].id, true);
                 }
                 return;
             }
@@ -4785,11 +4805,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             }
             this.queueSync();
-            this.speakKc(q.prompt, 'kcq' + row.id, row.id);
+            // 16.4.26: a question whose prompt is only its type's name ("Flip & Learn", "Category Sort") also reads the
+            // instruction under it, so the learner hears what to do (it said only the two-word name).
+            var spokenQ = function(qq, instr) {
+                var pr = String(qq.prompt || '').trim();
+                if (instr && pr.split(/\s+/).length <= 4) {
+                    pr = pr.replace(/[.!?]*$/, '.') + ' ' + instr;
+                }
+                return pr;
+            };
+            this.speakKc(spokenQ(q, r.instruction), 'kcq' + row.id, row.id);
             var nextRow = qs[this.state.qi + 1];
             var nextQ = nextRow && (nextRow.question || nextRow);
             if (nextQ && nextQ.prompt) {
-                this.speakKc(nextQ.prompt, 'kcq' + nextRow.id, nextRow.id, true);
+                this.speakKc(spokenQ(nextQ, this.kcInstr(nextQ.type)), 'kcq' + nextRow.id, nextRow.id, true);
             }
         },
 

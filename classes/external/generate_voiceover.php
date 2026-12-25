@@ -297,7 +297,12 @@ class generate_voiceover extends external_api {
         // V15.6.0: staff only. A learner cannot reach this at all now - see
         // \mod_contentcreator\ondemand for why the site-level switch was removed rather
         // than defaulted to off. Cached audio is served above and never comes here.
-        \mod_contentcreator\ondemand::require_can_generate($context);
+        // 16.4.26: a learner may have the activity's own Knowledge Check wording read aloud (see
+        // ondemand::is_activity_kc_text); any other text still needs staff.
+        $kcsection = preg_match('/^kc[qf]/', (string)$params['sectionId']);
+        if (!($kcsection && \mod_contentcreator\ondemand::is_activity_kc_text($cm, $text))) {
+            \mod_contentcreator\ondemand::require_can_generate($context);
+        }
 
         // This endpoint spends site credits (5 per call) and is available to any user who
         // can view the activity, so abuse control is enforced here rather than by the

@@ -101,4 +101,89 @@ class ondemand {
         }
         throw new \moodle_exception('errorgenerationstaffonly', 'mod_contentcreator');
     }
+
+    /**
+     * Is this text the activity's own Knowledge Check wording, as the player reads it aloud?
+     *
+     * 16.4.26 (Jamie, 25 Dec 2026: "I didn't hear the voiceover reading out the feedback"; "the voiceover for all the
+     * activity questions is all over the show"). A Knowledge Check question and its feedback are read aloud, but that
+     * narration is only made the first time someone hears it, and a learner may not originate a paid call. In a course
+     * a teacher had not played through, learners heard nothing at all, or only "Correct." where that clip happened to
+     * exist already.
+     *
+     * This keeps the rule above: a learner still cannot have ANY text of their choosing spoken. Only words the teacher's
+     * own questions already contain qualify (each sentence must be a whole sentence of a question of this activity, after the
+     * short heading the player says first, such as "Correct."), so the spend is bounded by the course itself, exactly
+     * as if the teacher had pre-generated it, and each clip is made once and then served from the shared cache.
+     *
+     * @param \stdClass $cm Course module.
+     * @param string $text Cleaned text about to be synthesised.
+     * @return bool True when every sentence is the activity's own Knowledge Check wording.
+     */
+    public static function is_activity_kc_text(\stdClass $cm, string $text): bool {
+        global $DB;
+        $norm = function (string $t): string {
+            $t = \core_text::strtolower(html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $t = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $t);
+            return trim(preg_replace('/\s+/', ' ', $t));
+        };
+        $rows = $DB->get_fieldset_select(
+            'contentcreator_kcq',
+            'questionjson',
+            'contentcreatorid = :cc AND approved = 1',
+            ['cc' => $cm->instance]
+        );
+        if (!$rows) {
+            return false;
+        }
+        $pool = [];
+        foreach ($rows as $json) {
+            $data = json_decode((string)$json, true);
+            $walk = function ($v) use (&$walk, &$pool, $norm) {
+                if (is_array($v)) {
+                    foreach ($v as $x) {
+                        $walk($x);
+                    }
+                } else if (is_string($v) && $v !== '') {
+                    // Whole sentences only, so a learner cannot have arbitrary fragments made one by one.
+                    $plain = html_entity_decode(strip_tags($v), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    foreach (preg_split('/(?<=[.!?])\s+/u', $plain) as $one) {
+                        $one = $norm($one);
+                        if ($one !== '') {
+                            $pool[$one] = true;
+                        }
+                    }
+                }
+            };
+            $walk($data);
+        }
+        // The player's own question instructions ("Drag each item into its group ...") are read with a question whose
+        // prompt is only its type's name, so they qualify too.
+        foreach (\mod_contentcreator\local\kc\strings::player_ids() as $jskey => $sid) {
+            if (preg_match('/^q[A-Z]/', $jskey)) {
+                foreach (preg_split('/(?<=[.!?])\s+/u', get_string($sid, 'mod_contentcreator')) as $one) {
+                    $one = $norm($one);
+                    if ($one !== '') {
+                        $pool[$one] = true;
+                    }
+                }
+            }
+        }
+        $text = trim($text);
+        // The heading the player says first ("Correct.", "Not quite.", "Partly right.") is up to three words.
+        $text = preg_replace('/^(\S+(\s+\S+){0,2}?)[.!:]\s+/u', '', $text, 1);
+        $sentences = preg_split('/(?<=[.!?])\s+/u', $text);
+        $words = 0;
+        foreach ($sentences as $sentence) {
+            $n = $norm($sentence);
+            if ($n === '') {
+                continue;
+            }
+            if (!isset($pool[$n])) {
+                return false;
+            }
+            $words += count(explode(' ', $n));
+        }
+        return $words > 0;
+    }
 }

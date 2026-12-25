@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.28 (2026-12-26)
+
+- Knowledge Check voice for learners: each question and its feedback are now read aloud for learners too. Before, a question's voice was only made the first time a teacher heard it, so in a check no teacher had played through, learners heard nothing, or only "Correct.". Only the course's own question and feedback wording can be read this way; learners still cannot have any other text spoken.
+- Questions whose heading is only their type ("Flip & Learn", "Category Sort") also read the instruction under it.
+- What you need to do: nothing.
+
 ## 16.4.27 (2026-12-25)
 
 - Opening scene slides with four story parts stack them in one column beside the picture (they were four tall, narrow cards of two or three words per line).
