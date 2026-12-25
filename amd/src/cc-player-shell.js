@@ -1547,6 +1547,21 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             };
             window.setTimeout(done, 3000);
+            if (first && img.getAttribute('src') !== want) {
+                // 16.4.5: a freshly drawn slide that shows a text card's own picture switches before it is seen, not
+                // after the topic picture has already faded in: the picture stays behind player5's gate until it loads.
+                var root5 = sc.querySelector('.cc5-player');
+                if (root5) {
+                    root5.classList.add('cc5-img-pending');
+                    var lift = function() {
+                        root5.classList.remove('cc5-img-pending');
+                    };
+                    img.addEventListener('load', lift, {once: true});
+                    img.addEventListener('error', lift, {once: true});
+                    window.setTimeout(lift, 3000);
+                }
+                img.src = want;
+            }
             var pre = new Image();
             pre.onerror = done;
             pre.onload = function() {
@@ -3736,10 +3751,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // clear slate"): pausing only player5's currentAudio left other narration sources talking (the slide's
             // section clip behind prose sync, a feedback clip), and a paused clip kept its place. Leaving a slide now
             // stops every one of them and rewinds it, so the new slide starts from the beginning of its own voiceover.
+            // 16.4.5 (Jamie, 25 Dec 2026, "the next button and next slide is very buggy"): the clip behind prose sync is
+            // the WHOLE topic's narration. Rewinding it to 0:00 fired its timeupdate, which brought the topic's first
+            // card back for a moment before the new card's voice started (the slide flipped new, old, new in 0.7s).
+            // That clip is only paused; moving to the new card jumps it forward to that card's own start.
+            var shared = p._proseSync && p._proseSync.audio;
             var stopClip = function(a) {
                 if (a && typeof a.pause === 'function') {
                     try {
                         a.pause();
+                        if (a === shared) {
+                            return;
+                        }
                         a.currentTime = 0;
                     } catch (e) {
                         // A detached clip has nothing left to stop.
