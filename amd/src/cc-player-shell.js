@@ -4111,7 +4111,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var S = this.S;
             var full = res.correct;
             Sfx.play(full ? 'correct' : (res.fraction > 0 ? 'partial' : 'wrong'));
-            var cls = full ? 'success' : res.fraction > 0 ? 'warning' : 'danger';
+            // Wrong is amber, never red, the same as the wrong answer's own colour (red is kept for destructive actions).
+            var cls = full ? 'success' : 'warning';
             var head = full ? S.correct : res.fraction > 0 ? S.partlyRight : S.notQuite;
             // Feedback written as "Correct. ..." would repeat the heading straight above it.
             var said = String(res.feedback || '');
