@@ -356,8 +356,10 @@ check('new learning slides always request an image, but activity slides do not',
         /const needsImage = imageGenEnabled && !isActivitySection/.test(generatorSrc) &&
         /image: isActivitySection \? null : topicImage/.test(generatorSrc));
 check('legacy course cards and list items are included in the stagger animation',
-    playerSrc.includes('.cc5-card, .cc5-accent-card, .cc5-requirement-card') &&
+    playerSrc.includes('.cc5-card:not(.cc5-prose-card), .cc5-accent-card, .cc5-requirement-card') &&
         playerSrc.includes('.cc5-standard-checklist > li'));
+check('prose cards are excluded from the generic stagger (they use their own cc5-prose-rise reveal)',
+    playerSrc.includes('.cc5-card:not(.cc5-prose-card)'));
 check('voiceover still steps through old cards when their saved setting disabled it',
     /self\.oneCardAtATime\s*\|\|\s*self\.voiceoverEnabled/.test(playerSrc));
 check('old five-card lessons keep all cards the same width',
