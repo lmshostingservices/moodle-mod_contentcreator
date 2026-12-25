@@ -604,5 +604,23 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122531, 'contentcreator');
     }
 
+    if ($oldversion < 2026122534) {
+        // V16.4.16: the background redraw could not find the site's LMS Labs key before 16.4.15 and pushed each course
+        // back an hour. Clear those runs and queue every course again, due now.
+        $DB->delete_records('task_adhoc', ['classname' => '\\mod_contentcreator\\task\\redraw_pictures']);
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, manifestjson');
+        foreach ($rs as $cc) {
+            if (empty($cc->manifestjson)) {
+                continue;
+            }
+            $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
+            if (is_array($manifest) && \mod_contentcreator\local\pictures::todo($manifest)) {
+                \mod_contentcreator\local\pictures::queue((int)$cc->id);
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122534, 'contentcreator');
+    }
+
     return true;
 }

@@ -60,8 +60,8 @@ class redraw_pictures extends \core\task\adhoc_task {
         }
         $next = new self();
         $next->set_custom_data(['ccid' => $ccid]);
-        // After repeated failures (no credentials, the service is down), try again in an hour rather than at once.
-        $next->set_next_run_time(time() + ($more ? HOURSECS : 60));
+        // After repeated failures (no credentials, the service is down), try again in ten minutes rather than at once.
+        $next->set_next_run_time(time() + ($more ? 10 * MINSECS : 60));
         // Not de-duplicated: this run's own record still exists until it finishes.
         \core\task\manager::queue_adhoc_task($next);
     }
