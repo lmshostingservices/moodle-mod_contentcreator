@@ -679,3 +679,9 @@ to the end of the standard release checklist above the version-bump/commit/push 
   to a method that isn't defined. Never edit a range of methods without re-running it.
 - Test-site tip: the Chrome extension's javascript_tool runs in an isolated world; to watch page audio, inject a
   <script> that wraps HTMLMediaElement.prototype.play and writes state to document.body.dataset.
+
+## Card timing (16.4.25)
+- Cards are timed by `alignCards` in cc-player-shell.js: breaks (title, sentence ends, colons = hard; commas = soft) are matched in order to pauses ≥0.2s in the decoded clip by a path search whose step cost compares the speech time between two pauses with the characters between two breaks at the clip's own speaking rate (chars / (span − pause time)).
+- Why not linear char share: expectations drift several seconds late over a 50s slide (headings and titles are read slowly). Why not nearest/longest pause: commas and in-card paragraph pauses are often longer than card boundaries.
+- Offline harness: /home/claude/audit/simalign.js (not in repo) with real pause lists from topic 1.5. Truth for 1.5 slide 1: 16.44 / 32.82 / 45.72.
+- Auto-advance flash: subCards remembers the clip still playing when the slide built (`st.carried`) and ignores it until a new clip starts, else every card of the new slide showed for ~0.6s.
