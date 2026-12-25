@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.79 (2026-12-25)
+
+- Fixed: the welcome page's compact "Welcome"/progress card redesign (16.3.77) never actually took visual effect for the page title - a leftover rule from an earlier layout pass was silently overriding the new, smaller title size with the old, larger one. The title now renders at its intended smaller size, matching the approved mockup.
+
 ## 16.3.78 (2026-12-25)
 
 - Fixed: when a Moodle course was in Edit mode, the activity's own settings/edit controls could be pushed off screen or squeezed by the slide player's sizing, and the player itself could show dead space at the bottom with the left menu not reaching the bottom bar. The player no longer resizes itself in Edit mode at all.

@@ -12349,7 +12349,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16--phone .cc16-wl-head, .cc16.cc16.cc16.cc16--mid .cc16-wl-head { grid-template-columns: minmax(0, 1fr); }
 .cc16.cc16.cc16.cc16--phone .cc16-wl-hero { grid-template-columns: minmax(0, 1fr); }
 .cc16.cc16.cc16.cc16--phone .cc16-wl-hero > .cc16-wl-cta { grid-column: 1; grid-row: auto; }
-.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-h1 { font-size: 32px; line-height: 1.2; margin: 0; }
+/* v16.3.79 FIX-WL-H1-SPECIFICITY (bible point 330): this 16.0.21 hero-grid rule's own
+   font-size/line-height silently out-ranked the v16.3.71 halving fix (.cc16 .cc16-wl-h1,
+   specificity 0,2,0 vs this rule's 0,4,0) so the title never actually shrank - the exact
+   bug class already logged repeatedly in this file (AE/259, AQ/292-294, AT/312-313).
+   Values now match .cc16 .cc16-wl-h1 exactly so the two rules agree instead of racing. */
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-h1 { font-size: 19px; line-height: 24px; margin: 0; }
 .cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-intro { max-width: none; margin: 0; }
 .cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-cta { grid-column: 2; grid-row: 3; align-self: center; }
