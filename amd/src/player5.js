@@ -22107,12 +22107,9 @@ define([
                         if (window.CC5Player.prepareVirtualCardClips) {
                             window.CC5Player.prepareVirtualCardClips();
                         }
-                        if (config.isTeacher && window.CC5Player.autoGenerateLegacyImages) {
-                            window.CC5Player.autoGenerateLegacyImages();
-                        }
-                        if (config.isTeacher && window.CC5Player.autoGenerateCardImages) {
-                            window.CC5Player.autoGenerateCardImages();
-                        }
+                        // 16.4.12 (Jamie, 25 Dec 2026, "we should be redrawing the images before the course plays"):
+                        // missing and older pictures are drawn by the server in the background (task\redraw_pictures),
+                        // not in a teacher's browser, so no page has to stay open and nobody waits.
                         if (config.isTeacher && window.CC5Player.autoConvertLegacyVoice) {
                             window.CC5Player.autoConvertLegacyVoice();
                         }

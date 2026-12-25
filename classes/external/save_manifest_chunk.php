@@ -199,6 +199,15 @@ class save_manifest_chunk extends external_api {
                 ];
             }
 
+            // 16.4.12: pictures the server drew in the background since this page loaded are kept, not wiped by
+            // this page's older copy of the course.
+            $storedraw = $DB->get_field('contentcreator', 'manifestjson', ['id' => $cm->instance]);
+            $stored = $storedraw ? json_decode(\mod_contentcreator\manifest_storage::decompress((string)$storedraw), true) : null;
+            if (is_array($decoded) && is_array($stored)) {
+                $decoded = \mod_contentcreator\local\pictures::keep($decoded, $stored);
+                $manifest = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+
             // Version 11.51 FIX BUG-CC-DBWRITE: PHP-side safety net — strip any remaining
             // base64 data: URLs that survived the JS stripAudio() pass, regardless of
             // field name, so the gzip input is as small as possible.
@@ -229,6 +238,10 @@ class save_manifest_chunk extends external_api {
             // logic in saveManifestSilent() can handle a failed write.
             try {
                 $DB->update_record('contentcreator', $record);
+                if (is_array($decoded)) {
+                    // 16.4.12: any slide or text card still without its landscape picture is drawn in the background.
+                    \mod_contentcreator\local\pictures::queue_if_needed((int)$cm->instance, $decoded);
+                }
                 return [
                     'success' => true,
                     'message' => get_string('manifestsaved', 'mod_contentcreator'),

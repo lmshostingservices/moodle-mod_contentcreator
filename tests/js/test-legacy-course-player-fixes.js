@@ -309,8 +309,12 @@ bulkImages.call({
 });
 check('automatic image generation includes missing legacy slides with a section ID',
     requestedSection === 'unkeyed' && completed);
-check('opening a teacher course starts the old-course image fill automatically',
-    /window\.CC5Player\.autoGenerateLegacyImages\(\)/.test(playerSrc));
+// 16.4.12: older courses' pictures are drawn by the server in the background (task\redraw_pictures), queued on
+// upgrade and on every save, so no teacher has to open the course and no browser does the work.
+check('old-course pictures are drawn by the server, not by a teacher\'s browser',
+    !/window\.CC5Player\.autoGenerateLegacyImages\(\)/.test(playerSrc) &&
+    !/window\.CC5Player\.autoGenerateCardImages\(\)/.test(playerSrc) &&
+    /pictures::queue/.test(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'db', 'upgrade.php'), 'utf8')));
 check('unkeyed legacy slides use the one-time free-first-image grant',
     requestedLegacyFreeFirst);
 check('missing section IDs and activity slides are excluded from automatic generation',
