@@ -10157,7 +10157,9 @@ define([
             var i = 0;
             var active = 0;
             var pump = function() {
-                while (active < 3 && i < todo.length) {
+                // 16.4.6: one picture at a time, with a pause between. Each picture holds a web-server worker for
+                // 20-60s; three at once made the test site turn learners away (http 503 on voice clips, measured).
+                while (active < 1 && i < todo.length) {
                     var job = todo[i++];
                     active++;
                     self.generateCardImage(job.section, job.k, function() {
@@ -10168,7 +10170,7 @@ define([
                                 window.localStorage.setItem(lockKey, JSON.stringify({startedAt: Date.now()}));
                             } catch (e) { /* ignore */ }
                         }
-                        setTimeout(pump, 500);
+                        setTimeout(pump, 3000);
                     }, job.side, job.part);
                 }
                 if (active === 0 && i >= todo.length && lockKey) {
