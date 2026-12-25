@@ -1,7 +1,8 @@
 # Changelog
 
-## 16.4.21 (2026-12-25)
+## 16.4.22 (2026-12-25)
 
+- Card timing: a card's start is found where the recording pauses before it and then says its title, so cards arrive with the voice even when a card has several paragraphs (16.4.20 could pick a short pause at a comma, leaving a card up to 10 seconds late).
 - Knowledge Check: the voice reads the whole feedback shown, not only "Correct".
 - Opening a Knowledge Check (or results, or finish) stops the last slide's voice straight away.
 - No more faded top edges: scrolling panels lost the fade at their top and bottom, which was hiding the top border of a box sitting there (the Knowledge Check notice and feedback, and cards).

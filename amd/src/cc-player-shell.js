@@ -1764,29 +1764,103 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!pauses) {
                 return null;
             }
-            var inWin = pauses.filter(function(p) {
-                return p.e > s0 + 0.2 && p.s < s1 - 0.2;
-            });
             var span = s1 - s0;
-            var reach = 0.45 * span / steps.length;
-            var out = [s0];
-            var prev = s0;
-            for (var k = 1; k < steps.length; k++) {
-                var guess = s0 + steps[k].start * span;
-                var best = null;
-                inWin.forEach(function(p) {
-                    if (p.e <= prev + 0.3) {
-                        return;
+            var inWin = pauses.filter(function(p) {
+                return p.e > s0 + 0.3 && p.s < s1 - 0.3;
+            });
+            // 16.4.21 (Jamie, 25 Dec 2026, 22:49: "the Pressure card is arriving about 10 seconds late"): the voice
+            // pauses every few seconds (commas, full stops), and longest between cards (about 0.7s against 0.35s).
+            // The boundaries are therefore the LONGEST pauses, in order, near where the words put them; the nearest
+            // pause of any length (16.4.20) landed on a comma near a poor guess. The guesses also allow for the slide
+            // heading, read before the first card.
+            var heading = this.screenIn && this.screenIn.querySelector('.cc5-slide-body .cc5-unified-title');
+            var headWords = heading ? (heading.textContent || '').trim().split(/\s+/).length : 0;
+            var total = steps.reduce(function(acc, st) {
+                return acc + st.words;
+            }, 0) + headWords;
+            var before = headWords;
+            var guesses = [s0];
+            for (var g = 1; g < steps.length; g++) {
+                before += steps[g - 1].words;
+                guesses.push(s0 + span * before / total);
+            }
+            // Best ordered choice of one pause per boundary: long pauses score high, distance from the guess costs.
+            var n = steps.length - 1;
+            var m = inWin.length;
+            // A card that opens with a title is read as: pause, the title (a second or so), another pause. A pause
+            // followed that soon by another is where a titled card starts; a paragraph break inside a card is not.
+            var titleWords = steps.map(function(st) {
+                var t = st.el && st.el.querySelector('.cc5-scene-part-title, .cc5-ci-title, .cc5-column-header, ' +
+                    '.cc5-mistake-header .cc5-mistake-text, h4, h5');
+                return t ? (t.textContent || '').trim().split(/\s+/).length : 0;
+            });
+            var titled = function(k, j) {
+                var tw = titleWords[k + 1];
+                if (!tw) {
+                    return 0;
+                }
+                var after = inWin[j].e;
+                var limit = 0.35 + 0.35 * tw;
+                for (var q = j + 1; q < m; q++) {
+                    var gap = inWin[q].s - after;
+                    if (gap > limit) {
+                        break;
                     }
-                    var dist = Math.abs(p.e - guess);
-                    if (dist <= reach && (!best || dist < best.dist || (dist === best.dist && p.e - p.s > best.len))) {
-                        best = {at: p.e, dist: dist, len: p.e - p.s};
+                    if (gap >= 0.25) {
+                        return 0.6;
                     }
-                });
-                var at = best ? best.at : guess;
-                at = Math.max(at, prev + 0.3);
-                out.push(at);
-                prev = at;
+                }
+                return 0;
+            };
+            var score = function(k, j) {
+                var dist = Math.abs(inWin[j].e - guesses[k + 1]);
+                if (dist > 0.3 * span) {
+                    return null;
+                }
+                return (inWin[j].e - inWin[j].s) + titled(k, j) - 1.5 * dist / span;
+            };
+            var best = [];
+            var from = [];
+            for (var k = 0; k < n; k++) {
+                best.push([]);
+                from.push([]);
+                for (var j = 0; j < m; j++) {
+                    best[k][j] = null;
+                    from[k][j] = -1;
+                    var sc = score(k, j);
+                    if (sc === null) {
+                        continue;
+                    }
+                    if (k === 0) {
+                        best[k][j] = sc;
+                        continue;
+                    }
+                    for (var i = 0; i < j; i++) {
+                        if (best[k - 1][i] !== null && inWin[j].e - inWin[i].e > 1 &&
+                                (best[k][j] === null || best[k - 1][i] + sc > best[k][j])) {
+                            best[k][j] = best[k - 1][i] + sc;
+                            from[k][j] = i;
+                        }
+                    }
+                }
+            }
+            var out = null;
+            if (n > 0 && m > 0) {
+                var endJ = -1;
+                for (var jj = 0; jj < m; jj++) {
+                    if (best[n - 1][jj] !== null && (endJ < 0 || best[n - 1][jj] > best[n - 1][endJ])) {
+                        endJ = jj;
+                    }
+                }
+                if (endJ >= 0) {
+                    out = new Array(steps.length);
+                    out[0] = s0;
+                    var cur = endJ;
+                    for (var kk = n - 1; kk >= 0; kk--) {
+                        out[kk + 1] = inWin[cur].e;
+                        cur = from[kk][cur];
+                    }
+                }
             }
             this.snapCache[key] = out;
             return out;
