@@ -24,6 +24,27 @@ AI-generated Moodle course content with a full-space learner player ("cc16"). Ne
 ## Test
 moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394`), course id 10142. Check both views, the contents panel, console errors, and that the page rect is stable across scroll, resize, Next and drawer toggles.
 
+## Player architecture map (read this before measuring or fixing any layout)
+Built from the source and confirmed live on 25 Dec 2026 (16.3.88, Casey College, 1920x889, no Edit mode). Update it whenever the structure changes. Anything marked UNKNOWN has not been established; don't treat it as fact.
+
+**Element tree** (markup is built in JS, `amd/src/cc-player-shell.js` around line 217; there is no `templates/` folder):
+- `.cc16` (frame root, CSS grid). Direct children: `.cc16-menu`, `.cc16-scrim`, `.cc16-top`, `.cc16-stage` (a `<main>`), `.cc16-bar`, `.cc16-live` (sr-only).
+- `.cc16-stage` > `.cc16-screen` > `.cc16-screen-in` > `.contentcreator-container` > `.cc5-player.cc5-slide-view` > `.cc5-slide-content` (grid: image column + text column).
+- `.cc5-slide-content` > `.cc5-slide-image-container` > `.cc5-slide-image-wrapper` > `img.cc5-slide-image`, and `.cc5-slide-body` (text column).
+- Text cards: `.cc5-card` (subtypes such as `.cc5-hook-scenario-card`; 8px radius since 16.3.84, `overflow: hidden`) > `.cc5-scene-parts` > `.cc5-scene-part` (the coloured tone cards; 0px as of 16.3.88, which is an open fault).
+
+**What sets the sizes:**
+- Frame height: `.cc16 { height: var(--cc16-frame-h, 760px); min-height: 520px }`. `fit()` writes `--cc16-frame-h` inline (from `band()`: visible band under the page header, minus pinned headers/sticky footers; then edge/safety-trim passes that can set it again). In Edit mode (`body.editing`) `fit()` clears it and returns.
+- Frame grid: rows `var(--cc16-top-h) 1fr var(--cc16-bar-h)` (56/56), columns `var(--cc16-menu-w) 1fr` (344px; 76px at `--mid`; 0 when `--collapsed`; one column at `--phone`).
+- Footer `.cc16-bar`: since 16.3.74 `position: fixed` to the **window**, placed by `pinBar()` (left/width from `.cc16-stage`'s rect). Outside fullscreen its grid row is 0 and `.cc16-stage` keeps `padding-bottom: var(--cc16-bar-h)` (56px) as room for it. So the frame must reach the window bottom, or that reserved room floats above the real footer.
+- Stage height: `fit()` also writes `--cc16-stage-h` (stage clientHeight minus padding). `.cc5-slide-content` has `min-height: var(--cc16-stage-h)` on image slides (not phone) and, inside `.cc16-screen-in`, `min-height: 100%`.
+- Picture height: by design the image has no height of its own (`.cc5-slide-image-container { align-self: stretch; height: auto }`, player16.css around line 6721); it matches its grid row. If the picture is short, look up the chain, not at the image.
+- Text: `.cc5-slide-body` uses `zoom: var(--cc16-fit)` (set by the shell) to fit long slides.
+
+**Known measured state (25 Dec 2026):** `--cc16-frame-h` was set to 700px with the frame starting at y68 in an 889px window, so the frame ended at y768 while the footer sat at y833-889: the picture stopped 121px short. Why `fit()` chose 700 rather than 821 is UNKNOWN (candidates: `band()`'s bottom, the trim passes, the 700 default `normalH`). See the Claude Project doc `image-height-root-cause-2026-12-25.md`.
+
+**Traps found while mapping:** `.cc16-bar` is the footer, not the header (the header is `.cc16-top`). `styles/player16.css` is 13,672 lines and repeats core selectors (`.cc16-stage`, `.cc16-top`, `.cc16-bar`) at rising specificity, so `grep -n` every copy before editing. The theme's "View as" switcher is a display filter, not a real role switch; use Moodle's "Log in as" for student checks.
+
 ## Release quirks
 Release via the desk "Build from a pinned GitHub commit". CHANGELOG first heading format is `## x.y.z (YYYY-MM-DD)` and must match version.php. `.gitattributes` may only export-ignore /.github, /.gitattributes, /.gitignore.
 
