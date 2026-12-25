@@ -4,7 +4,8 @@
 
 - Slides: the picture fades in first and the first text card follows it, every time (cached pictures too). Cards no longer flash up, disappear and come in again.
 - Next, Back and the play button: every click registers. The bottom bar was being redrawn several times a second while narration played, so a click could be lost or counted twice, and the button flickered.
-- Text cards: the coloured scene cards and insight chips have rounded corners like the other cards; good / avoid lists and mistake cards take one even height.
+- Text cards: the coloured scene cards and insight chips have rounded corners like the other cards, and the insight chips show their colour (tint, outline and icon); good / avoid lists and mistake cards take one even height; the cross and tick icons line up with the text under them.
+- Next and Back stop whatever is talking and the new slide starts from the beginning of its own voiceover. The heading and first card wait until the picture has faded in.
 - Mistake cards: text pasted from a PDF no longer spills half a sentence into a false "Instead" box; a closing quotation mark stays with its sentence.
 - No more 1px gap between the picture and the bottom bar; the player fills the page beside an open course index or blocks drawer.
 - "Knowledge Check" with a capital C; the small sentence beside TOPICS is gone.

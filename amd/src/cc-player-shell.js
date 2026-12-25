@@ -1808,8 +1808,37 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return;
             }
             el.classList.remove('cc16-fx-enter');
-            void el.offsetWidth;
-            el.classList.add('cc16-fx-enter');
+            // 16.4.2 (Jamie, 25 Dec 2026, "the image should animate in, then after it finishes, and not at the same
+            // time, the heading and first card can animate in"): on a slide with a picture, the heading and text wait,
+            // hidden, until the picture has faded in (.35s), then come in. A fail-safe shows them after 4s regardless.
+            var root5 = !this.state.layer && this.screenIn.querySelector('.cc5-player');
+            var hasImg = root5 && this.screenIn.querySelector('.cc5-slide-image-wrapper img.cc5-slide-image');
+            if (!hasImg) {
+                void el.offsetWidth;
+                el.classList.add('cc16-fx-enter');
+                return;
+            }
+            el.classList.add('cc16-await-img');
+            var key2 = this.viewKey;
+            var self = this;
+            var waited = 0;
+            var go = function() {
+                if (self.viewKey !== key2) {
+                    el.classList.remove('cc16-await-img');
+                    return;
+                }
+                if (root5.classList.contains('cc5-img-pending') && waited < 3600) {
+                    waited += 50;
+                    window.setTimeout(go, 50);
+                    return;
+                }
+                window.setTimeout(function() {
+                    el.classList.remove('cc16-await-img');
+                    void el.offsetWidth;
+                    el.classList.add('cc16-fx-enter');
+                }, 380);
+            };
+            go();
         },
 
         /**
@@ -3609,8 +3638,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             stopClip(p.currentAudio);
             stopClip(p._proseSync && p._proseSync.audio);
             stopClip(p._quizFbAudio);
-            Array.prototype.forEach.call(this.root.querySelectorAll('audio'), stopClip);
-            if (window.speechSynthesis && window.speechSynthesis.speaking) {
+            if (this.root) {
+                Array.prototype.forEach.call(this.root.querySelectorAll('audio'), stopClip);
+            }
+            if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
             }
             if (typeof p.pauseNarrationRun === 'function') {

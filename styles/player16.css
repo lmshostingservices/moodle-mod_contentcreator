@@ -14182,3 +14182,69 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         visibility: visible;
     }
 }
+
+/* 16.4.2 (Jamie, 25 Dec 2026, "why do the cards on this slide have no outline colour, no tint colour, and a blue icon
+   but no blue on the card"): the concept insight chips carry their colour (cc5-chip-blue, -green, -purple, -orange,
+   -cyan) but a later rule painted every one white with a grey border. They take the same tint, outline and icon colour
+   as the scene cards. */
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip {
+    --tone: var(--cc16-c-blue);
+    --tone-l: var(--cc16-c-blue-l);
+    --tone-b: var(--cc16-c-blue-b);
+    background: var(--tone-l) !important;
+    border: 1px solid var(--tone-b) !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip.cc5-chip-green {
+    --tone: var(--cc16-c-green);
+    --tone-l: var(--cc16-c-green-l);
+    --tone-b: var(--cc16-c-green-b);
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip.cc5-chip-purple {
+    --tone: var(--cc16-c-purple);
+    --tone-l: var(--cc16-c-purple-l);
+    --tone-b: var(--cc16-c-purple-b);
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip.cc5-chip-orange {
+    --tone: var(--cc16-c-orange);
+    --tone-l: var(--cc16-c-orange-l);
+    --tone-b: var(--cc16-c-orange-b);
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip.cc5-chip-cyan {
+    --tone: var(--cc16-c-cyan, #008196);
+    --tone-l: var(--cc16-c-cyan-l, rgba(0, 129, 150, .06));
+    --tone-b: var(--cc16-c-cyan-b, rgba(0, 129, 150, .35));
+}
+
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-insight-chip .cc5-insight-icon {
+    color: var(--tone) !important;
+    background: #fff !important;
+    box-shadow: inset 0 0 0 1px var(--tone-b) !important;
+}
+
+/* 16.4.2 (Jamie, 25 Dec 2026, "the left-hand edge of the cross or tick icon should be aligned with the actual text"):
+   the mistake card's header row had 16px of left padding, so its icon sat 14px in from the text below it (measured
+   451px vs 437px). The icon now starts on the same edge as the text. */
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-mistake-half .cc5-mistake-header {
+    padding-inline-start: 0 !important;
+    margin-inline-start: 0 !important;
+}
+
+/* 16.4.2: the slide's heading and text wait while its picture fades in (see enterEffect in cc-player-shell.js). The
+   animation is a fail-safe: after 4s the text shows whatever happens. */
+.cc16.cc16 .cc16-await-img {
+    animation: cc16-await-failsafe 0s linear 4s both !important;
+}
+
+@keyframes cc16-await-failsafe {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
