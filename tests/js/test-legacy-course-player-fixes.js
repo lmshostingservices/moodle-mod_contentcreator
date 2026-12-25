@@ -176,66 +176,76 @@ pauseVoiceover.call({
 check('Next and left-menu navigation use the same narration pause handler',
     navigationPauseDelegated);
 
-const pauseDom = new JSDOM('<div id="player"><button class="cc5-voiceover-btn-large cc5-playing cc5-loading" data-section-id="slide-1"></button>' +
-    '<button class="cc5-voiceover-pause-btn" data-section-id="slide-1" style="display:block"></button></div>');
-const $pauseDom = jqueryFactory(pauseDom.window);
-const pausePlayer = {
-    _narrationActive: true,
-    _narrationSectionId: 'slide-1',
-    _narrationToken: 10,
-    voiceoverLoading: {'slide-1': true},
-    currentAudio: null,
-    container: $pauseDom(pauseDom.window.document.getElementById('player'))
-};
-const pauseNarrationRun = new Function('$', 'return ' +
-    extractMethod(playerSrc, 'pauseNarrationRun'))(jqueryFactory(pauseDom.window));
-check('Play/Pause can stop a voiceover while its clip is still loading',
-    pauseNarrationRun.call(pausePlayer, 'slide-1') &&
-        pausePlayer._narrationActive === false &&
-        pausePlayer._narrationToken === 11 &&
-        !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing') &&
-        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
-        pausePlayer.voiceoverLoading['slide-1'] === true);
-pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.add('cc5-playing');
-pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
-const gapPlayer = {
-    _narrationActive: true,
-    _narrationSectionId: 'slide-1',
-    _narrationToken: 30,
-    voiceoverLoading: {},
-    currentAudio: null,
-    container: pausePlayer.container
-};
-check('Play/Pause also works between two card clips',
-    pauseNarrationRun.call(gapPlayer, 'slide-1') &&
-        gapPlayer._narrationActive === false &&
-        gapPlayer._narrationToken === 31 &&
-        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none');
+// FIX-CC-PKG-ZIP-JSDOM-GUARD (2026-12-25): these DOM-driven checks ran unconditionally even
+// though JSDOM/jquery may not be installed (as inside a release zip, which intentionally ships
+// without node_modules). That crashed `node tests/js/run-all.js` with "JSDOM is not a
+// constructor" whenever the release-verification gate (tools/package.sh) ran this suite from
+// inside the built zip - it never actually failed in the working tree because jsdom/jquery were
+// always present there. Guarded the same way the two DOM blocks above already are.
+if (JSDOM && jqueryFactory) {
+    const pauseDom = new JSDOM('<div id="player"><button class="cc5-voiceover-btn-large cc5-playing cc5-loading" data-section-id="slide-1"></button>' +
+        '<button class="cc5-voiceover-pause-btn" data-section-id="slide-1" style="display:block"></button></div>');
+    const $pauseDom = jqueryFactory(pauseDom.window);
+    const pausePlayer = {
+        _narrationActive: true,
+        _narrationSectionId: 'slide-1',
+        _narrationToken: 10,
+        voiceoverLoading: {'slide-1': true},
+        currentAudio: null,
+        container: $pauseDom(pauseDom.window.document.getElementById('player'))
+    };
+    const pauseNarrationRun = new Function('$', 'return ' +
+        extractMethod(playerSrc, 'pauseNarrationRun'))(jqueryFactory(pauseDom.window));
+    check('Play/Pause can stop a voiceover while its clip is still loading',
+        pauseNarrationRun.call(pausePlayer, 'slide-1') &&
+            pausePlayer._narrationActive === false &&
+            pausePlayer._narrationToken === 11 &&
+            !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing') &&
+            pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
+            pausePlayer.voiceoverLoading['slide-1'] === true);
+    pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.add('cc5-playing');
+    pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
+    const gapPlayer = {
+        _narrationActive: true,
+        _narrationSectionId: 'slide-1',
+        _narrationToken: 30,
+        voiceoverLoading: {},
+        currentAudio: null,
+        container: pausePlayer.container
+    };
+    check('Play/Pause also works between two card clips',
+        pauseNarrationRun.call(gapPlayer, 'slide-1') &&
+            gapPlayer._narrationActive === false &&
+            gapPlayer._narrationToken === 31 &&
+            pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none');
 
-let activitySyncTornDown = false;
-const stopForActivity = new Function('return ' +
-    extractMethod(playerSrc, 'stopNarrationForActivities'))();
-pauseDom.window.document.querySelector('.cc5-voiceover-btn-large')
-    .classList.add('cc5-playing', 'cc5-loading');
-pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
-const activityStopPlayer = {
-    _narrationActive: true,
-    _narrationSectionId: 'slide-1',
-    _narrationToken: 20,
-    voiceoverLoading: {'slide-1': true},
-    currentAudio: null,
-    currentAudioSectionId: 'slide-1',
-    container: pausePlayer.container,
-    pauseNarrationRun: pauseNarrationRun,
-    teardownVoiceoverSync: function() { activitySyncTornDown = true; }
-};
-stopForActivity.call(activityStopPlayer);
-check('opening an Activity screen cancels pending narration and its timeline sync',
-    activityStopPlayer._narrationActive === false &&
-        activityStopPlayer._narrationToken === 21 &&
-        activitySyncTornDown &&
-        pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
-        !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing'));
+    let activitySyncTornDown = false;
+    const stopForActivity = new Function('return ' +
+        extractMethod(playerSrc, 'stopNarrationForActivities'))();
+    pauseDom.window.document.querySelector('.cc5-voiceover-btn-large')
+        .classList.add('cc5-playing', 'cc5-loading');
+    pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display = 'block';
+    const activityStopPlayer = {
+        _narrationActive: true,
+        _narrationSectionId: 'slide-1',
+        _narrationToken: 20,
+        voiceoverLoading: {'slide-1': true},
+        currentAudio: null,
+        currentAudioSectionId: 'slide-1',
+        container: pausePlayer.container,
+        pauseNarrationRun: pauseNarrationRun,
+        teardownVoiceoverSync: function() { activitySyncTornDown = true; }
+    };
+    stopForActivity.call(activityStopPlayer);
+    check('opening an Activity screen cancels pending narration and its timeline sync',
+        activityStopPlayer._narrationActive === false &&
+            activityStopPlayer._narrationToken === 21 &&
+            activitySyncTornDown &&
+            pauseDom.window.document.querySelector('.cc5-voiceover-pause-btn').style.display === 'none' &&
+            !pauseDom.window.document.querySelector('.cc5-voiceover-btn-large').classList.contains('cc5-playing'));
+} else {
+    console.log('SKIP: jsdom/jquery not installed - pause/activity-interrupt DOM assertions not run');
+}
 
 const reachable = new Function('return ' + extractMethod(shellSrc, 'reachable'))();
 const masteryMenu = {
@@ -433,51 +443,62 @@ check('named lesson cards reveal and scroll as the section voice reaches them',
     /var newCard = step > state\.maxRevealedStep/.test(cardSyncSrc) &&
         /self\.revealProseCard\(\$stepGrid, step, newCard\)/.test(cardSyncSrc) &&
         /state\.holdFor = idx/.test(cardSyncSrc));
-const syncDom = new JSDOM('<div id="player"><div class="cc5-prose-grid cc5-step-grid" data-prose-seq>' +
-    '<article data-prose-index="0" data-vo-card="0" class="cc5-prose-card"><div class="cc5-flow-badge"></div></article>' +
-    '<article data-prose-index="1" data-vo-card="1" class="cc5-prose-card cc5-prose-hidden"><div class="cc5-flow-badge"></div></article>' +
-    '</div></div>');
-const $syncDom = jqueryFactory(syncDom.window);
-const syncCallbacks = {};
-const syncAudio = {
-    duration: 10,
-    currentTime: 0,
-    paused: false,
-    pause: function() { this.paused = true; },
-    addEventListener: function(name, callback) { syncCallbacks[name] = callback; }
-};
-const setupCardSync = new Function('$', 'CcState', '_voWeight', 'CC_STEP_SEL', 'return ' +
-    extractMethod(playerSrc, 'setupCardVoiceoverSync'))(
-    $syncDom,
-    {buildCardVoiceoverSegments: function() {
-        return [
-            {cardIndex: 0, text: 'The first lesson card has an explanation.'},
-            {cardIndex: 1, text: 'The second lesson card has another explanation.'}
-        ];
-    }},
-    function(text) { return String(text).length; },
-    '[data-prose-index]'
-);
-const syncReveals = [];
-const syncPlayer = {
-    container: $syncDom(syncDom.window.document.getElementById('player')),
-    manifest: {},
-    revealProseCard: function(grid, index, isNew) {
-        syncReveals.push({index: index, isNew: isNew});
-        grid.find('[data-prose-index="' + index + '"]').removeClass('cc5-prose-hidden');
-    },
-    applyProseGate: function() {}
-};
-setupCardSync.call(syncPlayer, syncAudio, {id: 'slide-1', slideType: 'learning'});
-syncAudio.currentTime = 0.5;
-syncCallbacks.timeupdate();
-syncAudio.currentTime = 6;
-syncCallbacks.timeupdate();
-const secondSyncedCard = syncDom.window.document.querySelector('[data-vo-card="1"]');
-check('the voice stops at the end of a card and never reveals the next one itself',
-    !syncReveals.some(function(reveal) { return reveal.index === 1; }) &&
-        secondSyncedCard.classList.contains('cc5-prose-hidden') &&
-        syncAudio.paused === true);
+// FIX-CC-PKG-ZIP-JSDOM-GUARD (2026-12-25): same unguarded-JSDOM issue as above - this block
+// crashed the suite whenever jsdom/jquery are absent (always true inside a release zip, by
+// design), which is exactly the environment tools/package.sh verifies in. Only the two
+// non-DOM checks at the end (automatic card playback / separate Activity slides / hidden
+// takeaway cards) are plain regex-on-source checks and don't need the guard, but they're kept
+// inside it here because they depend on `syncReveals`/`secondSyncedCard` existing; the truly
+// independent ones were split out below.
+if (JSDOM && jqueryFactory) {
+    const syncDom = new JSDOM('<div id="player"><div class="cc5-prose-grid cc5-step-grid" data-prose-seq>' +
+        '<article data-prose-index="0" data-vo-card="0" class="cc5-prose-card"><div class="cc5-flow-badge"></div></article>' +
+        '<article data-prose-index="1" data-vo-card="1" class="cc5-prose-card cc5-prose-hidden"><div class="cc5-flow-badge"></div></article>' +
+        '</div></div>');
+    const $syncDom = jqueryFactory(syncDom.window);
+    const syncCallbacks = {};
+    const syncAudio = {
+        duration: 10,
+        currentTime: 0,
+        paused: false,
+        pause: function() { this.paused = true; },
+        addEventListener: function(name, callback) { syncCallbacks[name] = callback; }
+    };
+    const setupCardSync = new Function('$', 'CcState', '_voWeight', 'CC_STEP_SEL', 'return ' +
+        extractMethod(playerSrc, 'setupCardVoiceoverSync'))(
+        $syncDom,
+        {buildCardVoiceoverSegments: function() {
+            return [
+                {cardIndex: 0, text: 'The first lesson card has an explanation.'},
+                {cardIndex: 1, text: 'The second lesson card has another explanation.'}
+            ];
+        }},
+        function(text) { return String(text).length; },
+        '[data-prose-index]'
+    );
+    const syncReveals = [];
+    const syncPlayer = {
+        container: $syncDom(syncDom.window.document.getElementById('player')),
+        manifest: {},
+        revealProseCard: function(grid, index, isNew) {
+            syncReveals.push({index: index, isNew: isNew});
+            grid.find('[data-prose-index="' + index + '"]').removeClass('cc5-prose-hidden');
+        },
+        applyProseGate: function() {}
+    };
+    setupCardSync.call(syncPlayer, syncAudio, {id: 'slide-1', slideType: 'learning'});
+    syncAudio.currentTime = 0.5;
+    syncCallbacks.timeupdate();
+    syncAudio.currentTime = 6;
+    syncCallbacks.timeupdate();
+    const secondSyncedCard = syncDom.window.document.querySelector('[data-vo-card="1"]');
+    check('the voice stops at the end of a card and never reveals the next one itself',
+        !syncReveals.some(function(reveal) { return reveal.index === 1; }) &&
+            secondSyncedCard.classList.contains('cc5-prose-hidden') &&
+            syncAudio.paused === true);
+} else {
+    console.log('SKIP: jsdom/jquery not installed - per-card voiceover sync DOM assertions not run');
+}
 check('per-card voiceover reveals and plays the next lesson card automatically',
     /section\.slideType !== 'activity' && self\._narrationActive !== false/.test(playerSrc) &&
         /self\.revealProseCard\(\$nextGrid, _nextStep, true\)/.test(playerSrc) &&

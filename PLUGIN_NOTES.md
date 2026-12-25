@@ -558,3 +558,41 @@ legacy course that never had activities settings saved at all, not one where a t
 `renderLocked()` now shows a one-time banner offering to add knowledge checks, linking to
 `checks.php?id=<cmid>` - it stops appearing on its own the moment a teacher ever saves activity
 settings for that course (kcconfig stops being empty), so there's no separate dismiss state to track.
+
+## 16.3.88 (2026-12-25) - release-packaging gate could never pass (unrelated pre-existing test bug, found while verifying the 16.3.87 zip)
+
+SYMPTOM: `tools/package.sh` (the script that builds `mod_contentcreator_v<release>.zip` and then
+re-verifies the suite *from inside the built zip*, on purpose, because the working tree passing
+proves nothing about what actually got shipped) failed every time at its own verification step,
+with `FAIL  JS suites do not pass inside the zip` - even though `npm test` passed cleanly in the
+working tree immediately beforehand. No release ZIP had been producible this way for some time;
+this was only discovered now because today's investigation (Jamie: "have you checked the latest
+compiled zip file for stale files?") was the first time this script had actually been run to
+completion in a while, rather than assuming the working-tree test pass was sufficient.
+
+ROOT CAUSE (confirmed by extracting the zip and running the failing test directly, not guessed):
+`tests/js/test-legacy-course-player-fixes.js` declares `JSDOM`/`jqueryFactory` behind a
+`try { require(...) } catch { console.log('SKIP...') }` guard at the top (so the suite can run in
+an environment without `node_modules`, which the release zip deliberately ships without - the
+package script itself asserts `node_modules` is absent, `[ ! -d node_modules ]`). Two blocks further
+down in the same file (`pauseDom`/`$pauseDom`/pause-navigation checks around old line 179, and
+`syncDom`/`$syncDom`/per-card-voiceover-sync checks around old line 436) called `new JSDOM(...)`
+and `jqueryFactory(...)` directly, with no `if (JSDOM && jqueryFactory)` guard - unlike the two
+properly-guarded DOM blocks earlier in the same file. Inside the working tree (`node_modules`
+present) this always succeeded, so it was never caught by ordinary `npm test` runs; only when
+actually run from inside the zip (no `node_modules`) did it throw `TypeError: JSDOM is not a
+constructor` and fail the suite. This is a pure pre-existing test-infrastructure bug, unrelated to
+any UI/behaviour change from today or any other release - it has nothing to do with the plugin
+code the zip ships, only with how one of its own tests checks itself.
+FIXED: wrapped both unguarded blocks in the same `if (JSDOM && jqueryFactory) { ... } else {
+console.log('SKIP: ...') }` pattern already used by the two guarded blocks earlier in the file.
+Verified both ways: full suite still 31/31 (51/51 within this one file) with `node_modules`
+present, and the previously-crashing checks now print a clean SKIP line and the suite still passes
+(38/38 within this file) with `node_modules` temporarily moved aside to simulate the zip's actual
+environment. `bash tools/package.sh` now builds and self-verifies `mod_contentcreator_v16.3.88.zip`
+successfully end to end for the first time.
+GOTCHA FOR NEXT TIME: `npm test`/`node tests/js/run-all.js` passing in the working tree is NOT
+proof a release will package cleanly - only `tools/package.sh`'s own from-inside-the-zip
+re-verification step is, because it is the only thing that actually runs without `node_modules`.
+Run `bash tools/package.sh` (not just `npm test`) as the real pre-release gate from now on; add it
+to the end of the standard release checklist above the version-bump/commit/push step.

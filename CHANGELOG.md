@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.88 (2026-12-25)
+
+- Fixed an internal release-packaging check that could never pass (a test file crashed when run inside a release ZIP, which ships without the testing tools used in development). No visible change for site admins; this only unblocks building a verified release package.
+
 ## 16.3.87 (2026-12-25)
 
 - Fixed: the course home page's "Welcome" and "Your progress" cards were still noticeably large after an earlier pass meant to shrink them - a leftover, higher-priority style rule from an older design had been silently cancelling that shrink out the whole time. They are now genuinely compact.
