@@ -14346,10 +14346,26 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding-inline: 2px !important;
 }
 
-/* 16.4.26: mistakes stack in one column. The text column sits beside a picture (at most half the slide), so two
-   columns made each mistake a tall, narrow strip of a few words per line. */
+/* 16.4.26: mistakes, story parts and insights stack in one column. The text column sits beside a picture (at most half
+   the slide), so two columns made each card a tall, narrow strip of a few words per line (a four-part opening scene
+   was 192px wide and 634px tall per card). Good/avoid keeps its two columns: it is a side-by-side comparison. */
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body
+    :is(.cc5-scene-parts, .cc5-concept-insights):has(> :nth-child(4):last-child):not(.cc5-scene-parts-mental),
 .cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-mistakes-list.cc5-mistakes-list {
     display: flex !important;
     flex-direction: column !important;
     grid-template-columns: none !important;
+}
+
+/* 16.4.26: good/avoid items are narrow (two columns beside a picture). Instead of a gutter down the whole right side,
+   the voice bars take a small space beside the first line only and the text wraps under them. */
+.cc16.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body :is(.cc5-do-item, .cc5-dont-item).cc16-sub-has.cc16-sub-has {
+    padding-inline-end: 16px !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-do-item, .cc5-dont-item).cc16-sub-has > span:not(.cc16-eq, .cc5-list-icon)::before {
+    content: '';
+    float: right;
+    inline-size: 24px;
+    block-size: 20px;
 }

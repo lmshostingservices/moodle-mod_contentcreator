@@ -4074,6 +4074,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var stopClip = function(a) {
                 if (a && typeof a.pause === 'function') {
                     try {
+                        a._ccNavStopped = true;
                         a.pause();
                         if (a === shared) {
                             return;

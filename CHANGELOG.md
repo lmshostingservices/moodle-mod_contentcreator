@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.27 (2026-12-25)
+
+- Opening scene slides with four story parts stack them in one column beside the picture (they were four tall, narrow cards of two or three words per line).
+- Good/avoid cards: the voice bars sit beside the first line only, so the text uses the card's full width below it.
+- No red "Error playing audio" banner when a voice is stopped by moving on or opening a Knowledge Check. Learners never see that banner (they cannot regenerate a voiceover); teachers see it only for a clip that really could not play, and the log now records the real error.
+- What you need to do: nothing.
+
 ## 16.4.26 (2026-12-25)
 
 - Mistake slides: mistakes stack in one column beside the picture. Two columns made each mistake a tall, narrow strip of a few words per line.

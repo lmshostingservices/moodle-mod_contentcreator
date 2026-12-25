@@ -21328,6 +21328,8 @@ define([
             
             this.currentAudio.onerror = function(e) {
                 if (self.currentAudio !== _playingAudio) { return; }
+                // 16.4.26: read the error before currentAudio is cleared (it was always logged as "unknown").
+                var _realError = _playingAudio && _playingAudio.error;
                 btn.removeClass('cc5-playing cc5-attention');
                 var pauseBtn = self.container.find('.cc5-voiceover-pause-btn[data-section-id="' + sectionId + '"]');
                 pauseBtn.hide();
@@ -21344,10 +21346,18 @@ define([
                 // so the listen requirement is satisfied by definition.
                 self.voiceoverPlayed = true;
                 self.container.find('.cc5-nav-chevron.cc5-next').removeClass('cc5-disabled').prop('disabled', false);
-                var audioError = self.currentAudio && self.currentAudio.error;
+                var audioError = _realError;
                 var errorCode = audioError ? audioError.code : 'unknown';
                 var errorMsg = audioError ? audioError.message : 'unknown';
                 ccError('[CC v' + CC_VERSION + '] Audio playback error - code: ' + errorCode + ', message: ' + errorMsg + ', sectionId: ' + sectionId);
+                // 16.4.26: a clip stopped by leaving the slide (or opening a Knowledge Check), an aborted load or an
+                // emptied source is not a failure, and learners cannot regenerate a voiceover anyway: the red
+                // "Error playing audio" banner is for teachers, and only for a clip that really could not be played.
+                var _src = _playingAudio ? (_playingAudio.currentSrc || _playingAudio.getAttribute('src') || '') : '';
+                var _benign = !audioError || audioError.code === 1 || !_src || (_playingAudio && _playingAudio._ccNavStopped);
+                if (_benign || !self.isTeacher) {
+                    return;
+                }
                 if (isPreGenerated) {
                     Notification.addNotification({
                         message: getLabel('audioPlayError'),
@@ -21372,6 +21382,7 @@ define([
             
             // v13.6: Catch play() promise rejections (e.g. browser autoplay policy) which
             // are otherwise completely silent — no onerror fires, no console output.
+            this.currentAudio._ccNavStopped = false;
             var _playPromise = this.currentAudio.play();
             if (_playPromise !== undefined) {
                 _playPromise.catch(function(e) {
