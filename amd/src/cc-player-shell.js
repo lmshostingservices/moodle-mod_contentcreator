@@ -1663,6 +1663,135 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
         },
 
+        /**
+         * 16.4.19: the pauses in a narration clip (silences of at least 0.3s), found once per clip by decoding it.
+         * Returns null until they are known; the clip is fetched with the learner's login (pluginfile) or from memory
+         * (a cut clip).
+         *
+         * @param {HTMLAudioElement} a
+         * @return {Array|null} [{s, e}] in seconds, or null while they are being found.
+         */
+        clipPauses: function(a) {
+            var src = a && (a.currentSrc || a.src);
+            if (!src) {
+                return null;
+            }
+            this.pauseMap = this.pauseMap || {};
+            var known = this.pauseMap[src];
+            if (known) {
+                return known.pauses || null;
+            }
+            this.pauseMap[src] = {};
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx || !window.fetch) {
+                this.pauseMap[src] = {pauses: []};
+                return null;
+            }
+            var self = this;
+            window.fetch(src, {credentials: 'same-origin'}).then(function(r) {
+                return r.ok ? r.arrayBuffer() : Promise.reject(new Error('http ' + r.status));
+            }).then(function(buf) {
+                var ctx = new Ctx();
+                return new Promise(function(res, rej) {
+                    var pr = ctx.decodeAudioData(buf, res, rej);
+                    if (pr && pr.catch) {
+                        pr.catch(rej);
+                    }
+                }).then(function(ab) {
+                    try {
+                        ctx.close();
+                    } catch (e) {
+                        // Already closed.
+                    }
+                    return ab;
+                });
+            }).then(function(ab) {
+                var d = ab.getChannelData(0);
+                var win = Math.max(1, Math.round(ab.sampleRate * 0.02));
+                var levels = [];
+                for (var i = 0; i < d.length; i += win) {
+                    var sq = 0;
+                    var end = Math.min(i + win, d.length);
+                    for (var j = i; j < end; j++) {
+                        sq += d[j] * d[j];
+                    }
+                    levels.push(Math.sqrt(sq / (end - i)));
+                }
+                var sorted = levels.slice().sort(function(x, y) {
+                    return x - y;
+                });
+                var loud = sorted[Math.floor(sorted.length * 0.9)] || 0;
+                var quiet = Math.max(0.004, loud * 0.08);
+                var pauses = [];
+                var run = 0;
+                for (var k = 0; k <= levels.length; k++) {
+                    if (k < levels.length && levels[k] < quiet) {
+                        run++;
+                        continue;
+                    }
+                    if (run * 0.02 >= 0.3) {
+                        pauses.push({s: (k - run) * 0.02, e: k * 0.02});
+                    }
+                    run = 0;
+                }
+                self.pauseMap[src] = {pauses: pauses};
+            }).catch(function() {
+                self.pauseMap[src] = {pauses: []};
+            });
+            return null;
+        },
+
+        /**
+         * 16.4.19: when each step starts in the clip, snapped to the nearest real pause after which the voice resumes.
+         * Null when the pauses are not known yet or cannot be matched; the caller then uses word shares.
+         *
+         * @param {HTMLAudioElement} a
+         * @param {Array} steps With .start, a word-share fraction.
+         * @param {Number} s0 Window start (seconds).
+         * @param {Number} s1 Window end (seconds).
+         * @return {Array|null} Start time of each step in seconds.
+         */
+        cardStartsFromPauses: function(a, steps, s0, s1) {
+            if (!steps || steps.length < 2 || !(s1 > s0)) {
+                return null;
+            }
+            var key = (a.currentSrc || a.src) + '|' + s0.toFixed(2) + '|' + s1.toFixed(2) + '|' + steps.length;
+            this.snapCache = this.snapCache || {};
+            if (this.snapCache[key] !== undefined) {
+                return this.snapCache[key];
+            }
+            var pauses = this.clipPauses(a);
+            if (!pauses) {
+                return null;
+            }
+            var inWin = pauses.filter(function(p) {
+                return p.e > s0 + 0.2 && p.s < s1 - 0.2;
+            });
+            var span = s1 - s0;
+            var reach = 0.45 * span / steps.length;
+            var out = [s0];
+            var prev = s0;
+            for (var k = 1; k < steps.length; k++) {
+                var guess = s0 + steps[k].start * span;
+                var best = null;
+                inWin.forEach(function(p) {
+                    if (p.e <= prev + 0.3) {
+                        return;
+                    }
+                    var dist = Math.abs(p.e - guess);
+                    if (dist <= reach && (!best || dist < best.dist || (dist === best.dist && p.e - p.s > best.len))) {
+                        best = {at: p.e, dist: dist, len: p.e - p.s};
+                    }
+                });
+                var at = best ? best.at : guess;
+                at = Math.max(at, prev + 0.3);
+                out.push(at);
+                prev = at;
+            }
+            this.snapCache[key] = out;
+            return out;
+        },
+
         picBusy: function(root5) {
             return !!(this.picSwap || (root5 && root5.classList.contains('cc5-img-pending')));
         },
@@ -2315,8 +2444,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     var lead = (ps && ps.estimated !== false && !ps.exact ? 2.5 : 0.8) / Math.max(1, s1 - s0);
                     var f = Math.min(0.999, Math.max(0, (t - s0) / (s1 - s0) + lead));
                     var idx = 0;
-                    while (idx < steps.length - 1 && f >= steps[idx + 1].start) {
-                        idx++;
+                    // 16.4.19 (Jamie, 25 Dec 2026, 22:28: "some of them are just a little bit out"): a card's start
+                    // inside the slide's clip is snapped to the real pause in the recording nearest its word-share
+                    // estimate, so the card comes in 0.5s before the voice reaches it. Word shares alone drift: the
+                    // voice reads headings and titles first, pauses longer between cards than inside one, and long
+                    // words and figures take longer to say.
+                    var snapped = self.cardStartsFromPauses(a, steps, s0, s1);
+                    if (snapped) {
+                        while (idx < steps.length - 1 && t + 0.5 >= snapped[idx + 1]) {
+                            idx++;
+                        }
+                    } else {
+                        while (idx < steps.length - 1 && f >= steps[idx + 1].start) {
+                            idx++;
+                        }
                     }
                     // Steps not yet reached stay out of sight; steps reached come in. Seeking works the same way.
                     steps.forEach(function(s, k) {

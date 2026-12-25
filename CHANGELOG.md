@@ -1,7 +1,8 @@
 # Changelog
 
-## 16.4.19 (2026-12-25)
+## 16.4.20 (2026-12-25)
 
+- Text cards keep time with the voice on every slide: each card's start is matched to the real pause in the recording before the voice reaches it, and the card comes in half a second ahead. Before, it was estimated from the card's share of the words, which drifted when the voice read headings, paused between cards, or said long words and figures.
 - The voice bars on the card being read no longer sit over its text: every card keeps a small space on the right for them, so nothing moves when they appear.
 - The sideways chevron on every "What this means" card is gone; the text uses the whole card.
 - A quotation is never split across two scene cards: a speaker's words show whole in the card where they start, with the closing quotation mark (older courses had the closing mark carried onto the next card or lost). New courses are split this way from the start. Narration is unchanged.
