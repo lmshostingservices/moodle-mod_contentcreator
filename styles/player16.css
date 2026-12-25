@@ -8756,10 +8756,18 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     padding: 14px 18px;
 }
 
+/* v16.3.81 FIX-WL-H1-SITEFONT (bible point 330, revised): the real reason this title never
+   actually shrank is local_sitefont's site-wide "h1, .h1 { font-size: calc(2rem *
+   var(--site-heading-scale)) !important; }" (fonts.css) - an !important rule beats ANY
+   non-!important rule regardless of specificity, so the 16.3.79 specificity fix (raising
+   this rule to beat player16.css's own 16.0.21 hero-grid rule) was real but insufficient:
+   it was never going to beat a DIFFERENT plugin's !important rule either way. Confirmed
+   live via document.styleSheets before adding !important here - computed font-size was
+   35.2px (= 32px * the site's own 1.1 heading-scale), not 19px, even after 16.3.79 shipped. */
 .cc16 .cc16-wl-h1 {
-    margin: 0;
-    font-size: 19px;
-    line-height: 24px;
+    margin: 0 !important;
+    font-size: 19px !important;
+    line-height: 24px !important;
     font-weight: 700;
     letter-spacing: -.01em;
     color: var(--cc16-text);
@@ -9127,8 +9135,8 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 }
 
 .cc16.cc16--phone .cc16-wl-h1 {
-    font-size: 17px;
-    line-height: 22px;
+    font-size: 17px !important;
+    line-height: 22px !important;
 }
 
 .cc16.cc16--phone .cc16-wl-title {
@@ -12354,7 +12362,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    specificity 0,2,0 vs this rule's 0,4,0) so the title never actually shrank - the exact
    bug class already logged repeatedly in this file (AE/259, AQ/292-294, AT/312-313).
    Values now match .cc16 .cc16-wl-h1 exactly so the two rules agree instead of racing. */
-.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-h1 { font-size: 19px; line-height: 24px; margin: 0; }
+.cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-h1 { font-size: 19px !important; line-height: 24px !important; margin: 0 !important; }
 .cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cc16.cc16.cc16 .cc16-wl-hero .cc16-wl-intro { max-width: none; margin: 0; }
 .cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-cta { grid-column: 2; grid-row: 3; align-self: center; }
