@@ -1,7 +1,9 @@
 # Changelog
 
-## 16.4.20 (2026-12-25)
+## 16.4.21 (2026-12-25)
 
+- Knowledge Check: the voice reads the whole feedback shown, not only "Correct".
+- No more faded top edges: scrolling panels lost the fade at their top and bottom, which was hiding the top border of a box sitting there (the Knowledge Check notice and feedback, and cards).
 - Text cards keep time with the voice on every slide: each card's start is matched to the real pause in the recording before the voice reaches it, and the card comes in half a second ahead. Before, it was estimated from the card's share of the words, which drifted when the voice read headings, paused between cards, or said long words and figures.
 - The voice bars on the card being read no longer sit over its text: every card keeps a small space on the right for them, so nothing moves when they appear.
 - The sideways chevron on every "What this means" card is gone; the text uses the whole card.

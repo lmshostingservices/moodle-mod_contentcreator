@@ -14326,3 +14326,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     .cc5-mistakes-list, .cc5-concept-items-grid, .cc5-prose-grid, .cc5-scene-parts-mental) {
     padding-block: 6px !important;
 }
+
+/* 16.4.20 (Jamie, 25 Dec 2026, 22:42, Knowledge Check notice "You have answered this question" with no top border):
+   every scrolling panel carried a fade mask (transparent for its top 12px and bottom 16px). A box sitting in that band
+   faded out, its top border first - the "top outline" bug. The panels scroll without a fade (the scroll cue shows when
+   there is more), and keep a few pixels of room inside the clip. */
+.cc16.cc16.cc16 .cc16-scroll {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    padding-block: 4px !important;
+    padding-inline: 2px !important;
+}

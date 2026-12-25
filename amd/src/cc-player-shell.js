@@ -4617,9 +4617,6 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (scroll) {
                 scroll.classList.toggle('cc16-q-why-moved', !said && picked.length > 0);
             }
-            // What is spoken stays as it was, so no narration is ever re-recorded (that uses credits).
-            var spoken = said.toLowerCase().indexOf(String(head).toLowerCase()) === 0 ?
-                said.slice(String(head).length).replace(/^[\s.!:,-]+/, '') : said;
             if (!said && picked.length) {
                 said = Array.prototype.map.call(picked, function(o) {
                     return o.textContent.trim();
@@ -4628,6 +4625,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
                 said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
             }
+            // 16.4.20 (Jamie, 25 Dec 2026, 22:43: "I didn't hear the voiceover reading out the feedback, it only said
+            // correct"): the voice reads exactly the feedback shown. It used to be worked out before the feedback
+            // shown fell back to the reason on the learner's own answer, so on those questions it said only "Correct".
+            var spoken = said;
             window.requestAnimationFrame(this.fitQuestion.bind(this));
             // v16.0.5: once the answer is marked a hint has nothing left to help with.
             var hintBtn = this.layer.querySelector('[data-q="hint"]');
