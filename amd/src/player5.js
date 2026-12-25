@@ -19547,7 +19547,12 @@ define([
                 var parts = [];
                 try { parts = CcState.cardNarrationParts(job.section, self.manifest) || []; } catch (e) { parts = []; }
                 if (parts.length < 2) { done(); return; }
-                fetch(job.url, {credentials: 'omit'}).then(function(r) {
+                // 16.4.14 (Jamie, 25 Dec 2026, 20:05/20:06: Next "doesn't stop the voice", cards "coming in too
+                // late"): this fetched the clip WITHOUT the learner's Moodle login (credentials 'omit'), and
+                // pluginfile.php only serves a logged-in user, so it got a login page or an error ("Failed to fetch",
+                // "http 503", "Unable to decode audio data"). The clip was never cut at its real pauses, so Next and
+                // the card reveals fell back to word-count guesses that drift by seconds. Same-origin sends the login.
+                fetch(job.url, {credentials: 'same-origin'}).then(function(r) {
                     return r.ok ? r.arrayBuffer() : Promise.reject(new Error('http ' + r.status));
                 }).then(function(buf) {
                     var ctx = new Ctx();
