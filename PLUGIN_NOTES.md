@@ -637,3 +637,28 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Wrong is amber everywhere (KC alert, KC option, old quiz heading). Red is for destructive actions only.
 - Browser console on moodle.cbplugins.com shows "isCameraAllowed has already been declared" on core modules: not from
   this plugin (no page script declares it; it is injected at line 0 of every module, likely a browser extension).
+
+## 16.4.3 - 16.4.11 (25 Dec 2026): pictures per text card, landscape, Next/Back narration
+
+- **Per-text-card pictures**: `CcCardSlots.textParts(card)` is the single list of a slide's text cards (scene parts,
+  mental-model steps, concept insights, or content beats) in screen order. Pictures live in `card.partImages[i]`.
+  The shell maps the step being read (`.cc5-scene-part, .cc5-concept-insight, .cc5-insight-chip` index in the active
+  card) to that picture (`partNow`, `cardPicture()`).
+- **Landscape**: the lms-labs.com picture service accepts only `16:9` and `2:3` (3:2 returns "Invalid request
+  parameters"). New pictures carry `wide: true`. `picShape()` sets `cc16--pic-wide` and a blurred copy
+  (`--cc16-pic-bg`); `picFit()` widens the column from the picture's own ratio down until the slide's text (hidden
+  cards included) fits above the fold, keeping 480px of text column.
+- **Billing**: the server charges 0 for the first image per (client, subtopicKey, assetRef), 5 for repeats
+  (server/contentCreatorBilling.ts). The backfill always sends `legacyFirstImageBillingKey(section)` and a ref
+  `<sec>-c<k>[-b][-p<n>]-l<one-time tag>` so a retry (page closed mid-picture, two tabs/teachers) is never charged.
+  Before the tag, 7 of 33 measured pictures were charged as repeats.
+- **Backfill load**: one picture at a time with 3s between. Three at once made moodle.cbplugins.com return 503 for
+  learners' voice clips.
+- **Next flip root cause** (one-clip topics): seekProseNarrationToCard leaves `lastSeg` one before the target; any
+  `play` event then ran `mark(lastSeg)` and revealed the previous card (slide flipped new, old, new). Both the
+  Next-handler resume and the seek now set `skipPlayMark`; the topic clip is paused, never rewound, on navigation.
+  Measure with a subCards scope-change counter: one Next = one new scope.
+- **Shell redraw**: a MutationObserver on the screen calls `queueSync()` on every class change; every step in sync()
+  must stay idempotent (keyed guards in enterEffect/subCards/cardPicture).
+- **Test trap**: wrapping `HTMLMediaElement.prototype.play` twice in the page recursed and broke playback; use
+  `ajaxComplete` hooks and the on-screen clock instead.
