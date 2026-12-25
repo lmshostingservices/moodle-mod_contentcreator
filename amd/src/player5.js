@@ -7034,6 +7034,12 @@ define([
             var computeBounds = function() {
                 var duration = audio.duration;
                 var usable = !!duration && isFinite(duration) && duration > 0;
+                var exact = usable ? self.exactNarrationBounds(section, segments, weights, duration) : null;
+                state.exact = !!exact;
+                if (exact) {
+                    state.estimated = false;
+                    return exact;
+                }
                 state.estimated = !usable;
                 if (!usable) { duration = totalWeight / FALLBACK_WPS; }
                 var bounds = [];
@@ -7098,7 +7104,7 @@ define([
             };
 
             state.onTick = function() {
-                if (!state.bounds || state.estimated) {
+                if (!state.bounds || state.estimated || (!state.exact && self.hasExactCuts(section))) {
                     var recomputed = computeBounds();
                     if (recomputed) { state.bounds = recomputed; }
                     if (!state.bounds) { return; }
@@ -7291,6 +7297,12 @@ define([
             var computeBounds = function() {
                 var duration = audio.duration;
                 var usable = !!duration && isFinite(duration) && duration > 0;
+                var exact = usable ? self.exactNarrationBounds(section, segments, weights, duration, true) : null;
+                state.exact = !!exact;
+                if (exact) {
+                    state.estimated = false;
+                    return exact;
+                }
                 state.estimated = !usable;
                 if (!usable) {
                     duration = totalWeight / FALLBACK_WPS;
@@ -7338,7 +7350,7 @@ define([
                 // a real duration moments later. Caching the guess forever would run the
                 // whole section off a words-per-second approximation even when the exact
                 // figure was available a beat later.
-                if (!state.bounds || state.estimated) {
+                if (!state.bounds || state.estimated || (!state.exact && self.hasExactCuts(section))) {
                     var recomputed = computeBounds();
                     if (recomputed) { state.bounds = recomputed; }
                     if (!state.bounds) { return; }
@@ -19573,6 +19585,14 @@ define([
                         cards[parts[k].cardIndex] = self.sliceToBlobUrl(ab, st, en);
                     }
                     self._virtualClips[String(job.section.id)] = {cards: cards};
+                    // 16.4.17: keep the real cut points too. A learner who pressed Play before the cut finished is
+                    // still on the one long clip; its slide boundaries switch from word-share guesses to these.
+                    var spans = {};
+                    for (var q = 0; q < parts.length; q++) {
+                        spans[parts[q].cardIndex] = [q === 0 ? 0 : cuts[q - 1], q === parts.length - 1 ? ab.duration : cuts[q]];
+                    }
+                    self._exactCuts = self._exactCuts || {};
+                    self._exactCuts[String(job.section.id)] = {duration: ab.duration, cards: spans};
                 }).catch(function(e) {
                     ccWarn('[CC] could not split the section clip: ' + (e && e.message ? e.message : e));
                 }).then(done);
@@ -19617,6 +19637,67 @@ define([
          * @param {Array}       parts Card narration parts with word counts.
          * @return {Number[]|null} n-1 cut times in seconds, or null.
          */
+        /**
+         * 16.4.17: true once a one-clip topic's real cut points are known.
+         *
+         * @param {Object} section
+         * @return {Boolean}
+         */
+        hasExactCuts: function(section) {
+            return !!(section && this._exactCuts && this._exactCuts[String(section.id)]);
+        },
+
+        /**
+         * 16.4.17: slide boundaries on the one long clip from its real pauses, not from each slide's share of the words.
+         * Several segments of one card share that card's span by their weights. Null when the cuts are not known, the
+         * clip is a different recording, or a segment's card was not cut.
+         *
+         * @param {Object} section
+         * @param {Array} segments
+         * @param {Array} weights
+         * @param {Number} duration
+         * @return {Array|null}
+         */
+        exactNarrationBounds: function(section, segments, weights, duration, prose) {
+            var ex = this.hasExactCuts(section) ? this._exactCuts[String(section.id)] : null;
+            if (!ex || Math.abs(ex.duration - duration) > 1 || !segments || !segments.length) {
+                return null;
+            }
+            // Prose segments count prose cards only; the cuts are keyed on the index into section.cards.
+            var toCard = null;
+            if (prose) {
+                var types = CcState.PROSE_CARD_TYPES || [];
+                toCard = [];
+                (section.cards || []).forEach(function(card, idx) {
+                    if (card && types.indexOf(card.cardType) >= 0) {
+                        toCard.push(idx);
+                    }
+                });
+            }
+            var bounds = [];
+            var i = 0;
+            while (i < segments.length) {
+                var ci = segments[i] ? segments[i].cardIndex : undefined;
+                var span = ex.cards[toCard ? toCard[ci] : ci];
+                if (!span) {
+                    return null;
+                }
+                var j = i;
+                var total = 0;
+                while (j < segments.length && segments[j] && segments[j].cardIndex === ci) {
+                    total += (weights && weights[j]) || 1;
+                    j++;
+                }
+                var acc = span[0];
+                for (var k = i; k < j; k++) {
+                    acc += (((weights && weights[k]) || 1) / total) * (span[1] - span[0]);
+                    bounds.push(k === j - 1 ? span[1] : acc);
+                }
+                i = j;
+            }
+            return bounds;
+        },
+
         findCardCuts: function(ab, parts) {
             var data = ab.getChannelData(0), sr = ab.sampleRate, dur = ab.duration;
             if (!(dur > parts.length * 1.5)) { return null; }
