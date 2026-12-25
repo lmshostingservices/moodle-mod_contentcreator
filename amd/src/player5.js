@@ -10041,8 +10041,11 @@ define([
                 // of its own. The server makes the first picture for each reference free; the landscape pictures
                 // ("-l") and the per-text-card pictures ("-p<n>-l") are new references, so they cost nothing.
                 subtopicKey: this.legacyFirstImageBillingKey(section),
+                // 16.4.10: plus a one-time tag, so a picture that has to be asked for again (the page was closed
+                // while it was being drawn, or two people opened the course at once) is still a first picture and
+                // never charged to the teacher.
                 sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
-                    (isPart ? '-p' + part : '') + '-l',
+                    (isPart ? '-p' + part : '') + '-l' + Date.now().toString(36).slice(-6),
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
                 requirements: '',

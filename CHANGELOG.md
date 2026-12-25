@@ -1,13 +1,13 @@
 # Changelog
 
-## 16.4.10 (2026-12-25)
+## 16.4.11 (2026-12-25)
 
 - Next while the voice is playing: the slide no longer flips to the topic's first card and back (it redrew three times in under a second, so cards appeared twice). The voice moves straight to the new card's start.
 - Back, then Play: the voice starts at the beginning of the slide on screen (it could carry on from a later slide, or start again from the topic's first slide).
 - A slide opens straight onto its text card's own picture, without the topic picture showing first.
 - Every text card now has a picture of its own. As the narration reaches each card, its picture fades in beside it.
 - Pictures are now landscape. The picture runs as wide as the slide allows without pushing any text below the fold, and it is always shown whole (never cropped): with the menu or course index open it gets smaller, on a soft blurred copy of itself.
-- Older courses: when someone who can edit the course opens it, every picture is redrawn in landscape (with the client's logo when one is set) and the per-card pictures are added. This costs the teacher no credits.
+- Older courses: when someone who can edit the course opens it, every picture is redrawn in landscape (with the client's logo when one is set) and the per-card pictures are added. This costs the teacher no credits, even if the page is closed part-way or two people open the course at once.
 - Older courses fill in one picture at a time, so the site stays fast for learners while it happens.
 - What you need to do: nothing. Open each older course once as a teacher; the pictures fill in over the next while (they keep filling on later visits if the page is closed).
 
