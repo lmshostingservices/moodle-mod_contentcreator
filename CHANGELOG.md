@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.3.85 (2026-12-25)
+
+- Fixed: the small icon beside a slide's title now reflects what the slide is actually about (using the same keyword-based matching already used elsewhere in the player), instead of always showing one of 6 fixed icons based only on the slide's structural type.
+- Fixed: pasted source text (used when generating course content) now has common print/export artifacts (timestamps, chat-export links, page numbers) stripped before it's used, so they can no longer leak into generated slide content.
+
 ## 16.3.84 (2026-12-25)
 
 - Fixed: the slide title icon, the text cards, and the top-bar PC/KE/PE mapping pills were all perfectly square. They now have the same slight corner rounding as every other control in the player (buttons, back/next, etc).

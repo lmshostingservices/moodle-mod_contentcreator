@@ -11466,11 +11466,44 @@ define([
         }
     };
 
+    /**
+     * v16.3.85 FIX-PASTED-SOURCE-LEAK (bible, Jamie 25 Dec 2026): found live on the Harbourline
+     * demo course - a card's text verbatim included "5/5/26, 2:45 PM Excavator Operations
+     * Preparation https://chatgpt.com/c/69f98b02-... 9/49", exactly the header/footer a browser
+     * adds when printing or exporting a ChatGPT conversation to PDF (date+time, the conversation
+     * title, its URL, and an "N/M" page count). Confirmed via repo-wide search that no template or
+     * prompt in this codebase contains that text - it is genuinely stored course content, not a
+     * code bug in the rendering/generation templates. But handlePasteTextExtract below sends
+     * whatever is pasted into the "paste unit text" textarea straight to the AI with only a
+     * length check - no stripping of this kind of artifact - so if someone pastes a printed/
+     * exported chat transcript as source material, a fragment of its print chrome can end up
+     * echoed verbatim in generated slide text. Stripping the known artifact shapes here, before
+     * the text ever reaches generation, rather than trying to fix it after the fact in every
+     * card type that might quote source material.
+     * @param {string} text Raw pasted text.
+     * @returns {string} Text with browser print/export header-footer artifacts removed.
+     */
+    const stripPrintExportArtifacts = (text) => {
+        if (!text) { return text; }
+        return text
+            // "5/5/26, 2:45 PM" / "05/05/2026, 14:45" style print timestamps.
+            .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4},?\s+\d{1,2}:\d{2}\s*(?:AM|PM)?\b/gi, '')
+            // Any chat-export URL (chatgpt.com/c/..., claude.ai/chat/..., etc).
+            .replace(/https?:\/\/(?:chatgpt|chat\.openai|claude)\.(?:com|ai)\/\S+/gi, '')
+            // Trailing "9/49" style page-of-total markers from a printed PDF - only when it is
+            // the whole of its own line, never mid-sentence (a real fraction like "3/4 of
+            // participants" must survive this untouched).
+            .replace(/^\s*\d{1,4}\/\d{1,4}\s*$/gm, '')
+            .replace(/[ \t]{2,}/g, ' ')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+    };
+
     /** Process pasted unit text as a fallback when PDF upload is unavailable */
     const handlePasteTextExtract = async() => {
         const unitCode = document.getElementById('cc-unit-code')?.value?.trim().toUpperCase();
         const textarea = document.getElementById('cc-paste-unit-text');
-        const pastedText = textarea?.value?.trim();
+        const pastedText = stripPrintExportArtifacts(textarea?.value?.trim());
 
         if (!unitCode) { showError(s('errneedunitcodefirst')); return; }
         if (!pastedText || pastedText.length < 50) { showError(s('errneedunittext')); return; }

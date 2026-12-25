@@ -34,8 +34,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mod_contentcreator/cc-sfx',
-    'mod_contentcreator/cc-time-estimate'],
-    function(Ajax, Notification, Q, Sfx, Time) {
+    'mod_contentcreator/cc-time-estimate', 'mod_contentcreator/cc-icons'],
+    function(Ajax, Notification, Q, Sfx, Time, Icons) {
     'use strict';
 
     var esc = Q.esc;
@@ -1503,6 +1503,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * learns the pattern: story, concept, how to handle it, applied scenario, mistakes, summary, activity.
          */
         titleIcons: function() {
+            // v16.3.85 FIX-TITLE-ICON-MISMATCH (bible, Jamie 25 Dec 2026): this used to pick the
+            // icon purely from the card's fixed TYPE (one of 6, regardless of what the AI-written
+            // title actually said), so a hook-scenario card with a title about, say, a hazard or
+            // a supervisor conversation still always got the generic book-open icon - the icon
+            // never reflected the real content, just the slide's structural stage. cc-icons.js
+            // already has a keyword-based matcher (getContextualSlideIcon) used elsewhere in this
+            // plugin for scene-part icons, but it was never wired in here. Now: try the content-
+            // aware match first (title + card text), and only fall back to the old fixed-by-type
+            // icon when nothing in the title/text matches a known keyword.
             var MAP = {
                 'cc5-hook-scenario-card': ['book-open', 'M2 5.5C4 4.5 7 4.5 12 7c5-2.5 8-2.5 10-1.5V19c-2-1-5-1-10 1.5C7 18 4 18 2 19zM12 7v13'],
                 'cc5-concept-explainer-card': ['lightbulb', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z'],
@@ -1520,11 +1529,24 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (!head || !key || head.querySelector('.cc16-ti')) {
                     return;
                 }
+                var titleText = head.textContent || '';
+                var cardText = (card.textContent || '').slice(0, 400);
+                var matchedName = (Icons && Icons.getContextualSlideIcon) ?
+                    Icons.getContextualSlideIcon(titleText, cardText) : null;
+                var svg;
+                var iconName;
+                if (matchedName && Icons.hasIcon(matchedName)) {
+                    iconName = matchedName;
+                    svg = Icons.getIcon(matchedName);
+                } else {
+                    iconName = MAP[key][0];
+                    svg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
+                        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + MAP[key][1] + '"/></svg>';
+                }
                 var ico = document.createElement('span');
-                ico.className = 'cc16-ti cc16-ti--' + MAP[key][0];
+                ico.className = 'cc16-ti cc16-ti--' + iconName;
                 ico.setAttribute('aria-hidden', 'true');
-                ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" ' +
-                    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + MAP[key][1] + '"/></svg>';
+                ico.innerHTML = svg;
                 head.insertBefore(ico, head.firstChild);
                 self.titleIconSeen = true;
             });

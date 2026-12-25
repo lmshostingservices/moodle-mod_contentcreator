@@ -392,3 +392,49 @@ an explicit, deliberate corner-radius decision - square (major structural shape)
 (numbered step/progress indicator), or slight-rounded (control-like card/pill/icon-box) - checked
 against the existing exception lists before shipping. "No rule added" silently means square, which
 is only sometimes right.
+
+## 16.3.85 (2026-12-25) - title icon didn't match slide content; pasted source could leak print artifacts
+
+**Title icon mismatch (fixed):** Jamie noticed the title icon often didn't match what the slide
+was actually about. ROOT CAUSE: `titleIcons()` picked the icon purely from the card's fixed
+structural TYPE (one of 6: hook-scenario->book-open, concept-explainer->lightbulb, mental-model->
+steps, applied-scenario->briefcase, mistakes->warning, competency-summary->check) - never from the
+actual AI-written title/content. A keyword-based matcher (`getContextualSlideIcon` in cc-icons.js)
+already exists and is used for scene-part icons elsewhere in this player, but was never wired into
+the title icon. FIXED: titleIcons() now tries the content-aware match first (title text + first
+400 chars of card text), falling back to the old fixed-by-type icon only when nothing matches.
+Also added `.cc16-ti svg { width/height: 18px }` since library icons (unlike the old 6 hardcoded
+paths) carry no explicit width/height and would otherwise render oversized.
+**Not yet done:** the 5 colour-by-type rules (`.cc16-ti--lightbulb` etc) only cover the original 6
+icon names: a content-matched icon outside those 6 (e.g. `alert-triangle`, `users`) falls back to
+the base blue colour rather than getting its own tint - cosmetically fine, not broken, but worth a
+follow-up if Jamie wants full colour coverage.
+
+**ChatGPT print-artifact leak (partially fixed - ingestion only, not retroactive):** Jamie found
+literal ChatGPT-export print-header text ("5/5/26, 2:45 PM Excavator Operations Preparation
+https://chatgpt.com/c/... 9/49") inside a generated card's text on the Harbourline demo course.
+Confirmed by a repo-wide search: this text is NOT in any prompt, template or generation code
+anywhere in this plugin - it is genuinely stored course content, not a rendering bug. ROOT CAUSE:
+`handlePasteTextExtract` (builder.js, the "paste unit text" fallback source-material path) sends
+whatever is pasted straight to AI generation with only a length check - no stripping of browser
+print/export artifacts. If someone pastes a printed/exported chat transcript as source material,
+a fragment of its print chrome (date+time stamp, the export URL, an "N/M" page count) can get
+echoed verbatim into generated slide text. FIXED: added `stripPrintExportArtifacts()`, applied to
+pasted text before it is sent - strips a date+time print-timestamp pattern, any chatgpt.com/
+chat.openai.com/claude.ai URL, and a bare "N/M" marker that is the WHOLE of its own line (never
+mid-sentence, so a real fraction like "3/4 of participants" survives).
+**This does NOT retroactively clean the Harbourline demo course's already-stored content** - that
+specific card's text still has the leaked artifact in it today and needs manual correction via the
+Content Creator builder/edit screen for that activity (cmid 1104), which is a content edit, not a
+code deploy. Flagging rather than silently leaving it.
+
+**Still open, not yet root-caused (flagged per Jamie's no-guessing rule rather than guessed at):**
+Jamie reported "the new text card is arriving too early." Investigation so far: card reveal timing
+on a slide with multiple scene-parts/steps is driven by a word-count-weighted proportional schedule
+in `cc-player-shell.js` (each step's reveal `start` = its cumulative word-count fraction of the
+total, synced against voiceover playback position) - NOT a fixed per-card delay. A plausible
+mechanism: `offsetHeight <= 0` elements are skipped entirely from the word-count sum rather than
+counted-but-deferred, which could shrink the total and make a later step's computed start fraction
+arrive earlier than its real weight justifies - but this has NOT been confirmed live (needs
+reproducing with actual voiceover playback and comparing audio position against trigger time,
+which wasn't done this session due to time). Needs live reproduction before a fix is attempted.

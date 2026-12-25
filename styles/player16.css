@@ -11430,6 +11430,14 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     box-shadow: inset 0 0 0 1.5px var(--cc16-c-blue-b);
 }
 
+/* v16.3.85: the content-aware title icon can now come from cc-icons.js's full library, whose
+   markup (unlike the old 6 hardcoded paths) has no explicit width/height attributes - size the
+   svg in CSS so it's always 18px regardless of which icon source supplied the markup. */
+.cc16.cc16 .cc16-ti svg {
+    width: 18px;
+    height: 18px;
+}
+
 .cc16 .cc16-ti--lightbulb { color: var(--cc16-c-orange); box-shadow: inset 0 0 0 1.5px var(--cc16-c-orange-b); }
 .cc16 .cc16-ti--steps { color: var(--cc16-c-purple); box-shadow: inset 0 0 0 1.5px var(--cc16-c-purple-b); }
 .cc16 .cc16-ti--briefcase { color: #00707f; box-shadow: inset 0 0 0 1.5px #a9d6de; }
