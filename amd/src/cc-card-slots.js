@@ -312,6 +312,52 @@ define([], function() {
         return beats.length >= 2 ? beats : [raw];
     }
 
+    /**
+     * 16.4.4 (Jamie, 25 Dec 2026): the text cards a slide shows, in screen order, so each one can have a
+     * picture of its own (card.partImages[i]). Mirrors the renderers: scene parts, mental-model steps and
+     * concept insights when the card has them, otherwise the sentence beats of its content on story,
+     * concept and applied cards. Other card types (mistakes, good/avoid, summaries) return none.
+     *
+     * @param {Object} card A slide (one entry of section.cards).
+     * @return {Array} Plain strings, one per text card.
+     */
+    function textParts(card) {
+        if (!card || typeof card !== 'object') {
+            return [];
+        }
+        var pick = function(x) {
+            if (typeof x === 'string') {
+                return x;
+            }
+            if (!x) {
+                return '';
+            }
+            var t = x.text || x.content || x.description || x.detail || x.body || x.narrative || '';
+            return ((x.title ? x.title + '. ' : '') + t).trim();
+        };
+        var list = function(arr) {
+            return arr.map(pick).filter(function(t) {
+                return !!t;
+            });
+        };
+        var type = String(card.cardType || '');
+        if (type === 'mental-model' && Array.isArray(card.steps) && card.steps.length) {
+            return list(card.steps);
+        }
+        if (Array.isArray(card.sceneParts) && card.sceneParts.length &&
+            (type === 'hook-scenario' || type === 'applied-scenario' || type === '')) {
+            return list(card.sceneParts);
+        }
+        if (type === 'concept-explainer' && Array.isArray(card.conceptInsights) && card.conceptInsights.length) {
+            return list(card.conceptInsights);
+        }
+        if (type === 'hook-scenario' || type === 'applied-scenario' || type === 'concept-explainer') {
+            var content = card.content || card.bodyText || card.description || '';
+            return content ? splitIntoBeats(content) : [];
+        }
+        return [];
+    }
+
     // ===========================================================================
     // 1. PERFORMANCE ANCHOR
     // ===========================================================================
@@ -2589,6 +2635,7 @@ define([], function() {
         CC_CHALLENGE_PASS_PCT:     CC_CHALLENGE_PASS_PCT,
         renderBeforeYouStartCard:  renderBeforeYouStartCard,
         renderDocActivity:         renderDocActivity,
-        renderAccentCards:         renderAccentCards
+        renderAccentCards:         renderAccentCards,
+        textParts:                 textParts
     };
 });

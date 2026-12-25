@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.4 (2026-12-25)
+
+- Every text card now has a picture of its own. As the narration reaches each card, its picture fades in beside it.
+- Pictures are now landscape. The picture runs as wide as the slide allows without pushing any text below the fold, and it is always shown whole (never cropped): with the menu or course index open it gets smaller, on a soft blurred copy of itself.
+- Older courses: when someone who can edit the course opens it, every picture is redrawn in landscape (with the client's logo when one is set) and the per-card pictures are added. This costs the teacher no credits.
+- What you need to do: nothing. Open each older course once as a teacher; the pictures fill in over the next while (they keep filling on later visits if the page is closed).
+
 ## 16.4.3 (2026-12-25)
 
 - Older courses, where each slide has its own picture: on Next, the new picture fades in first (now .6s) and the heading and first text card come in only once it has finished. Before, the text arrived while the picture was still fading in.

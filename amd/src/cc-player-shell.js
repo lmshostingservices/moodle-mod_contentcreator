@@ -1524,6 +1524,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             var own = card && card.image && card.image.url;
             var want = own ? card.image.url : (sec.image && sec.image.url) || '';
+            // 16.4.4 (Jamie, 25 Dec 2026): each text card has a picture of its own; the one being read is shown.
+            var pi = this.partNow || 0;
+            var partPic = card && Array.isArray(card.partImages) && (card.partImages[pi] || card.partImages[0]);
+            if (this.state.peek === null && partPic && partPic.url) {
+                want = partPic.url;
+            }
             if (!want || img.getAttribute('data-cc16-src') === want) {
                 return;
             }
@@ -1544,6 +1550,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var pre = new Image();
             pre.onerror = done;
             pre.onload = function() {
+                self.picShape(pre, want);
                 // v16.3.45: each card's picture fades in over the previous one. 16.4.3: .6s, so the text can follow it.
                 if (first || !img.parentNode) {
                     img.src = want;
@@ -1585,6 +1592,59 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * @param {Element} root5 The .cc5-player element.
          * @return {boolean}
          */
+        /**
+         * 16.4.4 (Jamie, 25 Dec 2026): a landscape picture is shown whole, never cropped, on a soft blurred copy of
+         * itself, and its column is made as wide as the slide allows without pushing any text below the fold
+         * (see picFit()).
+         *
+         * @param {Image} pre The loaded picture.
+         * @param {string} url Its address.
+         */
+        picShape: function(pre, url) {
+            var wide = pre.naturalWidth > pre.naturalHeight * 1.05;
+            var box = this.screenIn && this.screenIn.querySelector('.cc5-slide-image-container');
+            if (box) {
+                box.style.setProperty('--cc16-pic-bg', wide ? 'url("' + String(url).replace(/["\\]/g, '') + '")' : 'none');
+            }
+            var was = this.root.classList.contains('cc16--pic-wide');
+            this.picRatio = wide ? pre.naturalWidth / pre.naturalHeight : 0;
+            if (was !== wide) {
+                this.root.classList.toggle('cc16--pic-wide', wide);
+                this.fitKey = null;
+                this.autoFit();
+            }
+        },
+
+        /**
+         * 16.4.4 (Jamie, 25 Dec 2026, "make the image as wide as it can be on all screens... without forcing text
+         * below the fold"): the widest picture column, up to the picture's own shape, that still lets every text
+         * card on the slide fit at its designed size. Tried from the widest down; the text column keeps 480px.
+         *
+         * @param {Function} over True when the slide's text does not fit.
+         */
+        picFit: function(over) {
+            var sc = this.screenIn;
+            var content = sc && sc.querySelector('.cc5-slide-content');
+            if (!content || !this.root.classList.contains('cc16--pic-wide') || this.root.classList.contains('cc16--phone')) {
+                this.root.style.removeProperty('--cc16-pic-w');
+                return;
+            }
+            var h = content.clientHeight;
+            var w = content.clientWidth;
+            var ratio = this.picRatio || 1.5;
+            var minW = Math.round(h * 9 / 16);
+            var maxW = Math.max(minW, Math.min(Math.round(h * ratio), w - 480));
+            var pick = minW;
+            for (var cw = maxW; cw >= minW; cw -= Math.max(16, Math.round((maxW - minW) / 12))) {
+                this.root.style.setProperty('--cc16-pic-w', cw + 'px');
+                if (!over()) {
+                    pick = cw;
+                    break;
+                }
+            }
+            this.root.style.setProperty('--cc16-pic-w', pick + 'px');
+        },
+
         picBusy: function(root5) {
             return !!(this.picSwap || (root5 && root5.classList.contains('cc5-img-pending')));
         },
@@ -1601,7 +1661,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var phone = this.root.classList.contains('cc16--phone');
             var act = sc.querySelector('.cc5-prose-active');
             var key = [this.model ? this.model.cur : -1, this.state.layer || '', this.state.peek,
-                act ? act.getAttribute('data-prose-index') : '', phone, this.frameh || 0].join('|');
+                act ? act.getAttribute('data-prose-index') : '', phone, this.frameh || 0,
+                Math.round(sc.clientWidth / 8), this.root.classList.contains('cc16--pic-wide')].join('|');
             var fresh = key !== this.fitKey;
             if (fresh) {
                 this.fitKey = key;
@@ -1622,6 +1683,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // still arriving can look taller than they will be.
                 var self0 = this;
                 this.settled = false;
+                this.picFitted = false;
                 window.clearTimeout(this.settleT);
                 this.settleT = window.setTimeout(function() {
                     self0.settled = true;
@@ -1655,6 +1717,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 });
                 this.fitRo.observe(body);
                 this.fitRo.observe(sc);
+            }
+            var over0 = function() {
+                return sc.scrollHeight > sc.clientHeight + 2 || (body && body.scrollHeight > body.clientHeight + 2);
+            };
+            if (fresh || this.settled && !this.picFitted) {
+                // 16.4.4: the picture's width is settled first, at the designed text size.
+                this.picFitted = !!this.settled;
+                this.picFit(over0);
             }
             if (fresh && body && body.children.length) {
                 var kids = Array.prototype.filter.call(body.children, function(k) {
@@ -2086,6 +2156,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var st = {steps: steps, boxes: boxes, shown: 0, born: Date.now(), now: -1, eq: null, win: null};
             this.subFor = scope;
             this.subU = st;
+            // 16.4.4: the text card being read decides which of the slide's pictures is shown.
+            var partEls = Array.prototype.slice.call(scope.querySelectorAll('.cc5-scene-part, .cc5-concept-insight, .cc5-insight-chip'));
+            this.partNow = 0;
+            var showPart = function(el) {
+                var pi = partEls.indexOf(el);
+                if (pi >= 0 && pi !== self.partNow && self.subU === st) {
+                    self.partNow = pi;
+                    self.cardPicture();
+                }
+            };
             // 16.4.2: the cards are now in the shell's hands; the CSS that kept them hidden until this point lets go.
             scope.setAttribute('data-cc16-subs', '1');
             var body5 = scope.closest('.cc5-slide-body');
@@ -2111,6 +2191,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 s.el.classList.remove('cc16-sub-in');
                 void s.el.offsetWidth;
                 s.el.classList.add('cc16-sub-in');
+                if (!whole) {
+                    showPart(s.el);
+                }
             };
             var hide = function(i) {
                 var s = steps[i];
@@ -2225,6 +2308,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     fixBoxes(idx);
                     st.shown = idx + 1;
                     mark(idx);
+                    showPart(steps[idx].el);
                 } else {
                     mark(-1);
                     if (st.started && !(a && a.ended)) {

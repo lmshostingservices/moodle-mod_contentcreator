@@ -9987,13 +9987,14 @@ define([
          * whole topic, so every slide showed the same photo. The picture for card k is stored on the card
          * (card.image); card 0 keeps the topic picture.
          */
-        generateCardImage: function(section, k, callback, side) {
+        generateCardImage: function(section, k, callback, side, part) {
             var self = this;
             var card = section.cards && section.cards[k];
             if (!card) {
                 callback(false);
                 return;
             }
+            var isPart = typeof part === 'number' && part >= 0;
             var context = this.manifest.context || {};
             var itemText = function(list) {
                 return (list || []).map(function(x) {
@@ -10017,9 +10018,19 @@ define([
             }
             body = (body || card.bodyText || card.content || card.keyTakeaway || card.description || '').toString();
             var title = card.title || card.heading || section.title || '';
+            if (isPart) {
+                // 16.4.4: a picture for one text card shows that card's own words, not the whole slide.
+                var parts = CcCardSlots.textParts(card);
+                body = 'This picture shows only this point: ' + (parts[part] || body);
+            }
             var requestData = {
-                subtopicKey: section.billingKey || '',
-                sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : ''),
+                // 16.4.4 (Jamie, 25 Dec 2026, "older courses redraw of images is no cost to the teacher"): every
+                // picture goes out with a billing key (older courses get their stable legacy key) and a reference
+                // of its own. The server makes the first picture for each reference free; the landscape pictures
+                // ("-w") and the per-text-card pictures ("-p<n>") are new references, so they cost nothing.
+                subtopicKey: this.legacyFirstImageBillingKey(section),
+                sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
+                    (isPart ? '-p' + part : '') + '-w',
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
                 requirements: '',
@@ -10034,7 +10045,8 @@ define([
                 state: context.state || '',
                 route: context.route || this.manifest.mode || 'vet',
                 scenarioContext: (title + '. ' + body).substring(0, 600),
-                aspectRatio: '2:3'
+                // 16.4.4: landscape, so the picture can run wide beside the text (and redrawn with the logo).
+                aspectRatio: '3:2'
             };
             var formData = new FormData();
             formData.append('action', 'generate_image');
@@ -10049,8 +10061,13 @@ define([
                     var data = typeof response === 'string' ? JSON.parse(response) : response;
                     if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
                         var pic = {url: data.images[0].url, prompt: data.images[0].prompt || title,
-                            generatedAt: new Date().toISOString()};
-                        if (side === 'bad') {
+                            generatedAt: new Date().toISOString(), wide: true};
+                        if (isPart) {
+                            if (!Array.isArray(card.partImages)) {
+                                card.partImages = [];
+                            }
+                            card.partImages[part] = pic;
+                        } else if (side === 'bad') {
                             card.imageBad = pic;
                         } else {
                             card.image = pic;
@@ -10081,12 +10098,18 @@ define([
                 return;
             }
             var todo = [];
+            // 16.4.4 (Jamie, 25 Dec 2026): every text card gets a picture of its own, and every picture an older
+            // course already has is redrawn landscape (with the client's logo). A picture made by 16.4.4 or later
+            // carries wide:true and is never redrawn. Free to the teacher: see generateCardImage().
+            var isWide = function(pic) {
+                return !!(pic && pic.url && pic.wide);
+            };
             ((this.manifest && this.manifest.topics) || []).forEach(function(topic) {
                 (topic.sections || []).forEach(function(section) {
-                    if (!section || section.slideType === 'activity' || !section.cards || section.cards.length < 2 || !section.id) {
+                    if (!section || section.slideType === 'activity' || !section.cards || !section.cards.length || !section.id) {
                         return;
                     }
-                    for (var k = 1; k < section.cards.length; k++) {
+                    for (var k = 0; k < section.cards.length; k++) {
                         var c = section.cards[k];
                         // 16.4.0: the old challenge card is never shown with a picture, so none is paid for.
                         if (!c || c.failed || c.cardType === 'decision-point' || c.cardType === 'key-takeaways') {
@@ -10095,13 +10118,22 @@ define([
                         var dual = (c.goodItems || []).length && (c.badItems || []).length;
                         if (dual) {
                             // One picture for each side of a good-versus-bad comparison.
-                            if (!(c.image && c.image.url)) {
+                            if (!isWide(c.image)) {
                                 todo.push({section: section, k: k, side: 'good'});
                             }
-                            if (!(c.imageBad && c.imageBad.url)) {
+                            if (!isWide(c.imageBad)) {
                                 todo.push({section: section, k: k, side: 'bad'});
                             }
-                        } else if (!(c.image && c.image.url)) {
+                            continue;
+                        }
+                        var parts = CcCardSlots.textParts(c);
+                        if (parts.length >= 2) {
+                            for (var p = 0; p < parts.length; p++) {
+                                if (!isWide((c.partImages || [])[p])) {
+                                    todo.push({section: section, k: k, part: p});
+                                }
+                            }
+                        } else if (!isWide(c.image)) {
                             todo.push({section: section, k: k});
                         }
                     }
@@ -10124,7 +10156,7 @@ define([
             var i = 0;
             var active = 0;
             var pump = function() {
-                while (active < 2 && i < todo.length) {
+                while (active < 3 && i < todo.length) {
                     var job = todo[i++];
                     active++;
                     self.generateCardImage(job.section, job.k, function() {
@@ -10136,7 +10168,7 @@ define([
                             } catch (e) { /* ignore */ }
                         }
                         setTimeout(pump, 500);
-                    }, job.side);
+                    }, job.side, job.part);
                 }
                 if (active === 0 && i >= todo.length && lockKey) {
                     try { window.localStorage.removeItem(lockKey); } catch (e) { /* ignore */ }
