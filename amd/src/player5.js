@@ -10045,7 +10045,7 @@ define([
                 // while it was being drawn, or two people opened the course at once) is still a first picture and
                 // never charged to the teacher.
                 sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
-                    (isPart ? '-p' + part : '') + '-l' + Date.now().toString(36).slice(-6),
+                    (isPart ? '-p' + part : '') + '-s' + Date.now().toString(36).slice(-6),
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
                 requirements: '',
@@ -10062,7 +10062,7 @@ define([
                 scenarioContext: (title + '. ' + body).substring(0, 600),
                 // 16.4.4: landscape, so the picture can run wide beside the text (and redrawn with the logo). 16:9:
                 // the lms-labs.com picture service accepts 16:9 and 2:3 only ("Invalid request parameters" for 3:2).
-                aspectRatio: '16:9'
+                aspectRatio: '1:1'
             };
             var formData = new FormData();
             formData.append('action', 'generate_image');
@@ -10077,7 +10077,7 @@ define([
                     var data = typeof response === 'string' ? JSON.parse(response) : response;
                     if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
                         var pic = {url: data.images[0].url, prompt: data.images[0].prompt || title,
-                            generatedAt: new Date().toISOString(), wide: true};
+                            generatedAt: new Date().toISOString(), square: true};
                         if (isPart) {
                             if (!Array.isArray(card.partImages)) {
                                 card.partImages = [];

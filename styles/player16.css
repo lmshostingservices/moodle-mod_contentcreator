@@ -14249,40 +14249,43 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     }
 }
 
-/* 16.4.4 (Jamie, 25 Dec 2026): landscape pictures. The column is as wide as the slide allows without pushing text below
-   the fold (--cc16-pic-w, measured in picFit()); the picture is shown whole, never cropped, on a soft blurred copy of
-   itself, so an open menu or course index only makes it smaller. */
-.cc16.cc16.cc16.cc16.cc16.cc16.cc16.cc16--pic-wide.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container {
-    inline-size: var(--cc16-pic-w, calc(100cqh * 9 / 16)) !important;
-    position: relative;
+/* 16.4.13 (Jamie, 25 Dec 2026, 20:00-20:22): square pictures in a set-width column. The column is as wide as the slide
+   is tall (the square fills it) and never more than half the slide's width. Opening the menu or course index never
+   changes the picture's height; if the column gets narrower than the square, the picture is cropped evenly from the
+   left and right so it stays centred. No blur anywhere. Phones: the square sits full width above the text. */
+.cc16.cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-container {
+    inline-size: min(100cqh, 50cqw) !important;
+    max-inline-size: 50cqw !important;
     overflow: hidden !important;
-    background: var(--cc16-surface-2, #eef0f3);
 }
 
-.cc16.cc16--pic-wide .cc5-slide-image-container::before {
-    content: "";
-    position: absolute;
-    inset: -24px;
-    background-image: var(--cc16-pic-bg, none);
-    background-size: cover;
-    background-position: center;
-    filter: blur(24px) saturate(1.1);
-    opacity: .85;
-    z-index: 0;
-    pointer-events: none;
-}
-
-.cc16.cc16.cc16.cc16.cc16.cc16.cc16.cc16--pic-wide.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image-wrapper {
-    position: relative;
-    z-index: 1;
-    background: transparent !important;
-}
-
-.cc16.cc16.cc16.cc16.cc16.cc16.cc16.cc16--pic-wide.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image {
-    object-fit: contain !important;
+.cc16.cc16.cc16.cc16.cc16.cc16.cc16.cc16--has-image:not(.cc16--phone) .cc16-screen-in .cc5-slide-content:not(.cc5-activity-in-view) .cc5-slide-image {
+    object-fit: cover !important;
     object-position: center !important;
 }
 
-.cc16.cc16--pic-wide.cc16--phone .cc5-slide-image-container .cc5-slide-image {
-    object-fit: contain !important;
+.cc16.cc16--phone .cc5-slide-image-container {
+    aspect-ratio: 1 / 1;
+    inline-size: 100% !important;
+    block-size: auto !important;
+    max-block-size: none !important;
+}
+
+.cc16.cc16--phone .cc5-slide-image-container .cc5-slide-image {
+    inline-size: 100% !important;
+    block-size: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+}
+
+/* 16.4.13 (Jamie, 25 Dec 2026, 20:01: "I do not want to see blur anywhere"): no blurred backdrops behind overlays
+   (the Play voiceover prompt, dialogs) or anywhere else in the player; overlays keep their plain dim. */
+.cc16 *,
+.cc16 *::before,
+.cc16 *::after,
+.cc5-player *,
+.cc5-player *::before,
+.cc5-player *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }

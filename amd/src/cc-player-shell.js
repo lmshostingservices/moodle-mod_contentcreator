@@ -1608,95 +1608,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * @return {boolean}
          */
         /**
-         * 16.4.4 (Jamie, 25 Dec 2026): a landscape picture is shown whole, never cropped, on a soft blurred copy of
-         * itself, and its column is made as wide as the slide allows without pushing any text below the fold
-         * (see picFit()).
-         *
-         * @param {Image} pre The loaded picture.
-         * @param {string} url Its address.
+         * 16.4.13 (Jamie, 25 Dec 2026, 20:00-20:22): the picture column is a set width, never fitted to the text and
+         * never changed by opening the menu or course index; the picture is cropped evenly from the sides to stay
+         * centred, with no blur. The width itself lives in CSS (square: the slide's height, at most half its width).
+         * Kept as no-ops so older callers stay harmless.
          */
-        picShape: function(pre, url) {
-            var wide = pre.naturalWidth > pre.naturalHeight * 1.05;
-            var box = this.screenIn && this.screenIn.querySelector('.cc5-slide-image-container');
-            if (box) {
-                box.style.setProperty('--cc16-pic-bg', wide ? 'url("' + String(url).replace(/["\\]/g, '') + '")' : 'none');
-            }
-            var was = this.root.classList.contains('cc16--pic-wide');
-            this.picRatio = wide ? pre.naturalWidth / pre.naturalHeight : 0;
-            if (was !== wide) {
-                this.root.classList.toggle('cc16--pic-wide', wide);
-                this.fitKey = null;
-                this.autoFit();
-            }
+        picShape: function() {
+            this.root.classList.remove('cc16--pic-wide');
         },
 
-        /**
-         * 16.4.4 (Jamie, 25 Dec 2026, "make the image as wide as it can be on all screens... without forcing text
-         * below the fold"): the widest picture column, up to the picture's own shape, that still lets every text
-         * card on the slide fit at its designed size. Tried from the widest down; the text column keeps 480px.
-         *
-         * @param {Function} over True when the slide's text does not fit.
-         */
-        picFit: function(over) {
-            var sc = this.screenIn;
-            var content = sc && sc.querySelector('.cc5-slide-content');
-            if (!content || !this.root.classList.contains('cc16--pic-wide') || this.root.classList.contains('cc16--phone')) {
-                this.root.style.removeProperty('--cc16-pic-w');
-                return;
-            }
-            var h = content.clientHeight;
-            var w = content.clientWidth;
-            var ratio = this.picRatio || 1.5;
-            var minW = Math.round(h * 9 / 16);
-            var maxW = Math.max(minW, Math.min(Math.round(h * ratio), w - 480));
-            var pick = minW;
-            for (var cw = maxW; cw >= minW; cw -= Math.max(16, Math.round((maxW - minW) / 12))) {
-                this.root.style.setProperty('--cc16-pic-w', cw + 'px');
-                if (!over()) {
-                    pick = cw;
-                    break;
-                }
-            }
-            this.root.style.setProperty('--cc16-pic-w', pick + 'px');
-        },
-
-        /**
-         * 16.4.9: when the learner has gone Back to an earlier slide of a topic narrated as one clip, move that clip to
-         * the start of the slide on screen before it plays.
-         *
-         * @param {HTMLAudioElement} aud The clip about to play.
-         */
-        seekSharedClipToPeek: function(aud) {
-            var p = this.player;
-            var sync = p && p._proseSync;
-            if (!aud || !sync || sync.audio !== aud || this.state.peek === null || !sync.segments || !sync.bounds) {
-                return;
-            }
-            var k = this.state.peek;
-            var voIndex = k;
-            if (sync.segmentsUseCardArrayIndex) {
-                var el = this.screenIn.querySelector('.cc5-prose-grid [data-prose-index="' + k + '"]');
-                var mapped = el ? parseInt(el.getAttribute('data-vo-card'), 10) : NaN;
-                if (!isNaN(mapped)) {
-                    voIndex = mapped;
-                }
-            }
-            for (var i = 0; i < sync.segments.length; i++) {
-                if (sync.segments[i] && sync.segments[i].cardIndex === voIndex) {
-                    var start = i === 0 ? 0 : sync.bounds[i - 1];
-                    if (isFinite(start) && start >= 0) {
-                        try {
-                            aud.currentTime = Math.max(0.01, start);
-                        } catch (e) {
-                            return;
-                        }
-                        sync.lastSeg = i;
-                        sync.holdFor = null;
-                        sync.skipPlayMark = true;
-                    }
-                    return;
-                }
-            }
+        /** 16.4.13: no longer used (the picture width is fixed in CSS). */
+        picFit: function() {
+            this.root.style.removeProperty('--cc16-pic-w');
         },
 
         picBusy: function(root5) {
@@ -2345,7 +2268,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         st.win = s0;
                         s1 = s0 + sum / 2.4;
                     }
-                    var f = Math.min(0.999, Math.max(0, (t - s0) / (s1 - s0)));
+                    // 16.4.13 (Jamie, 25 Dec 2026, 20:06: "voiceover playing on third card before card visible"): a card
+                    // comes in a little BEFORE the voice reaches it, never after. Timings estimated from word counts
+                    // (one clip for the whole topic) get a bigger lead than a card's own clip.
+                    var lead = (ps && ps.estimated !== false && !ps.exact ? 2.5 : 0.8) / Math.max(1, s1 - s0);
+                    var f = Math.min(0.999, Math.max(0, (t - s0) / (s1 - s0) + lead));
                     var idx = 0;
                     while (idx < steps.length - 1 && f >= steps[idx + 1].start) {
                         idx++;

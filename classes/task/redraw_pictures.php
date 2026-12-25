@@ -17,7 +17,7 @@
 namespace mod_contentcreator\task;
 
 /**
- * Draws a course's landscape and per-text-card pictures in the background, one at a time.
+ * Draws a course's square slide and per-text-card pictures in the background, one at a time.
  *
  * Runs for about four minutes, then queues itself again, so a large course never holds a cron runner for long and
  * other sites' work gets its turn. Free to the teacher: see \mod_contentcreator\local\pictures.
@@ -35,12 +35,6 @@ class redraw_pictures extends \core\task\adhoc_task {
      */
     public function execute() {
         global $DB;
-        // 16.4.13 (Jamie, 25 Dec 2026, 20:29): landscape redraw stopped while pictures move to square. Queued runs end
-        // here; the square release queues every course again.
-        if (!get_config('mod_contentcreator', 'squarepictures')) {
-            mtrace('mod_contentcreator: picture redraw paused (moving to square pictures).');
-            return;
-        }
         $data = $this->get_custom_data();
         $ccid = (int)($data->ccid ?? 0);
         $cc = $ccid ? $DB->get_record('contentcreator', ['id' => $ccid], 'id, course, manifestjson') : null;

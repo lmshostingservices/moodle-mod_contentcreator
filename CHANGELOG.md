@@ -6,8 +6,9 @@
 - Back, then Play: the voice starts at the beginning of the slide on screen (it could carry on from a later slide, or start again from the topic's first slide).
 - A slide opens straight onto its text card's own picture, without the topic picture showing first.
 - Every text card now has a picture of its own. As the narration reaches each card, its picture fades in beside it.
-- Pictures are now landscape. The picture runs as wide as the slide allows without pushing any text below the fold, and it is always shown whole (never cropped): with the menu or course index open it gets smaller, on a soft blurred copy of itself.
-- Older courses: straight after the upgrade, every picture is redrawn in landscape (with the client's logo when one is set) and the per-card pictures are added, by Moodle's background tasks (cron), one picture at a time. Nobody has to open the course and learners never wait: until a new picture is ready they see the existing one. New courses get theirs the same way as soon as they are saved. This costs the teacher no credits.
+- Pictures are now square. The picture column has a set width: on a full-width screen it is as wide as the slide is tall, and never more than half the slide's width. Opening the menu or course index never resizes it; if the space gets narrower, the picture is cropped evenly from the sides so it stays centred. No blur anywhere in the player. On phones the square picture sits full width above the text.
+- Text cards come in just before the voice reaches them, never after.
+- Every course's pictures are redrawn square (with the client's logo when one is set) and the per-card pictures added, straight after the upgrade, by Moodle's background tasks (cron), one picture at a time. Nobody has to open the course and learners never wait: until a new picture is ready they see the existing one. New courses get theirs the same way as soon as they are saved. This costs the teacher no credits.
 - What you need to do: nothing (Moodle's cron must be running, as it always should be).
 
 ## 16.4.3 (2026-12-25)

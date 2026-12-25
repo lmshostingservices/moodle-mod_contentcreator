@@ -587,5 +587,22 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122529, 'contentcreator');
     }
 
+    if ($oldversion < 2026122531) {
+        // V16.4.13 (Jamie, 25 Dec 2026): pictures are square. Every course is queued again to redraw them (landscape
+        // pictures from 16.4.12 included), in the background, free to the teacher.
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, manifestjson');
+        foreach ($rs as $cc) {
+            if (empty($cc->manifestjson)) {
+                continue;
+            }
+            $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
+            if (is_array($manifest) && \mod_contentcreator\local\pictures::todo($manifest)) {
+                \mod_contentcreator\local\pictures::queue((int)$cc->id);
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122531, 'contentcreator');
+    }
+
     return true;
 }

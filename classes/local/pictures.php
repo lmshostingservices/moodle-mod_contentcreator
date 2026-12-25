@@ -17,7 +17,7 @@
 namespace mod_contentcreator\local;
 
 /**
- * Landscape pictures for every slide and every text card, drawn on the server before anyone plays the course.
+ * Square pictures for every slide and every text card, drawn on the server before anyone plays the course.
  *
  * 16.4.12 (Jamie, 25 Dec 2026, "we should be redrawing the images before the course plays"): the redraw runs as a
  * background task (cron), one picture at a time, instead of in a teacher's browser. Each request carries a one-time
@@ -127,7 +127,8 @@ class pictures {
      * @return bool
      */
     protected static function wide($pic): bool {
-        return is_array($pic) && !empty($pic['url']) && !empty($pic['wide']);
+        // 16.4.13 (Jamie, 25 Dec 2026, 20:22): pictures are square now; an earlier landscape picture is redrawn.
+        return is_array($pic) && !empty($pic['url']) && !empty($pic['square']);
     }
 
     /**
@@ -323,7 +324,7 @@ class pictures {
             return null;
         }
         $ref = (string)($section['id'] ?? '') . '-c' . $job['k'] . ($job['side'] === 'bad' ? '-b' : '') .
-            ($job['part'] >= 0 ? '-p' . $job['part'] : '') . '-l' . base_convert((string)(time() % 2176782336), 10, 36) .
+            ($job['part'] >= 0 ? '-p' . $job['part'] : '') . '-s' . base_convert((string)(time() % 2176782336), 10, 36) .
             random_string(2);
         $str = function ($v) {
             return is_string($v) ? $v : '';
@@ -343,7 +344,7 @@ class pictures {
             'requirements' => '',
             'route' => $str($context['route'] ?? '') ?: ($str($manifest['mode'] ?? '') ?: 'vet'),
             'scenarioContext' => \core_text::substr($title . '. ' . $body, 0, 600),
-            'aspectRatio' => '16:9',
+            'aspectRatio' => '1:1',
             'subtopicKey' => self::billing_key($section, $cmid),
             'sectionId' => preg_replace('/[^a-zA-Z0-9_\-]/', '', $ref),
         ];
@@ -395,7 +396,7 @@ class pictures {
             'url' => $url,
             'prompt' => (string)($result['images'][0]['prompt'] ?? $data['slideTitle']),
             'generatedAt' => gmdate('c'),
-            'wide' => true,
+            'square' => true,
         ];
         // Write onto the course as it is now, not as it was when the picture was asked for.
         $fresh = $DB->get_record('contentcreator', ['id' => $cc->id], 'id, manifestjson');
