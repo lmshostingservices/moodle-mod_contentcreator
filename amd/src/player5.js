@@ -6806,7 +6806,10 @@ define([
                 audio.currentTime = startAt;
                 sync.lastSeg = target - 1;   // let the next tick re-enter the target segment
                 sync.holdFor = null;
-                sync.skipPlayMark = audio.paused;
+                if (audio.paused) {
+                    // The play event arrives after this call returns: it must not mark the card before the target.
+                    sync.skipPlayMark = true;
+                }
                 if (audio.paused) {
                     var p = audio.play();
                     if (p && typeof p.catch === 'function') {
@@ -13218,6 +13221,9 @@ define([
                         _sync.maxRevealedStep = _targetCard;
                         var _a = self.currentAudio;
                         if (_a && _a.paused) {
+                            // 16.4.8: the playhead is still on the card being left; the seek below moves it. Marking
+                            // that old card on play brought the previous slide back for a moment.
+                            _sync.skipPlayMark = true;
                             var _p = _a.play();
                             if (_p && typeof _p.catch === 'function') {
                                 _p.catch(function(e) {
