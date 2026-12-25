@@ -142,6 +142,14 @@ $functions = [
         'capabilities' => 'mod/contentcreator:view',
         'ajax' => true,
     ],
+    'mod_contentcreator_clean_voiceover' => [
+        'classname' => 'mod_contentcreator\\external\\clean_voiceover',
+        'methodname' => 'execute',
+        'description' => 'Remove pasted print headers from listed voiceover scripts so they are recorded again',
+        'type' => 'write',
+        'capabilities' => 'mod/contentcreator:manage',
+        'ajax' => true,
+    ],
     'mod_contentcreator_extras_teacher_get' => [
         'classname' => 'mod_contentcreator\\external\\extras_teacher_get',
         'methodname' => 'execute',

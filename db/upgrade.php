@@ -510,5 +510,36 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122513, 'contentcreator');
     }
 
+    if ($oldversion < 2026122514) {
+        // V16.4.0: converted Flip & Learn and Category Sort questions are headed by the activity name alone,
+        // not "Flip & Learn: <page title>", which read as a huge heading. Only questions still carrying that
+        // first wording are changed.
+        $n = \mod_contentcreator\local\kc\legacy::shorten_old_prompts();
+        mtrace('mod_contentcreator: shortened ' . $n . ' converted question headings');
+        upgrade_mod_savepoint(true, 2026122514, 'contentcreator');
+    }
+
+    if ($oldversion < 2026122515) {
+        // V16.4.0: remove browser print headers that were pasted in with the source text ("5/5/26, 2:45 PM ..."
+        // and the page address with "7/49") from course text and knowledge check questions. The course is backed
+        // up first. Voiceover scripts are listed for the teacher rather than changed, because changing one makes
+        // the player record that narration again, which costs credits.
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, course, manifestjson, kcconfig');
+        foreach ($rs as $cc) {
+            try {
+                $out = \mod_contentcreator\local\printjunk::clean($cc);
+                if ($out['strings'] || $out['questions'] || $out['voice']) {
+                    mtrace('mod_contentcreator: activity ' . $cc->id . ': removed pasted print headers from ' .
+                        $out['strings'] . ' texts and ' . $out['questions'] . ' questions; ' . $out['voice'] .
+                        ' narrations left for the teacher');
+                }
+            } catch (\Throwable $e) {
+                mtrace('mod_contentcreator: activity ' . $cc->id . ' not cleaned: ' . $e->getMessage());
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122515, 'contentcreator');
+    }
+
     return true;
 }

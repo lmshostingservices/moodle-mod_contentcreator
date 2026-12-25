@@ -312,8 +312,9 @@ function(Ajax, Notification, Config, Q, CcState) {
             });
             var h = '<div class="cc16-grid2"><div>';
             h += '<section class="cc16-card"><header><span class="cc16-step">1</span><div class="cc16-grow"><h2>' + esc(S.step1) +
-                '</h2><p>' + esc(S.step1Help) + '</p></div><span class="cc16-badge">' + esc(S.nSelected.replace('{$a}', sel.length)) +
-                '</span></header><div class="cc16-quick">' + [['rec', S.quickRecommended], ['all', S.quickAll],
+                '</h2><p>' + esc(S.step1Help.replace('{$a}', types.length)) + '</p></div><span class="cc16-badge">' +
+                esc(S.nSelected.replace('{$a->n}', sel.length).replace('{$a->total}', types.length)) +
+                '</span></header><div class="cc16-quick">' + [['rec', S.quickRecommended], ['all', S.quickAll.replace('{$a}', types.length)],
                     ['choice', S.quickChoice], ['inter', S.quickInteractive]].map(function(b) {
                     return '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-quick="' + b[0] + '">' +
                         esc(b[1]) + '</button>';

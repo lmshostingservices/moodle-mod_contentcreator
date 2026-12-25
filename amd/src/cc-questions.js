@@ -1121,6 +1121,7 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                 var tally = function() {
                     count.textContent = S.qFlipCount.replace('{$a->n}', n()).replace('{$a->m}', total);
                 };
+                tally();
                 btns.forEach(function(b) {
                     b.addEventListener('click', function() {
                         var flipped = !b.classList.contains('is-flipped');

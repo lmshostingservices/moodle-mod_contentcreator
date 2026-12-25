@@ -799,6 +799,21 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             bar.style.left = Math.round(r.left) + 'px';
             bar.style.width = Math.round(r.width) + 'px';
             bar.style.bottom = foot + 'px';
+            // 16.4.0: the stage used to reserve the bar's full height (56px) at its foot whether or not the
+            // pinned bar was over it. When the frame ends above the bar, as it does on most desktop pages, that
+            // left a band of empty space under every slide and question: the main reason a picture stopped
+            // short of the bar and the last line of a question was clipped (measured on Harbourline, 25 Dec 2026).
+            // Reserve only what the bar really covers, never more than its own height.
+            var barH = bar.offsetHeight || 56;
+            var barTop = window.innerHeight - foot - barH;
+            var over = Math.max(0, Math.min(barH, Math.ceil(r.bottom - barTop)));
+            if (this.barOver !== over) {
+                this.barOver = over;
+                this.root.style.setProperty('--cc16-bar-over', over + 'px');
+                // The stage just gained or lost room: size the slide again (fit() calls back here, and the value
+                // is then unchanged, so this does not loop).
+                window.requestAnimationFrame(this.fit.bind(this));
+            }
         },
 
         /**
@@ -979,6 +994,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }, 800);
             window.addEventListener('scroll', function() {
                 self.avoidToggle();
+                // 16.4.0: scrolling the page moves the frame against the pinned bar.
+                self.pinBar();
             }, {passive: true});
             // v16.0.7: the player may already have drawn its classic overview before this shell
             // was attached; draw the welcome page in its place.
@@ -2555,6 +2572,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             h += '</div>';
             h += '</div></aside></div>';
+            // 16.4.0: narrations that still read out a print header pasted in with the source text. The text on the
+            // slides was cleaned on upgrade; re-recording costs credits, so the teacher decides (Jamie, 25 Dec 2026).
+            var voJunk = this.cfg.canManage && p && p.manifest && Array.isArray(p.manifest.printJunkVoice) ?
+                p.manifest.printJunkVoice.length : 0;
+            if (voJunk) {
+                h += '<div class="cc16-alert cc16-alert--warning cc16-wl-vojunk" role="status">' + fa('microphone-lines') +
+                    '<div><p>' + esc(S.voJunk.replace('{$a}', voJunk)) + '</p><button type="button" class="cc16-btn ' +
+                    'cc16-btn--secondary cc16-btn--sm" data-act="cleanvo">' + fa('rotate') + ' ' +
+                    esc(S.voJunkBtn.replace('{$a}', voJunk)) + '</button></div></div>';
+            }
 
             h += '<div class="cc16-wl-sh"><h2>' + esc(S.screens) + '</h2><span>' + esc(mapped ? S.wlTopicsHelpMap : S.wlTopicsHelp) +
                 '</span></div><ol class="cc16-wl-grid">';
@@ -4024,6 +4051,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var body = this.layer.querySelector('.cc16-q-body');
             var check = this.layer.querySelector('[data-q="check"]');
             var say = this.layer.querySelector('[data-q="say"]');
+            // 16.4.0 (Jamie, 25 Dec 2026): Flip cards use the full width with no feedback box beside them, and are
+            // marked by themselves once every card is open: a simple "Correct" bar appears under the cards.
+            var wide = q.type === 'flip_cards';
+            var autoMarked = false;
+            this.layer.querySelector('.cc16-scroll').classList.toggle('cc16-scroll--wide', wide);
+            check.hidden = wide;
             Sfx.narrating(function() {
                 return Array.prototype.some.call(document.querySelectorAll('audio'), function(a) {
                     return !a.paused && !a.ended;
@@ -4036,6 +4069,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }, 30);
             }, onChange: function() {
                 check.disabled = !r.ok();
+                if (wide && !autoMarked && r.ok()) {
+                    autoMarked = true;
+                    self.submitAnswer();
+                }
             }});
             this.qrender = r;
             window.requestAnimationFrame(this.fitQuestion.bind(this));
@@ -4899,6 +4936,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var act = a.getAttribute('data-act');
             var cl = this.root.classList;
             switch (act) {
+                case 'cleanvo':
+                    a.disabled = true;
+                    call('clean_voiceover', {cmid: this.cmid}).then(function() {
+                        var box = a.closest('.cc16-wl-vojunk');
+                        if (box) {
+                            box.className = 'cc16-alert cc16-alert--success cc16-wl-vojunk';
+                            box.querySelector('div').textContent = this.S.voJunkDone;
+                        }
+                        // Load the cleaned scripts, so each narration is recorded again when it next plays.
+                        window.setTimeout(function() {
+                            window.location.reload();
+                        }, 1500);
+                    }.bind(this)).catch(function(e) {
+                        a.disabled = false;
+                        Notification.exception(e);
+                    });
+                    break;
                 case 'next':
                     this.next();
                     break;

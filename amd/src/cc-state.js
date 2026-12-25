@@ -2268,8 +2268,54 @@ define([], function() {
         };
     }
 
+    // 16.4.0: browser print headers and footers pasted in with the source text ("5/5/26, 2:45 PM Excavator Operations
+    // Preparation" and "https://chatgpt.com/c/... 7/49" on every page of a web page printed to PDF). The generator
+    // copied them into titles, cards and voiceover scripts, 143 times in one course. Same patterns as the server's
+    // classes/local/printjunk.php, which cleans courses built before this.
+    var PRINT_HEADER = /[ \t]*\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?[ \t]+[^\n]{0,160}?\s*https?:\/\/\S+(?:\s[a-z]{2,6}\/\S*)?(?:\s+\d{1,4}\s*\/\s*\d{1,4})?[ \t]*\n?/g;
+    var PRINT_TAIL = /\s*\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?[ \t]+[^\n]{0,160}?\s*https?:\/\/\S*(?:\s[a-z]{2,6}\/\S*)?\s*$/;
+
+    /**
+     * Remove pasted print headers and footers from one string.
+     *
+     * @param {string} s
+     * @return {string}
+     */
+    function stripPrintJunk(s) {
+        if (typeof s !== 'string' || s.indexOf('://') < 0 || !/\d{1,2}:\d{2}/.test(s)) {
+            return s;
+        }
+        var out = s.replace(PRINT_HEADER, ' ').replace(PRINT_TAIL, '');
+        return out === s ? s : out.replace(/[ \t]{2,}/g, ' ').trim();
+    }
+
+    /**
+     * Remove pasted print headers and footers from every string in a value (a generation context).
+     *
+     * @param {*} v
+     * @return {*}
+     */
+    function stripPrintJunkDeep(v) {
+        if (typeof v === 'string') {
+            return stripPrintJunk(v);
+        }
+        if (Array.isArray(v)) {
+            return v.map(stripPrintJunkDeep);
+        }
+        if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) {
+            var o = {};
+            Object.keys(v).forEach(function(k) {
+                o[k] = stripPrintJunkDeep(v[k]);
+            });
+            return o;
+        }
+        return v;
+    }
+
     return {
         CC_VERSION: CC_VERSION,
+        stripPrintJunk: stripPrintJunk,
+        stripPrintJunkDeep: stripPrintJunkDeep,
         // v15.5.1: one copy of the HTML-body guard, shared by builder.js and
         // generator.js. Two copies is how the voiceover path went three releases
         // without the fix the generation path already had.

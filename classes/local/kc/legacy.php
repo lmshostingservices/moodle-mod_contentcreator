@@ -494,10 +494,56 @@ class legacy {
         }
         return [
             'type' => 'flip_cards',
-            'prompt' => get_string('cclabel_flipAndLearn', 'mod_contentcreator') . ': ' . (string)($s['title'] ?? ''),
+            'prompt' => get_string('cclabel_flipAndLearn', 'mod_contentcreator'),
             'hint' => '', 'feedbackCorrect' => '', 'feedbackIncorrect' => '', 'mapping' => [],
             'cards' => $cards,
         ];
+    }
+
+    /**
+     * The Flip & Learn or Category Sort question for one page, harvested exactly as the conversion does. Used by
+     * printjunk to rebuild a converted question from a cleaned page.
+     *
+     * @param string $type 'flip_cards' or 'category_sort'
+     * @param array $s The page (section).
+     * @return array|null The question, or null when the page has too few cards or items.
+     */
+    public static function harvest_question(string $type, array $s): ?array {
+        if ($type === 'flip_cards') {
+            $flip = self::flip_items($s);
+            return count($flip) >= 2 ? self::flip_question($flip, $s) : null;
+        }
+        $sort = self::sort_items($s);
+        return count($sort) >= 4 ? self::sort_question($sort, $s) : null;
+    }
+
+    /**
+     * 16.4.0 (Jamie, 25 Dec 2026): converted Flip cards and Category sort questions are headed by the activity name
+     * alone. The first conversion added the page title ("Flip & Learn: 1.2 Obtain ...") and it read as a huge heading.
+     * Rewrites only converted questions whose text still has that prefix.
+     *
+     * @return int how many questions were changed
+     */
+    public static function shorten_old_prompts(): int {
+        global $DB;
+        $old = [
+            'flip_cards' => [get_string('cclabel_flipAndLearn', 'mod_contentcreator') . ': ', 'cclabel_flipAndLearn'],
+            'category_sort' => [get_string('cclabel_categorySort', 'mod_contentcreator') . ': ', 'cclabel_categorySort'],
+        ];
+        $n = 0;
+        foreach ($old as $type => [$prefix, $key]) {
+            $rows = $DB->get_records('contentcreator_kcq', ['qtype' => $type], '', 'id, questionjson');
+            foreach ($rows as $row) {
+                $q = json_decode((string)$row->questionjson, true);
+                if (!is_array($q) || strpos((string)($q['prompt'] ?? ''), $prefix) !== 0) {
+                    continue;
+                }
+                $q['prompt'] = get_string($key, 'mod_contentcreator');
+                $DB->set_field('contentcreator_kcq', 'questionjson', json_encode($q), ['id' => $row->id]);
+                $n++;
+            }
+        }
+        return $n;
     }
 
     /**
@@ -525,7 +571,7 @@ class legacy {
         }
         return [
             'type' => 'category_sort',
-            'prompt' => get_string('cclabel_categorySort', 'mod_contentcreator') . ': ' . (string)($s['title'] ?? ''),
+            'prompt' => get_string('cclabel_categorySort', 'mod_contentcreator'),
             'hint' => '', 'feedbackCorrect' => '', 'feedbackIncorrect' => '', 'mapping' => [],
             'categories' => [
                 ['id' => 'c1', 'name' => get_string('cclabel_' . $pair[0], 'mod_contentcreator')],

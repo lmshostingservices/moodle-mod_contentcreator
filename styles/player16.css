@@ -13668,7 +13668,9 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    never hidden behind the pinned bar. !important because the stage's own `padding: 0 !important`
    would win otherwise. fit() subtracts this padding when it sizes a slide. */
 .cc16.cc16:not(.cc16--fullscreen) .cc16-stage.cc16-stage {
-    padding-bottom: var(--cc16-bar-h) !important;
+    /* 16.4.0: only as much as the pinned bar really covers (set by pinBar()); the full bar height until
+       the first measurement. */
+    padding-bottom: var(--cc16-bar-over, var(--cc16-bar-h)) !important;
 }
 
 /* 16.4.0: question-count steppers (each row and "Set every row to"), MDS Premium control rules.
@@ -13864,4 +13866,120 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16 .cc16-img-side--bad figcaption {
     background: var(--cc16-bad, #ca3120);
+}
+
+/* 16.4.0 fixes for Flip cards, found live on Harbourline (Jamie, 25 Dec 2026):
+   1. The general question-control rule (.cc16.cc16.cc16 .cc16-q-body :is(button, ...), specificity 0,5,1) forced every
+      card to 42px. This selector is 0,6,1 and sits last.
+   2. Faces were absolutely positioned in a fixed 148px box, so long text was clipped. They now stack in one grid cell,
+      so the card grows to fit its longer side (148px minimum), and both faces share that height.
+   3. The v16.3.23 blanket square reset left the faces and the tick at 0px. Flip cards are text cards, so they take the
+      same 8px as the 16.3.84 text cards; the tick is a round pill. */
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips button.cc16-q-flip {
+    display: grid;
+    min-block-size: 148px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips .cc16-q-flip-in {
+    position: relative;
+    inset: auto;
+    display: grid;
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips .cc16-q-flip-face {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    min-block-size: 148px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-flips button.cc16-q-flip,
+.cc16.cc16.cc16.cc16 .cc16-q-flips .cc16-q-flip-face {
+    border-radius: var(--cc16-radius-md) !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-q-flips .cc16-q-flip-ck {
+    border-radius: 50% !important;
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026, "make sure question text is not that big in other activities"): every knowledge check
+   question's text is 20px on 28px (MDS H5), scaled by the learner's text-size setting. Measured live it was 30px from
+   the v16.0.x desktop rule (.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-q-prompt, 0,5,0 !important), which beat the
+   later 24px rule (0,3,0). Not the site-font plugin: local_sitefont only sets the font family. This is 0,7,0 and last. */
+.cc16.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-prompt {
+    font-size: calc(20px * var(--cc16-text-scale, 1)) !important;
+    line-height: calc(28px * var(--cc16-text-scale, 1)) !important;
+    font-weight: 600 !important;
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026): Flip cards use the full width, with no feedback box beside them. The result shows as
+   a simple bar under the cards once every card is open (the player marks the question by itself). */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll.cc16-scroll--wide:has(> .cc16-q-body) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "prompt"
+            "body"
+            "fb"
+            "foot";
+        grid-template-rows: auto auto auto 1fr;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll.cc16-scroll--wide:has(> .cc16-q-body) > .cc16-q-body {
+        max-inline-size: none;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll.cc16-scroll--wide:has(> .cc16-q-body) > .cc16-q-fb {
+        min-block-size: 0;
+        align-self: start;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll.cc16-scroll--wide:has(> .cc16-q-body) > .cc16-q-fb:empty {
+        display: none;
+    }
+}
+
+/* Columns may shrink below 220px in a narrow column instead of overflowing it. */
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips {
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+}
+
+.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips button.cc16-q-flip {
+    min-inline-size: 0;
+}
+
+/* A marked card is outlined in the same green as every other correct answer (it had no correct state, so the
+   faint mint edge read as a missing top line). */
+.cc16.cc16.cc16.cc16 .cc16-q-flips .cc16-q-flip.is-right .cc16-q-flip-face {
+    border-color: var(--cc16-green);
+}
+
+/* Questions shrink to fit with zoom (--cc16-qfit), so the 24px card gap drew at about 21.6px (measured at qfit 0.9).
+   Same correction as the v16.2.8 slide gaps: divide by the zoom so it draws at exactly 24px. */
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips {
+    gap: calc(24px / var(--cc16-qfit, 1));
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026, "correct is cut off at bottom"): the question footer is sticky with a white background,
+   so even with nothing in it (Flip cards have no Check answer button and no hint once marked) it sat over the bottom
+   of the result bar. An empty footer now takes no room, and feedback scrolls clear of a footer that has buttons. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-foot:not(:has(button:not([hidden]))):has(.cc16-q-hint:empty) {
+    display: none !important;
+}
+
+.cc16.cc16.cc16 .cc16-layer .cc16-q-fb {
+    scroll-margin-bottom: 80px;
+}
+
+/* 16.4.0: the teacher's "Re-record narrations" notice on the welcome page (MDS alert, 24px clear of its neighbours,
+   12px between the text and the button). */
+.cc16.cc16 .cc16-wl-vojunk {
+    margin-block: 24px 0;
+}
+
+.cc16.cc16 .cc16-wl-vojunk p {
+    margin: 0 0 12px;
 }

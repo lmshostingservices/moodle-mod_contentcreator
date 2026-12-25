@@ -12181,7 +12181,10 @@ define([
         ccPtPaint();
     };
 
-    const gatherContext = () => {
+    // 16.4.0: every route's pasted and extracted text goes through here before generation, so print headers pasted
+    // in from a PDF (date, time, page address, "7/49") never reach the generator. See CcState.stripPrintJunk.
+    const gatherContext = () => CcState.stripPrintJunkDeep(gatherContextRaw());
+    const gatherContextRaw = () => {
         if (selectedMode === 'vet') {
             const countryCode = document.getElementById('cc-country')?.value || 'AU';
             const state = document.getElementById('cc-state')?.value || '';
