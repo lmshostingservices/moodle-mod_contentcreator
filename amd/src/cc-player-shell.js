@@ -1660,6 +1660,45 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.root.style.setProperty('--cc16-pic-w', pick + 'px');
         },
 
+        /**
+         * 16.4.9: when the learner has gone Back to an earlier slide of a topic narrated as one clip, move that clip to
+         * the start of the slide on screen before it plays.
+         *
+         * @param {HTMLAudioElement} aud The clip about to play.
+         */
+        seekSharedClipToPeek: function(aud) {
+            var p = this.player;
+            var sync = p && p._proseSync;
+            if (!aud || !sync || sync.audio !== aud || this.state.peek === null || !sync.segments || !sync.bounds) {
+                return;
+            }
+            var k = this.state.peek;
+            var voIndex = k;
+            if (sync.segmentsUseCardArrayIndex) {
+                var el = this.screenIn.querySelector('.cc5-prose-grid [data-prose-index="' + k + '"]');
+                var mapped = el ? parseInt(el.getAttribute('data-vo-card'), 10) : NaN;
+                if (!isNaN(mapped)) {
+                    voIndex = mapped;
+                }
+            }
+            for (var i = 0; i < sync.segments.length; i++) {
+                if (sync.segments[i] && sync.segments[i].cardIndex === voIndex) {
+                    var start = i === 0 ? 0 : sync.bounds[i - 1];
+                    if (isFinite(start) && start >= 0) {
+                        try {
+                            aud.currentTime = Math.max(0.01, start);
+                        } catch (e) {
+                            return;
+                        }
+                        sync.lastSeg = i;
+                        sync.holdFor = null;
+                        sync.skipPlayMark = true;
+                    }
+                    return;
+                }
+            }
+        },
+
         picBusy: function(root5) {
             return !!(this.picSwap || (root5 && root5.classList.contains('cc5-img-pending')));
         },
@@ -5375,6 +5414,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         }
                     } else {
                         var vb = this.screenIn.querySelector('.cc5-voiceover-btn-large');
+                        // 16.4.9: on a slide reached with Back, a topic narrated as one clip plays from THAT slide's
+                        // own part, not from wherever the clip was paused (a later slide) or from the topic's start.
+                        this.seekSharedClipToPeek(aud);
                         if (aud && aud.paused && aud.currentTime > 0 && !aud.ended) {
                             aud.play();
                             p._narrationActive = true;
