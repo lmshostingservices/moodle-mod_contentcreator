@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.29 (2026-12-26)
+
+- Tidied the developer notes and a code comment that ship with the plugin. Nothing changes on screen.
+- What you need to do: nothing.
+
 ## 16.4.28 (2026-12-26)
 
 - Knowledge Check voice for learners: each question and its feedback are now read aloud for learners too. Before, a question's voice was only made the first time a teacher heard it, so in a check no teacher had played through, learners heard nothing, or only "Correct.". Only the course's own question and feedback wording can be read this way; learners still cannot have any other text spoken.

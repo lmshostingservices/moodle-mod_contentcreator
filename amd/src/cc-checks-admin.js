@@ -695,8 +695,8 @@ function(Ajax, Notification, Config, Q, CcState) {
 
         /**
          * 16.4.0: one extra pass for rows that came back short. The writer can return fewer questions than asked,
-         * and the server drops any it cannot repair, so a plan of 25 used to save 21 with nothing said (Casey
-         * College, 25 Dec 2026). Each short row is asked for exactly what it is missing, once; anything still
+         * and the server drops any it cannot repair, so a plan of 25 used to save 21 with nothing said
+         * (25 Dec 2026). Each short row is asked for exactly what it is missing, once; anything still
          * missing after that is reported rather than retried forever.
          *
          * @param {Array} slots The plan that was asked for.

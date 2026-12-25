@@ -25,7 +25,7 @@ AI-generated Moodle course content with a full-space learner player ("cc16"). Ne
 moodle.cbplugins.com: CC module cmid 1394 (`/mod/contentcreator/view.php?id=1394`), course id 10142. Check both views, the contents panel, console errors, and that the page rect is stable across scroll, resize, Next and drawer toggles.
 
 ## Player architecture map (read this before measuring or fixing any layout)
-Built from the source and confirmed live on 25 Dec 2026 (16.3.88, Casey College, 1920x889, no Edit mode). Update it whenever the structure changes. Anything marked UNKNOWN has not been established; don't treat it as fact.
+Built from the source and confirmed live on 25 Dec 2026 (16.3.88, a real course, 1920x889, no Edit mode). Update it whenever the structure changes. Anything marked UNKNOWN has not been established; don't treat it as fact.
 
 **Element tree** (markup is built in JS, `amd/src/cc-player-shell.js` around line 217; there is no `templates/` folder):
 - `.cc16` (frame root, CSS grid). Direct children: `.cc16-menu`, `.cc16-scrim`, `.cc16-top`, `.cc16-stage` (a `<main>`), `.cc16-bar`, `.cc16-live` (sr-only).
@@ -509,8 +509,7 @@ specific viewport/role Jamie can point to.
 **Welcome/Progress cards still too big after the 16.3.71 "halved" pass - root cause finally
 found (not guessed): two entire stale rule blocks were silently overriding the halving fix.**
 Jamie reported (12:57) the cards were still way too big despite the earlier halving work, and
-that card spacing looked uneven. Live-measured on a real course (elearning.caseycollegeofbeauty.com,
-5-topic course): hero 244px tall, "Your progress" side card 244px tall (not a coincidence - see
+that card spacing looked uneven. Live-measured on a real course (5 topics): hero 244px tall, "Your progress" side card 244px tall (not a coincidence - see
 below), `.cc16-wl-h1` itself genuinely at 19px (the earlier font-size-only fix from 16.3.79/16.3.81
 WAS live) - so the bug was never the title text, it was everything else around it.
 Reading every rule touching these selectors (not just the first match) found:
