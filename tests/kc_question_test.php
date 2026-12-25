@@ -130,7 +130,8 @@ final class kc_question_test extends \basic_testcase {
     /**
      * Every type in the catalogue is known to the marker.
      */
-    public function test_twenty_types(): void {
-        $this->assertCount(20, question::TYPES);
+    public function test_twentyone_types(): void {
+        $this->assertCount(21, question::TYPES);
+        $this->assertContains('flip_cards', question::TYPES);
     }
 }
