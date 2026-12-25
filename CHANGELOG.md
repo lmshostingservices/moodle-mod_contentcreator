@@ -1,6 +1,6 @@
 # Changelog
 
-## 16.4.7 (2026-12-25)
+## 16.4.8 (2026-12-25)
 
 - Next while the voice is playing: the slide no longer flips to the topic's first card and back (it redrew three times in under a second, so cards appeared twice). The voice moves straight to the new card's start.
 - A slide opens straight onto its text card's own picture, without the topic picture showing first.

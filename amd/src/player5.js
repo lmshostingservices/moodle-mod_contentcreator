@@ -6796,6 +6796,7 @@ define([
                     if (sync.holdFor !== null && sync.holdFor !== undefined && audio.paused) {
                         sync.holdFor = null;
                         sync.lastSeg = Math.max(-1, target - 1);
+                        sync.skipPlayMark = true;
                         var rp = audio.play();
                         if (rp && typeof rp.catch === 'function') { rp.catch(function() { /* ignore */ }); }
                     }
@@ -6805,6 +6806,7 @@ define([
                 audio.currentTime = startAt;
                 sync.lastSeg = target - 1;   // let the next tick re-enter the target segment
                 sync.holdFor = null;
+                sync.skipPlayMark = audio.paused;
                 if (audio.paused) {
                     var p = audio.play();
                     if (p && typeof p.catch === 'function') {
@@ -7133,6 +7135,13 @@ define([
                 }
             };
             state.onPlay  = function() {
+                // 16.4.7 (Jamie, 25 Dec 2026, "the next button and next slide is very buggy"): after a jump to a
+                // new card, lastSeg is one BEFORE that card so the next tick enters it; marking it here brought the
+                // previous card (the old slide) back for a moment, so the slide flipped new, old, new. Skip it once.
+                if (state.skipPlayMark) {
+                    state.skipPlayMark = false;
+                    return;
+                }
                 mark(state.lastSeg);
             };
 
