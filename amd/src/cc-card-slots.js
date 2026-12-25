@@ -32,7 +32,7 @@
  * @copyright  2025 AI Grader
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define([], function() {
+define(['mod_contentcreator/cc-state'], function(CcState) {
     'use strict';
 
     // v15.3.10 declared hasIcon and usesNumberedSteps here because the mental-model
@@ -289,6 +289,39 @@ define([], function() {
     // card-per-sentence display. Returns the original string in a 1-element array
     // if no useful split is found (e.g. AI wrote a single long sentence).
     // ---------------------------------------------------------------------------
+    /**
+     * 16.4.19: the scene panels as shown. A quotation that runs across two panels (older courses were split that way)
+     * is shown whole in the panel where it opens. Only the display changes: the stored panels, which the narration
+     * was recorded from, are left as they are.
+     *
+     * @param {Array} parts
+     * @return {Array}
+     */
+    function shownSceneParts(parts) {
+        if (!Array.isArray(parts) || !CcState || typeof CcState.balanceSceneQuotes !== 'function') {
+            return parts || [];
+        }
+        var copy = parts.map(function(p) {
+            if (!p || typeof p !== 'object') {
+                return p;
+            }
+            var c = {};
+            Object.keys(p).forEach(function(k) {
+                c[k] = p[k];
+            });
+            c.text = p.text || p.content || p.description || p.detail || p.body || p.narrative || '';
+            return c;
+        });
+        var balanced = CcState.balanceSceneQuotes(copy);
+        // One panel per stored panel, so each keeps its own picture and voice slot. If the repair would empty a panel,
+        // show the panels as stored rather than leave a blank card.
+        var emptied = balanced.some(function(c, i) {
+            var was = parts[i] && (parts[i].text || parts[i].content || parts[i].description || '');
+            return c && String(was).trim() && !String(c.text || '').trim();
+        });
+        return emptied ? parts : balanced;
+    }
+
     function splitIntoBeats(text) {
         var raw = (text || '').replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
         // Split on ". UpperCase" boundaries (period-space-uppercase = sentence end).
@@ -932,13 +965,17 @@ define([], function() {
         // already guards its own title.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + flowPill('sceneSetting', 'hook-scenario') + '</h3>';
         }
 
         // v10.43: sceneParts[]  -  named subsection cards with icons (preferred path)
         if (section.sceneParts && section.sceneParts.length) {
             html += '<div class="cc5-scene-parts cc5-scene-parts-hook">';
             var hookUsedIcons = new Set();
-            section.sceneParts.forEach(function(part, idx) {
+            shownSceneParts(section.sceneParts).forEach(function(part, idx) {
                 var partText = part.text || part.content || part.description || part.detail || part.body || part.narrative || '';
                 var resolvedIcon = resolveScenePartIcon(part.icon, part.title, partText, idx, 'hook-scenario', hookUsedIcons);
                 html += '<div class="cc5-scene-part">';
@@ -988,6 +1025,10 @@ define([], function() {
         // already guards its own title.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + flowPill('whatThisMeans', 'concept-explainer') + '</h3>';
         }
 
         // v10.43: conceptInsights[]  -  named insight cards with icons (preferred path)
@@ -997,10 +1038,9 @@ define([], function() {
             html += '<div class="cc5-concept-insights">';
             section.conceptInsights.forEach(function(insight, idx) {
                 var colorClass = ciPalette[idx % ciPalette.length];
+                // 16.4.19 (Jamie, 25 Dec 2026, 22:24: "what is the point of those sideways chevrons - they are just
+                // using up valuable space"): the same chevron on every card said nothing, so it is gone.
                 html += '<div class="cc5-concept-insight ' + colorClass + '">';
-                html += '<div class="cc5-ci-icon">';
-                html += getIcon('chevron-right');
-                html += '</div>';
                 html += '<div class="cc5-ci-body">';
                 if (insight.title) html += '<div class="cc5-ci-title">' + escapeHtml(fixGrammar(insight.title)) + '</div>';
                 var insightText = insight.text || insight.content || insight.description || '';
@@ -1018,7 +1058,6 @@ define([], function() {
                 html += '<div class="cc5-insight-chips">';
                 beats.forEach(function(beat, idx) {
                     html += '<div class="cc5-insight-chip ' + chipPalette[idx % chipPalette.length] + '">';
-                    html += '<div class="cc5-insight-icon">' + getIcon('chevron-right') + '</div>';
                     html += '<p>' + escapeHtml(fixGrammar(beat)) + '</p>';
                     html += '</div>';
                 });
@@ -1073,6 +1112,10 @@ define([], function() {
         // already guards its own title.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + flowPill('howToHandleIt', 'mental-model') + '</h3>';
         }
         var steps = section.steps || [];
         if (steps.length) {
@@ -1147,12 +1190,16 @@ define([], function() {
         // already guards its own title.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + escapeHtml(getLabel('onTheJob')) + '</h3>';
         }
 
         if (section.sceneParts && section.sceneParts.length) {
             html += '<div class="cc5-scene-parts cc5-scene-parts-applied">';
             var appliedUsedIcons = new Set();
-            section.sceneParts.forEach(function(part, idx) {
+            shownSceneParts(section.sceneParts).forEach(function(part, idx) {
                 var partText = part.text || part.content || part.description || part.detail || part.body || part.narrative || '';
                 var resolvedIcon = resolveScenePartIcon(part.icon, part.title, partText, idx, 'applied-scenario', appliedUsedIcons);
                 html += '<div class="cc5-scene-part">';
@@ -1204,6 +1251,10 @@ define([], function() {
         // under the flow badge. Guarded to match renderCompetencySummary.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + flowPill('yourDecision', 'decision-point') + '</h3>';
         }
         // v15.3.13: this is the fallback renderer - reached only when a pack yields
         // neither flip cards nor sort items, so there is no three-activity challenge to
@@ -1289,6 +1340,10 @@ define([], function() {
         // already guards its own title.
         if (section.title) {
             html += '<h3 class="cc5-unified-title">' + escapeHtml(fixGrammar(section.title)) + '</h3>';
+        } else {
+            // 16.4.19 (Jamie, 25 Dec 2026, 22:30: "initial scene has no title"): a slide saved without a title shows
+            // its menu name as the heading, so it never opens on bare panels.
+            html += '<h3 class="cc5-unified-title cc5-title-fallback">' + flowPill('watchOutFor', 'mistakes') + '</h3>';
         }
         html += '<div class="cc5-mistakes-list">';
         var items = section.items || [];

@@ -59,7 +59,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (/(?:^|\s)(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Jr|No|vs|etc|e\.g|i\.e|approx)$/i.test(t.slice(start, m.index))) {
                 continue;
             }
-            out.push(t.slice(start, m.index + 1).trim());
+            // 16.4.19: keep everything the match consumed up to the space, so a closing quote or bracket after the full
+            // stop stays with its sentence ("...spot on.”"). It used to keep only the full stop and drop the quote.
+            out.push(t.slice(start, m.index + m[0].length).trim());
             start = m.index + m[0].length;
         }
         if (start < t.length) {

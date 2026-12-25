@@ -1829,7 +1829,9 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                     } else {
                         var _flat97 = (card.content || card.description || '').trim();
                         if (_flat97) {
-                            var _sents97 = _flat97.match(/[^.!?]+[.!?][\s]*/g) || [_flat97];
+                            // 16.4.19: closing quotes stay with their sentence (the old regex moved them to the next).
+                            var _sents97 = CcState.sceneSentences ? CcState.sceneSentences(_flat97)
+                                : (_flat97.match(/[^.!?]+[.!?][\s]*/g) || [_flat97]);
                             _sents97 = _sents97.map(function(s) { return s.trim(); }).filter(Boolean);
                             // v13.85 FIX BUG-SCENE-QUADRANT-DUPES: this always built FOUR
                             // quadrants, and the Math.max(start + 1, end) floor guaranteed a
@@ -1842,14 +1844,22 @@ define(['mod_contentcreator/prompts', 'mod_contentcreator/cc-state', 'mod_conten
                             // validateCards() then passed the card because the array was
                             // non-empty. Build only as many panels as there is text for, and
                             // distribute the sentences without overlap.
-                            var _n97 = Math.min(4, _sents97.length);
+                            // 16.4.19: a panel never ends inside a quotation, so a speaker's words stay on one card.
+                            var _groups97 = CcState.groupSceneSentences ? CcState.groupSceneSentences(_sents97, 4) : null;
                             card.sceneParts = [];
-                            for (var _pi97 = 0; _pi97 < _n97; _pi97++) {
-                                var _s97 = Math.floor(_pi97 * _sents97.length / _n97);
-                                var _e97 = Math.floor((_pi97 + 1) * _sents97.length / _n97);
-                                var _txt97 = _sents97.slice(_s97, _e97).join(' ').trim();
-                                if (!_txt97) { continue; }
-                                card.sceneParts.push({ title: _titles97[_pi97], icon: '', text: _txt97 });
+                            if (_groups97) {
+                                _groups97.forEach(function(g, gi) {
+                                    card.sceneParts.push({ title: _titles97[gi], icon: '', text: g });
+                                });
+                            } else {
+                                var _n97 = Math.min(4, _sents97.length);
+                                for (var _pi97 = 0; _pi97 < _n97; _pi97++) {
+                                    var _s97 = Math.floor(_pi97 * _sents97.length / _n97);
+                                    var _e97 = Math.floor((_pi97 + 1) * _sents97.length / _n97);
+                                    var _txt97 = _sents97.slice(_s97, _e97).join(' ').trim();
+                                    if (!_txt97) { continue; }
+                                    card.sceneParts.push({ title: _titles97[_pi97], icon: '', text: _txt97 });
+                                }
                             }
                         }
                     }

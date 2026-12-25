@@ -14289,3 +14289,39 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }
+
+/* 16.4.19 (Jamie, 25 Dec 2026, 22:23: "the animated voiceover graphic is overlaying the text"): the voice bars
+   (.cc16-eq) sit in the card's top-right corner, 14px in, 22px wide. Every card that can show them keeps a fixed
+   right gutter for them, so the text never runs underneath, and nothing moves when the bars appear. */
+.cc16.cc16.cc16 .cc16-sub-has {
+    padding-inline-end: 48px !important;
+}
+
+.cc16.cc16.cc16 .cc16-sub-has > .cc16-eq {
+    top: 14px;
+    right: 14px;
+}
+
+/* 16.4.19: the decorative chevron on concept cards is gone (Jamie: "just using up valuable space"); the text takes
+   the whole card. */
+.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-insight-icon, .cc5-ci-icon) {
+    display: none !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-explainer-card .cc5-concept-insight.cc5-concept-insight {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.cc16.cc16.cc16 .cc5-slide-body .cc5-concept-insight :is(.cc5-ci-title, .cc5-ci-text) {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+}
+
+/* 16.4.19 (Jamie, 25 Dec 2026, 22:30: "the top outline colour bug has returned"): the slide's outer card clips its
+   contents (overflow: hidden). On a slide with no heading the text cards started flush with its top edge, so the card
+   being read, which lifts 3px, had its top border cut off. The card lists keep 6px of room inside the clip
+   (the lift plus its shadow). */
+.cc16.cc16.cc16 .cc5-slide-body .cc5-card > :is(.cc5-scene-parts, .cc5-insight-chips, .cc5-concept-insights,
+    .cc5-mistakes-list, .cc5-concept-items-grid, .cc5-prose-grid, .cc5-scene-parts-mental) {
+    padding-block: 6px !important;
+}

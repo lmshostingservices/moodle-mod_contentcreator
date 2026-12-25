@@ -1,5 +1,14 @@
 # Changelog
 
+## 16.4.19 (2026-12-25)
+
+- The voice bars on the card being read no longer sit over its text: every card keeps a small space on the right for them, so nothing moves when they appear.
+- The sideways chevron on every "What this means" card is gone; the text uses the whole card.
+- A quotation is never split across two scene cards: a speaker's words show whole in the card where they start, with the closing quotation mark (older courses had the closing mark carried onto the next card or lost). New courses are split this way from the start. Narration is unchanged.
+- A slide saved without a heading (often the opening scene) shows its menu name as the heading.
+- The card being read is never clipped at the top: its top border stays visible when it lifts.
+- What you need to do: nothing.
+
 ## 16.4.18 (2026-12-25)
 
 - Next while the voice is playing: the slide no longer flips to the topic's first card and back (it redrew three times in under a second, so cards appeared twice). The voice moves straight to the new card's start.

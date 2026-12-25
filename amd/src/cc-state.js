@@ -77,7 +77,7 @@ define([], function() {
     // system-prompt cache on this exact value, so every regeneration run under 16.3.70-16.3.72
     // was silently reusing prompt-cache entries keyed to 16.3.69, masking any prompt-affecting
     // fix shipped in those three releases until a cache miss happened for an unrelated reason.
-    var CC_VERSION = '16.4.18';
+    var CC_VERSION = '16.4.19';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was
@@ -2331,6 +2331,116 @@ define([], function() {
         return v;
     }
 
+    /**
+     * 16.4.19: sentences of a scene's flat text, each keeping its own closing quote or bracket.
+     * The old split, /[^.!?]+[.!?]\s* /, ended a sentence at the full stop and pushed the closing quote onto the
+     * front of the next one (Jamie, 25 Dec 2026: "closing quotation mark split onto the next paragraph").
+     *
+     * @param {String} text
+     * @return {Array}
+     */
+    function sceneSentences(text) {
+        var t = String(text || '').trim();
+        if (!t) {
+            return [];
+        }
+        var out = [];
+        var re = /[^.!?]+(?:[.!?]+["'\u201d\u2019)\]]*|$)\s*/g;
+        var m;
+        while ((m = re.exec(t)) !== null) {
+            if (!m[0]) {
+                re.lastIndex++;
+                continue;
+            }
+            var piece = m[0].trim();
+            if (!piece) {
+                continue;
+            }
+            // A piece that is only a closing mark belongs to the sentence before it.
+            if (/^["'\u201d\u2019)\]]+$/.test(piece) && out.length) {
+                out[out.length - 1] += piece;
+                continue;
+            }
+            out.push(piece);
+        }
+        return out.length ? out : [t];
+    }
+
+    /**
+     * Number of quotations a piece of text leaves open: curly opening quotes not yet closed, plus one for an odd
+     * number of straight double quotes.
+     *
+     * @param {String} text
+     * @return {Number}
+     */
+    function openQuotes(text) {
+        var t = String(text || '');
+        var open = (t.match(/\u201c/g) || []).length - (t.match(/\u201d/g) || []).length;
+        var straight = (t.match(/"/g) || []).length % 2;
+        return Math.max(0, open) + straight;
+    }
+
+    /**
+     * 16.4.19: group sentences into n panels in order, never ending a panel inside an open quotation, so a speaker's
+     * words are never split across two cards. Fewer panels come back when there is not enough text.
+     *
+     * @param {Array} sents
+     * @param {Number} n
+     * @return {Array} Strings, one per panel.
+     */
+    function groupSceneSentences(sents, n) {
+        var parts = [];
+        var count = Math.min(n, sents.length);
+        var i = 0;
+        for (var k = 0; k < count && i < sents.length; k++) {
+            var end = k === count - 1 ? sents.length : Math.max(i + 1, Math.floor((k + 1) * sents.length / count));
+            var txt = sents.slice(i, end).join(' ');
+            while (end < sents.length && openQuotes(txt) > 0) {
+                txt += ' ' + sents[end];
+                end++;
+            }
+            parts.push(txt.trim());
+            i = end;
+        }
+        return parts.filter(Boolean);
+    }
+
+    /**
+     * 16.4.19: repair stored scene panels whose quotation runs across two panels (older courses were split before the
+     * fix). Sentences move from the start of the next panel to the end of the panel that opened the quote, and a lone
+     * closing mark at the start of a panel moves back to the panel before. The words and their order never change.
+     *
+     * @param {Array} parts [{title, icon, text}]
+     * @return {Array} The same array, repaired in place.
+     */
+    function balanceSceneQuotes(parts) {
+        if (!Array.isArray(parts)) {
+            return parts;
+        }
+        for (var k = 0; k < parts.length - 1; k++) {
+            var cur = parts[k];
+            var nxt = parts[k + 1];
+            if (!cur || !nxt || typeof cur.text !== 'string' || typeof nxt.text !== 'string') {
+                continue;
+            }
+            var lead = /^\s*(["'\u201d\u2019]+)(?=\s|$)/.exec(nxt.text);
+            if (lead && openQuotes(cur.text) > 0) {
+                cur.text = cur.text.replace(/\s+$/, '') + lead[1];
+                nxt.text = nxt.text.slice(lead[0].length).replace(/^\s+/, '');
+            }
+            var guard = 0;
+            while (openQuotes(cur.text) > 0 && nxt.text && guard++ < 20) {
+                var ss = sceneSentences(nxt.text);
+                if (!ss.length) {
+                    break;
+                }
+                cur.text = (cur.text.replace(/\s+$/, '') + ' ' + ss[0]).trim();
+                nxt.text = ss.slice(1).join(' ');
+            }
+        }
+        return parts;
+    }
+
     return {
         CC_VERSION: CC_VERSION,
         stripPrintJunk: stripPrintJunk,
@@ -2377,6 +2487,9 @@ define([], function() {
         proseParagraphs: proseParagraphs,
         isProseSection: isProseSection,
         buildProseVoiceoverSegments: buildProseVoiceoverSegments,
+        sceneSentences: sceneSentences,
+        groupSceneSentences: groupSceneSentences,
+        balanceSceneQuotes: balanceSceneQuotes,
         buildCardVoiceoverSegments: buildCardVoiceoverSegments,
         // v15.4.0: per-card narration.
         cardNarrationParts: cardNarrationParts,
