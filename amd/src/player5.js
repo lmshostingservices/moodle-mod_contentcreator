@@ -7034,7 +7034,7 @@ define([
             var computeBounds = function() {
                 var duration = audio.duration;
                 var usable = !!duration && isFinite(duration) && duration > 0;
-                var exact = usable ? self.exactNarrationBounds(section, segments, weights, duration) : null;
+                var exact = usable && typeof self.exactNarrationBounds === 'function' ? self.exactNarrationBounds(section, segments, weights, duration) : null;
                 state.exact = !!exact;
                 if (exact) {
                     state.estimated = false;
@@ -7104,7 +7104,7 @@ define([
             };
 
             state.onTick = function() {
-                if (!state.bounds || state.estimated || (!state.exact && self.hasExactCuts(section))) {
+                if (!state.bounds || state.estimated || (!state.exact && typeof self.hasExactCuts === 'function' && self.hasExactCuts(section))) {
                     var recomputed = computeBounds();
                     if (recomputed) { state.bounds = recomputed; }
                     if (!state.bounds) { return; }
@@ -7297,7 +7297,7 @@ define([
             var computeBounds = function() {
                 var duration = audio.duration;
                 var usable = !!duration && isFinite(duration) && duration > 0;
-                var exact = usable ? self.exactNarrationBounds(section, segments, weights, duration, true) : null;
+                var exact = usable && typeof self.exactNarrationBounds === 'function' ? self.exactNarrationBounds(section, segments, weights, duration, true) : null;
                 state.exact = !!exact;
                 if (exact) {
                     state.estimated = false;
@@ -7350,7 +7350,7 @@ define([
                 // a real duration moments later. Caching the guess forever would run the
                 // whole section off a words-per-second approximation even when the exact
                 // figure was available a beat later.
-                if (!state.bounds || state.estimated || (!state.exact && self.hasExactCuts(section))) {
+                if (!state.bounds || state.estimated || (!state.exact && typeof self.hasExactCuts === 'function' && self.hasExactCuts(section))) {
                     var recomputed = computeBounds();
                     if (recomputed) { state.bounds = recomputed; }
                     if (!state.bounds) { return; }
