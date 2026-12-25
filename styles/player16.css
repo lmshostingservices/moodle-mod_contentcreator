@@ -13522,10 +13522,18 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 /* 16.3.35: every ring and circle outline is 1px (Jamie, 22 Dec 2026). Ring strokes are non-scaling so the SVG's
    viewBox can't thicken them. */
-.cc16.cc16.cc16 :is(.cc16-ring, .cc16-mini) circle,
+.cc16.cc16.cc16 :is(.cc16-ring, .cc16-mini) circle {
+    stroke-width: 1px !important;
+    vector-effect: non-scaling-stroke;
+}
+
+/* v16.3.86: the sidebar "topics complete" ring specifically read as too thin at 1px (Jamie, 25
+   Dec 2026) - split out of the shared 1px rule above so only this one ring goes to 2px; the
+   welcome-page ring and the mini step dots (.cc16-ring, .cc16-mini) keep the 1px Jamie asked for
+   on 22 Dec 2026, since he flagged only this sidebar ring this time. */
 .cc16.cc16.cc16 .cc16-m-prog .cc16-ring-fg,
 .cc16.cc16.cc16 .cc16-m-prog .cc16-ring-bg {
-    stroke-width: 1px !important;
+    stroke-width: 2px !important;
     vector-effect: non-scaling-stroke;
 }
 

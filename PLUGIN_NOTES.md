@@ -438,3 +438,47 @@ counted-but-deferred, which could shrink the total and make a later step's compu
 arrive earlier than its real weight justifies - but this has NOT been confirmed live (needs
 reproducing with actual voiceover playback and comparing audio position against trigger time,
 which wasn't done this session due to time). Needs live reproduction before a fix is attempted.
+
+## 16.3.86 (2026-12-25) - voiceover spoke the "Scene Setting" label before the title; progress ring too thin
+
+**Voiceover reading the flow-badge label before the title (fixed):** Jamie reported "on the first
+slide it says a few things - scene setting then reads out the title", and wants ONLY the title
+read, nothing else. ROOT CAUSE, found by reading the narration-script builder (not guessed):
+`cc-state.js`'s `_voEmitCard` (the per-card/per-section narration script builder, shared by both
+the legacy whole-section audio and the newer per-card clips via `buildCardVoiceoverSegments`) has
+a "7-card type" branch for scene-setting/hook-scenario cards (and five sibling types) that builds
+a heading line as `_7headLabel + ': ' + cardHeading` - i.e. "Scene Setting: <the title>." - and
+speaks that whole line first. The flow badge's on-screen label ("Scene Setting") was never meant
+to be spoken, only shown visually (cc-card-slots.js renders it as a pill); narration glued it onto
+the title anyway. FIXED: when a real heading exists, only the heading itself is spoken now; the
+label-only fallback (for a card with no heading at all) is unchanged. Confirmed by reading the
+single shared code path both narration systems funnel through, so this fixes it for both old
+whole-section audio and the newer per-card clips without a second fix elsewhere.
+**Not yet regenerated**: existing narration audio already synthesised under the old script still
+says "Scene Setting: ..." until a teacher re-opens the slide and its voiceover text hash changes,
+triggering regeneration (the existing schema/hash-based staleness check handles this automatically
+- no manual regeneration needed, but it won't happen until that card's edit screen is next opened).
+
+**Progress ring too thin (fixed):** Jamie's own instruction from v16.3.35 (22 Dec 2026) set every
+ring/circle stroke to 1px. He flagged specifically the sidebar "topics complete" ring as now too
+thin and asked for 2px. Rather than reverting the whole v16.3.35 rule (which also covers the
+welcome-page ring and the mini step dots, neither of which he flagged this time), split the
+sidebar progress ring (`.cc16-m-prog .cc16-ring-fg/.cc16-ring-bg`) out into its own 2px rule and
+left the rest at 1px.
+
+**Image not full height in student/teacher/admin view - investigated, NOT reproduced:** Jamie
+reported the image on topic 1.2 slide 6 ("You Are Ready When You Can...") not reaching full
+height, with a screenshot showing a gap between the image and the bottom bar. Live-measured
+`.cc5-slide-image-container`, its `<img>`, and `.cc5-slide-content` on this EXACT slide/card, in
+Student view, Teacher view (edit mode off) and Site Owner/admin view, at desktop width: all three
+report identical heights for container/image/content (no gap) in every role checked. Considered and
+ruled out: (a) a stale `cc16--text-heavy` class surviving a step change - checked the code path
+(`textHeavy()` in cc-player-shell.js only runs on a fresh slide mount, not on every stepped-card
+change within a topic, so this COULD explain a stale layout class in principle) but that class
+either shows the image at full size or hides it completely (`display:none` in CSS) - it has no
+partial-height state, so it does not match what the screenshot shows; (b) the new 16.3.83 image
+entrance animation - ruled out because moodle.cbplugins.com is still running 16.3.80, which has no
+such animation at all. Not yet checked: Teacher with Edit mode ON specifically (only edit mode OFF
+was tested), and a narrower viewport than the one used here. Flagging as unreproduced rather than
+guessing at a fix per the "no guessing" rule - will act the moment it is caught live again or on a
+specific viewport/role Jamie can point to.

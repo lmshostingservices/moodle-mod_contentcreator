@@ -77,7 +77,7 @@ define([], function() {
     // system-prompt cache on this exact value, so every regeneration run under 16.3.70-16.3.72
     // was silently reusing prompt-cache entries keyed to 16.3.69, masking any prompt-affecting
     // fix shipped in those three releases until a cache miss happened for an unrelated reason.
-    var CC_VERSION = '16.3.85';
+    var CC_VERSION = '16.3.86';
 
     // v11.02: Moved from player5.js  -  single source of truth for both builder and player.
     // Any stored voiceover whose voiceoverSchemaVersion !== VOICEOVER_SCHEMA_VERSION was
@@ -1076,9 +1076,16 @@ define([], function() {
                                     (_titleNorm === _norm(_7headLabel) || _titleNorm === _norm(_7head && _7head[1])))
                                 || _cardHeading === _7headLabel
                                 || _titleNorm === 'youhavethisskillwhenyoucan';
-                            _7headText = (_cardHeading && !_titleIsDupe)
-                                ? (_7headLabel + ': ' + _fg(_cardHeading))
-                                : _7headLabel;
+                            // v16.3.85 FIX-VO-SCENE-SETTING-PREFIX (bible, Jamie 25 Dec 2026):
+                            // this used to speak "Scene Setting: <the title>." - the flow
+                            // badge's own on-screen label glued onto the card's title - so the
+                            // very first thing a learner heard on a hook-scenario card was two
+                            // things, not one: the label, then the title. Jamie wants only the
+                            // title read out. The label still renders visually as the on-screen
+                            // flow badge (cc-card-slots.js); it is just never spoken. When there
+                            // is no heading at all, falling back to the label is still better
+                            // than silence, so that case is unchanged.
+                            _7headText = (_cardHeading && !_titleIsDupe) ? _fg(_cardHeading) : _7headLabel;
                             _7parts.push(_7headText + '.');
                         }
                         // v12.25: Explicit voiceover script takes priority over structural
