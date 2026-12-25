@@ -10601,10 +10601,12 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    same test) with a lower viewport cap as a ceiling, so the glide-to-top room shrinks with the panel
    instead of with the browser window: still real room when there is a long list, roughly half the
    size when there isn't. */
+/* 16.4.0 (Jamie, 25 Dec 2026, second report of the same gap, student view): no spare room at all. The topic being
+   played still glides up the list as far as the list can scroll; near the end it simply stops lower, in view. */
 .cc16-m-list.cc16-m-list::after {
-    content: '';
-    display: block;
-    block-size: min(60vh, 45%);
+    content: none;
+    display: none;
+    block-size: 0;
 }
 
 /* v16.3.3: on a phone the menu is a bottom sheet; the spare room only left a blank screen under the last item. */
@@ -13982,4 +13984,151 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 
 .cc16.cc16 .cc16-wl-vojunk p {
     margin: 0 0 12px;
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026, student view): the welcome card and the "Your progress" card were square while the
+   topic cards beside them are rounded (12px), and the progress card had no border at all, only a shadow (16.3.36
+   gave all three the firmer edge colour, but this one never had a border for it to colour). Same card treatment
+   for all three. 0,4,0 + !important to beat the v16.3.23 square reset. */
+.cc16.cc16.cc16.cc16 .cc16-wl-hero,
+.cc16.cc16.cc16.cc16 .cc16-wl-side .cc16-wl-prog {
+    border-radius: 12px !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-wl-side .cc16-wl-prog {
+    border: 1px solid #cfd6de !important;
+    background: var(--cc16-surface, #fff);
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026: "your building activity components ignoring the /moodle-design-system-premium, no rounded
+   corners"): every knowledge check component follows MDS Premium corners, on all 21 question types, beating the
+   v16.3.23 square reset (.cc16.cc16 * { border-radius: 0 !important }). Measured live on Category sort: buckets,
+   items area, item chips, the feedback box and the type/PC badges were all 0px.
+   - containers and boxes that hold other things: 12px (MDS lg, the premium card radius)
+   - cards, answers and controls a learner picks, drags or types into: 8px (MDS md, the control radius)
+   - badges: 6px (MDS sm)
+   - markers that are circles stay circles (ticks, the swipe stamp, numbered dots), untouched here. */
+.cc16.cc16.cc16.cc16 .cc16-layer :is(.cc16-q-bucket, .cc16-q-bank, .cc16-q-passage, .cc16-q-diagram, .cc16-q-rm,
+    .cc16-q-rm-wrap, .cc16-q-rm-result, .cc16-q-outcome, .cc16-q-statement, .cc16-q-swipe, .cc16-q-deck, .cc16-q-note,
+    .cc16-q-fb, .cc16-q-fb .cc16-alert, .cc16-q-slider, .cc16-q-key) {
+    border-radius: 12px !important;
+}
+
+/* A bucket's heading strip sits inside the bucket's top edge, so it takes the same top corners. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-bucket-h {
+    border-radius: 11px 11px 0 0 !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer :is(.cc16-q-opt, .cc16-q-img, .cc16-q-row, .cc16-q-ord-item, .cc16-q-chip, .cc16-q-card,
+    .cc16-q-dnd, .cc16-q-gap, .cc16-q-gapin, .cc16-q-match-row, .cc16-q-match-l, .cc16-q-rm-opt, .cc16-q-rm-c,
+    .cc16-q-rm-step, .cc16-q-seg, .cc16-q-seg button, .cc16-q-sw, .cc16-q-sw-w, .cc16-q-tag, .cc16-q-fix, .cc16-q-answer,
+    .cc16-q-img-ph, .cc16-q-slider-val, .cc16-q-pin-label, .cc16-q-txt, .cc16-q-body select, .cc16-q-body input,
+    .cc16-q-body textarea, .cc16-q-flips button.cc16-q-flip, .cc16-q-flip-face) {
+    border-radius: 8px !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer :is(.cc16-badge, .cc16-pc) {
+    border-radius: 6px !important;
+}
+
+/* The question footer's top hairline (box-shadow 0 -1px 0) drew a line right across the question above the Check
+   answer row (Jamie, "why is there a line here"). No divider: the space does that job. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-foot {
+    box-shadow: none !important;
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026, "why doesn't the do's and don'ts card go all the way to the edge, and why isn't there
+   any colouring ... why doesn't your new activity match all of the other activity styles"): Category Sort now draws
+   its groups the way the old Category Sort activity did (.cc5-sort-header in this file): a left-aligned heading with
+   an outlined icon tile, green tick #357a32 for the good group and red cross #ca3120 for the bad one, no white strip.
+   The heading was `flex: 0 0 100%` with -10px side margins inside a wrapping flex bucket, so it was sized to the
+   content box and stopped 20px short of the right edge; its basis now includes both margins. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket-h {
+    flex: 0 0 calc(100% + 20px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -10px 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 600;
+    text-align: start;
+    background: transparent;
+    border: 0;
+    color: #1d2125;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-tone {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 4px;
+    box-sizing: border-box;
+    border-radius: 8px !important;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    font-size: 12px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-bucket--good .cc16-q-tone {
+    color: #357a32;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-bucket--bad .cc16-q-tone {
+    color: #ca3120;
+}
+
+/* Items placed in a group sit left-aligned, as the old activity's placed items did. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-bucket .cc16-q-chip {
+    text-align: start;
+    justify-content: flex-start;
+}
+
+/* 16.4.0 (Jamie, 25 Dec 2026, "the feedback appears on the right after someone answers a question, not a big ugly grey
+   box that just sits there"): the feedback column keeps its place, so the question never moves, but shows nothing
+   until the answer is marked. The feedback then slides in. Same for the old quiz's feedback panel. */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty {
+        border: 0 !important;
+        background: none !important;
+        box-shadow: none !important;
+    }
+
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-layer .cc16-scroll:has(> .cc16-q-body) > .cc16-q-fb:empty::before {
+        content: none !important;
+        display: none !important;
+    }
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-fb > .cc16-alert {
+    animation: cc16-fb-in .32s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+.cc16.cc16.cc16.cc16:not(.cc16--phone) .cc5-decision-challenge .cc5-quiz-question.cc5-active > .cc16-fb:has(> .cc16-fb-empty) {
+    visibility: hidden;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-decision-challenge .cc16-fb > .cc16-fb-in {
+    animation: cc16-fb-in .32s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+@keyframes cc16-fb-in {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-fb > .cc16-alert,
+    .cc16.cc16.cc16.cc16 .cc5-decision-challenge .cc16-fb > .cc16-fb-in {
+        animation: none;
+    }
 }

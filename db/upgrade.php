@@ -541,5 +541,13 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122515, 'contentcreator');
     }
 
+    if ($oldversion < 2026122517) {
+        // V16.4.0: converted Category Sort questions get the old activity's look back: a green tick on the
+        // first group (Do's) and a red cross on the second (Don'ts).
+        $n = \mod_contentcreator\local\kc\legacy::add_sort_tones();
+        mtrace('mod_contentcreator: coloured ' . $n . ' converted Category Sort questions');
+        upgrade_mod_savepoint(true, 2026122517, 'contentcreator');
+    }
+
     return true;
 }

@@ -512,7 +512,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.root.style.boxSizing = '';
                 this.root.style.padding = '';
                 this.root.style.background = '';
-                this.root.style.removeProperty('--cc16-frame-h');
+                // 16.4.0 (Jamie, 25 Dec 2026, screenshot of a grey strip under the player in Edit mode): with no height
+                // at all the frame fell back to the stylesheet's fixed 760px whatever the window, leaving a gap above the
+                // pinned bottom bar on a tall window and running under it on a short one. Give it the same height as in
+                // viewing mode (the room under the page header), and none of the edge pulls and trims that clashed
+                // with Moodle's editing controls (the reason for v16.3.77).
+                var be = this.band();
+                this.root.style.setProperty('--cc16-frame-h', Math.max(520, Math.floor(be.bottom - be.top)) + 'px');
+                this.pinBar();
                 return;
             }
             // v16.3.15: undo last time's edge-to-edge shift so the page's own padding can be measured.
@@ -804,15 +811,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // left a band of empty space under every slide and question: the main reason a picture stopped
             // short of the bar and the last line of a question was clipped (measured on Harbourline, 25 Dec 2026).
             // Reserve only what the bar really covers, never more than its own height.
+            // Reserve what the bar covers, however much that is (the frame can run a little past the bottom of the
+            // window when the page is scrolled), but always leave the stage room for a slide.
             var barH = bar.offsetHeight || 56;
             var barTop = window.innerHeight - foot - barH;
-            var over = Math.max(0, Math.min(barH, Math.ceil(r.bottom - barTop)));
+            var over = Math.max(0, Math.min(Math.ceil(r.bottom - barTop), Math.max(barH, Math.floor(r.height) - 320)));
             if (this.barOver !== over) {
                 this.barOver = over;
                 this.root.style.setProperty('--cc16-bar-over', over + 'px');
-                // The stage just gained or lost room: size the slide again (fit() calls back here, and the value
-                // is then unchanged, so this does not loop).
-                window.requestAnimationFrame(this.fit.bind(this));
+                // The stage just gained or lost room: size the slide again once things settle (scrolling calls this on
+                // every frame). fit() calls back here, and the value is then unchanged, so this does not loop.
+                window.clearTimeout(this.barRefit);
+                this.barRefit = window.setTimeout(this.fit.bind(this), 150);
             }
         },
 

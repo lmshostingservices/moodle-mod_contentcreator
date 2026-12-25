@@ -209,7 +209,13 @@ class question {
                 return (count($c['pairs']) >= 2 && count($rights) === count($c['pairs'])) ? $c : null;
             case 'category_sort':
                 $c['categories'] = array_map(function ($x) {
-                    return ['id' => $x['id'], 'name' => self::text($x['name'] ?? '', 120)];
+                    $cat = ['id' => $x['id'], 'name' => self::text($x['name'] ?? '', 120)];
+                    // 16.4.0: a group converted from the old Do's / Don'ts activity keeps its tone, so it is drawn with
+                    // the same green tick or red cross the old activity had. Other sorts have no tone.
+                    if (in_array($x['tone'] ?? '', ['good', 'bad'], true)) {
+                        $cat['tone'] = $x['tone'];
+                    }
+                    return $cat;
                 }, self::ids((array)($q['categories'] ?? []), 'c'));
                 $catids = array_column($c['categories'], 'id');
                 $c['items'] = array_values(array_filter(array_map(function ($i) {

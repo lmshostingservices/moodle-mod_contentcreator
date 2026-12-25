@@ -376,8 +376,14 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                 break;
             case 'category_sort': (function() {
                 root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-buckets">' + q.categories.map(function(c) {
-                    return '<div class="cc16-q-bucket cc16-slot" role="button" tabindex="0" data-t="' + esc(c.id) + '" aria-label="' +
-                        esc(S.qAddTo.replace('{$a}', c.name)) + '"><b class="cc16-q-bucket-h">' + esc(c.name) + '</b>' +
+                    // 16.4.0: a group with a tone (converted from the old Do's / Don'ts activity) is drawn as the old
+                    // activity drew it: a green tick or a red cross in an outlined tile before the heading.
+                    var tone = c.tone === 'good' || c.tone === 'bad' ? c.tone : '';
+                    return '<div class="cc16-q-bucket cc16-slot' + (tone ? ' cc16-q-bucket--' + tone : '') +
+                        '" role="button" tabindex="0" data-t="' + esc(c.id) + '" aria-label="' +
+                        esc(S.qAddTo.replace('{$a}', c.name)) + '"><b class="cc16-q-bucket-h">' +
+                        (tone ? '<span class="cc16-q-tone" aria-hidden="true">' + fa(tone === 'good' ? 'check' : 'xmark') +
+                        '</span>' : '') + esc(c.name) + '</b>' +
                         '<span class="cc16-slot-items"></span></div>';
                 }).join('') + '</div><div class="cc16-q-bank" role="group" aria-label="' + esc(S.qItems) + '"><span ' +
                     'class="cc16-eyebrow">' + esc(S.qItems) + '</span><div class="cc16-q-bank-items"></div></div></div>';

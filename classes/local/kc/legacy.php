@@ -501,6 +501,36 @@ class legacy {
     }
 
     /**
+     * 16.4.0: give converted Category Sort questions their good / bad tone (green tick, red cross), as the old
+     * activity drew them. For courses converted before the tone was stored. Only questions the conversion made.
+     *
+     * @return int How many questions were changed.
+     */
+    public static function add_sort_tones(): int {
+        global $DB;
+        $n = 0;
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, course, manifestjson, kcconfig');
+        foreach ($rs as $cc) {
+            $manifest = store::manifest($cc);
+            foreach ((array)($manifest['activitySettings']['legacyMap'] ?? []) as $entry) {
+                $id = (int)($entry['sort'] ?? 0);
+                $where = ['id' => $id, 'contentcreatorid' => $cc->id];
+                $row = $id ? $DB->get_record('contentcreator_kcq', $where, 'id, questionjson') : null;
+                $q = $row ? json_decode((string)$row->questionjson, true) : null;
+                if (!is_array($q) || count((array)($q['categories'] ?? [])) !== 2 || !empty($q['categories'][0]['tone'])) {
+                    continue;
+                }
+                $q['categories'][0]['tone'] = 'good';
+                $q['categories'][1]['tone'] = 'bad';
+                $DB->set_field('contentcreator_kcq', 'questionjson', json_encode($q), ['id' => $row->id]);
+                $n++;
+            }
+        }
+        $rs->close();
+        return $n;
+    }
+
+    /**
      * The Flip & Learn or Category Sort question for one page, harvested exactly as the conversion does. Used by
      * printjunk to rebuild a converted question from a cleaned page.
      *
@@ -574,8 +604,8 @@ class legacy {
             'prompt' => get_string('cclabel_categorySort', 'mod_contentcreator'),
             'hint' => '', 'feedbackCorrect' => '', 'feedbackIncorrect' => '', 'mapping' => [],
             'categories' => [
-                ['id' => 'c1', 'name' => get_string('cclabel_' . $pair[0], 'mod_contentcreator')],
-                ['id' => 'c2', 'name' => get_string('cclabel_' . $pair[1], 'mod_contentcreator')],
+                ['id' => 'c1', 'name' => get_string('cclabel_' . $pair[0], 'mod_contentcreator'), 'tone' => 'good'],
+                ['id' => 'c2', 'name' => get_string('cclabel_' . $pair[1], 'mod_contentcreator'), 'tone' => 'bad'],
             ],
             'items' => $items,
         ];
