@@ -662,3 +662,20 @@ to the end of the standard release checklist above the version-bump/commit/push 
   must stay idempotent (keyed guards in enterEffect/subCards/cardPicture).
 - **Test trap**: wrapping `HTMLMediaElement.prototype.play` twice in the page recursed and broke playback; use
   `ajaxComplete` hooks and the on-screen clock instead.
+
+## 16.4.12 - 16.4.18 learnings (25 Dec 2026)
+- Pictures are square (1:1, 1024x1024, gpt image quality "high" on lms-labs.com) in a column `min(100cqh, 50cqw)`,
+  `object-fit: cover`, centred. picShape/picFit are no-ops. No backdrop-filter anywhere in the player
+  (any blur left on a course page is format_aicourse's `aicourse-*` elements, not ours).
+- Pictures are drawn by the cron adhoc task `\mod_contentcreator\task\redraw_pictures` (classes/local/pictures.php), one at a
+  time, ~30s each, 240s budget per run, then requeues itself (60s; 10 min after 3 failures). The task context does NOT
+  load local_aiconfig: pictures::draw() require_once's local/aiconfig/lib.php (missing that = every run "0 drawn").
+  Run one by hand: /admin/tool/task/run_adhoctasks.php?id=<id>; the output shows "picture not drawn: <reason>".
+- One-clip topics: prepareVirtualCardClips must fetch pluginfile with credentials 'same-origin' (omit = login page =
+  "could not split the section clip"). Cut points are also kept in _exactCuts so a topic already playing as one clip
+  switches its slide boundaries to the real pauses (exactNarrationBounds / hasExactCuts).
+- 16.4.13 deleted seekSharedClipToPeek by accident while editing the picture helpers next to it; bar Play threw and
+  `_playBtnBusy` stayed true forever. tests/js/test-player-methods-defined.js now fails CI on any this.x()/self.x() call
+  to a method that isn't defined. Never edit a range of methods without re-running it.
+- Test-site tip: the Chrome extension's javascript_tool runs in an isolated world; to watch page audio, inject a
+  <script> that wraps HTMLMediaElement.prototype.play and writes state to document.body.dataset.
