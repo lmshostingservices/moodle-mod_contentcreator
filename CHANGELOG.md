@@ -1,6 +1,6 @@
 # Changelog
 
-## 16.4.16 (2026-12-25)
+## 16.4.17 (2026-12-25)
 
 - Next while the voice is playing: the slide no longer flips to the topic's first card and back (it redrew three times in under a second, so cards appeared twice). The voice moves straight to the new card's start.
 - Back, then Play: the voice starts at the beginning of the slide on screen (it could carry on from a later slide, or start again from the topic's first slide).
@@ -9,6 +9,7 @@
 - Pictures are now square. The picture column has a set width: on a full-width screen it is as wide as the slide is tall, and never more than half the slide's width. Opening the menu or course index never resizes it; if the space gets narrower, the picture is cropped evenly from the sides so it stays centred. No blur anywhere in the player. On phones the square picture sits full width above the text.
 - Older courses narrated as one clip per topic: the clip is now cut at its real pauses, one piece per slide (the cut never ran: it fetched the clip without the learner's Moodle login and got an error back). Next stops the old slide's voice exactly and starts the new slide's from its first word, and text cards come in just before the voice reaches them, never after.
 - Every course's pictures are redrawn square (with the client's logo when one is set) and the per-card pictures added, straight after the upgrade, by Moodle's background tasks (cron), one picture at a time. Nobody has to open the course and learners never wait: until a new picture is ready they see the existing one. New courses get theirs the same way as soon as they are saved. This costs the teacher no credits.
+- Play on the bottom bar works on every slide again (after Next, pressing Play could do nothing for the rest of the visit).
 - What you need to do: nothing (Moodle's cron must be running, as it always should be).
 
 ## 16.4.3 (2026-12-25)

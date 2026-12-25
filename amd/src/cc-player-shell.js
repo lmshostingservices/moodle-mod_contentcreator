@@ -1622,6 +1622,45 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.root.style.removeProperty('--cc16-pic-w');
         },
 
+        /**
+         * 16.4.10: Play after Back seeks a one-clip topic to the slide on screen. (16.4.17: restored; 16.4.13 deleted it
+         * by mistake, so bar Play threw and stayed dead.)
+         *
+         * @param {HTMLAudioElement} aud
+         */
+        seekSharedClipToPeek: function(aud) {
+            var p = this.player;
+            var sync = p && p._proseSync;
+            if (!aud || !sync || sync.audio !== aud || this.state.peek === null || !sync.segments || !sync.bounds) {
+                return;
+            }
+            var k = this.state.peek;
+            var voIndex = k;
+            if (sync.segmentsUseCardArrayIndex) {
+                var el = this.screenIn.querySelector('.cc5-prose-grid [data-prose-index="' + k + '"]');
+                var mapped = el ? parseInt(el.getAttribute('data-vo-card'), 10) : NaN;
+                if (!isNaN(mapped)) {
+                    voIndex = mapped;
+                }
+            }
+            for (var i = 0; i < sync.segments.length; i++) {
+                if (sync.segments[i] && sync.segments[i].cardIndex === voIndex) {
+                    var start = i === 0 ? 0 : sync.bounds[i - 1];
+                    if (isFinite(start) && start >= 0) {
+                        try {
+                            aud.currentTime = Math.max(0.01, start);
+                        } catch (e) {
+                            return;
+                        }
+                        sync.lastSeg = i;
+                        sync.holdFor = null;
+                        sync.skipPlayMark = true;
+                    }
+                    return;
+                }
+            }
+        },
+
         picBusy: function(root5) {
             return !!(this.picSwap || (root5 && root5.classList.contains('cc5-img-pending')));
         },
@@ -5331,6 +5370,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         break;
                     }
                     this._playBtnBusy = true;
+                    // 16.4.17: whatever happens below, the button must never stay locked (a throw here once left
+                    // Play dead for the rest of the visit).
+                    window.setTimeout(function() {
+                        self._playBtnBusy = false;
+                    }, 400);
                     var aud = p.currentAudio;
                     if (aud && !aud.paused) {
                         var pb = this.screenIn.querySelector('.cc5-voiceover-pause-btn');
