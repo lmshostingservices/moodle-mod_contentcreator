@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.3.80 (2026-12-25)
+
+- Fixed: a language-string ordering error (`p16_whatitcovers`/`p16_wlwelcomename` out of alphabetical order in `lang/en/contentcreator.php`) was failing Moodle's own Code Checker CI gate on every build since 16.3.77 introduced the welcome-firstname string. Nothing for site administrators to do; no user-facing change.
+
 ## 16.3.79 (2026-12-25)
 
 - Fixed: the welcome page's compact "Welcome"/progress card redesign (16.3.77) never actually took visual effect for the page title - a leftover rule from an earlier layout pass was silently overriding the new, smaller title size with the old, larger one. The title now renders at its intended smaller size, matching the approved mockup.
