@@ -73,6 +73,13 @@ class extras_teacher_get extends external_api {
         }, \mod_contentcreator\local\kc\question::TYPES);
         return ['json' => json_encode([
             'config' => store::config($cc),
+            // V16.3.87 FIX-CC-KC-REOPEN-SILENT (bible AY, Jamie 25 Dec 2026): whether this
+            // course has EVER had activity settings explicitly saved (kcconfig is non-empty),
+            // as distinct from store::config()'s own defaults-filled-in result, which looks
+            // identical whether a teacher chose those values or the course simply predates the
+            // activities feature. Lets the builder tell a genuine legacy course (never
+            // configured) from one where a teacher deliberately left activities off.
+            'configured' => !empty($cc->kcconfig),
             'questions' => $questions,
             'glossary' => store::glossary($cc, $manifest),
             'glossarycustom' => is_array($saved) && !empty($saved['terms']),

@@ -482,3 +482,79 @@ such animation at all. Not yet checked: Teacher with Edit mode ON specifically (
 was tested), and a narrower viewport than the one used here. Flagging as unreproduced rather than
 guessing at a fix per the "no guessing" rule - will act the moment it is caught live again or on a
 specific viewport/role Jamie can point to.
+
+## 16.3.87 (2026-12-25)
+
+**Welcome/Progress cards still too big after the 16.3.71 "halved" pass - root cause finally
+found (not guessed): two entire stale rule blocks were silently overriding the halving fix.**
+Jamie reported (12:57) the cards were still way too big despite the earlier halving work, and
+that card spacing looked uneven. Live-measured on a real course (elearning.caseycollegeofbeauty.com,
+5-topic course): hero 244px tall, "Your progress" side card 244px tall (not a coincidence - see
+below), `.cc16-wl-h1` itself genuinely at 19px (the earlier font-size-only fix from 16.3.79/16.3.81
+WAS live) - so the bug was never the title text, it was everything else around it.
+Reading every rule touching these selectors (not just the first match) found:
+1. `styles/player16.css` has an entire stale `/* 16.0.21 */`-dated block (grep `.cc16.cc16.cc16
+   .cc16-wl-hero` etc, now ~line 12354 onward) that predates the 16.3.71 halving rewrite and was
+   never removed. At 0,3,0 specificity it silently out-ranks 16.3.71's own hero/side rules (0,1,0)
+   for EVERY property except the one (`.cc16-wl-h1` font-size) that 16.3.79 patched in-place at
+   this same specificity level. Hero padding (24px 28px, not 16.3.71's 14px 18px) and side padding
+   (24px uniform) were both still coming from this dead-but-winning block. This is the exact
+   "duplicate escalating-specificity selector" pattern already logged repeatedly in this file
+   (sections AE/259, AQ/292-294, AT/312-313, 330) - this time it was hitting the WHOLE layout,
+   not one property, because only the title had ever been patched at this specificity before.
+2. The progress RING itself (`.cc16-wl-ring`, 88px x 88px since 16.3.54) was never touched by any
+   halving pass at all. Because `.cc16-wl-head`'s `align-items: stretch` forces the hero and
+   side/progress columns to equal height, the 88px ring (plus its own card's padding) alone was
+   tall enough to force BOTH cards to 244px regardless of how compact hero's own content was -
+   fixing hero's padding alone would have done almost nothing visually until this was found.
+3. `.cc16-wl-side` and its child `.cc16-wl-prog` were BOTH given their own border+shadow+padding
+   (a 16.3.36/22 Dec rule treats `.cc16-wl-prog` as the "real" card per its own comment, but an
+   earlier shared rule also kept `.cc16-wl-side` in the bordered-card list) - a card nested inside
+   an identical card, each with its own padding. This is what read as "the distance between the
+   cards breaking the padding rule of everything being even": Hero had one frame/one padding,
+   Progress had two of each. Also found: the 24 Dec padding fix for `.cc16-wl-prog` claimed to
+   match `.cc16-wl-cardbtn`'s padding but used 20px 22px when cardbtn's real value is 12px 14px -
+   never actually matched, from the day it was written.
+FIXED: hero/side padding restored to the 16.3.71 compact values at the winning specificity level;
+ring shrunk 88px->64px desktop (52px mid/phone, was 72px); `.cc16-wl-side` dropped from the shared
+bordered-card rule so only `.cc16-wl-prog` carries chrome, and its own padding corrected to
+actually match cardbtn (12px 14px); `.cc16-wl-side`'s own padding zeroed (prog's padding is now
+the only inner spacing). Re-measure after install: hero and side column height should now be
+driven by their own (much smaller) content, not by the 88px ring.
+
+**Topic grid never actually gave "5 across, N rows" - root cause found, not guessed.** Jamie asked
+for a 5-column grid that wraps into 2-3 rows depending on topic count; `.cc16-wl-grid` instead used
+`grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))`, which fits however many 200px+
+tracks the current viewport allows, not a fixed count - measured live at 1920px wide it produced
+7 columns, squeezing all 5 of this course's topics into one single row stretched across the full
+page width; an 8-topic course would have put 7 in row one and 1 alone in row two, never 5+3.
+FIXED: `repeat(5, minmax(0,1fr))` on desktop, stepped down to 3 columns at `--mid` and 2 at
+`--phone` (previously also auto-fill at those sizes) - topics now wrap into rows of a fixed count
+at every width instead of reflowing to fill whatever space is available. Also normalised one
+spacing value (`.cc16-wl-grid`'s gap, 14px, and `.cc16-wl-cardbtn`'s horizontal padding, also 14px)
+to 16px - the only two values in this entire card group that didn't fit the 4/8 spacing scale
+every other value here uses (8/12/16/20/24), a likely second contributor to the "not even" look.
+
+**Old-course knowledge-check regeneration silently skipping already-saved settings - found a more
+severe bug than previously logged, and fixed it.** Bible section AY had flagged this only as "no
+prompt to add activities to a legacy course". Tracing the actual call chain
+(`loadManifest(regenerateFailedOnly=true)` -> `triggerFailedRegeneration` -> `runActivitiesThenLock`
+in `amd/src/builder.js`) found something worse: `runActivitiesThenLock()` gated the whole AI
+activities-generation step on the module-level `kcCfg` variable, which is ONLY ever populated by
+`loadActivitiesSettings()` - and that function is ONLY ever called from the step-2-to-3 wizard
+transition. The automatic "reopen an old course to regenerate a failed slide" path never goes
+through that wizard, so `kcCfg` was still its initial `null` every time - meaning a teacher who HAD
+already turned activities on and saved settings for a course got NONE generated whenever that
+course was reopened via this path, silently, every time, not just missing a UI prompt.
+FIXED: `extras_teacher_get.php`'s webservice response now also returns a `configured` boolean
+(`!empty($cc->kcconfig)` - whether this course has ever had activity settings explicitly saved, as
+distinct from `store::config()`'s result, which always looks the same whether a teacher chose
+those values or the course simply predates the feature). `runActivitiesThenLock()` now always
+fetches this fresh config itself instead of trusting the possibly-stale/null `kcCfg`, so activities
+generation correctly runs for any course with saved settings even on this silent reopen path. A
+plain reopen of an already-built course (not regenerating anything) picks up the same flag via a
+new `refreshKcConfiguredFlag()` call before `renderLocked()`. When `configured` is false (a genuine
+legacy course that never had activities settings saved at all, not one where a teacher chose "off"),
+`renderLocked()` now shows a one-time banner offering to add knowledge checks, linking to
+`checks.php?id=<cmid>` - it stops appearing on its own the moment a teacher ever saves activity
+settings for that course (kcconfig stops being empty), so there's no separate dismiss state to track.

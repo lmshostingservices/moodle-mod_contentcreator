@@ -329,7 +329,10 @@ define([
         // v16.3.57 FIX-CC-ACTIVITIES-FLOW: the "before Generate" activities panel on step 3.
         'msgkcheading', 'msgkcsubtitle', 'msgkcloading', 'msgkcloadfailed', 'msgkcenabled',
         'msgkctypes', 'msgkcperpc', 'msgkcvoicelang', 'msgkcvoicelangsame', 'msgkctotalhint',
-        'msgkcpartialfail'
+        'msgkcpartialfail',
+        // V16.3.87 FIX-CC-KC-REOPEN-SILENT: the one-time "add knowledge checks?" banner on a
+        // genuine legacy course (renderLocked()).
+        'msgkcneveraddedtitle', 'msgkcneveraddedbody', 'msgkcneveraddedbtn'
     ];
 
     /**
@@ -1270,6 +1273,12 @@ define([
     let kcCfgLoaded = false;
     let kcTypesCatalog = [];
     let kcRecommended = [];
+    // V16.3.87 FIX-CC-KC-REOPEN-SILENT: true once we know this course has NEVER had activity
+    // settings explicitly saved (server's kcconfig column empty) - distinct from kcCfg itself,
+    // which is always a filled-in object (store::config() fills in defaults) and so can't tell
+    // "teacher chose this" from "course predates the feature". Drives the one-time offer banner
+    // on the locked/completed screen (renderLocked()).
+    let kcNeverConfigured = false;
     // '' means "use the course's own voiceover language, whatever it ends up being" - the
     // common case. Only set once the teacher explicitly picks something else for activities.
     let kcVoiceLanguage = '';
@@ -5305,8 +5314,37 @@ define([
      * activities settings moved to step 3, which forced the two-step flow Jamie's 20:04
      * instruction explicitly ended, and skipped newly-chosen activities settings entirely on
      * an old course with nothing to regenerate.
+     *
+     * V16.3.87 FIX-CC-KC-REOPEN-SILENT (bible AY, Jamie 25 Dec 2026, "investigate adding
+     * activities into old courses... is it a seamless, obvious way"): this used to gate the
+     * whole block on the module-level `kcCfg` variable, which is ONLY populated by
+     * loadActivitiesSettings() - and that is only ever called from the step-2-to-3 wizard
+     * transition (handleNextStep). The path that reaches this function when an old course is
+     * simply reopened to regenerate failed slides (loadManifest(true) -> triggerFailedRegeneration
+     * -> here) never goes through steps 1-2-3 at all, so kcCfg was still its initial `null` -
+     * meaning a teacher who HAD already turned activities on for this course got NONE generated
+     * on reopen, silently, every time. Fetching the real saved config here, always, first,
+     * fixes that outright (not just the "no prompt to add activities" gap originally flagged) -
+     * and the fresh fetch also tells a genuine legacy course (never configured at all) from one
+     * where a teacher deliberately left activities off, via the server's new `configured` flag.
      */
     const runActivitiesThenLock = async() => {
+        let extrasData = null;
+        try {
+            const extras = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get',
+                args: {cmid: cmid}}])[0];
+            extrasData = JSON.parse(extras.json);
+            // Always refresh from the server's own record - never trust whatever kcCfg happened
+            // to be left at by an earlier, possibly-skipped, step of this same page load.
+            kcCfg = extrasData.config;
+            kcNeverConfigured = !extrasData.configured;
+        } catch (e) {
+            CcState.createLogger(true).warn('[CC] could not load activities settings:', e && e.message ? e.message : e);
+            // Unknown state: never silently skip a teacher's saved settings just because this
+            // one fetch failed, but never claim "never configured" either - leave whatever
+            // kcCfg/kcNeverConfigured already held (set by the normal step-3 panel, or their
+            // own safe initial defaults) rather than guessing.
+        }
         if (kcCfg && kcCfg.enabled !== false && (kcCfg.types || []).length) {
             const genStatusEl = document.getElementById('cc-gen-status');
             if (genStatusEl) {
@@ -5314,9 +5352,11 @@ define([
             }
             let kcResult = {made: 0, errors: []};
             try {
-                const extras = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get',
-                    args: {cmid: cmid}}])[0];
-                const extrasData = JSON.parse(extras.json);
+                if (!extrasData) {
+                    const extras = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get',
+                        args: {cmid: cmid}}])[0];
+                    extrasData = JSON.parse(extras.json);
+                }
                 kcResult = await KcGenerator.generateAll({
                     cmid: cmid,
                     ajaxUrl: M.cfg.wwwroot + '/mod/contentcreator/ajax.php',
@@ -5580,20 +5620,40 @@ define([
         return true;
     };
 
+    /**
+     * V16.3.87 FIX-CC-KC-REOPEN-SILENT (bible AY): a plain reopen of an already-built course
+     * (not the regenerate-failed path, which gets this from runActivitiesThenLock instead)
+     * never otherwise learns whether activities have ever been configured - needed so
+     * renderLocked() can offer the one-time "add knowledge checks" banner on a genuine legacy
+     * course. Best-effort only: a failed fetch leaves kcNeverConfigured at its existing value
+     * rather than guessing, and never blocks rendering the locked screen.
+     */
+    const refreshKcConfiguredFlag = async() => {
+        try {
+            const extras = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get',
+                args: {cmid: cmid}}])[0];
+            const d = JSON.parse(extras.json);
+            kcNeverConfigured = !d.configured;
+        } catch (e) {
+            CcState.createLogger(true).warn('[CC] could not check activities-configured state:', e && e.message ? e.message : e);
+        }
+    };
+
     const loadManifest = (regenerateFailedOnly = false) => {
         Ajax.call([{
             methodname: 'mod_contentcreator_get_manifest',
             args: { cmid: cmid }
-        }])[0].then(response => {
+        }])[0].then(async response => {
             if (response.manifest) {
                 const result = ManifestBuilder.deserialize(response.manifest);
                 if (result.success && ManifestBuilder.isLocked(result.manifest)) {
                     manifest = result.manifest;
-                    
+
                     // v6.6.15: Auto-regenerate failed slides if requested
                     if (regenerateFailedOnly) {
                         triggerFailedRegeneration(manifest);
                     } else {
+                        await refreshKcConfiguredFlag();
                         renderLocked();
                     }
                 } else {
@@ -14719,6 +14779,31 @@ define([
                 + '</div>';
         }
 
+        // V16.3.87 FIX-CC-KC-REOPEN-SILENT (bible AY, Jamie 25 Dec 2026): a genuine legacy
+        // course - one whose activity settings were never explicitly saved at all, not one
+        // where a teacher chose "off" - gets a one-time, visible offer to add knowledge checks,
+        // with a direct link into checks.php, instead of leaving it discoverable only via
+        // Moodle's generic activity Settings menu. "One-time" here means "until a teacher ever
+        // saves activity settings for this course" - the moment checks.php or step 3 saves a
+        // config, kcconfig stops being empty and this banner stops appearing on its own, with
+        // no separate dismiss state to track.
+        let kcOfferHtml = '';
+        if (kcNeverConfigured) {
+            kcOfferHtml = '<div class="cc-update-panel">'
+                + '<div class="cc-update-head">'
+                + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                + 'class="cc-update-icon"><path d="M9 11l3 3L22 4"/>'
+                + '<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
+                + '<h3 class="cc-update-title">' + s('msgkcneveraddedtitle') + '</h3>'
+                + '</div>'
+                + '<p class="cc-update-desc">' + s('msgkcneveraddedbody') + '</p>'
+                + '<a class="cc-btn cc-btn-secondary" href="' + M.cfg.wwwroot + '/mod/contentcreator/checks.php?id='
+                + cmid + '" data-testid="link-add-knowledge-checks">'
+                + s('msgkcneveraddedbtn')
+                + '</a>'
+                + '</div>';
+        }
+
         container.innerHTML = `
             <div class="cc-locked">
                 <div class="cc-locked-header">
@@ -14739,6 +14824,8 @@ define([
                 ${qaResultsHtml}
 
                 ${updateHtml}
+
+                ${kcOfferHtml}
 
                 <div class="cc-locked-actions">
                     <button type="button" class="cc-btn cc-btn-ghost" id="cc-reset-btn" data-testid="button-reset">

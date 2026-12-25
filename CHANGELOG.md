@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.3.87 (2026-12-25)
+
+- Fixed: the course home page's "Welcome" and "Your progress" cards were still noticeably large after an earlier pass meant to shrink them - a leftover, higher-priority style rule from an older design had been silently cancelling that shrink out the whole time. They are now genuinely compact.
+- Fixed: the "Your progress" card had two overlapping borders/padding boxes (one too many), making its spacing look uneven next to the Welcome card. It now has one.
+- Fixed: the course topics below no longer squeeze into a single row that stretches the full screen width - they now lay out in a fixed 5-per-row grid (fewer on narrower screens), wrapping to a new row once a course has more than 5 topics.
+- Fixed: a mismatched spacing value between topic cards that didn't match the rest of the page's spacing.
+- Fixed activities (knowledge checks) not being generated when an existing course was reopened to regenerate a failed slide, even if a teacher had already turned activities on and saved settings for that course - they were silently skipped on this path only. A one-time banner now also invites a teacher to add knowledge checks when reopening a course that was built before the activities feature existed and never had settings saved at all.
+
 ## 16.3.86 (2026-12-25)
 
 - Fixed: the voiceover on a scene-setting card no longer reads the on-screen section label ("Scene Setting") out loud before the slide's title - it now reads only the title.
