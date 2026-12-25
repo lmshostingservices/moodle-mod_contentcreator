@@ -490,5 +490,25 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122000, 'contentcreator');
     }
 
+    if ($oldversion < 2026122513) {
+        // V16.4.0: an older course's three-part challenge (quiz, Flip & Learn, Category Sort) becomes the
+        // knowledge check after each PC, and learners keep their results. Nothing is deleted and a course
+        // that fails to convert is left exactly as it was (it is tried again when it is next opened).
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, course, manifestjson, kcconfig');
+        foreach ($rs as $cc) {
+            try {
+                $out = \mod_contentcreator\local\kc\legacy::convert($cc);
+                if ($out['converted']) {
+                    mtrace('mod_contentcreator: converted activity ' . $cc->id . ' (' . $out['questions'] .
+                        ' questions, ' . $out['attempts'] . ' results carried over)');
+                }
+            } catch (\Throwable $e) {
+                mtrace('mod_contentcreator: activity ' . $cc->id . ' not converted: ' . $e->getMessage());
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122513, 'contentcreator');
+    }
+
     return true;
 }

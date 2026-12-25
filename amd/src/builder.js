@@ -1270,6 +1270,8 @@ define([
     // yet" from "fetched and the teacher turned activities off", so a slow network never looks
     // like activities were silently disabled.
     let kcCfg = null;
+    // 16.4.0: replaced by the server's store::MAXPER as soon as the settings load.
+    let kcMaxPer = 20;
     let kcCfgLoaded = false;
     let kcTypesCatalog = [];
     let kcRecommended = [];
@@ -8539,9 +8541,9 @@ define([
         }
         const enabled = kcCfg.enabled !== false;
         const selectedTypes = Array.isArray(kcCfg.types) && kcCfg.types.length ? kcCfg.types : kcRecommended;
-        // v16.3.67 FIX-CC-KC-MAXPER: cap raised 5 -> 20 (Jamie, 24 Dec 2026) to match the new
-        // server-side store::MAXPER. Mirrors the server, never invents its own ceiling.
-        const perPcCount = Math.max(0, Math.min(20, parseInt(kcCfg.defaultcount, 10) || 1));
+        // v16.3.67 FIX-CC-KC-MAXPER raised the cap 5 -> 20 (Jamie, 24 Dec 2026). 16.4.0: the
+        // ceiling now comes from the server (store::MAXPER via extras_teacher_get), not a literal here.
+        const perPcCount = Math.max(0, Math.min(kcMaxPer, parseInt(kcCfg.defaultcount, 10) || 1));
         return `
             <div class="cc-kc-settings" id="cc-kc-settings">
                 <h3 class="cc-section-title" style="margin-top:28px;">${s('msgkcheading')}</h3>
@@ -8566,7 +8568,7 @@ define([
                     <div class="cc-voice-setting" style="margin-top:16px;max-width:360px;">
                         <label class="cc-form-label">${s('msgkcperpc')}</label>
                         <select id="cc-kc-per-pc-count" class="cc-select" data-testid="select-kc-per-pc">
-                            ${Array.from({length: 21}, (_, n) => n).map((n) => `
+                            ${Array.from({length: kcMaxPer + 1}, (_, n) => n).map((n) => `
                                 <option value="${n}" ${n === perPcCount ? 'selected' : ''}>${n}</option>
                             `).join('')}
                         </select>
@@ -11907,6 +11909,8 @@ define([
             const r = await Ajax.call([{methodname: 'mod_contentcreator_extras_teacher_get', args: {cmid: cmid}}])[0];
             const d = JSON.parse(r.json);
             kcCfg = d.config;
+            // 16.4.0: the server's own per-row ceiling (store::MAXPER), never a copy in this file.
+            kcMaxPer = parseInt(d.maxper, 10) || kcMaxPer;
             kcTypesCatalog = d.types || [];
             kcRecommended = d.recommended || [];
         } catch (e) {

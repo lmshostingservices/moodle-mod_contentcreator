@@ -1,0 +1,101 @@
+{
+ "section": {
+  "id": "1.1",
+  "cards": [
+   {
+    "cardType": "hook-scenario"
+   },
+   {
+    "cardType": "concept-explainer"
+   },
+   {
+    "cardType": "mental-model",
+    "steps": [
+     {
+      "step": "Check the drawings",
+      "detail": "Start with the excavation plans and look at depths, widths, and alignment.\nMatch the drawing to what you see on site so you know exactly where the work starts and\nfinishes.",
+      "icon": ""
+     },
+     {
+      "step": "Identify services",
+      "detail": "Look for marked service locations in the documents and confirm them\nagainst site markings. Pay attention to colours, symbols, and notes that show where not to\ndig.",
+      "icon": ""
+     },
+     {
+      "step": "Review the SWMS",
+      "detail": "Read the safe work method statement for the task. This shows how to\noperate safely, including required controls, exclusion zones, and spotter use.",
+      "icon": ""
+     },
+     {
+      "step": "Apply before starting",
+      "detail": "Use what you have read to plan your first movements. Adjust your digging\napproach so it matches the job requirements before you turn the machine on.",
+      "icon": ""
+     }
+    ]
+   },
+   {
+    "cardType": "applied-scenario"
+   },
+   {
+    "cardType": "mistakes",
+    "items": [
+     {
+      "mistake": "Skipping the drawings and starting based on site markings only",
+      "consequence": "The operator assumes the paint markings tell the full story and begins\ndigging at full depth. Without checking the plan, they miss a service that runs slightly\noffset from the markings. The bucket clips the line, causing damage, site shutdown, and a\nfull investigation that delays the project."
+     },
+     {
+      "mistake": "Reading documents once but not applying them during work",
+      "consequence": "The operator looks at the plans in the morning but does not refer back\nto them as the job progresses. When reaching a complex area, they continue digging at\nthe same pace and method. The lack of adjustment leads to over-excavation and rework\nthat wastes time and materials."
+     },
+     {
+      "mistake": "Not matching documents to what is happening on site",
+      "consequence": "The operator reads the documents but does not compare them to\nactual site conditions. When something looks different, they assume it is fine and continue.\nThis creates confusion and increases the chance of error. A simple habit is to pause and\nrecheck the plan whenever something does not match what you expected."
+     }
+    ]
+   },
+   {
+    "cardType": "competency-summary",
+    "goodItems": [
+     "Checks excavation drawings before starting and matches them to site markings",
+     "Identifies service locations and adjusts digging methods near those areas",
+     "Refers back to documentation during the task when conditions change",
+     "Uses the safe work method statement to guide how the work is performed",
+     "Stops work and confirms details when something does not match expectations"
+    ],
+    "badItems": [
+     "Starts digging without reviewing excavation plans or job documentation",
+     "Assumes site markings are always accurate without cross-checking",
+     "Continues working at the same pace in high-risk areas like service crossings",
+     "Ignores the safe work method statement during operation",
+     "Keeps working when unsure instead of stopping to confirm details"
+    ]
+   },
+   {
+    "cardType": "decision-point"
+   }
+  ]
+ },
+ "rendered": {
+  "section": "1.1_learning",
+  "flips": [
+   "Tap to revealCheck the drawings",
+   "Tap to revealIdentify services",
+   "Tap to revealReview the SWMS",
+   "Tap to revealApply before starting",
+   "Tap to revealSkipping the drawings and starting based on site markings only",
+   "Tap to revealReading documents once but not applying them during work",
+   "Tap to revealNot matching documents to what is happening on site"
+  ],
+  "sorts": [
+   "Uses the safe work method statement to guide how the work is performed",
+   "Ignores the safe work method statement during operation",
+   "Keeps working when unsure instead of stopping to confirm details",
+   "Checks excavation drawings before starting and matches them to site markings",
+   "Stops work and confirms details when something does not match expectations",
+   "Assumes site markings are always accurate without cross-checking"
+  ],
+  "quiz": [
+   "You are operating the excavator and reach a section with heavy markings and pegs. The\nground looks normal, but the plan shows a service crossing here. What do you do?"
+  ]
+ }
+}

@@ -93,6 +93,7 @@ class insights {
         $first = [];
         $latest = [];
         $tries = [];
+        $carried = [];
         $wrongs = [];
         if ($userids && $questions) {
             [$in, $params] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
@@ -106,6 +107,10 @@ class insights {
             );
             foreach ($rs as $a) {
                 $lastactive[$a->userid] = max($lastactive[$a->userid] ?? 0, (int)$a->timecreated);
+                // 16.4.0: results carried over from an older course's challenge are labelled as such.
+                if (strpos((string)$a->response, '"' . legacy::CARRIED . '"') !== false) {
+                    $carried[$a->userid] = ($carried[$a->userid] ?? 0) + 1;
+                }
                 if (isset($questions[$a->questionid])) {
                     $latest[$a->userid][$a->questionid] = (float)$a->fraction;
                     $tries[$a->userid][$a->questionid] = max($tries[$a->userid][$a->questionid] ?? 0, (int)$a->attempt);
@@ -182,7 +187,8 @@ class insights {
                 $status = 'inprogress';
             }
             $learners[] = ['id' => (int)$u->id, 'name' => fullname($u), 'user' => $u, 'progress' => $pct, 'score' => $score,
-                'days' => $days, 'last' => $last, 'missed' => array_values($missed), 'status' => $status, 'stuck' => $stuck];
+                'days' => $days, 'last' => $last, 'missed' => array_values($missed), 'status' => $status, 'stuck' => $stuck,
+                'carried' => (int)($carried[$u->id] ?? 0)];
         }
 
         // Per criterion.

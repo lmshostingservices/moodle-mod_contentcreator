@@ -1037,10 +1037,85 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return (this.player && this.player.manifest && this.player.manifest.topics) || [];
         },
 
-        /** Questions for a check: one topic's, or the final check's. */
+        /**
+         * 16.4.0 (Jamie, 25 Dec 2026): knowledge checks sit after each PC page, not after the whole Element.
+         * True when questions are counted per criterion and the check is not final-only; with "per topic"
+         * counting the questions carry no PC, so they stay at the end of the Element.
+         *
+         * @returns {Boolean}
+         */
+        perPcChecks: function() {
+            var cfg = this.extras.config || {};
+            return cfg.place !== 'final' && cfg.per !== 'topic';
+        },
+
+        /** 16.4.0: the PC a section belongs to for check placement (its first criterion code), or ''. */
+        sectionPc: function(s) {
+            var c = this.sectionCodes(s);
+            return c.length ? c[0] : '';
+        },
+
+        /** 16.4.0: the PCs of a topic in the order its pages show them. Cached per screen list. */
+        pcOrder: function(topicId) {
+            var cache = this.pcOrderCache || (this.pcOrderCache = {});
+            var k = String(topicId);
+            if (!cache[k]) {
+                var self = this;
+                var out = [];
+                this.sectionsOf(topicId).forEach(function(s) {
+                    var c = self.sectionPc(s);
+                    if (c && out.indexOf(c) < 0) {
+                        out.push(c);
+                    }
+                });
+                cache[k] = out;
+            }
+            return cache[k];
+        },
+
+        /**
+         * 16.4.0: which check a question belongs to: 'topic::PC' after that PC's page, the topic id for the
+         * end of the Element, or '__final__'. A question mapped to several PCs goes with the one shown last;
+         * a PC with no page of its own falls back to the end of the Element.
+         *
+         * @param {Object} q A question row.
+         * @returns {String}
+         */
+        checkIdOf: function(q) {
+            var tid = String(q.topicid || '');
+            if (!tid) {
+                return '__final__';
+            }
+            if (!this.perPcChecks()) {
+                return tid;
+            }
+            var order = this.pcOrder(tid);
+            var best = -1;
+            String(q.pc || '').split(',').filter(Boolean).forEach(function(c) {
+                best = Math.max(best, order.indexOf(c.replace(/^PC\s*/i, '')));
+            });
+            return best >= 0 ? tid + '::' + order[best] : tid;
+        },
+
+        /** 16.4.0: the topic a check id belongs to. */
+        topicOfCheck: function(cid) {
+            return String(cid).split('::')[0];
+        },
+
+        /** 16.4.0: is a screen covered by a check (a PC check covers its PC's pages, a topic check the whole topic)? */
+        inScope: function(it, cid) {
+            cid = String(cid);
+            if (cid.indexOf('::') > -1) {
+                return it.scope === cid;
+            }
+            return String(it.topicId) === cid;
+        },
+
+        /** Questions for a check: a PC's, an Element's leftovers, or the final check's. */
         checkQuestions: function(topicId) {
             var cfg = this.extras.config || {};
             var all = this.extras.questions || [];
+            var self = this;
             if (topicId === '__final__') {
                 if (cfg.place === 'final') {
                     return all;
@@ -1055,7 +1130,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return [];
             }
             var mine = all.filter(function(q) {
-                return String(q.topicid) === String(topicId);
+                return self.checkIdOf(q) === String(topicId);
             });
             // v16.0.3: a learner going over a topic again meets its questions in a new order.
             var r = this.mastery() ? this.rounds[topicId] : null;
@@ -1072,23 +1147,39 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var S = this.S;
             var out = [{kind: 'start', title: S.welcome, key: 'start', group: null}];
             var tn = 0;
+            this.pcOrderCache = {};
+            var perPc = this.perPcChecks();
             this.topics().forEach(function(t, ti) {
                 var group = S.topicN.replace('{$a}', ti + 1) + ' · ' + (t.title || '');
-                self.sectionsOf(t.id).forEach(function(s, si) {
+                var secs = self.sectionsOf(t.id);
+                secs.forEach(function(s, si) {
                     tn++;
+                    var pc = perPc ? self.sectionPc(s) : '';
                     out.push({kind: s.slideType === 'activity' ? 'activity' : 'content', title: s.displayTitle || s.title, tn: tn,
                         topicId: t.id, ti: ti, index: si, slideId: s.slideId || s.id, group: group,
-                        key: t.id + '/' + (s.slideId || s.id), pcs: self.sectionCodes(s)});
+                        key: t.id + '/' + (s.slideId || s.id), pcs: self.sectionCodes(s),
+                        scope: pc ? String(t.id) + '::' + pc : String(t.id)});
+                    // 16.4.0: a PC's check straight after the last page of that PC.
+                    var nextPc = si + 1 < secs.length && perPc ? self.sectionPc(secs[si + 1]) : null;
+                    if (pc && pc !== nextPc) {
+                        var cid = String(t.id) + '::' + pc;
+                        var pq = self.checkQuestions(cid);
+                        if (pq.length) {
+                            out.push({kind: 'check', title: S.knowledgeCheck, topicId: t.id, checkId: cid, pc: pc, ti: ti,
+                                group: group, key: 'check:' + cid, count: pq.length});
+                        }
+                    }
                 });
+                // Anything not tied to a PC page stays at the end of the Element.
                 var qs = self.checkQuestions(t.id);
                 if (qs.length) {
-                    out.push({kind: 'check', title: S.knowledgeCheck, topicId: t.id, ti: ti, group: group,
+                    out.push({kind: 'check', title: S.knowledgeCheck, topicId: t.id, checkId: String(t.id), ti: ti, group: group,
                         key: 'check:' + t.id, count: qs.length});
                 }
             });
             var fq = this.checkQuestions('__final__');
             if (fq.length) {
-                out.push({kind: 'check', title: S.finalCheck, topicId: '__final__', group: S.finalCheck,
+                out.push({kind: 'check', title: S.finalCheck, topicId: '__final__', checkId: '__final__', group: S.finalCheck,
                     key: 'check:__final__', count: fq.length});
             }
             out.push({kind: 'finish', title: S.yourResults, key: 'finish', group: null});
@@ -1168,10 +1259,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             return this.mastery() && !!this.rounds[topicId];
         },
 
+        /**
+         * 16.4.0: the review round a screen is part of: its PC check's round, or its topic check's round.
+         *
+         * @param {Object} it A screen.
+         * @returns {Object|null}
+         */
+        reviewRound: function(it) {
+            if (!this.mastery()) {
+                return null;
+            }
+            return this.rounds[it.scope] || this.rounds[String(it.topicId)] || null;
+        },
+
         /** Is a question still to be answered in the current round of a topic being gone over again? */
         roundOpen: function(row) {
             // v16.3.5: a Try again round is open whether or not "must pass each topic" is on (staff previews too).
-            var r = this.rounds[row.topicid] || null;
+            var r = this.rounds[this.checkIdOf(row)] || null;
             return !!r && !(r.answered || {})[row.id];
         },
 
@@ -1182,13 +1286,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             if (it.kind === 'content' || it.kind === 'activity') {
                 // v16.0.3: going over a topic again, its screens count as still to do.
-                if (!plain && this.inReview(it.topicId) && !(this.rounds[it.topicId].seen || {})[it.key]) {
+                var rs = this.reviewRound(it);
+                if (!plain && rs && !(rs.seen || {})[it.key]) {
                     return false;
                 }
                 return p.isSectionComplete(it.slideId);
             }
             if (it.kind === 'check') {
-                return this.checkDone(it.topicId);
+                return this.checkDone(it.checkId);
             }
             var self = this;
             return (items || this.items()).every(function(x) {
@@ -1201,7 +1306,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var st = this.state;
             for (var i = 0; i < items.length; i++) {
                 var it = items[i];
-                if ((st.layer === 'check' || st.layer === 'repeat') && it.kind === 'check' && it.topicId === st.layerTopic) {
+                if ((st.layer === 'check' || st.layer === 'repeat') && it.kind === 'check' && String(it.checkId) === String(st.layerTopic)) {
                     return i;
                 }
                 if (st.layer === 'finish' && it.kind === 'finish') {
@@ -1229,8 +1334,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // v16.0.3: a topic whose check is not passed keeps every later topic closed.
                 for (var m = 1; m < i; m++) {
                     var c = items[m];
-                    if (c.kind === 'check' && c.topicId !== '__final__' && String(c.topicId) !== String(items[i].topicId) &&
-                            !this.isDone(c, items)) {
+                    // 16.4.0: with a check after each PC the next PC is in the same topic, so the old
+                    // "different topic" test is gone: an earlier check sits before every screen it guards.
+                    if (c.kind === 'check' && c.checkId !== '__final__' && !this.isDone(c, items)) {
                         return false;
                     }
                 }
@@ -1321,6 +1427,32 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var act = grid ? grid.querySelector('.cc5-prose-active') : null;
             var k = this.state.peek !== null ? this.state.peek : (act ? +act.getAttribute('data-prose-index') : 0);
             var card = sec.cards[k];
+            // 16.4.0: a good-versus-bad card shows both of its pictures, one per side, each labelled.
+            var split = box.querySelector('.cc16-img-split');
+            var dual = card && card.image && card.image.url && card.imageBad && card.imageBad.url;
+            if (dual) {
+                var dk = card.image.url + '|' + card.imageBad.url;
+                if (!split || split.getAttribute('data-k') !== dk) {
+                    if (split) {
+                        split.remove();
+                    }
+                    var S16 = this.S;
+                    var t16 = card.title || '';
+                    split = document.createElement('div');
+                    split.className = 'cc16-img-split';
+                    split.setAttribute('data-k', dk);
+                    split.innerHTML = '<figure class="cc16-img-side cc16-img-side--good"><img src="' + esc(card.image.url) +
+                        '" alt="' + esc(t16 + ': ' + S16.rightWay) + '"><figcaption>' + fa('check') + ' ' + esc(S16.rightWay) +
+                        '</figcaption></figure><figure class="cc16-img-side cc16-img-side--bad"><img src="' + esc(card.imageBad.url) +
+                        '" alt="' + esc(t16 + ': ' + S16.wrongWay) + '"><figcaption>' + fa('xmark') + ' ' + esc(S16.wrongWay) +
+                        '</figcaption></figure>';
+                    box.appendChild(split);
+                }
+                return;
+            }
+            if (split) {
+                split.remove();
+            }
             var own = card && card.image && card.image.url;
             var want = own ? card.image.url : (sec.image && sec.image.url) || '';
             if (!want || img.getAttribute('data-cc16-src') === want) {
@@ -2692,7 +2824,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         meta = (n === 1 ? S.wlOneSlide : S.nCards.replace('{$a}', n)) + (tsec ? ' · ' + self.fmtMin(tsec) : '');
                     }
                 } else if (it.kind === 'check') {
-                    meta = S.nQuestions.replace('{$a}', it.count);
+                    // 16.4.0: a PC's own check says which PC it checks.
+                    meta = (it.pc ? 'PC ' + it.pc + ' · ' : '') + S.nQuestions.replace('{$a}', it.count);
                 }
                 var note = self.notes[it.key];
                 var marks = (note && note.bookmarked ? fa('bookmark') : '') + (note && note.note ? fa('note-sticky', 'regular') : '');
@@ -2799,7 +2932,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 (it.kind === 'start' ? S.welcome : it.kind === 'check' && it.topicId === '__final__' ? S.finalCheck :
                 (groupName || this.cfg.activityName || ''));
             var title = it.kind === 'start' ? (this.cfg.activityName || S.welcome) : it.title;
-            if ((it.kind === 'content' || it.kind === 'activity') && this.inReview(it.topicId)) {
+            if ((it.kind === 'content' || it.kind === 'activity') && this.reviewRound(it)) {
                 eyebrow += ' · ' + S.reviewing;
             }
             // v16.0.5: "Slide 3 of 7". The activity at the end of a topic is a slide too.
@@ -2982,11 +3115,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 disabled = f.locked;
                 reason = f.reason;
                 nextLabel = f.label;
-                if (f.kind === 'slide' && f.last) {
-                    var tid = p.currentTopicId;
-                    if (this.checkQuestions(tid).length && !this.checkDone(tid)) {
-                        nextLabel = S.knowledgeCheck;
-                    }
+                // 16.4.0: on the last page a check covers (a PC's last page, or the topic's) Next says so.
+                if (f.kind === 'slide' && this.pendingCheckAfterCurrent()) {
+                    nextLabel = S.knowledgeCheck;
                 }
             } else if (f.kind === 'start' || f.kind === 'repeat' || f.kind === 'actStart') {
                 nextLabel = f.label;
@@ -3224,13 +3355,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.pauseVoiceoverForNavigation();
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
+                var pcCheck = wasLast ? null : this.pendingCheckAfterCurrent();
                 this.markSeen();
                 var listening = this._wasListening;
                 if (listening) {
                     p._narrationActive = true;
                 }
                 f.el.click();
-                if (listening && !wasLast) {
+                if (listening && !wasLast && !pcCheck) {
                     // Next was pressed while the voice was still going: carry on talking on the new slide.
                     window.setTimeout(function() {
                         var a = p.currentAudio;
@@ -3246,6 +3378,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // traditional player carries on: the topic's knowledge check, then the next topic.
                     window.setTimeout(function() {
                         self.afterTopic(tid);
+                    }, 30);
+                } else if (pcCheck) {
+                    // 16.4.0: the last page of a PC inside the topic: its check opens over the next page,
+                    // which is where the learner carries on once the check is done.
+                    window.setTimeout(function() {
+                        self.afterScope(pcCheck.checkId);
                     }, 30);
                 }
                 return;
@@ -3290,30 +3428,70 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         },
 
         afterTopic: function(tid) {
-            if (this.inReview(tid)) {
-                // Every screen of the topic is gone over before its questions come back.
-                var items = this.items();
+            // 16.4.0: a topic can now hold several checks (one after each PC, then any leftovers). The first
+            // one still to do opens; a check whose round is under review sends the learner back over its
+            // own pages first, as the single end-of-topic check always did.
+            var items = this.items();
+            for (var c = 0; c < items.length; c++) {
+                var ck = items[c];
+                if (ck.kind !== 'check' || ck.checkId === '__final__' || String(ck.topicId) !== String(tid) ||
+                        this.isDone(ck, items)) {
+                    continue;
+                }
+                if (this.afterScope(ck.checkId, items)) {
+                    return;
+                }
+            }
+            this.continueFrom('check:' + tid, tid);
+        },
+
+        /**
+         * 16.4.0: the pages covered by a check are finished; open that check (or, while its round is under
+         * review, the first of its pages not yet gone over again).
+         *
+         * @param {String} cid The check id.
+         * @param {Array} items The screen list.
+         * @returns {Boolean} True when something was opened.
+         */
+        afterScope: function(cid, items) {
+            items = items || this.items();
+            if (this.inReview(cid)) {
                 for (var i = 0; i < items.length; i++) {
                     var it = items[i];
-                    if (String(it.topicId) === String(tid) && (it.kind === 'content' || it.kind === 'activity') &&
-                            !this.isDone(it, items)) {
+                    if (this.inScope(it, cid) && (it.kind === 'content' || it.kind === 'activity') && !this.isDone(it, items)) {
                         this.go(i, true);
-                        return;
+                        return true;
                     }
                 }
             }
-            if (this.checkQuestions(tid).length && !this.checkDone(tid)) {
-                this.openCheck(tid);
-                return;
+            if (this.checkQuestions(cid).length && !this.checkDone(cid)) {
+                this.openCheck(cid);
+                return true;
             }
-            this.continueFrom('check:' + tid, tid);
+            return false;
+        },
+
+        /**
+         * 16.4.0: the check that follows the current page, when that page is the last one it covers and the
+         * check is still to do. Null otherwise.
+         *
+         * @returns {Object|null}
+         */
+        pendingCheckAfterCurrent: function() {
+            var items = this.model ? this.model.items : this.items();
+            var cur = this.model ? this.model.cur : this.currentIndex(items);
+            var nx = items[cur + 1];
+            if (nx && nx.kind === 'check' && nx.checkId !== '__final__' && !this.isDone(nx, items)) {
+                return nx;
+            }
+            return null;
         },
 
         /** v16.0.3: the current screen has been gone over again. */
         markSeen: function() {
             var it = this.model && this.model.items[this.model.cur];
-            if (it && (it.kind === 'content' || it.kind === 'activity') && this.inReview(it.topicId)) {
-                var r = this.rounds[it.topicId];
+            var r = it && (it.kind === 'content' || it.kind === 'activity') ? this.reviewRound(it) : null;
+            if (r) {
                 r.seen = r.seen || {};
                 if (!r.seen[it.key]) {
                     r.seen[it.key] = true;
@@ -3372,10 +3550,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             });
             var topic = '';
             this.topics().forEach(function(t) {
-                if (String(t.id) === String(tid)) {
+                if (String(t.id) === self.topicOfCheck(tid)) {
                     topic = t.title || '';
                 }
             });
+            if (String(tid).indexOf('::') > -1) {
+                topic = 'PC ' + String(tid).split('::')[1] + (topic ? ' · ' + topic : '');
+            }
             var stat = function(v, label) {
                 return '<div class="cc16-stat"><div><b>' + esc(v) + '</b><span>' + esc(label) + '</span></div></div>';
             };
@@ -3415,7 +3596,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (again) {
                 // A retry straight at the questions: the topic's screens stay counted as seen.
                 this.items().forEach(function(it) {
-                    if (String(it.topicId) === String(tid)) {
+                    if (self.inScope(it, tid)) {
                         seenAll[it.key] = true;
                     }
                 });
@@ -3444,7 +3625,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.lastAct = Date.now();
             var items = this.items();
             for (var i = 0; i < items.length; i++) {
-                if (String(items[i].topicId) === String(tid) && (items[i].kind === 'content' || items[i].kind === 'activity')) {
+                // 16.4.0: back to the first page this check covers (a PC's first page for a PC check).
+                if (this.inScope(items[i], tid) && (items[i].kind === 'content' || items[i].kind === 'activity')) {
                     this.go(i, true);
                     return;
                 }
@@ -3455,8 +3637,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         continueFrom: function(key, tid) {
             var items = this.items();
             var start = -1;
-            for (var i = 0; i < items.length; i++) {
-                if (items[i].key === key || (items[i].topicId !== undefined && String(items[i].topicId) === String(tid))) {
+            // 16.4.0: a PC's check sits in the middle of its topic, so carry on from that exact screen.
+            // Only when the key is not found does the last screen of the topic stand in for it.
+            for (var j = 0; j < items.length; j++) {
+                if (items[j].key === key) {
+                    start = j;
+                }
+            }
+            for (var i = 0; start < 0 && i < items.length; i++) {
+                if (items[i].topicId !== undefined && String(items[i].topicId) === String(this.topicOfCheck(tid))) {
                     start = i;
                 }
             }
@@ -3527,7 +3716,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.state.pop = null;
             this.mode();
             if (it.kind === 'check') {
-                this.openCheck(it.topicId);
+                this.openCheck(it.checkId);
                 return;
             }
             if (it.kind === 'finish') {
@@ -3620,16 +3809,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var cfg = this.extras.config || {};
             var tid = this.state.layerTopic;
             var groupName = '';
+            var self16 = this;
             this.topics().forEach(function(t) {
-                if (String(t.id) === String(tid)) {
+                if (String(t.id) === self16.topicOfCheck(tid)) {
                     groupName = t.title;
                 }
             });
+            if (String(tid).indexOf('::') > -1) {
+                // 16.4.0: a PC's own check names its PC.
+                groupName = 'PC ' + String(tid).split('::')[1] + (groupName ? ' · ' + groupName : '');
+            }
             var INSTR = {single: 'qChooseOne', scenario: 'qChooseOne', 'odd_one_out': 'qOddOneOut', 'spot_mistake': 'qSpotMistake',
                 multiple: 'qSelectAll', 'image_cards': 'qChoosePicture', 'true_false': 'qTrueOrFalse',
                 'multi_true_false': 'qEachTrueFalse', matching: 'qMatchEach', 'category_sort': 'qSortEach', ordering: 'qOrder',
                 'fill_gap': 'qTypeGaps', 'dropdown_gaps': 'qChooseGaps', 'drag_words': 'qDragWords', 'select_words': 'qSelectWords',
-                hotspot: 'qHotspot', 'label_diagram': 'qLabelDiagram', slider: 'qSlider', 'risk_matrix': 'qRiskMatrix', swipe: 'qSwipe'};
+                hotspot: 'qHotspot', 'label_diagram': 'qLabelDiagram', slider: 'qSlider', 'risk_matrix': 'qRiskMatrix', swipe: 'qSwipe',
+                'flip_cards': 'qFlipCards'};
             var TONES = ['blue', 'green', 'purple', 'orange', 'cyan', 'pink'];
             var n = qs.length;
             var mins = Math.max(1, Math.round(n * 0.75));
@@ -4057,7 +4252,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var lastOfTopic = screens.filter(function(y) {
                     return y.topicId === x.topicId;
                 }).pop() === x;
-                var ts = lastOfTopic ? self.topicScore(x.topicId) : null;
+                // 16.4.0: a PC page with its own check shows that check's score on its own card.
+                var lastOfScope = x.scope && x.scope.indexOf('::') > -1 && screens.filter(function(y) {
+                    return y.scope === x.scope;
+                }).pop() === x;
+                var cid = lastOfScope && self.checkQuestions(x.scope).length ? x.scope :
+                    (lastOfTopic && self.checkQuestions(x.topicId).length ? String(x.topicId) : null);
+                var ts = cid !== null ? self.topicScore(cid) : null;
                 if (ts === null) {
                     var ok = self.isDone(x, items);
                     return head + '<b>' + (ok ? '100' : '0') + '%</b></div>' + title +
@@ -4066,15 +4267,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
                 anyScore = true;
                 if (ts < pass && failTid === null) {
-                    failTid = x.topicId;
+                    failTid = cid;
                 }
-                var tried = Math.max(1, self.nextTry(x.topicId) - 1);
+                var tried = Math.max(1, self.nextTry(cid) - 1);
                 // v16.3.4: a learner can take any topic's questions again, not only review the topic.
                 return head + '<b>' + ts + '%</b></div>' + title +
                     '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
                     esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div>' +
                     '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm cc16-rs-retry" data-act="retryTopic" ' +
-                    'data-tid="' + esc(String(x.topicId)) + '">' + fa('rotate-left') + ' ' + esc(S.tryAgain) + '</button></div>';
+                    'data-tid="' + esc(String(cid)) + '">' + fa('rotate-left') + ' ' + esc(S.tryAgain) + '</button></div>';
             }).join('');
             this.layer.innerHTML = '<div class="cc16-pad cc16-fin2"><section class="cc16-rs-hero"><div class="cc16-rs-ring">' +
                 '<div class="cc16-ring cc16-ring--stat" role="img" aria-label="' + esc(S.pctComplete.replace('{$a}', pct)) + '">' +

@@ -9970,7 +9970,7 @@ define([
          * whole topic, so every slide showed the same photo. The picture for card k is stored on the card
          * (card.image); card 0 keeps the topic picture.
          */
-        generateCardImage: function(section, k, callback) {
+        generateCardImage: function(section, k, callback, side) {
             var self = this;
             var card = section.cards && section.cards[k];
             if (!card) {
@@ -9978,16 +9978,31 @@ define([
                 return;
             }
             var context = this.manifest.context || {};
+            var itemText = function(list) {
+                return (list || []).map(function(x) {
+                    return typeof x === 'string' ? x : ((x && (x.text || x.behaviour || x.criterion || x.title)) || '');
+                }).filter(Boolean).join(' ');
+            };
             var panels = (Array.isArray(card.sceneParts) && card.sceneParts.length ? card.sceneParts :
                 (Array.isArray(card.keyPoints) ? card.keyPoints : []));
             var body = panels.map(function(x) {
                 return typeof x === 'string' ? x : ((x && (x.text || x.content || x.description || x.title)) || '');
             }).filter(Boolean).join(' ');
+            // 16.4.0: a good-versus-bad card keeps its words in goodItems/badItems, which the line below never
+            // read, so its picture was drawn from the title alone. Each side now gets its own picture of its own
+            // items (Jamie, 23 Dec 2026: one picture per side of a comparison, never one per tick or cross).
+            if (side === 'good') {
+                body = 'Showing the right way: ' + itemText(card.goodItems);
+            } else if (side === 'bad') {
+                body = 'Showing the wrong way, the mistake to avoid: ' + itemText(card.badItems);
+            } else if (!body && (card.goodItems || card.badItems)) {
+                body = itemText(card.goodItems) + ' ' + itemText(card.badItems);
+            }
             body = (body || card.bodyText || card.content || card.keyTakeaway || card.description || '').toString();
             var title = card.title || card.heading || section.title || '';
             var requestData = {
                 subtopicKey: section.billingKey || '',
-                sectionId: String(section.id || '') + '-c' + k,
+                sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : ''),
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
                 requirements: '',
@@ -10016,8 +10031,13 @@ define([
                 try {
                     var data = typeof response === 'string' ? JSON.parse(response) : response;
                     if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
-                        card.image = {url: data.images[0].url, prompt: data.images[0].prompt || title,
+                        var pic = {url: data.images[0].url, prompt: data.images[0].prompt || title,
                             generatedAt: new Date().toISOString()};
+                        if (side === 'bad') {
+                            card.imageBad = pic;
+                        } else {
+                            card.image = pic;
+                        }
                         self.saveManifestSilent();
                         callback(true);
                         return;
@@ -10038,7 +10058,9 @@ define([
          */
         autoGenerateCardImages: function() {
             var self = this;
-            if (!this.isTeacher || this._autoCardImagesStarted) {
+            // 16.4.0: anyone who can edit the course starts the backfill, not only the plugin's teacher flag,
+            // which is off for some admin and manager accounts (found on moodle.cbplugins.com, 25 Dec 2026).
+            if ((!this.isTeacher && !this.canEdit) || this._autoCardImagesStarted) {
                 return;
             }
             var todo = [];
@@ -10049,7 +10071,20 @@ define([
                     }
                     for (var k = 1; k < section.cards.length; k++) {
                         var c = section.cards[k];
-                        if (c && !(c.image && c.image.url) && !c.failed) {
+                        // 16.4.0: the old challenge card is never shown with a picture, so none is paid for.
+                        if (!c || c.failed || c.cardType === 'decision-point' || c.cardType === 'key-takeaways') {
+                            continue;
+                        }
+                        var dual = (c.goodItems || []).length && (c.badItems || []).length;
+                        if (dual) {
+                            // One picture for each side of a good-versus-bad comparison.
+                            if (!(c.image && c.image.url)) {
+                                todo.push({section: section, k: k, side: 'good'});
+                            }
+                            if (!(c.imageBad && c.imageBad.url)) {
+                                todo.push({section: section, k: k, side: 'bad'});
+                            }
+                        } else if (!(c.image && c.image.url)) {
                             todo.push({section: section, k: k});
                         }
                     }
@@ -10084,7 +10119,7 @@ define([
                             } catch (e) { /* ignore */ }
                         }
                         setTimeout(pump, 500);
-                    });
+                    }, job.side);
                 }
                 if (active === 0 && i >= todo.length && lockKey) {
                     try { window.localStorage.removeItem(lockKey); } catch (e) { /* ignore */ }

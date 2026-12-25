@@ -30,10 +30,10 @@ namespace mod_contentcreator\local\kc;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class question {
-    /** @var string[] The 20 question types, in the order teachers see them. */
+    /** @var string[] The 21 question types, in the order teachers see them (flip_cards added in 16.4.0). */
     const TYPES = [
         'single', 'multiple', 'image_cards', 'true_false', 'multi_true_false', 'odd_one_out',
-        'matching', 'category_sort', 'ordering', 'swipe',
+        'matching', 'category_sort', 'ordering', 'swipe', 'flip_cards',
         'fill_gap', 'drag_words', 'select_words', 'dropdown_gaps',
         'hotspot', 'label_diagram', 'slider',
         'risk_matrix', 'scenario', 'spot_mistake',
@@ -308,6 +308,16 @@ class question {
                         'side' => (($k['side'] ?? '') === 'left') ? 'left' : 'right'];
                 }, self::ids((array)($q['cards'] ?? []), 'k'));
                 return count($c['cards']) >= 2 ? $c : null;
+            case 'flip_cards':
+                // 16.4.0 (Jamie, 25 Dec 2026): the old Flip & Learn as a knowledge-check type. The front is a
+                // term or prompt, the back what it means; a point for every card the learner opens.
+                $c['cards'] = array_values(array_filter(array_map(function ($k) {
+                    return ['id' => $k['id'], 'front' => self::text($k['front'] ?? '', 200),
+                        'back' => self::text($k['back'] ?? '', 600)];
+                }, self::ids((array)($q['cards'] ?? []), 'f')), function ($k) {
+                    return $k['front'] !== '' && $k['back'] !== '';
+                }));
+                return count($c['cards']) >= 2 ? $c : null;
         }
         return null;
     }
@@ -477,6 +487,10 @@ class question {
                     return ['id' => $k['id'], 'text' => $k['text']];
                 }, $q['cards']), $seed);
                 break;
+            case 'flip_cards':
+                // Nothing to hide: the back of each card is what the learner opens it to read.
+                $c['cards'] = $q['cards'];
+                break;
         }
         return $c;
     }
@@ -532,6 +546,7 @@ class question {
             case 'label_diagram':
                 return count($q['diagram']['targets']);
             case 'swipe':
+            case 'flip_cards':
                 return count($q['cards']);
             case 'multiple':
                 // One point for each right option, so picking some of them earns some credit (v16.0.5).
@@ -641,6 +656,13 @@ class question {
             case 'swipe':
                 foreach ($q['cards'] as $k) {
                     $parts[$k['id']] = (($map[$k['id']] ?? '') === $k['side']);
+                    $points += $parts[$k['id']] ? 1 : 0;
+                }
+                break;
+            case 'flip_cards':
+                // A point for each card opened; ids that are not cards of this question count for nothing.
+                foreach ($q['cards'] as $k) {
+                    $parts[$k['id']] = in_array($k['id'], $ids, true);
                     $points += $parts[$k['id']] ? 1 : 0;
                 }
                 break;

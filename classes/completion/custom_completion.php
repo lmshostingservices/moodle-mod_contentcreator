@@ -80,8 +80,30 @@ class custom_completion extends activity_custom_completion {
                 return COMPLETION_COMPLETE;
             }
 
-            // Version 11.11: If activities are disabled, auto-complete — no challenges to track.
+            // Version 16.4.0: a course whose challenges became knowledge checks keeps the same rule on
+            // the questions they became: every one answered with full marks at least once (carried-over
+            // results count, as they record a challenge already passed).
             $activitysettings = $manifest['activitySettings'] ?? [];
+            if (!empty($activitysettings['legacyConverted'])) {
+                $ids = \mod_contentcreator\local\kc\legacy::converted_ids($manifest);
+                if ($ids) {
+                    [$in, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
+                    $ids = $DB->get_fieldset_select('contentcreator_kcq', 'id', "id $in", $params);
+                }
+                if (!$ids) {
+                    return COMPLETION_COMPLETE;
+                }
+                [$in, $params] = $DB->get_in_or_equal($ids, SQL_PARAMS_NAMED);
+                $params['userid'] = $userid;
+                $full = $DB->count_records_sql(
+                    "SELECT COUNT(DISTINCT questionid) FROM {contentcreator_kcattempt}
+                      WHERE userid = :userid AND questionid $in AND fraction >= 0.99999",
+                    $params
+                );
+                return $full >= count($ids) ? COMPLETION_COMPLETE : COMPLETION_INCOMPLETE;
+            }
+
+            // Version 11.11: If activities are disabled, auto-complete — no challenges to track.
             if (isset($activitysettings['enabled']) && $activitysettings['enabled'] === false) {
                 return COMPLETION_COMPLETE;
             }

@@ -32,7 +32,7 @@ function(Ajax, Notification, Config, Q, CcState) {
     var FAMILY = {
         single: 'Choice', multiple: 'Choice', 'image_cards': 'Choice', 'true_false': 'Choice', 'multi_true_false': 'Choice',
         'odd_one_out': 'Choice', matching: 'Interactive', 'category_sort': 'Interactive', ordering: 'Interactive',
-        swipe: 'Interactive', 'fill_gap': 'Text', 'drag_words': 'Text', 'select_words': 'Text', 'dropdown_gaps': 'Text',
+        swipe: 'Interactive', 'flip_cards': 'Interactive', 'fill_gap': 'Text', 'drag_words': 'Text', 'select_words': 'Text', 'dropdown_gaps': 'Text',
         hotspot: 'Visual', 'label_diagram': 'Visual', slider: 'Visual', 'risk_matrix': 'Workplace', scenario: 'Workplace',
         'spot_mistake': 'Workplace'
     };
@@ -55,6 +55,9 @@ function(Ajax, Notification, Config, Q, CcState) {
         ordering: '{"type":"ordering","steps":[{"id":"a","text":"..."},...3 to 6 in the CORRECT order]}',
         swipe: '{"type":"swipe","leftLabel":"Unsafe","rightLabel":"Safe","cards":[{"id":"a","text":"...","side":"left|right"},' +
             '...4 to 6]}',
+        // 16.4.0: Flip cards, the old Flip & Learn as a type. A point for every card opened.
+        'flip_cards': '{"type":"flip_cards","cards":[{"id":"a","front":"a term or short prompt","back":"what it means, ' +
+            'in one or two sentences from the content"},...4 to 8]}',
         'fill_gap': '{"type":"fill_gap","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"...","alternatives":["..."]}]}',
         'drag_words': '{"type":"drag_words","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"..."}],' +
             '"distractors":["2 to 3 wrong words"]}',
@@ -97,7 +100,8 @@ function(Ajax, Notification, Config, Q, CcState) {
         '- Choose all that apply (multiple): at least two right answers and at least one wrong one. odd_one_out: put what ' +
         'the other options share in "shared". spot_mistake: put the corrected step in "fix". true_false: avoid always, ' +
         'never, all, none and only. category_sort: every category gets at least one item and items clearly belong to one ' +
-        'category. swipe: cards for both sides. drag_words: add one or two distractor words.\n' +
+        'category. swipe: cards for both sides. flip_cards: each back explains its front in the content\'s own words. ' +
+        'drag_words: add one or two distractor words.\n' +
         '- Never write hotspot, label_diagram or image_cards: they need real pictures a teacher adds.\n' +
         '- Return ONLY a JSON object: {"questions":[...]} with no markdown and no commentary.\n\n' +
         'Every question has these fields: "type", "prompt", "hint", "feedbackCorrect", "feedbackIncorrect", "mapping" ' +
@@ -136,6 +140,8 @@ function(Ajax, Notification, Config, Q, CcState) {
             return call('extras_teacher_get', {cmid: this.cmid}).then(function(r) {
                 var d = JSON.parse(r.json);
                 self.cfg = d.config;
+                // 16.4.0: the server's per-row ceiling (store::MAXPER); this page keeps no copy of it.
+                self.maxper = parseInt(d.maxper, 10) || 20;
                 self.questions = d.questions;
                 self.questions.forEach(function(q) {
                     // A question approved before it was flagged stays approved: the teacher already said yes.
@@ -249,6 +255,45 @@ function(Ajax, Notification, Config, Q, CcState) {
             window.scrollTo(0, sc);
         },
 
+        /**
+         * 16.4.0: what a manifest topic is called on this page. On a unit of competency it is an Element (each
+         * PC page is what the player calls a topic, Jamie 25 Dec 2026); on other routes it stays a topic.
+         *
+         * @param {Boolean} heading True for the column heading, false for "Element 2" / "Topic 2".
+         * @param {*} n The number, when not a heading.
+         * @returns {String}
+         */
+        unitLabel: function(heading, n) {
+            var S = this.S;
+            var vet = (this.criteria || []).some(function(c) {
+                return c.kind === 'pc';
+            });
+            if (heading) {
+                return vet ? S.colElement : S.colTopic;
+            }
+            return (vet ? S.elementN : S.topicN).replace('{$a}', n);
+        },
+
+        /**
+         * 16.4.0: one − n + stepper, used by every row and by "Set every row to". Minus is disabled at 0
+         * and plus at the server's ceiling, so the limit is visible rather than silently ignored.
+         *
+         * @param {String} key Row key, or 'all' for the row setter.
+         * @param {Number} n Current value.
+         * @param {String} label What the number counts, for screen readers.
+         * @returns {String}
+         */
+        stepper: function(key, n, label) {
+            var max = this.maxper || 20;
+            var k = esc(key);
+            var S = this.S;
+            return '<span class="cc16-stepper" role="group" aria-label="' + esc(label) + '">' +
+                '<button type="button" data-dec="' + k + '" aria-label="' + esc(S.fewer || '-') + '"' + (n <= 0 ? ' disabled' : '') +
+                '>' + fa('minus') + '</button><output aria-live="polite">' + n + '</output>' +
+                '<button type="button" data-inc="' + k + '" aria-label="' + esc(S.more || '+') + '"' + (n >= max ? ' disabled' : '') +
+                '>' + fa('plus') + '</button></span>';
+        },
+
         sw: function(key, label, help) {
             return '<div class="cc16-sw-row"><span><b>' + esc(label) + '</b><small>' + esc(help) + '</small></span>' +
                 '<button type="button" class="cc16-switch" role="switch" aria-checked="' + !!this.cfg[key] + '" data-sw="' + key +
@@ -294,22 +339,22 @@ function(Ajax, Notification, Config, Q, CcState) {
                         esc(c[2]) + '</small></span></button>';
                 }).join('') + '</div>';
             }
-            h += '<div class="cc16-row"><span class="cc16-small">' + esc(S.setEveryRow) + '</span>' + [0, 1, 2, 3].map(function(v) {
-                return '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-all="' + v + '">' + v + '</button>';
-            }).join('') + '</div><table class="cc16-ctab"><thead><tr><th>' + esc(perPc ? S.colCode : S.colTopic) + '</th><th>' +
-                esc(perPc ? S.colCriterion : S.colTopic) + '</th><th>' + esc(S.colQuestions) + '</th></tr></thead><tbody>';
+            // 16.4.0: "Set every row to" is the same stepper as each row (0 to the server's ceiling),
+            // not four fixed buttons that stopped at 3 (Jamie, 25 Dec 2026).
+            h += '<div class="cc16-row cc16-row--setall"><span class="cc16-small" id="cc16-setall-lbl-' + this.cmid + '">' +
+                esc(S.setEveryRow) + '</span>' + this.stepper('all', this.cfg.defaultcount, S.setEveryRow) +
+                '</div><table class="cc16-ctab"><thead><tr><th>' + esc(perPc ? S.colCode : this.unitLabel(true)) + '</th><th>' +
+                esc(perPc ? S.colCriterion : this.unitLabel(true)) + '</th><th>' + esc(S.colQuestions) + '</th></tr></thead><tbody>';
             var lastTopic = null;
             rows.forEach(function(r) {
                 if (perPc && r.topicid !== lastTopic) {
                     lastTopic = r.topicid;
                     var ti = self.topicIndex(r.topicid);
-                    h += '<tr class="is-el"><td colspan="3">' + esc(ti < 999 ? S.topicN.replace('{$a}', ti + 1) + ' · ' +
+                    h += '<tr class="is-el"><td colspan="3">' + esc(ti < 999 ? self.unitLabel(false, ti + 1) + ' · ' +
                         self.topics[ti].title : S.final) + '</td></tr>';
                 }
                 h += '<tr><td class="cc16-code">' + esc(perPc ? 'PC ' + r.code : r.code) + '</td><td class="cc16-txt">' + esc(r.text) +
-                    '</td><td><span class="cc16-stepper"><button type="button" data-dec="' + esc(r.key) + '" aria-label="-">' +
-                    fa('minus') + '</button><output>' + self.count(r.key) + '</output><button type="button" data-inc="' + esc(r.key) +
-                    '" aria-label="+">' + fa('plus') + '</button></span></td></tr>';
+                    '</td><td>' + self.stepper(r.key, self.count(r.key), (perPc ? 'PC ' + r.code : r.code)) + '</td></tr>';
             });
             h += '</tbody></table></section>';
             h += '<section class="cc16-card"><header><span class="cc16-step">3</span><div class="cc16-grow"><h2>' + esc(S.step3) +
@@ -361,7 +406,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 '<div class="cc16-sum-row"><span>' + esc(S.passMark) + '</span><span>' + this.cfg.passmark + '%</span></div>' +
                 '<div class="cc16-lx-eyebrow" style="margin-top:16px">' + esc(S.firstQuestions) + '</div><div class="cc16-plan">' +
                 slots.slice(0, 40).map(function(s) {
-                    return '<div><code>' + esc(perPc ? 'PC ' + s.code : S.topicN.replace('{$a}', s.code)) + '</code>' +
+                    return '<div><code>' + esc(perPc ? 'PC ' + s.code : self.unitLabel(false, s.code)) + '</code>' +
                         (s.type ? esc(self.PS['type_' + s.type]) : '<em>' + esc(S.noTypeSelected) + '</em>') + '</div>';
                 }).join('') + (slots.length > 40 ? '<div class="cc16-small">' + esc(S.andNMore.replace('{$a}', slots.length - 40)) +
                 '</div>' : '') + '</div><div class="cc16-row cc16-plan-actions"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
@@ -447,6 +492,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                     return list(q.cards.map(function(c) {
                         return c.text + ' → ' + (c.side === 'left' ? q.leftLabel : q.rightLabel);
                     }));
+                case 'flip_cards':
+                    return list(q.cards.map(function(c) {
+                        return c.front + ' → ' + c.back;
+                    }));
             }
             return '';
         },
@@ -474,7 +523,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                 return self.topicIndex(a) - self.topicIndex(b);
             }).forEach(function(g) {
                 var ti = self.topicIndex(g);
-                h += '<div class="cc16-sec-h"><span>' + esc(ti < 999 ? S.topicN.replace('{$a}', ti + 1) + ' · ' +
+                h += '<div class="cc16-sec-h"><span>' + esc(ti < 999 ? self.unitLabel(false, ti + 1) + ' · ' +
                     self.topics[ti].title : S.final) + '</span><span>' + groups[g].length + '</span></div>';
                 groups[g].forEach(function(pair) {
                     var q = pair[0];
@@ -643,6 +692,67 @@ function(Ajax, Notification, Config, Q, CcState) {
             });
         },
 
+        /**
+         * 16.4.0: one extra pass for rows that came back short. The writer can return fewer questions than asked,
+         * and the server drops any it cannot repair, so a plan of 25 used to save 21 with nothing said (Casey
+         * College, 25 Dec 2026). Each short row is asked for exactly what it is missing, once; anything still
+         * missing after that is reported rather than retried forever.
+         *
+         * @param {Array} slots The plan that was asked for.
+         * @returns {Promise}
+         */
+        topUp: function(slots) {
+            var self = this;
+            var perPc = this.cfg.per !== 'topic' && this.criteria.some(function(c) {
+                return c.kind === 'pc';
+            });
+            var have = {};
+            this.questions.forEach(function(q) {
+                if (perPc) {
+                    String(q.pc || '').split(',').filter(Boolean).forEach(function(c) {
+                        have[c] = (have[c] || 0) + 1;
+                    });
+                } else {
+                    var k = 'T:' + (q.topicid || '');
+                    have[k] = (have[k] || 0) + 1;
+                }
+            });
+            var missing = [];
+            var seen = {};
+            slots.forEach(function(s) {
+                var k = perPc ? s.code : s.key;
+                seen[k] = (seen[k] || 0) + 1;
+                if (seen[k] > (have[k] || 0)) {
+                    missing.push(s);
+                }
+            });
+            if (!missing.length) {
+                return Promise.resolve(null);
+            }
+            var byTopic = {};
+            missing.forEach(function(s) {
+                (byTopic[s.topicid || ''] = byTopic[s.topicid || ''] || []).push(s);
+            });
+            var extra = [];
+            var keys = Object.keys(byTopic);
+            var i = 0;
+            var next = function() {
+                if (i >= keys.length) {
+                    return extra.length ? self.saveQuestions(self.questions.concat(extra), true) : Promise.resolve(null);
+                }
+                var tk = keys[i++];
+                var topic = self.topics[self.topicIndex(tk)] || null;
+                return self.writeFor(topic, byTopic[tk].slice(0, 10)).then(function(qs) {
+                    extra = extra.concat(qs);
+                    return next();
+                }).catch(function(e) {
+                    self.genErrors.push(String(e.message || e));
+                    return next();
+                });
+            };
+            return next();
+        },
+
         /** Send one prompt to the question writer and return its parsed JSON. */
         ask: function(user, label, qcount, topicid) {
             var S = this.S;
@@ -716,13 +826,28 @@ function(Ajax, Notification, Config, Q, CcState) {
             slots.forEach(function(s) {
                 (byTopic[s.topicid || ''] = byTopic[s.topicid || ''] || []).push(s);
             });
-            var keys = Object.keys(byTopic);
+            // 16.4.0: one request per batch of at most BATCH questions, not one per topic. With up to 20 per
+            // criterion a topic can need 100+ questions, past the 60-per-request cap in ajax.php and past
+            // what the model reliably writes in one answer. Every batch keeps the topic's own key, so the
+            // service still gives that topic exactly 3 free questions in total (it counts across requests).
+            var BATCH = 10;
+            var jobs = [];
+            Object.keys(byTopic).forEach(function(tk) {
+                var list = byTopic[tk];
+                var parts = Math.ceil(list.length / BATCH);
+                for (var p = 0; p < parts; p++) {
+                    jobs.push({topic: tk, slots: list.slice(p * BATCH, (p + 1) * BATCH), part: p + 1, parts: parts});
+                }
+            });
+            var keys = jobs;
             var made = [];
             var i = 0;
             var step = function() {
                 if (i >= keys.length) {
                     var keep = mode === 'add' ? self.questions : [];
                     return self.saveQuestions(keep.concat(made), true).then(function() {
+                        return self.topUp(slots);
+                    }).then(function() {
                         return self.fixFlagged();
                     }).then(function() {
                         return self.saveQuestions(self.questions, true);
@@ -739,11 +864,15 @@ function(Ajax, Notification, Config, Q, CcState) {
                         return null;
                     });
                 }
-                var key = keys[i++];
-                var topic = self.topics[self.topicIndex(key)] || null;
-                self.busy = S.generating.replace('{$a}', topic ? topic.title : S.final);
+                var job = keys[i++];
+                var topic = self.topics[self.topicIndex(job.topic)] || null;
+                var label = topic ? topic.title : S.final;
+                if (job.parts > 1) {
+                    label += ' (' + job.part + '/' + job.parts + ')';
+                }
+                self.busy = S.generating.replace('{$a}', label);
                 self.render();
-                return self.writeFor(topic, byTopic[key]).then(function(qs) {
+                return self.writeFor(topic, job.slots).then(function(qs) {
                     made = made.concat(qs);
                     return step();
                 }).catch(function(e) {
@@ -880,16 +1009,22 @@ function(Ajax, Notification, Config, Q, CcState) {
                 this.render();
             } else if (d('inc') || d('dec')) {
                 var key = d('inc') || d('dec');
-                var counts = this.cfg.counts || (this.cfg.counts = {});
-                counts[key] = Math.max(0, Math.min(5, this.count(key) + (d('inc') ? 1 : -1)));
-                this.rerender(b);
-            } else if (d('all') !== null) {
-                var c2 = this.cfg.counts = this.cfg.counts || {};
-                this.rows().forEach(function(r) {
-                    c2[r.key] = +d('all');
-                });
-                this.cfg.defaultcount = +d('all');
-                this.render();
+                var step = d('inc') ? 1 : -1;
+                var max = this.maxper || 20;
+                if (key === 'all') {
+                    // The row setter moves every row to one shared value, then remembers it as the default.
+                    var v = Math.max(0, Math.min(max, (+this.cfg.defaultcount || 0) + step));
+                    var c3 = this.cfg.counts = this.cfg.counts || {};
+                    this.rows().forEach(function(r) {
+                        c3[r.key] = v;
+                    });
+                    this.cfg.defaultcount = v;
+                    this.render();
+                } else {
+                    var counts = this.cfg.counts || (this.cfg.counts = {});
+                    counts[key] = Math.max(0, Math.min(max, this.count(key) + step));
+                    this.rerender(b);
+                }
             } else if (d('sw')) {
                 this.cfg[d('sw')] = !this.cfg[d('sw')];
                 this.rerender(b);

@@ -35,6 +35,14 @@ require_login($course, true, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/contentcreator:view', $context);
 
+// V16.4.0: a course restored from an older backup (or one the upgrade could not convert) turns its old
+// three-part challenges into knowledge checks the first time it is opened. A failure leaves it as it was.
+try {
+    \mod_contentcreator\local\kc\legacy::convert($contentcreator);
+} catch (\Throwable $e) {
+    debugging('Content Creator could not convert this course\'s old activities: ' . $e->getMessage(), DEBUG_DEVELOPER);
+}
+
 $PAGE->set_url('/mod/contentcreator/view.php', ['id' => $id]);
 // V13.94.3: The raw name was passed straight to set_title(). Activity names are plain text
 // but may legitimately contain characters such as & or <, which then reached the page title

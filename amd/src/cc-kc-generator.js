@@ -52,6 +52,9 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
         ordering: '{"type":"ordering","steps":[{"id":"a","text":"..."},...3 to 6 in the CORRECT order]}',
         swipe: '{"type":"swipe","leftLabel":"Unsafe","rightLabel":"Safe","cards":[{"id":"a","text":"...","side":"left|right"},' +
             '...4 to 6]}',
+        // 16.4.0: Flip cards, the old Flip & Learn as a type. A point for every card opened.
+        'flip_cards': '{"type":"flip_cards","cards":[{"id":"a","front":"a term or short prompt","back":"what it means, ' +
+            'in one or two sentences from the content"},...4 to 8]}',
         'fill_gap': '{"type":"fill_gap","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"...","alternatives":["..."]}]}',
         'drag_words': '{"type":"drag_words","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"..."}],' +
             '"distractors":["2 to 3 wrong words"]}',
@@ -94,7 +97,8 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
         '- Choose all that apply (multiple): at least two right answers and at least one wrong one. odd_one_out: put what ' +
         'the other options share in "shared". spot_mistake: put the corrected step in "fix". true_false: avoid always, ' +
         'never, all, none and only. category_sort: every category gets at least one item and items clearly belong to one ' +
-        'category. swipe: cards for both sides. drag_words: add one or two distractor words.\n' +
+        'category. swipe: cards for both sides. flip_cards: each back explains its front in the content\'s own words. ' +
+        'drag_words: add one or two distractor words.\n' +
         '- Never write hotspot, label_diagram or image_cards: they need real pictures a teacher adds.\n' +
         '- Return ONLY a JSON object: {"questions":[...]} with no markdown and no commentary.\n\n' +
         'Every question has these fields: "type", "prompt", "hint", "feedbackCorrect", "feedbackIncorrect", "mapping" ' +
@@ -301,7 +305,17 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
         slots.forEach(function(s) {
             (byTopic[s.topicid || ''] = byTopic[s.topicid || ''] || []).push(s);
         });
-        var keys = Object.keys(byTopic);
+        // 16.4.0: batches of at most BATCH questions per request (same reason and same rule as
+        // cc-checks-admin.js generate(): the 60-per-request cap, and the topic key kept on every batch
+        // so the service still gives each topic exactly 3 free questions across all its requests).
+        var BATCH = 10;
+        var keys = [];
+        Object.keys(byTopic).forEach(function(tk) {
+            var list = byTopic[tk];
+            for (var p = 0; p < list.length; p += BATCH) {
+                keys.push({topic: tk, slots: list.slice(p, p + BATCH)});
+            }
+        });
         var made = [];
         var errors = [];
         var topicByKey = function(key) {
@@ -320,6 +334,58 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
                 })), replaceall: false}).then(function() {
                     return call('extras_teacher_get', {cmid: o.cmid});
                 }).then(function(r) {
+                    // 16.4.0: one top-up pass for rows that came back short (see cc-checks-admin.js topUp()).
+                    var d0 = JSON.parse(r.json);
+                    var perPc = o.cfg.per !== 'topic' && (o.criteria || []).some(function(c) {
+                        return c.kind === 'pc';
+                    });
+                    var have = {};
+                    d0.questions.forEach(function(q) {
+                        if (perPc) {
+                            String(q.pc || '').split(',').filter(Boolean).forEach(function(c) {
+                                have[c] = (have[c] || 0) + 1;
+                            });
+                        } else {
+                            have['T:' + (q.topicid || '')] = (have['T:' + (q.topicid || '')] || 0) + 1;
+                        }
+                    });
+                    var seen = {};
+                    var missing = slots.filter(function(s) {
+                        var k = perPc ? s.code : s.key;
+                        seen[k] = (seen[k] || 0) + 1;
+                        return seen[k] > (have[k] || 0);
+                    });
+                    if (!missing.length) {
+                        return r;
+                    }
+                    var byT = {};
+                    missing.forEach(function(s) {
+                        (byT[s.topicid || ''] = byT[s.topicid || ''] || []).push(s);
+                    });
+                    var extra = [];
+                    return Object.keys(byT).reduce(function(chain, tk) {
+                        return chain.then(function() {
+                            return writeFor({
+                                cfg: o.cfg, topic: topicByKey(tk), slots: byT[tk].slice(0, BATCH), allTopicsText: allTopicsText,
+                                ajaxUrl: o.ajaxUrl, sesskey: o.sesskey, cmid: o.cmid, language: o.language
+                            }).then(function(qs) {
+                                extra = extra.concat(qs);
+                            }).catch(function(e) {
+                                errors.push(String(e && e.message || e));
+                            });
+                        });
+                    }, Promise.resolve()).then(function() {
+                        if (!extra.length) {
+                            return r;
+                        }
+                        made = made.concat(extra);
+                        return call('extras_teacher_save', {cmid: o.cmid, questions: JSON.stringify(extra.map(function(q) {
+                            return {id: 0, topicid: q.topicid || '', pc: q.pc || '', approved: 0, override: 0, question: q.question};
+                        })), replaceall: false}).then(function() {
+                            return call('extras_teacher_get', {cmid: o.cmid});
+                        });
+                    });
+                }).then(function(r) {
                     var d = JSON.parse(r.json);
                     return rewriteFlagged({
                         questions: d.questions, ajaxUrl: o.ajaxUrl, sesskey: o.sesskey, cmid: o.cmid, language: o.language
@@ -336,13 +402,13 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
                     return {made: made.length, errors: errors};
                 });
             }
-            var key = keys[i++];
-            var topic = topicByKey(key);
+            var job = keys[i++];
+            var topic = topicByKey(job.topic);
             if (o.onProgress) {
                 o.onProgress(topic ? topic.title : '', i, keys.length);
             }
             return writeFor({
-                cfg: o.cfg, topic: topic, slots: byTopic[key], allTopicsText: allTopicsText,
+                cfg: o.cfg, topic: topic, slots: job.slots, allTopicsText: allTopicsText,
                 ajaxUrl: o.ajaxUrl, sesskey: o.sesskey, cmid: o.cmid, language: o.language
             }).then(function(qs) {
                 made = made.concat(qs);

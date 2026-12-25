@@ -41,7 +41,7 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
     var TYPE_ICON = {
         single: 'circle-dot', multiple: 'square-check', 'image_cards': 'table-cells-large', 'true_false': 'toggle-on',
         'multi_true_false': 'list-check', 'odd_one_out': 'shapes', matching: 'right-left', 'category_sort': 'layer-group',
-        ordering: 'arrow-down-1-9', swipe: 'hand-pointer', 'fill_gap': 'i-cursor', 'drag_words': 'arrows-up-down-left-right',
+        ordering: 'arrow-down-1-9', swipe: 'hand-pointer', 'flip_cards': 'clone', 'fill_gap': 'i-cursor', 'drag_words': 'arrows-up-down-left-right',
         'select_words': 'highlighter', 'dropdown_gaps': 'square-caret-down', hotspot: 'crosshairs', 'label_diagram': 'tags',
         slider: 'sliders', 'risk_matrix': 'table-cells', scenario: 'code-branch', 'spot_mistake': 'magnifying-glass'
     };
@@ -1097,6 +1097,61 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                     },
                     mark: function(res) {
                         draw(res);
+                    }
+                };
+            })();
+                break;
+            case 'flip_cards': (function() {
+                // 16.4.0: the old Flip & Learn as a question type. Each card turns over on select (Enter or Space
+                // with the keyboard); a point for every card opened, and every card must be opened to finish.
+                var opened = {};
+                var total = q.cards.length;
+                root.innerHTML = '<div class="cc16-q-flips" role="group" aria-label="' + esc(S.answers) + '">' +
+                    q.cards.map(function(c) {
+                        return '<button type="button" class="cc16-q-flip" aria-pressed="false" data-id="' + esc(c.id) + '">' +
+                            '<span class="cc16-q-flip-in"><span class="cc16-q-flip-face cc16-q-flip-f">' + esc(c.front) +
+                            '</span><span class="cc16-q-flip-face cc16-q-flip-b" aria-hidden="true">' + esc(c.back) + '</span></span>' +
+                            '<span class="cc16-q-flip-ck" aria-hidden="true">' + fa('check') + '</span></button>';
+                    }).join('') + '</div><span class="cc16-q-hint" data-flip-count aria-live="polite"></span>';
+                var btns = root.querySelectorAll('.cc16-q-flip');
+                var count = root.querySelector('[data-flip-count]');
+                var n = function() {
+                    return Object.keys(opened).length;
+                };
+                var tally = function() {
+                    count.textContent = S.qFlipCount.replace('{$a->n}', n()).replace('{$a->m}', total);
+                };
+                btns.forEach(function(b) {
+                    b.addEventListener('click', function() {
+                        var flipped = !b.classList.contains('is-flipped');
+                        b.classList.toggle('is-flipped', flipped);
+                        b.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+                        b.querySelector('.cc16-q-flip-f').setAttribute('aria-hidden', flipped ? 'true' : 'false');
+                        b.querySelector('.cc16-q-flip-b').setAttribute('aria-hidden', flipped ? 'false' : 'true');
+                        if (!opened[b.getAttribute('data-id')]) {
+                            opened[b.getAttribute('data-id')] = true;
+                            b.classList.add('is-opened');
+                            Sfx.play('select');
+                            tally();
+                            changed();
+                        }
+                    });
+                });
+                tally();
+                r = {
+                    instruction: S.qFlipCards,
+                    ok: function() {
+                        return n() >= total;
+                    },
+                    response: function() {
+                        return {ids: Object.keys(opened)};
+                    },
+                    mark: function(res) {
+                        btns.forEach(function(b) {
+                            if ((res.parts || {})[b.getAttribute('data-id')]) {
+                                b.classList.add('is-right');
+                            }
+                        });
                     }
                 };
             })();

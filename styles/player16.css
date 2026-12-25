@@ -13670,3 +13670,198 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16:not(.cc16--fullscreen) .cc16-stage.cc16-stage {
     padding-bottom: var(--cc16-bar-h) !important;
 }
+
+/* 16.4.0: question-count steppers (each row and "Set every row to"), MDS Premium control rules.
+   32px small-control height on every part, a visible disabled state at 0 and at the server's
+   ceiling, and the MDS focus ring plus soft halo. Accent follows the live theme (--cc16-strong). */
+.cc16-row.cc16-row--setall {
+    gap: var(--mds-spacing-sm, 12px);
+}
+
+.cc16-stepper button,
+.cc16-stepper output {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 32px;
+    line-height: 24px;
+}
+
+.cc16-stepper button:disabled {
+    color: var(--mds-text-muted, #6a737b);
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.cc16-stepper button:disabled:hover {
+    background: none;
+}
+
+.cc16-stepper button:focus-visible {
+    outline: 2px solid var(--cc16-strong, #0f6cbf);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, .22);
+}
+
+/* 16.4.0: Flip cards (knowledge-check type 21, the old Flip & Learn). MDS Premium: cards on the
+   24px card gap, 8px radius like the other text cards (16.3.84), theme-derived accent, the MDS focus
+   ring with soft halo, text that follows the Large/Extra large setting, and no turning animation when
+   reduced motion is asked for. The opened tick is a small round indicator, as tick icons are. */
+.cc16-q-flips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.cc16-q-flip {
+    position: relative;
+    min-block-size: 148px;
+    padding: 0;
+    border: 0;
+    background: none;
+    perspective: 900px;
+    cursor: pointer;
+    text-align: start;
+}
+
+.cc16-q-flip-in {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform .45s cubic-bezier(.2, 0, 0, 1);
+}
+
+.cc16-q-flip.is-flipped .cc16-q-flip-in {
+    transform: rotateY(180deg);
+}
+
+.cc16-q-flip-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px;
+    border: 1px solid var(--cc16-line, #e1e4e8);
+    border-radius: var(--cc16-radius-md, 8px);
+    background: var(--cc16-surface, #fff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+    color: var(--cc16-text, #1d2125);
+    font-size: calc(16px * var(--cc16-text-scale, 1));
+    line-height: calc(24px * var(--cc16-text-scale, 1));
+    text-align: center;
+    backface-visibility: hidden;
+    overflow-wrap: anywhere;
+}
+
+.cc16-q-flip-f {
+    font-weight: 600;
+}
+
+.cc16-q-flip-b {
+    transform: rotateY(180deg);
+    border-color: var(--cc16-brand-edge, rgba(15, 108, 191, .35));
+    background: var(--cc16-brand-tint, #eef5fb);
+}
+
+.cc16-q-flip:hover .cc16-q-flip-face {
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .05);
+}
+
+.cc16-q-flip:focus-visible {
+    outline: none;
+}
+
+.cc16-q-flip:focus-visible .cc16-q-flip-face {
+    outline: 2px solid var(--cc16-strong, #0f6cbf);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 3px rgba(15, 108, 191, .22);
+}
+
+.cc16-q-flip-ck {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    z-index: 2;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    background: var(--cc16-good, #357a32);
+    color: #fff;
+    font-size: 12px;
+}
+
+.cc16-q-flip.is-opened .cc16-q-flip-ck {
+    display: inline-flex;
+}
+
+.cc16-q-flip:disabled {
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-q-flip-in {
+        transition: none;
+    }
+}
+
+/* 16.4.0: class report note under a learner's score when part of it was carried over. */
+.cc16-carried {
+    display: block;
+    margin-top: var(--mds-spacing-xxs, 4px);
+    color: var(--mds-text-muted, #6a737b);
+}
+
+/* 16.4.0: one picture per side on a good-versus-bad card. The picture frame splits into two, each
+   labelled; the labels are small rounded indicators in the comparison's own green and red. */
+.cc16 .cc5-slide-image-container .cc16-img-split {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: var(--mds-spacing-xxs, 4px);
+    background: var(--cc16-surface, #fff);
+}
+
+.cc16 .cc16-img-side {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+}
+
+.cc16 .cc16-img-side img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cc16 .cc16-img-side figcaption {
+    position: absolute;
+    inset-inline-start: var(--mds-spacing-sm, 12px);
+    inset-block-end: var(--mds-spacing-sm, 12px);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    min-block-size: 32px;
+    padding: 4px 12px;
+    border-radius: var(--mds-border-radius-pill, 999px);
+    color: #fff;
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .25);
+}
+
+.cc16 .cc16-img-side--good figcaption {
+    background: var(--cc16-good, #357a32);
+}
+
+.cc16 .cc16-img-side--bad figcaption {
+    background: var(--cc16-bad, #ca3120);
+}

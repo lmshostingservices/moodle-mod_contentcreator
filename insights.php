@@ -249,7 +249,9 @@ foreach ($data['learners'] as $l) {
         ($l['status'] === 'notstarted' ? 1 : 0) . '"><td><span class="cc16-who">' .
         $OUTPUT->user_picture($l['user'], ['size' => 32, 'courseid' => $course->id]) . s($l['name']) . '</span></td>' .
         '<td><span class="cc16-mini-prog"><span class="cc16-tr"><i style="width:' . $l['progress'] . '%"></i></span><span>' .
-        $l['progress'] . '%</span></span></td><td>' . ($l['score'] === null ? '-' : $l['score'] . '%') . '</td><td>' .
+        $l['progress'] . '%</span></span></td><td>' . ($l['score'] === null ? '-' : $l['score'] . '%') .
+        (!empty($l['carried']) ? '<small class="cc16-small cc16-carried">' . s($str('carried', $l['carried'])) . '</small>' : '') .
+        '</td><td>' .
         s($l['days'] === null ? $str('never') : ($l['days'] === 0 ? $str('today') : $str('daysago', $l['days']))) . '</td><td>' .
         ($l['missed'] ? '<span class="cc16-miss">' . implode('', array_map(function ($m) {
             return '<span>' . s($m) . '</span>';

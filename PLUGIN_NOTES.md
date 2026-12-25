@@ -617,3 +617,13 @@ proof a release will package cleanly - only `tools/package.sh`'s own from-inside
 re-verification step is, because it is the only thing that actually runs without `node_modules`.
 Run `bash tools/package.sh` (not just `npm test`) as the real pre-release gate from now on; add it
 to the end of the standard release checklist above the version-bump/commit/push step.
+
+## 16.4.0 (25 Dec 2026): knowledge check after each PC, old activities converted
+
+- Knowledge checks run after each PC page (`checkId` = `<topicid>::<pc>` in `cc-player-shell.js` `items()`), plus a topic-level leftover check (`checkId` = topic id) and the final check (`__final__`). "Topic" in code and on the Knowledge checks page means the manifest topic (the Element); in the player each PC page is labelled "TOPIC n OF m".
+- Max 20 questions per PC comes from `store::MAXPER`, sent to the builder and checks page as `maxper`. Do not hard-code it in JS again (it was stuck at 5 in `cc-checks-admin.js`).
+- Generation is batched 10 slots per request under the same `kc_<topicid>` billing key, so the 3 free questions per topic and the per-question price are unchanged (the server counts grants across all requests).
+- Flip cards (`flip_cards`) is the 21st type: 1 point per card opened, finished only when all are open.
+- `classes/local/kc/legacy.php` converts the old 3-part activity (quiz / Flip & Learn / Category Sort) to approved KC questions on upgrade (db step 2026122513) and on view. Its Flip and Sort harvest is a PHP port of player5.js (caps 9 / 6, seeded shuffle). `tests/php/legacy-parity.php` (run by `tests/js/test-legacy-conversion-parity.js`) proves it against a real Harbourline page; if player5's harvest ever changes, update both, and recapture the fixture.
+- `legacy::revert()` deletes only the converted copies and re-enables the old activity. Known gap: a teacher re-enabling old activities in the builder after conversion would show both.
+- Build: `npx grunt amd` in a MOODLE_405_STABLE checkout with `npm install` (no shrinkwrap: babel 7.17.5, terser 5.51.4). `npm ci` from 4.5's shrinkwrap gives terser 5.11, which wraps factories in parentheses and rebuilds every file. Even with 5.51, manifest.builder and four untouched .map files come out slightly different, so copy back only the modules you changed.

@@ -80,6 +80,9 @@ class extras_teacher_get extends external_api {
             // activities feature. Lets the builder tell a genuine legacy course (never
             // configured) from one where a teacher deliberately left activities off.
             'configured' => !empty($cc->kcconfig),
+            // 16.4.0: the one ceiling for questions per row. The teacher page and the builder
+            // read it from here, so no client ever carries its own copy of the number.
+            'maxper' => store::MAXPER,
             'questions' => $questions,
             'glossary' => store::glossary($cc, $manifest),
             'glossarycustom' => is_array($saved) && !empty($saved['terms']),

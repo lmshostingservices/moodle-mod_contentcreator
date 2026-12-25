@@ -1,5 +1,15 @@
 # Changelog
 
+## 16.4.0 (2026-12-25)
+
+- Knowledge checks now come after each PC (or after each topic on non-VET courses) instead of once at the end of the whole Element. Results show one line per PC.
+- Up to 20 questions per PC (was 5). "Set every row to" is now a − / + stepper instead of numbered buttons.
+- New question type: Flip cards. Learners score 1 point for each card they open and finish when every card is open.
+- Older courses: on upgrade, the 3-part activity at the end of each PC (Quiz, Flip & Learn, Category Sort) is turned into that PC's knowledge check automatically. Learners keep their results: quiz answers carry over exactly, Flip cards count as done for learners who had passed, and Category Sort shows "Passed: carried over from the old activity". Nothing is deleted, and the change can be undone.
+- Pictures: a missing picture is now added when anyone who can edit the course opens it (not only teachers). Good-vs-bad cards get one picture per side. The decision-point card no longer gets a picture.
+- Knowledge checks page says "Element" on VET courses and "Topic" on others.
+- What you need to do: nothing. Run the Moodle upgrade as usual.
+
 ## 16.3.88 (2026-12-25)
 
 - Fixed an internal release-packaging check that could never pass (a test file crashed when run inside a release ZIP, which ships without the testing tools used in development). No visible change for site admins; this only unblocks building a verified release package.

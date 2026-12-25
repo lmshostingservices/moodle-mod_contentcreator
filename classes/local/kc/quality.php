@@ -204,6 +204,12 @@ class quality {
                     $add('oneside');
                 }
                 break;
+            case 'flip_cards':
+                $fronts = array_map([self::class, 'plain'], array_column($q['cards'], 'front'));
+                if (count(array_unique($fronts)) < count($fronts)) {
+                    $add('dupoptions');
+                }
+                break;
             case 'drag_words':
                 if (empty($q['distractors'])) {
                     $add('nodistractors', self::WARN);
