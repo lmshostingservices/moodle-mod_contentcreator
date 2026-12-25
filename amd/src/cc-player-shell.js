@@ -4272,6 +4272,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         openLayer: function(kind) {
             var p = this.player;
+            // 16.4.21 (Jamie, 25 Dec 2026, 22:45: "start the knowledge check button doesn't stop the voiceover from the
+            // last slide"): opening a check, results or finish screen stops every narration source, as Next does.
+            // Pausing only currentAudio left the topic's one-clip narration and the narration run going behind it.
+            this.pauseVoiceoverForNavigation();
             if (p.currentAudio) {
                 try {
                     p.currentAudio.pause();
@@ -4417,6 +4421,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
 
         /** v16.0.5: leave the check's start screen for its first question. */
         startCheck: function() {
+            this.pauseVoiceoverForNavigation();
             this.state.kcIntro = false;
             this.renderCheck();
             this.paintChrome();
