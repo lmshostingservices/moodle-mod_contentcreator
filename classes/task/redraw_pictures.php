@@ -90,6 +90,8 @@ class redraw_pictures extends \core\task\adhoc_task {
                 $drawn++;
                 $failed = 0;
             } else {
+                mtrace("mod_contentcreator: activity {$cc->id}: picture not drawn: " .
+                    \mod_contentcreator\local\pictures::$lasterror);
                 $failed++;
                 if ($failed >= 3) {
                     break;

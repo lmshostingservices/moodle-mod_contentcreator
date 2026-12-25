@@ -31,6 +31,9 @@ class pictures {
     /** @var string The LMS Labs picture service. */
     const API = 'https://lms-labs.com/api/moodle/content-creator/generate-image';
 
+    /** @var string Why the last draw() did not save a picture, for the task log. */
+    public static $lasterror = '';
+
     /** @var string[] Card types that are never shown with a picture. */
     const NOPICTURE = ['decision-point', 'key-takeaways'];
 
@@ -363,22 +366,33 @@ class pictures {
         global $DB;
         $context = \context_module::instance($cm->id);
         $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
+        self::$lasterror = '';
         if (!is_array($manifest)) {
+            self::$lasterror = 'course data unreadable';
             return false;
         }
         $data = self::request($manifest, $job, (int)$cm->id);
         if ($data === null) {
+            self::$lasterror = 'slide has no title';
             return false;
         }
         $byok = \mod_contentcreator\byok::uses('image');
         if ($byok) {
             $result = \mod_contentcreator\byok::image($data, $context);
         } else {
+            // The site's LMS Labs key is kept by local_aiconfig (Central Config); ajax.php loads its library first, and
+            // a background task must do the same or it finds no key.
+            global $CFG;
+            $aiconfiglib = $CFG->dirroot . '/local/aiconfig/lib.php';
+            if (file_exists($aiconfiglib)) {
+                require_once($aiconfiglib);
+            }
             $siteid = function_exists('local_aiconfig_get_siteid') ? local_aiconfig_get_siteid('mod_contentcreator')
                 : trim((string)get_config('mod_contentcreator', 'siteid'));
             $apikey = function_exists('local_aiconfig_get_apikey') ? local_aiconfig_get_apikey('mod_contentcreator')
                 : trim((string)get_config('mod_contentcreator', 'apikey'));
             if ($siteid === '' || $apikey === '') {
+                self::$lasterror = 'no LMS Labs site ID or API key';
                 return false;
             }
             $payload = ['siteId' => $siteid, 'apiKey' => $apikey] + $data;
@@ -390,6 +404,7 @@ class pictures {
         }
         $url = $result['images'][0]['url'] ?? '';
         if (empty($result['success']) || !is_string($url) || $url === '') {
+            self::$lasterror = 'picture service: ' . (string)($result['error'] ?? 'no picture returned');
             return false;
         }
         $pic = [
@@ -402,12 +417,14 @@ class pictures {
         $fresh = $DB->get_record('contentcreator', ['id' => $cc->id], 'id, manifestjson');
         $now = $fresh ? json_decode(\mod_contentcreator\manifest_storage::decompress((string)$fresh->manifestjson), true) : null;
         if (!is_array($now) || !isset($now['topics'][$job['t']]['sections'][$job['s']]['cards'][$job['k']])) {
+            self::$lasterror = 'slide no longer exists';
             return false;
         }
         $card = &$now['topics'][$job['t']]['sections'][$job['s']]['cards'][$job['k']];
         $then = $manifest['topics'][$job['t']]['sections'][$job['s']]['cards'][$job['k']];
         if (self::text_parts($card) !== self::text_parts($then) || ($card['title'] ?? '') !== ($then['title'] ?? '')) {
             // The words changed while it was being drawn; the next run draws it for the new words.
+            self::$lasterror = 'slide text changed while drawing';
             return false;
         }
         if ($job['part'] >= 0) {
