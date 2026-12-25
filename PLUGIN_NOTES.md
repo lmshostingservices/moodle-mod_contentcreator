@@ -627,3 +627,13 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - `classes/local/kc/legacy.php` converts the old 3-part activity (quiz / Flip & Learn / Category Sort) to approved KC questions on upgrade (db step 2026122513) and on view. Its Flip and Sort harvest is a PHP port of player5.js (caps 9 / 6, seeded shuffle). `tests/php/legacy-parity.php` (run by `tests/js/test-legacy-conversion-parity.js`) proves it against a real Harbourline page; if player5's harvest ever changes, update both, and recapture the fixture.
 - `legacy::revert()` deletes only the converted copies and re-enables the old activity. Known gap: a teacher re-enabling old activities in the builder after conversion would show both.
 - Build (root-caused 25 Dec 2026): CI's moodle-plugin-ci also runs `npm install` in the plugin folder, and Moodle's Grunt babel step resolves `@babel/preset-env` and the `browserslist` targets from the plugin (plugin package.json: preset-env 7.29.x, "> 0.5%, last 2 versions, Firefox ESR, not dead"). So build inside a Moodle 4.5 checkout (`npm install` there, no shrinkwrap) WITH the plugin's own `npm ci` done in `mod/contentcreator`. Without the plugin's node_modules the build falls back to Moodle's preset 7.16 and targets, and every module using `?.` (builder, player5, manifest.builder...) comes out different and CI says 'File is stale'. Check: a full rebuild must leave every untouched module byte-identical to the committed one.
+
+### 16.4.0 feedback rules (Jamie, 25 Dec 2026)
+- No placeholder before an answer: `.cc16-q-fb:empty` keeps its grid column (nothing moves) but draws nothing. The
+  feedback slides in (`cc16-fb-in`) once marked. Same for the old quiz's `.cc16-fb` panel.
+- The reason for the learner's own answer shows on the right (`showFeedback` copies the picked option's
+  `.cc16-q-outcome` when the question has no feedback of its own, and `.cc16-q-why-moved` hides the in-answer copy on
+  desktop). The narration text and its clip key are deliberately unchanged, so no clip is re-recorded (credits).
+- Wrong is amber everywhere (KC alert, KC option, old quiz heading). Red is for destructive actions only.
+- Browser console on moodle.cbplugins.com shows "isCameraAllowed has already been declared" on core modules: not from
+  this plugin (no page script declares it; it is injected at line 0 of every module, likely a browser extension).

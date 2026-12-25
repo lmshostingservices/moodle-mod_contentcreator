@@ -14145,3 +14145,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
         display: none;
     }
 }
+
+/* 16.4.0: the old quiz's "Not quite" heading and badge are amber, like its own retry prompt and the knowledge check's
+   wrong answers (red is kept for destructive actions). */
+.cc16.cc16.cc16 .cc16-fb-in.is-bad {
+    color: #84430b;
+}
+
+.cc16.cc16.cc16 .cc16-fb-in.is-bad .cc16-fb-badge {
+    box-shadow: 0 0 0 4px rgba(240, 173, 78, .18);
+}
