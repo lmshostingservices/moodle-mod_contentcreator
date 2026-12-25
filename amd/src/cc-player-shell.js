@@ -4127,6 +4127,21 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 said = S.rmSummary.replace('{$a->l}', lik[rv.likelihood - 1]).replace('{$a->c}', con[rv.consequence - 1])
                     .replace('{$a->r}', String(band).toLowerCase()) + (said ? ' ' + said : '');
             }
+            // 16.4.0: as the old quiz does, the reason for the learner's own answer goes in the feedback on the right
+            // rather than inside the answer, when the question has no feedback of its own.
+            var scroll = this.layer.querySelector('.cc16-scroll');
+            var picked = this.layer.querySelectorAll('.cc16-q-opt[aria-checked="true"] .cc16-q-outcome:not([hidden])');
+            if (scroll) {
+                scroll.classList.toggle('cc16-q-why-moved', !said && picked.length > 0);
+            }
+            // What is spoken stays as it was, so no narration is ever re-recorded (that uses credits).
+            var spoken = said.toLowerCase().indexOf(String(head).toLowerCase()) === 0 ?
+                said.slice(String(head).length).replace(/^[\s.!:,-]+/, '') : said;
+            if (!said && picked.length) {
+                said = Array.prototype.map.call(picked, function(o) {
+                    return o.textContent.trim();
+                }).filter(Boolean).join(' ');
+            }
             if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
                 said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
             }
@@ -4142,8 +4157,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(head) +
                 (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + esc(said) + '</div></div>';
             if (!(res && res.previous)) {
-                this.speakKc(head + '. ' + said, 'kcf' + (row ? row.id : 0) + (full ? 'r' : res.fraction > 0 ? 'p' : 'w') +
-                    Math.abs(this.hash(said)), row ? row.id : 0);
+                this.speakKc(head + '. ' + spoken, 'kcf' + (row ? row.id : 0) + (full ? 'r' : res.fraction > 0 ? 'p' : 'w') +
+                    Math.abs(this.hash(spoken)), row ? row.id : 0);
             }
             this.layer.querySelector('[data-q="check"]').hidden = true;
             this.layer.querySelector('[data-q="retry"]').hidden = full || !(this.extras.config || {}).retry;

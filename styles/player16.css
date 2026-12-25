@@ -14137,3 +14137,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-bank:has(> .cc16-q-bank-items:empty) {
     display: none;
 }
+
+/* 16.4.0: when the reason for the learner's answer has moved into the feedback on the right, it is not repeated
+   inside the answer (desktop only; on a phone the feedback sits under the answers). */
+@media (min-width: 900px) {
+    .cc16.cc16.cc16.cc16:not(.cc16--phone) .cc16-scroll.cc16-q-why-moved .cc16-q-opt[aria-checked="true"] .cc16-q-outcome {
+        display: none;
+    }
+}
