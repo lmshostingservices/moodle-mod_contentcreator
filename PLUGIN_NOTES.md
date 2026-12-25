@@ -685,3 +685,9 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Why not linear char share: expectations drift several seconds late over a 50s slide (headings and titles are read slowly). Why not nearest/longest pause: commas and in-card paragraph pauses are often longer than card boundaries.
 - Offline harness: /home/claude/audit/simalign.js (not in repo) with real pause lists from topic 1.5. Truth for 1.5 slide 1: 16.44 / 32.82 / 45.72.
 - Auto-advance flash: subCards remembers the clip still playing when the slide built (`st.carried`) and ignores it until a new clip starts, else every card of the new slide showed for ~0.6s.
+
+## Knowledge Check voice for learners (16.4.28)
+- KC question and feedback narration goes through `generate_voiceover` (web service). Cache key is md5(text|voice|lang), site-wide. A cache miss is a paid call, and `ondemand::require_can_generate` blocks learners, so in a check no teacher had played through, learners heard nothing.
+- Fix: `ondemand::is_activity_kc_text($cm, $text)` lets a learner's miss through only when sectionId starts `kcq`/`kcf` and every sentence (after a heading of up to three words such as "Correct.") is a whole sentence of this activity's approved `contentcreator_kcq.questionjson`, or a player question instruction string (`p16_q*`). Arbitrary text still returns errorgenerationstaffonly (tested live in student view).
+- Testing trap: "View as student" in the Harbourline header means you are a learner for these calls.
+- Testing trap: a background tab stops requestAnimationFrame, so slides do not render while audio carries on. The audit recorder overrides rAF/document.hidden in the page.
