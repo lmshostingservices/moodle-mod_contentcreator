@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.3 (2026-12-25)
+
+- Older courses, where each slide has its own picture: on Next, the new picture fades in first (now .6s) and the heading and first text card come in only once it has finished. Before, the text arrived while the picture was still fading in.
+- Insight chips (the coloured text cards on older courses) now come in one at a time with the narration, like the other text cards, instead of all at once.
+- What you need to do: nothing.
+
 ## 16.4.2 (2026-12-25)
 
 - Slides: the picture fades in first and the first text card follows it, every time (cached pictures too). Cards no longer flash up, disappear and come in again.

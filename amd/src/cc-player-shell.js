@@ -1529,11 +1529,25 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             var first = !img.getAttribute('data-cc16-src');
             img.setAttribute('data-cc16-src', want);
+            // 16.4.3 (Jamie, 25 Dec 2026, "the image should animate in, then after it finishes the heading and first
+            // card"): while a new slide's picture is loading and fading in, the slide's text waits (picBusy()).
+            var self = this;
+            var swapId = (this.picSwapId || 0) + 1;
+            this.picSwapId = swapId;
+            this.picSwap = !first;
+            var done = function() {
+                if (self.picSwapId === swapId) {
+                    self.picSwap = false;
+                }
+            };
+            window.setTimeout(done, 3000);
             var pre = new Image();
+            pre.onerror = done;
             pre.onload = function() {
-                // v16.3.45: each card's picture fades in slowly over the previous one, as the card is read.
+                // v16.3.45: each card's picture fades in over the previous one. 16.4.3: .6s, so the text can follow it.
                 if (first || !img.parentNode) {
                     img.src = want;
+                    done();
                     return;
                 }
                 var old = img.parentNode.querySelector('.cc16-img-fade');
@@ -1544,7 +1558,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 top.className = (img.className ? img.className + ' ' : '') + 'cc16-img-fade';
                 top.removeAttribute('data-cc16-src');
                 top.style.opacity = '0';
-                top.style.transition = 'opacity 1.6s ease-in-out';
+                top.style.transition = 'opacity .6s ease-in-out';
                 top.style.pointerEvents = 'none';
                 top.src = want;
                 img.parentNode.appendChild(top);
@@ -1553,14 +1567,26 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         top.style.opacity = '1';
                     });
                 });
+                window.setTimeout(done, 620);
                 window.setTimeout(function() {
                     img.src = want;
                     if (top.parentNode) {
                         top.parentNode.removeChild(top);
                     }
-                }, 1700);
+                }, 700);
             };
             pre.src = want;
+        },
+
+        /**
+         * 16.4.3: is the slide's picture still arriving? True while player5's first-load gate is up, or while
+         * cardPicture() is loading and fading in the next slide's picture.
+         *
+         * @param {Element} root5 The .cc5-player element.
+         * @return {boolean}
+         */
+        picBusy: function(root5) {
+            return !!(this.picSwap || (root5 && root5.classList.contains('cc5-img-pending')));
         },
 
         /**
@@ -1827,7 +1853,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     el.classList.remove('cc16-await-img');
                     return;
                 }
-                if (root5.classList.contains('cc5-img-pending') && waited < 3600) {
+                if (self.picBusy(root5) && waited < 3600) {
                     waited += 50;
                     window.setTimeout(go, 50);
                     return;
@@ -1838,7 +1864,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     el.classList.add('cc16-fx-enter');
                 }, 380);
             };
-            go();
+            // 16.4.3: cardPicture() runs later in the same render; look once it has had its turn.
+            window.setTimeout(go, 0);
         },
 
         /**
@@ -1870,7 +1897,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * The time for each card is its share of the slide's narration, by word count, so it works
          * on old audio (one clip per topic) as well as on per-card clips.
          */
-        subSel: '.cc5-scene-part, .cc5-concept-insight, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column',
+        subSel: '.cc5-scene-part, .cc5-concept-insight, .cc5-insight-chip, .cc5-mistake-item, .cc5-dos-column, ' +
+            '.cc5-donts-column',
         subLeaf: '.cc5-do-item, .cc5-dont-item, .cc5-checklist-checkbox, .cc5-sequence-step, .cc5-mistake-half',
         subIcon: '.cc5-scene-part-icon, .cc5-ci-icon, .cc5-mistake-icon, .cc5-list-icon, .cc5-checkbox-indicator',
 
@@ -2116,7 +2144,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     if (self.subU !== st) {
                         return;
                     }
-                    if (hasImg && root5 && root5.classList.contains('cc5-img-pending') && waited < 3500) {
+                    if (hasImg && self.picBusy(root5) && waited < 3500) {
                         waited += 50;
                         window.setTimeout(firstIn, 50);
                         return;
@@ -2129,7 +2157,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         }
                     }, hasImg ? 380 : 0);
                 };
-                firstIn();
+                window.setTimeout(firstIn, 0);
             }
             st.shown = whole ? steps.length : 1;
             var mark = function(idx) {

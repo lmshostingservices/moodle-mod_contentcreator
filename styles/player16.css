@@ -14169,7 +14169,7 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
    can flash up before the picture and then start again. A fail-safe shows them after 1.2s whatever happens, so a card
    can never stay hidden by mistake. Activity screens are left alone. */
 .cc16.cc16 .cc16-screen-in .cc5-slide-body:not([data-cc16-subs]) :is(.cc5-scene-part, .cc5-concept-insight,
-    .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column):not(.cc5-prose-activities *) {
+    .cc5-insight-chip, .cc5-mistake-item, .cc5-dos-column, .cc5-donts-column):not(.cc5-prose-activities *) {
     animation: cc16-subs-failsafe 0s linear 1.2s both !important;
 }
 
