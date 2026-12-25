@@ -1,7 +1,9 @@
 # Changelog
 
-## 16.4.23 (2026-12-25)
+## 16.4.24 (2026-12-25)
 
+- Knowledge Check: each question's voice is prepared while the learner is on the previous screen, so it starts as soon as the question opens.
+- Cards with a title keep the voice-bars space beside the title only, so narrow cards keep their full width for the text.
 - Mistake cards on older courses: a green "Instead" box appears only when the text really is the better action. More of the consequence stays in the red box (it was shown as a false "Instead" tip and stretched the layout).
 - Card timing: where a card has a title, its start is the pause before that title, chosen over longer pauses inside a card.
 - Card timing: a card's start is found where the recording pauses before it and then says its title, so cards arrive with the voice even when a card has several paragraphs (16.4.20 could pick a short pause at a comma, leaving a card up to 10 seconds late).

@@ -4518,16 +4518,37 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          * @param {String} key Short alphanumeric key that names this clip.
          * @param {Number} qid Question id.
          */
-        speakKc: function(text, key, qid) {
+        speakKc: function(text, key, qid, ahead) {
             var self = this;
             var p = this.player;
-            this.stopKc();
+            if (!ahead) {
+                this.stopKc();
+            }
             text = String(text || '').replace(/\s+/g, ' ').trim();
             if (!text || !p || !p.voiceoverEnabled || p.voiceoverMuted) {
                 return;
             }
-            var token = ++this.kcToken;
             this.kcCache = this.kcCache || {};
+            if (ahead) {
+                // 16.4.23: fetched in advance (the next question's prompt) so it plays at once when that question opens.
+                if (this.kcCache[key] || (this.kcAhead && this.kcAhead[key])) {
+                    return;
+                }
+                this.kcAhead = this.kcAhead || {};
+                this.kcAhead[key] = true;
+                call('generate_voiceover', {cmid: this.cmid, text: text, sectionId: key,
+                    language: p.activeLang || p.voiceLanguage || '', subtopicKey: 'kc' + qid,
+                    voice: String(p.voiceName || '').replace(/[^A-Za-z]/g, '')}).then(function(d) {
+                    if (d && d.success && d.audioContent) {
+                        self.kcCache[key] = d.audioContent;
+                    }
+                    return null;
+                }).catch(function() {
+                    return null;
+                });
+                return;
+            }
+            var token = ++this.kcToken;
             var play = function(b64) {
                 if (token !== self.kcToken) {
                     return;
@@ -4588,6 +4609,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var qs = this.checkQuestions(this.state.layerTopic);
             if (this.state.kcIntro && qs.length) {
                 this.renderCheckIntro(qs);
+                // 16.4.23: the first question's voice is fetched while the learner reads the start screen.
+                var firstQ = qs[0].question || qs[0];
+                if (firstQ && firstQ.prompt) {
+                    this.speakKc(firstQ.prompt, 'kcq' + qs[0].id, qs[0].id, true);
+                }
                 return;
             }
             var row = qs[this.state.qi];
@@ -4669,6 +4695,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             this.queueSync();
             this.speakKc(q.prompt, 'kcq' + row.id, row.id);
+            var nextRow = qs[this.state.qi + 1];
+            var nextQ = nextRow && (nextRow.question || nextRow);
+            if (nextQ && nextQ.prompt) {
+                this.speakKc(nextQ.prompt, 'kcq' + nextRow.id, nextRow.id, true);
+            }
         },
 
         showFeedback: function(res, row) {
