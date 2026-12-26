@@ -64,7 +64,7 @@ final class mapping_test extends \advanced_testcase {
         ]);
         $this->assertCount(5, $rows);
         $this->assertSame('PC 1.1', $rows[1][1]);
-        $this->assertSame('Topic 1.2 · Read the drawings · 6 slides', $rows[1][3]);
+        $this->assertSame('Topic 1.2 - Read the drawings - 6 slides', $rows[1][3]);
         $one = ['topic' => 'Plans', 'topicn' => 3, 'page' => 'Plans', 'pagen' => 0, 'slides' => 0];
         $this->assertSame('Topic 3 · Plans', mapping::place($one));
         $this->assertSame(2, $rows[1][4]);

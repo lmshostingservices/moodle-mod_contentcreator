@@ -772,13 +772,15 @@ Generate ALL content in ${languageName}. This is NON-NEGOTIABLE
         // learner is held to and card 3 is the procedure an assessor watches. They were
         // the two thinnest cards on the route (154-220 and 152-204). Now 183-251 and
         // 180-224, with card 7 at 182-286.
+        // 16.4.49 (Jamie, 26 Dec 2026, "there is a lot of text in each card"): step detail 80-140 -> 50-80
+        // words on every route that used it (PD 90-160 -> 55-90). One short paragraph a step, still concrete.
         vet: ccSpecFrom({
             'concept-explainer': {
                 'conceptInsights[].text': { min: 42, max: 56 },
                 'keyInfo': { min: 30, max: 42 },
                 'summaryLine': { min: 18, max: 26 }
             },
-            'mental-model': { 'steps[].detail': { min: 80, max: 140 } },
+            'mental-model': { 'steps[].detail': { min: 50, max: 80 } },
             'decision-point': { 'question': { min: 22, max: 32 }, 'options[].feedback': { min: 30, max: 44 } }
         }),
         // v13.98.1: Workplace ranges raised on cards 2, 3 and 7 so that a card written
@@ -794,7 +796,7 @@ Generate ALL content in ${languageName}. This is NON-NEGOTIABLE
                 'keyInfo': { min: 30, max: 42 },
                 'summaryLine': { min: 18, max: 26 }
             },
-            'mental-model': { 'steps[].detail': { min: 80, max: 140 } },
+            'mental-model': { 'steps[].detail': { min: 50, max: 80 } },
             'decision-point': { 'question': { min: 22, max: 32 }, 'options[].feedback': { min: 30, max: 44 } }
         }),
         // v13.98.1: PD raised to match, for the same reason.
@@ -808,7 +810,7 @@ Generate ALL content in ${languageName}. This is NON-NEGOTIABLE
             // against thin, undertaught steps - NOT a target to pad toward. max is a
             // ceiling against rambling. Write as much as the teaching genuinely needs
             // between them; do not converge on the midpoint by habit.
-            'mental-model': { 'steps[].detail': { min: 90, max: 160 } },
+            'mental-model': { 'steps[].detail': { min: 55, max: 90 } },
             'mistakes': { 'items[].consequence': { min: 55, max: 110 } },
             'competency-summary': {
                 // v15.3.6: 14-22, down from 30-65. PD's house style is longer than every
@@ -880,7 +882,7 @@ Generate ALL content in ${languageName}. This is NON-NEGOTIABLE
             out['concept-explainer'][1].min = 42; out['concept-explainer'][1].max = 56;
             out['concept-explainer'][2].min = 30; out['concept-explainer'][2].max = 42;
             out['concept-explainer'][3].min = 18; out['concept-explainer'][3].max = 26;
-            out['mental-model'][1].min = 80; out['mental-model'][1].max = 140;
+            out['mental-model'][1].min = 50; out['mental-model'][1].max = 80;
             out['decision-point'][0].min = 22; out['decision-point'][0].max = 32;
             out['decision-point'][2].min = 30; out['decision-point'][2].max = 44;
             return out;
@@ -898,7 +900,7 @@ Generate ALL content in ${languageName}. This is NON-NEGOTIABLE
                     'keyInfo': { min: 30, max: 42 },
                     'summaryLine': { min: 18, max: 26 }
                 },
-                'mental-model': { 'steps[].detail': { min: 80, max: 140 } },
+                'mental-model': { 'steps[].detail': { min: 50, max: 80 } },
                 'decision-point': { 'question': { min: 22, max: 32 }, 'options[].feedback': { min: 30, max: 44 } }
             });
             delete out['applied-scenario'];
@@ -1735,7 +1737,7 @@ a pack about a different subject and still make sense.
    PANEL 1 ANSWERS CARD 1'S QUESTION and opens on the thing that CONTRADICTS THE OBVIOUS GUESS.
    Every panel states a MECHANISM WITH ITS PARTS NAMED, not a benefit with adjectives on it: what
    acts on what, in what order, with the figure attached.
-3. mental-model  -  steps[4-5]{step(verb-led, 3-6 words), icon, detail(80-140 words with concrete nouns: the physical action, decision or diagnostic move; the thing the learner is looking at while doing it; what changes the next step; and what proves the step is complete)}
+3. mental-model  -  steps[4-5]{step(verb-led, 3-6 words), icon, detail(50-80 words with concrete nouns: the physical action, decision or diagnostic move; the thing the learner is looking at while doing it; what changes the next step; and what proves the step is complete)}
    FIRST apply the INSTRUCTIONAL MODEL ROUTER above. For VET, select the model that best represents
    observable competent performance for THIS content. Do not default to PDCA and do not invent a named
    framework when a topic-specific work sequence teaches the competency better.
@@ -2149,7 +2151,7 @@ a pack about a different subject and still make sense.
    PANEL 1 ANSWERS CARD 1'S QUESTION and opens on the thing that CONTRADICTS THE OBVIOUS GUESS.
    Every panel states a MECHANISM WITH ITS PARTS NAMED, not a benefit with adjectives on it: what
    acts on what, in what order, with the figure attached.
-3. mental-model  -  steps[4-5]{step(verb-led, 3-6 words), icon, detail(80-140 words naming the real system, screen, form, person, policy cue, decision or report the work actually happens in: what the learner does, what changes the next move, and what tells them the step is complete)}
+3. mental-model  -  steps[4-5]{step(verb-led, 3-6 words), icon, detail(50-80 words naming the real system, screen, form, person, policy cue, decision or report the work actually happens in: what the learner does, what changes the next move, and what tells them the step is complete)}
    FIRST apply the INSTRUCTIONAL MODEL ROUTER above. For Workplace, reproduce the organisation's real
    decision path before reaching for a generic model. Use GROW only for genuine coaching/feedback; use
    escalation, procedure, troubleshooting, risk-control, behaviour-change or PDCA models when those
@@ -2592,7 +2594,7 @@ CARDS (generate in this order):
    reasoning.
    summaryLine links back to the scope established on Card 1.
 
-3. mental-model = WHAT YOU MUST DO - title(4-10 words), steps[4-5]{step(3-6 words), icon, detail(80-140 words)}.
+3. mental-model = WHAT YOU MUST DO - title(4-10 words), steps[4-5]{step(3-6 words), icon, detail(50-80 words)}.
    The document's own process, as actions: recognise the trigger, do the required act, tell
    the named role, know what record now exists.
    Any threshold, timeframe or quantity in a step must be the literal figure the source
@@ -2716,7 +2718,7 @@ CARD CONTRACT (generate in this exact order):
    merely what. Answer Card 1 directly. heading names a sourced model/principle/standard only when one
    genuinely applies; otherwise return an empty string - this is separate from "title", the card's own
    heading. keyInfo is the usable rule or explanation, not invented compliance.
-3. mental-model = APPLY - title(4-10 words), steps[4-5]{step(3-6 words), icon, detail(80-140 words)}.
+3. mental-model = APPLY - title(4-10 words), steps[4-5]{step(3-6 words), icon, detail(50-80 words)}.
    INSTRUCTIONAL RESPONSIBILITY: move understanding into practical use. Apply the INSTRUCTIONAL MODEL
    ROUTER above: select the model whose reasoning structure matches what the learner must actually DO
    with this content - GROW for a coaching conversation, PDCA for iterative improvement, 5 Whys for root

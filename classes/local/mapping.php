@@ -315,7 +315,8 @@ class mapping {
             return get_string('map_' . $k, 'mod_contentcreator');
         };
         $where = function (array $pages): string {
-            return implode('; ', array_map([self::class, 'place'], $pages));
+            // A plain dash: Excel can mangle the middle dot in a CSV.
+            return str_replace(' · ', ' - ', implode('; ', array_map([self::class, 'place'], $pages)));
         };
         $rows = [[$s('colgroup'), $s('colcode'), $s('coltext'), $s('colpages'), $s('colquestions'), $s('colstatus')]];
         foreach ($map['pcs'] as $r) {
@@ -331,5 +332,142 @@ class mapping {
             $rows[] = [$s('ac'), 'AC' . ($i + 1), $t, '', '', $s('acconfirm')];
         }
         return $rows;
+    }
+
+    /**
+     * The mapping as a branded PDF: landscape A4, the logo and a band in the brand colour, the summary, then a table
+     * per group.
+     *
+     * @param array $map From build().
+     * @param string $name Activity name.
+     * @param string $brand Brand colour as #rrggbb.
+     * @param string $logopath Path to a PNG logo, or empty.
+     * @param string $date Date the PDF was made, as shown.
+     * @return string PDF bytes.
+     */
+    public static function pdf(array $map, string $name, string $brand, string $logopath, string $date): string {
+        global $CFG;
+        require_once($CFG->libdir . '/pdflib.php');
+        $str = function ($k, $a = null) {
+            return get_string('map_' . $k, 'mod_contentcreator', $a);
+        };
+        $pdf = new \pdf('L', 'mm', 'A4');
+        $pdf->SetCreator('LMS Labs Content Creator');
+        $pdf->SetTitle($name . ' - ' . $str('title'));
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(true);
+        $pdf->setFooterFont(['helvetica', '', 8]);
+        $pdf->SetMargins(14, 14, 14);
+        $pdf->SetAutoPageBreak(true, 16);
+        $pdf->AddPage();
+        [$r, $g, $b] = sscanf($brand, '#%02x%02x%02x');
+        // Brand band.
+        $pdf->SetFillColor($r, $g, $b);
+        $pdf->Rect(0, 0, 297, 6, 'F');
+        $y = 12;
+        if ($logopath !== '') {
+            $pdf->Image($logopath, 14, $y, 0, 16, 'PNG');
+        }
+        $pdf->SetFont('helvetica', 'B', 18);
+        $pdf->SetTextColor(29, 33, 37);
+        $pdf->SetXY(14, $y + 20);
+        $pdf->Cell(0, 9, $str('pdfheading'), 0, 1);
+        $pdf->SetFont('helvetica', '', 11);
+        $pdf->SetTextColor(73, 80, 87);
+        $lines = [];
+        if ($map['unitcode']) {
+            $lines[] = $map['unitcode'] . ' ' . $map['unittitle'];
+        }
+        $element = $map['element'] ? $str('elementn', $map['element']['n']) . ': ' . $map['element']['title'] : '';
+        if ($element !== '') {
+            $lines[] = $element;
+        }
+        // The activity's own name, unless it only repeats the element.
+        if (trim($name) !== '' && trim($name) !== $element) {
+            array_unshift($lines, $name);
+        }
+        foreach ($lines as $line) {
+            $pdf->MultiCell(0, 6, $line, 0, 'L');
+        }
+        $pdf->SetFont('helvetica', '', 9);
+        $pdf->Cell(0, 6, $str('pdfgenerated', $date), 0, 1);
+        $pdf->Ln(2);
+
+        $e = function ($t) {
+            return htmlspecialchars((string)$t, ENT_QUOTES, 'UTF-8');
+        };
+        $pages = function (array $list) use ($e): string {
+            if (!$list) {
+                return '<span style="color:#8a5200">-</span>';
+            }
+            return implode('<br>', array_map(function ($p) use ($e) {
+                return $e(self::place($p));
+            }, $list));
+        };
+        $status = function (bool $ok) use ($str): string {
+            return $ok ? '<span style="color:#1e6b1e;font-weight:bold">' . $str('covered') . '</span>' :
+                '<span style="color:#8a5200;font-weight:bold">' . $str('gap') . '</span>';
+        };
+        // Summary.
+        $st = $map['stats'];
+        $html = '<table cellpadding="8" cellspacing="0" border="0"><tr>';
+        foreach ([['pc', 'pcs'], ['pcq', 'pcsassessed'], ['ke', 'ke'], ['pe', 'pe'], ['fs', 'fs']] as $k) {
+            $known = !isset($map['known'][$k[0]]) || $map['known'][$k[0]];
+            $value = $known ? $st[$k[0]]['covered'] . ' / ' . $st[$k[0]]['total'] : $str('nmapped', $st[$k[0]]['covered']);
+            $html .= '<td width="19%" style="background-color:#f4f6f8;border-left:3px solid ' . $brand . '">' .
+                '<b style="font-size:15pt">' .
+                $e($value) . '</b><br><span style="font-size:8pt;color:#495057">' .
+                $e($str('tile_' . $k[1])) . '</span></td><td width="1%"></td>';
+        }
+        $html .= '</tr></table>';
+        $pdf->writeHTML($html, true, false, true, false, '');
+        $pdf->Ln(2);
+        $head = function (array $cols, array $widths) use ($brand, $e): string {
+            $h = '<thead><tr style="background-color:' . $brand . ';color:#ffffff;font-weight:bold">';
+            foreach ($cols as $i => $c) {
+                $h .= '<td width="' . $widths[$i] . '%">' . $e($c) . '</td>';
+            }
+            return $h . '</tr></thead>';
+        };
+        $section = function (string $title, string $rows) use ($pdf, $e) {
+            $pdf->SetFont('helvetica', 'B', 13);
+            $pdf->SetTextColor(29, 33, 37);
+            $pdf->Cell(0, 8, $title, 0, 1);
+            $pdf->SetFont('helvetica', '', 9);
+            $pdf->writeHTML('<table cellpadding="5" cellspacing="0" border="0.2" style="border-color:#dee2e6">' . $rows .
+                '</table>', true, false, true, false, '');
+            $pdf->Ln(3);
+        };
+        $w = [8, 40, 32, 10, 10];
+        $rows = $head([$str('colcode'), $str('coltext'), $str('colpages'), $str('colquestions'), $str('colstatus')], $w);
+        foreach ($map['pcs'] as $i => $p) {
+            $rows .= '<tr nobr="true"' . ($i % 2 ? ' style="background-color:#f8f9fa"' : '') . '><td width="8%"><b>PC ' .
+                $e($p['code']) . '</b></td><td width="40%">' . $e($p['text']) . '</td><td width="32%">' . $pages($p['pages']) .
+                '</td><td width="10%">' . count($p['questions']) . '</td><td width="10%">' . $status(!empty($p['pages'])) .
+                '</td></tr>';
+        }
+        $section($str('pcs'), $rows);
+        foreach (self::GROUPS as $grp) {
+            if (!$map['groups'][$grp]) {
+                continue;
+            }
+            $rows = $head([$str('colcode'), $str('coltext'), $str('colpages'), $str('colstatus')], [8, 50, 32, 10]);
+            foreach ($map['groups'][$grp] as $i => $p) {
+                $rows .= '<tr nobr="true"' . ($i % 2 ? ' style="background-color:#f8f9fa"' : '') . '><td width="8%"><b>' .
+                    $e($p['code']) . '</b></td><td width="50%">' . ($p['text'] !== '' ? $e($p['text']) :
+                    '<i style="color:#6a737b">' . $e($str('notext')) . '</i>') . '</td><td width="32%">' . $pages($p['pages']) .
+                    '</td><td width="10%">' . $status(!empty($p['pages'])) . '</td></tr>';
+            }
+            $section($str($grp), $rows);
+        }
+        if ($map['ac']) {
+            $rows = $head([$str('colcode'), $str('coltext'), $str('colstatus')], [8, 72, 20]);
+            foreach ($map['ac'] as $i => $t) {
+                $rows .= '<tr nobr="true"><td width="8%"><b>AC' . ($i + 1) . '</b></td><td width="72%">' . $e($t) .
+                    '</td><td width="20%" style="color:#495057">' . $e($str('acconfirm')) . '</td></tr>';
+            }
+            $section($str('ac'), $rows);
+        }
+        return $pdf->Output('', 'S');
     }
 }

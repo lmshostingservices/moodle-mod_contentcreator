@@ -1514,9 +1514,26 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var act = grid ? grid.querySelector('.cc5-prose-active') : null;
             var k = this.state.peek !== null ? this.state.peek : (act ? +act.getAttribute('data-prose-index') : 0);
             var card = sec.cards[k];
+            // 16.4.49 (Jamie, 26 Dec 2026, "every single image can be re-prompted and recreated, or their own image
+            // uploaded"): the editor's picture buttons act on the picture on screen. Record which one that is: a text
+            // card's own picture, one side of a comparison, or the topic picture.
+            var pIdx = this.partNow || 0;
+            var tgt = {sectionId: String(sec.id), k: null, part: null, side: '', at: Date.now()};
+            if (card && this.state.peek === null && Array.isArray(card.partImages) && card.partImages.length) {
+                tgt.k = k;
+                tgt.part = pIdx;
+            } else if (card && (k > 0 || (card.image && card.image.url))) {
+                tgt.k = k;
+            }
             // 16.4.0: a good-versus-bad card shows both of its pictures, one per side, each labelled.
             var split = box.querySelector('.cc16-img-split');
             var dual = card && card.image && card.image.url && card.imageBad && card.imageBad.url;
+            if (dual) {
+                tgt.k = k;
+                tgt.part = null;
+                tgt.side = 'good';
+            }
+            this.player.picTarget = tgt;
             if (dual) {
                 var dk = card.image.url + '|' + card.imageBad.url;
                 if (!split || split.getAttribute('data-k') !== dk) {
@@ -1524,15 +1541,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         split.remove();
                     }
                     var S16 = this.S;
+                    var self16 = this;
                     var t16 = card.title || '';
                     split = document.createElement('div');
                     split.className = 'cc16-img-split';
                     split.setAttribute('data-k', dk);
+                    // 16.4.49: an editor can change either side's picture on its own.
+                    var edit16 = function(side) {
+                        return self16.player.canEdit ? '<button type="button" class="cc16-img-edit" data-side="' + side +
+                            '" data-section-id="' + esc(String(sec.id)) + '">' + fa('pen') + ' ' + esc(S16.changePic) +
+                            '</button>' : '';
+                    };
                     split.innerHTML = '<figure class="cc16-img-side cc16-img-side--good"><img src="' + esc(card.image.url) +
                         '" alt="' + esc(t16 + ': ' + S16.rightWay) + '"><figcaption>' + fa('check') + ' ' + esc(S16.rightWay) +
-                        '</figcaption></figure><figure class="cc16-img-side cc16-img-side--bad"><img src="' + esc(card.imageBad.url) +
-                        '" alt="' + esc(t16 + ': ' + S16.wrongWay) + '"><figcaption>' + fa('xmark') + ' ' + esc(S16.wrongWay) +
-                        '</figcaption></figure>';
+                        '</figcaption>' + edit16('good') + '</figure><figure class="cc16-img-side cc16-img-side--bad"><img src="' +
+                        esc(card.imageBad.url) + '" alt="' + esc(t16 + ': ' + S16.wrongWay) + '"><figcaption>' + fa('xmark') +
+                        ' ' + esc(S16.wrongWay) + '</figcaption>' + edit16('bad') + '</figure>';
                     box.appendChild(split);
                 }
                 return;

@@ -9,6 +9,8 @@
 - The glossary writer and the question writer use Australian spelling for Australian English courses (organise, minimise, authorised, colour).
 - Results screen: the amber "Below the pass mark" flag sits on one line, in a smaller size that fits narrow topic cards.
 - Feedback after an answer always starts with a capital letter. When the written feedback began with the same word as the heading ("Correct, these activities..."), the repeat was dropped and the rest started in lower case. The same applies to feedback in the older in-lesson activities.
+- Every picture can now be changed while editing, including the picture of each text card and both sides of a right-way / wrong-way comparison. The picture buttons act on the picture on screen: Change picture (upload your own, pick from the gallery or community gallery, or have a new one drawn), Regenerate with your own instructions (the dialog names the card and shows what the current picture was drawn from), and Remove (that card then shows the topic picture). A comparison has a Change button on each side. A picture you choose or remove is kept: the automatic picture redraw never replaces it.
+- New courses keep each step card on mental-model slides to 50-80 words (it was 80-140), so a step slide is easier to read on screen and the voice reads it in less time. Existing courses are unchanged.
 - Class insights: only criteria below the pass mark are flagged (a criterion at 100% could be flagged as one of the weakest), and Hardest questions lists only questions somebody got wrong first time. When nobody has missed one, it says so.
 
 ## 16.4.48 (2026-12-26)

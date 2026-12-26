@@ -189,6 +189,7 @@ class strings {
             'resWellDone' => 'p16_reswelldone',
             'reviewing' => 'p16_reviewing',
             'rightWay' => 'p16_rightway',
+            'changePic' => 'p16_changepic',
             'wrongWay' => 'p16_wrongway',
             'topicPassed' => 'p16_topicpassed',
             'topicPassedSub' => 'p16_topicpassedsub',

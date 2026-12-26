@@ -15862,3 +15862,73 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* 16.4.49 (Jamie, 26 Dec 2026): every picture can be changed in the editor, a text card's own included. */
+.cc16 .cc16-img-side .cc16-img-edit {
+    position: absolute;
+    inset-inline-end: var(--mds-spacing-sm, 12px);
+    inset-block-end: var(--mds-spacing-sm, 12px);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mds-spacing-xs, 8px);
+    min-block-size: 32px;
+    padding: 0 12px;
+    border: 1px solid #d5d9de;
+    border-radius: var(--cc16-radius-md, 8px);
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+    color: #1d2125;
+    font: 500 14px/20px var(--cc16-font, 'Noto Sans', sans-serif);
+    cursor: pointer;
+}
+
+.cc16 .cc16-img-side .cc16-img-edit:hover {
+    border-color: #b9bfc6;
+    background: #f7f8fa;
+}
+
+.cc16 .cc16-img-side .cc16-img-edit:focus-visible {
+    outline: 2px solid var(--cc16-accent, #0f6cbf);
+    outline-offset: 2px;
+}
+
+body.cc16-page .cc5-pic-edit-note,
+.cc5-pic-edit-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #e7f1fa;
+    color: #0f4c85;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.cc5-pic-edit-note svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+}
+
+body.cc16-page .cc5-pic-edit-prompt,
+.cc5-pic-edit-prompt {
+    margin: 0;
+    color: #495057;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.cc16 .cc5-image-loading--over {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, .85);
+}

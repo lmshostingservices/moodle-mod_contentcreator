@@ -5257,6 +5257,13 @@ define([
                     // Teacher controls overlay (only for canEdit)
                     if (self.canEdit) {
                         html += '<div class="cc5-slide-image-controls">';
+                        // 16.4.49 (Jamie, 26 Dec 2026): replace the picture on screen with an upload, a gallery picture
+                        // or a newly drawn one. The buttons act on that picture, a text card's own one included.
+                        html += '<button type="button" class="cc5-image-action-btn cc5-image-change-btn" data-section-id="' +
+                            escapeHtml(section.id) + '" data-topic-id="' + escapeHtml(topic.id) + '" title="' + getLabel('changeImage') + '">';
+                        html += getIcon('upload');
+                        html += '<span>' + getLabel('changeImage') + '</span>';
+                        html += '</button>';
                         html += '<button type="button" class="cc5-image-action-btn cc5-image-regenerate-btn" data-section-id="' + escapeHtml(section.id) + '" title="' + getLabel('regenerateImage') + '">';
                         html += getIcon('refresh-cw');
                         html += '<span>' + getLabel('regenerateImage') + '</span>';
@@ -10011,8 +10018,11 @@ define([
          * whole topic, so every slide showed the same photo. The picture for card k is stored on the card
          * (card.image); card 0 keeps the topic picture.
          */
-        generateCardImage: function(section, k, callback, side, part) {
+        generateCardImage: function(section, k, callback, side, part, opts) {
             var self = this;
+            // 16.4.49: opts.prompt carries a teacher's instructions; opts.ref redraws an existing picture under its
+            // own reference (billed as a redraw).
+            opts = opts || {};
             var card = section.cards && section.cards[k];
             if (!card) {
                 callback(false);
@@ -10047,6 +10057,10 @@ define([
                 var parts = CcCardSlots.textParts(card);
                 body = 'This picture shows only this point: ' + (parts[part] || body);
             }
+            var teacherSaid = String(opts.prompt || '').trim().substring(0, 300);
+            if (teacherSaid) {
+                body = 'Teacher\'s instructions for this picture: ' + teacherSaid + '. ' + body;
+            }
             var requestData = {
                 // 16.4.4 (Jamie, 25 Dec 2026, "older courses redraw of images is no cost to the teacher"): every
                 // picture goes out with a billing key (older courses get their stable legacy key) and a reference
@@ -10056,7 +10070,7 @@ define([
                 // 16.4.10: plus a one-time tag, so a picture that has to be asked for again (the page was closed
                 // while it was being drawn, or two people opened the course at once) is still a first picture and
                 // never charged to the teacher.
-                sectionId: String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
+                sectionId: opts.ref ? String(opts.ref) : String(section.id || '') + '-c' + k + (side === 'bad' ? '-b' : '') +
                     (isPart ? '-p' + part : '') + '-s' + Date.now().toString(36).slice(-6),
                 slideTitle: title,
                 slideDescription: body.substring(0, 500),
@@ -10089,7 +10103,11 @@ define([
                     var data = typeof response === 'string' ? JSON.parse(response) : response;
                     if (data.success && data.images && data.images.length > 0 && data.images[0].url) {
                         var pic = {url: data.images[0].url, prompt: data.images[0].prompt || title,
-                            generatedAt: new Date().toISOString(), square: true};
+                            generatedAt: new Date().toISOString(), square: true, ref: requestData.sectionId};
+                        if (teacherSaid) {
+                            pic.chosen = true;
+                            pic.teacherPrompt = teacherSaid;
+                        }
                         if (isPart) {
                             if (!Array.isArray(card.partImages)) {
                                 card.partImages = [];
@@ -11494,6 +11512,168 @@ define([
         /**
          * Show image source selection modal (v6.6.67)
          */
+        /**
+         * 16.4.49 (Jamie, 26 Dec 2026, "every single image can be re-prompted and recreated, or their own image
+         * uploaded"): fix which picture an edit applies to, at the moment the teacher opens it. The cc16 shell
+         * records the picture on screen in picTarget; a comparison's Change button names its side.
+         *
+         * @param {String} sectionId
+         * @param {String} side 'good' or 'bad' for one side of a comparison
+         * @return {Object}
+         */
+        freezePicEdit: function(sectionId, side) {
+            var cur = this.picTarget;
+            var t = cur && cur.sectionId === String(sectionId) ? $.extend({}, cur) :
+                {sectionId: String(sectionId), k: null, part: null, side: ''};
+            if (side) {
+                t.side = side === 'bad' ? 'bad' : 'good';
+                t.part = null;
+            }
+            t.at = Date.now();
+            this.picEdit = t;
+            return t;
+        },
+
+        /**
+         * The card picture an open edit applies to, or null for the slide's topic picture.
+         *
+         * @param {String} sectionId
+         * @return {Object|null}
+         */
+        picEditFor: function(sectionId) {
+            var t = this.picEdit;
+            if (!t || t.sectionId !== String(sectionId) || t.k === null || t.k === undefined ||
+                    Date.now() - (t.at || 0) > 30 * 60 * 1000) {
+                return null;
+            }
+            var hit = this.findSectionById(sectionId);
+            return hit && hit.section && hit.section.cards && hit.section.cards[t.k] ? t : null;
+        },
+
+        /**
+         * Store a picture where the open edit points: a text card's own picture, one side of a comparison, or the
+         * topic picture. A card picture the teacher chose is marked square so the picture service keeps it.
+         *
+         * @param {Object} sectionData from findSectionById
+         * @param {Object} pic
+         * @return {Boolean} true when a card's own picture was set
+         */
+        putPic: function(sectionData, pic) {
+            var sec = sectionData.section ||
+                this.manifest.topics[sectionData.topicIndex].sections[sectionData.sectionIndex];
+            var t = this.picEditFor(sec.id);
+            this.picEdit = null;
+            if (!t) {
+                sec.image = pic;
+                return false;
+            }
+            var card = sec.cards[t.k];
+            pic.square = true;
+            pic.chosen = true;
+            if (t.part !== null && t.part !== undefined) {
+                if (!Array.isArray(card.partImages)) {
+                    card.partImages = [];
+                }
+                card.partImages[t.part] = pic;
+            } else if (t.side === 'bad') {
+                card.imageBad = pic;
+            } else {
+                card.image = pic;
+            }
+            return true;
+        },
+
+        /**
+         * The picture an open edit points at, for showing what it was drawn from.
+         *
+         * @param {String} sectionId
+         * @return {Object|null}
+         */
+        picEditPic: function(sectionId) {
+            var t = this.picEditFor(sectionId);
+            var hit = this.findSectionById(sectionId);
+            if (!hit || !hit.section) {
+                return null;
+            }
+            if (!t) {
+                return hit.section.image || null;
+            }
+            var card = hit.section.cards[t.k];
+            if (t.part !== null && t.part !== undefined) {
+                return (card.partImages || [])[t.part] || null;
+            }
+            return (t.side === 'bad' ? card.imageBad : card.image) || null;
+        },
+
+        /**
+         * A line at the top of the picture dialogs naming the card picture being changed.
+         *
+         * @param {String} sectionId
+         * @param {Boolean} withPrompt also show what the current picture was drawn from
+         * @return {String} HTML
+         */
+        picEditNote: function(sectionId, withPrompt) {
+            var t = this.picEditFor(sectionId);
+            var html = '';
+            if (t) {
+                var label = t.side === 'bad' ? getLabel('cardPictureBad') : t.side === 'good' ? getLabel('cardPictureGood') :
+                    (t.part !== null && t.part !== undefined) ? getLabel('cardPictureN').replace('{n}', String(t.part + 1)) :
+                    getLabel('cardPictureCard');
+                html += '<p class="cc5-pic-edit-note">' + getIcon('image-plus') + ' ' + escapeHtml(label) + '</p>';
+            }
+            var pic = withPrompt ? this.picEditPic(sectionId) : null;
+            var said = pic && pic.prompt ? String(pic.prompt) : '';
+            if (said && said.length <= 600) {
+                html += '<p class="cc5-pic-edit-prompt"><strong>' + escapeHtml(getLabel('currentPicturePrompt')) + '</strong> ' +
+                    escapeHtml(said) + '</p>';
+            }
+            return html;
+        },
+
+        /**
+         * Show the newly chosen picture straight away, whichever card it belongs to.
+         */
+        repaintPic: function() {
+            var sh = window.CC5Player && window.CC5Player.cc16Shell;
+            if (sh && sh.cardPicture) {
+                window.setTimeout(function() {
+                    sh.cardPicture();
+                }, 0);
+            }
+        },
+
+        /**
+         * Redraw one card picture with the teacher's instructions. It keeps the picture's own reference, so the
+         * picture service bills it as a redraw of that picture (5 credits), never as a free first picture.
+         *
+         * @param {Object} sectionData
+         * @param {Object} t the edit target
+         * @param {String} customPrompt
+         */
+        redrawCardPicture: function(sectionData, t, customPrompt) {
+            var self = this;
+            var sec = sectionData.section;
+            var old = this.picEditPic(sec.id) || {};
+            var ref = old.ref || (String(sec.id || '') + '-c' + t.k + (t.side === 'bad' ? '-b' : '') +
+                (t.part !== null && t.part !== undefined ? '-p' + t.part : ''));
+            var $container = this.container.find('.cc5-slide-image-container[data-section-id="' + sec.id + '"]');
+            $container.find('.cc5-slide-image-wrapper').append('<div class="cc5-image-loading cc5-image-loading--over">' +
+                '<div class="cc5-image-spinner"></div><span>' + getLabel('imageGenerating') + '</span></div>');
+            this.picEdit = null;
+            this.generateCardImage(sec, t.k, function(ok) {
+                $container.find('.cc5-image-loading--over').remove();
+                if (ok) {
+                    self.render();
+                    self.repaintPic();
+                    Notification.addNotification({message: getLabel('cardPictureUpdated'), type: 'success'});
+                } else {
+                    Notification.addNotification({message: getLabel('cardPictureFailed'),
+                        type: 'error'});
+                }
+            }, t.side === 'bad' ? 'bad' : (t.side === 'good' ? 'good' : undefined),
+            (t.part !== null && t.part !== undefined) ? t.part : undefined, {prompt: customPrompt, ref: ref});
+        },
+
         showImageModal: function(sectionId, topicId) {
             var self = this;
             // v6.6.78: Ensure sectionId is always a string (fixes "3.1" being parsed as float)
@@ -11510,6 +11690,7 @@ define([
             html += '<button type="button" class="cc5-image-modal-close" aria-label="' + getLabel('closeDialog') + '">' + getIcon('x') + '</button>';
             html += '</div>';
             html += '<div class="cc5-image-modal-body">';
+            html += this.picEditNote(sectionId);
             
             // Generate with AI option
             html += '<button type="button" class="cc5-image-option cc5-image-generate-option" data-section-id="' + escapeHtml(sectionId) + '">';
@@ -11666,6 +11847,7 @@ define([
             html += '</div>';
             html += '<div class="cc5-image-modal-body">';
             
+            html += this.picEditNote(sectionId, true);
             html += '<p class="cc5-regen-desc">' + getLabel('regenerateInstructions') + '</p>';
             html += '<textarea class="cc5-regen-prompt-input" id="cc5-regen-prompt" placeholder="' + escapeHtml(getLabel('regeneratePlaceholder')) + '" rows="3"></textarea>';
             
@@ -11702,6 +11884,13 @@ define([
             var self = this;
             var sectionData = this.findSectionById(sectionId);
             if (!sectionData) {
+                return;
+            }
+            // 16.4.49: a text card's own picture (or one side of a comparison) is redrawn on its own, square, with the
+            // teacher's instructions and the client logo, through the same route that drew it.
+            var cardTarget = this.picEditFor(sectionId);
+            if (cardTarget) {
+                this.redrawCardPicture(sectionData, cardTarget, customPrompt || '');
                 return;
             }
             
@@ -11908,13 +12097,13 @@ define([
         applySelectedImage: function(sectionId, selectedUrl, prompt, sectionData, otherImages) {
             var self = this;
             
-            // Update manifest with selected image
-            self.manifest.topics[sectionData.topicIndex].sections[sectionData.sectionIndex].image = {
+            // Update manifest with selected image (16.4.49: on the picture the editor chose, a card's own included).
+            self.putPic(sectionData, {
                 url: selectedUrl,
                 type: 'generated',
                 prompt: prompt,
                 generatedAt: new Date().toISOString()
-            };
+            });
             
             // v10.62 FIX BUG-CC-GALLERYSAVE: Always save the SELECTED (applied) image
             // to the gallery so users can access it from "Choose Image Source  ->  Gallery".
@@ -11982,6 +12171,7 @@ define([
 
             // Re-render the slide
             self.render();
+            self.repaintPic();
         },
         
         /**
@@ -12521,14 +12711,14 @@ define([
                     if (!response || !response.image) {
                         throw new Error('Failed to use community image');
                     }
-                    // Update manifest with community image
-                    self.manifest.topics[sectionData.topicIndex].sections[sectionData.sectionIndex].image = {
+                    // Update manifest with community image (16.4.49: on the picture the editor chose).
+                    self.putPic(sectionData, {
                         url: response.image.imageUrl,
                         type: 'community',
                         communityImageId: imageId,
                         industry: response.image.industry,
                         selectedAt: new Date().toISOString()
-                    };
+                    });
 
                     // v7.1.8: Save manifest via AJAX
                     Ajax.call([{
@@ -12544,6 +12734,7 @@ define([
                     // Close modal and re-render
                     $('.cc5-community-modal-overlay').remove();
                     self.render();
+                    self.repaintPic();
 
                     Notification.addNotification({
                         message: getLabel('communityImageUsed') + ' (1 credit)',
@@ -12624,13 +12815,13 @@ define([
                     if (!response || !response.imageUrl) {
                         throw new Error('Failed to upload image');
                     }
-                    // Update manifest
-                    self.manifest.topics[sectionData.topicIndex].sections[sectionData.sectionIndex].image = {
+                    // Update manifest (16.4.49: the picture the editor chose, a card's own included).
+                    self.putPic(sectionData, {
                         url: response.imageUrl,
                         type: 'uploaded',
                         fileName: response.fileName,
                         uploadedAt: new Date().toISOString()
-                    };
+                    });
 
                     // v6.7.18: Save manifest via AJAX (fix: saveManifest is not a function)
                     Ajax.call([{
@@ -12645,6 +12836,7 @@ define([
 
                     // Re-render the slide
                     self.render();
+                    self.repaintPic();
 
                     Notification.addNotification({
                         message: getLabel('imageUploadSuccess'),
@@ -12674,6 +12866,16 @@ define([
             var self = this;
             var sectionData = this.findSectionById(sectionId);
             if (!sectionData) {
+                return;
+            }
+            // 16.4.49: removing a text card's own picture leaves that card on the topic picture. It is marked
+            // removed rather than deleted, so the picture service never draws it again behind the teacher's back.
+            if (self.picEditFor(sectionId)) {
+                self.putPic(sectionData, {url: '', removed: true, removedAt: new Date().toISOString()});
+                self.saveManifestSilent();
+                self.render();
+                self.repaintPic();
+                Notification.addNotification({message: getLabel('imageRemoved') || 'Image removed', type: 'info'});
                 return;
             }
 
@@ -13608,7 +13810,24 @@ define([
                 e.stopPropagation();
                 var sectionId = $(this).attr('data-section-id');
                 var topicId = $(this).data('topic-id');
+                self.freezePicEdit(sectionId);
                 self.showImageModal(sectionId, topicId);
+            });
+
+            // 16.4.49: Change picture (on the slide picture) and Change on either side of a comparison.
+            this.container.on('click', '.cc5-image-change-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var sectionId = $(this).attr('data-section-id');
+                self.freezePicEdit(sectionId);
+                self.showImageModal(sectionId, $(this).attr('data-topic-id'));
+            });
+            $(document).on('click', '.cc16-img-edit', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var sectionId = $(this).attr('data-section-id');
+                self.freezePicEdit(sectionId, $(this).attr('data-side'));
+                self.showImageModal(sectionId);
             });
 
             // v11.58: Slide image load failure recovery.
@@ -13652,6 +13871,7 @@ define([
                 e.preventDefault();
                 e.stopPropagation();
                 var sectionId = $(this).attr('data-section-id');
+                self.freezePicEdit(sectionId);
                 self.showRegenerateModal(sectionId);
             });
 
@@ -13660,6 +13880,7 @@ define([
             $(document).on('click', '.cc5-regen-cancel-btn', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
+                self.picEdit = null;
                 $('.cc5-regenerate-modal-overlay').remove();
             });
             
@@ -13678,6 +13899,7 @@ define([
                 e.preventDefault();
                 e.stopPropagation();
                 var sectionId = $(this).attr('data-section-id');
+                self.freezePicEdit(sectionId);
                 self.removeSlideImage(sectionId);
             });
             
@@ -14751,6 +14973,11 @@ define([
                 e.stopPropagation();
                 var sectionId = $(this).attr('data-section-id');
                 $('.cc5-image-modal-overlay').remove();
+                // 16.4.49: a card's own picture asks for the teacher's instructions first.
+                if (self.picEditFor(sectionId)) {
+                    self.showRegenerateModal(sectionId);
+                    return;
+                }
                 self.generateSlideImage(sectionId);
             });
             

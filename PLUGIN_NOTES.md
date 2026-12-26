@@ -718,3 +718,11 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - 16.4.48: results topic cards rotate tone (blue/green/purple/orange/cyan) by position, so colour never means pass/fail. Below-pass is the amber `.cc16-rs-tn--below` flag; p16_passmarkis names it. Don't reintroduce wording that ties pass/fail to a card colour.
 - 16.4.49: glossary head grid is 44px/1fr/32px at every width, full form on row 2 (was 2 columns, truncating terms). Question editor fields have their own strings (fieldPrompt/Hint/Right/Wrong); approved-question action is S.unapprove. Glossary + KC system prompts ask for Australian spelling on en-AU.
 - 16.4.49 Mapping: classes/local/mapping.php builds one structure for mapping.php (page), ?download=csv and ?download=pdf (TCPDF, client logo from the clientlogo file area else core_admin logo, theme brandcolor else #0f6cbf). Coverage comes from sections' pcNumber/pcMapping/mappings/coversMappings{pc,ke,pe,fs} and approved kcq pccodes; PC wording from context.selectedElement.performanceCriteria. KE/PE/FS/AC wording from lms-labs.com/api/tga/unit/{code} (cache mappingunit: 7 days ok, 15 min on failure). TGA was down over Christmas 2026 maintenance; the page degrades to codes.
+
+
+## Picture editing (16.4.49)
+- cc-player-shell `cardPicture()` records the picture on screen in `player.picTarget` = {sectionId, k, part, side}. k null = topic picture (`section.image`); part n = `card.partImages[n]`; side 'bad' = `card.imageBad`; else `card.image`.
+- player5 picture buttons call `freezePicEdit()` when a dialog opens; `putPic()` writes uploads, gallery, community and generated pictures to that target. A card target is marked `square` and `chosen`; a removed card picture is stored as `{url:'', removed:true}`.
+- `pictures::wide()` treats chosen/removed as done and `pictures::draw()` never draws over them, so the overnight redraw cannot replace a teacher's choice.
+- Card redraws go through `generateCardImage(..., opts)` with the picture's own reference (`pic.ref`, stored on new pictures), so the picture service bills them as redraws. Pictures made before 16.4.49 have no ref: a stable `<section>-c<k>[-b][-p<n>]` reference is used.
+- Step-card length: CC_FIELD_SPECS mental-model `steps[].detail` is 50-80 words (PD 55-90) since 16.4.49.

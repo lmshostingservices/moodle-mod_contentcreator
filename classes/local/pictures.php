@@ -152,6 +152,10 @@ class pictures {
      */
     protected static function wide($pic): bool {
         // 16.4.13 (Jamie, 25 Dec 2026, 20:22): pictures are square now; an earlier landscape picture is redrawn.
+        // 16.4.49: a picture the teacher removed or chose (uploaded, gallery, redrawn with instructions) is kept.
+        if (is_array($pic) && (!empty($pic['removed']) || !empty($pic['chosen']))) {
+            return true;
+        }
         return is_array($pic) && !empty($pic['url']) && !empty($pic['square']);
     }
 
@@ -447,6 +451,14 @@ class pictures {
             // The words changed while it was being drawn; the next run draws it for the new words.
             self::$lasterror = 'slide text changed while drawing';
             return false;
+        }
+        // 16.4.49: never draw over a picture the teacher chose or removed while this one was being drawn.
+        $mine = $job['part'] >= 0 ? ($card['partImages'][$job['part']] ?? null) :
+            ($job['side'] === 'bad' ? ($card['imageBad'] ?? null) : ($card['image'] ?? null));
+        if (is_array($mine) && (!empty($mine['chosen']) || !empty($mine['removed']))) {
+            unset($card);
+            self::$lasterror = 'teacher chose this picture';
+            return true;
         }
         if ($job['part'] >= 0) {
             if (!isset($card['partImages']) || !is_array($card['partImages'])) {
