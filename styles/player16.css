@@ -15344,10 +15344,13 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     }
 }
 
-/* ==== 16.4.45: colour pass on every Knowledge Check activity (Jamie, 26 Dec 2026, "let's add some color") ====
-   Theme colour (--cc16-strong, the site's primary) on edges and accents; green for safe / do / true, red for
-   unsafe / don't / false sides. Marking states (is-right, is-wrong, checked) keep their own colours: every rule
-   here leaves them alone. */
+/* ==== 16.4.45 colour pass, toned back to MDS Premium in 16.4.49 (Jamie, 26 Dec 2026: "tone it back a little bit and
+   stick to the MDS premium styling ... a hover over a card should just be the same colour as the outline of the card,
+   but in a lower percentage ... keep all the colour styling consistent throughout all the activities").
+   One rule for every activity: at rest a white surface with a soft 1px outline in the item's own colour (the theme,
+   green for safe / do / true, red for unsafe / don't / false); on hover the outline takes the full colour and the fill
+   is that same colour at 6%; selected adds a soft 3px ring. No gradients, no thick bars, no extra palette colours.
+   Marking states (is-right, is-wrong, is-missed) keep their own colours: every rule here leaves them alone. */
 .cc16.cc16.cc16.cc16 .cc16-layer {
     --q-good: #357a32;
     --q-good-bg: #eef6ee;
@@ -15355,9 +15358,13 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     --q-bad-bg: #fdf0ee;
     --q-edge: color-mix(in srgb, var(--cc16-strong) 30%, #e1e4e8);
     --q-tint: color-mix(in srgb, var(--cc16-strong) 6%, #fff);
+    --q-good-edge: color-mix(in srgb, var(--q-good) 35%, #e1e4e8);
+    --q-bad-edge: color-mix(in srgb, var(--q-bad) 35%, #e1e4e8);
+    --q-good-tint: color-mix(in srgb, var(--q-good) 6%, #fff);
+    --q-bad-tint: color-mix(in srgb, var(--q-bad) 6%, #fff);
 }
 
-/* Answer options: a theme-coloured edge and a soft wash on hover. */
+/* Answer options: theme outline; hover = the outline colour, fill at 6%. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opt:not([aria-checked="true"]):not(.is-right):not(.is-wrong):not(.is-answer) {
     border-color: var(--q-edge);
 }
@@ -15367,73 +15374,85 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     background: var(--q-tint);
 }
 
-/* True / false: the two big buttons and each row's pair carry green and red. */
+/* True / false: white buttons with a green or red outline; the same hover rule in their own colour. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"]:not(.is-right):not(.is-wrong) {
-    border-color: color-mix(in srgb, var(--q-good) 45%, #e1e4e8);
-    background: linear-gradient(180deg, var(--q-good-bg), #fff 70%);
+    border-color: var(--q-good-edge);
+    background: #fff;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"]:not(.is-right):not(.is-wrong) {
-    border-color: color-mix(in srgb, var(--q-bad) 45%, #e1e4e8);
-    background: linear-gradient(180deg, var(--q-bad-bg), #fff 70%);
+    border-color: var(--q-bad-edge);
+    background: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"]:not(.is-right):not(.is-wrong):not(:disabled):hover {
+    border-color: var(--q-good);
+    background: var(--q-good-tint);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"]:not(.is-right):not(.is-wrong):not(:disabled):hover {
+    border-color: var(--q-bad);
+    background: var(--q-bad-tint);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
     border-color: var(--q-good);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-good) 22%, transparent);
+    background: var(--q-good-tint);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-good) 18%, transparent);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
     border-color: var(--q-bad);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-bad) 22%, transparent);
+    background: var(--q-bad-tint);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-bad) 18%, transparent);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-seg button[data-v="true"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
-    background: var(--q-good);
+    background: var(--q-good-tint);
     border-color: var(--q-good);
-    color: #fff;
+    color: var(--q-good);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-seg button[data-v="false"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
-    background: var(--q-bad);
+    background: var(--q-bad-tint);
     border-color: var(--q-bad);
-    color: #fff;
+    color: var(--q-bad);
 }
 
-/* Swipe: a theme-coloured card, then green and red sides. */
+/* Swipe: a plain white card with the MDS large shadow; the side buttons outline in green and red. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-card:not(.is-under) {
-    border: 2px solid var(--cc16-strong);
-    background: linear-gradient(180deg, var(--q-tint), #fff 60%);
-    box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--cc16-strong) 22%, transparent), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+    border: 1px solid var(--q-edge);
+    background: #fff;
+    box-shadow: 0 12px 24px -6px rgba(16, 24, 40, 0.14), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-card.is-under {
-    border-color: var(--q-edge);
-    background: var(--q-tint);
+    border-color: #e1e4e8;
+    background: #f7f8fa;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--good {
-    border-color: var(--q-good) !important;
-    background: var(--q-good-bg) !important;
+    border-color: var(--q-good-edge) !important;
+    background: #fff !important;
     color: var(--q-good) !important;
     font-weight: 600;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--bad {
-    border-color: var(--q-bad) !important;
-    background: var(--q-bad-bg) !important;
+    border-color: var(--q-bad-edge) !important;
+    background: #fff !important;
     color: var(--q-bad) !important;
     font-weight: 600;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--good:hover {
-    background: var(--q-good) !important;
-    color: #fff !important;
+    border-color: var(--q-good) !important;
+    background: var(--q-good-tint) !important;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--bad:hover {
-    background: var(--q-bad) !important;
-    color: #fff !important;
+    border-color: var(--q-bad) !important;
+    background: var(--q-bad-tint) !important;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-stamp--good {
@@ -15447,24 +15466,19 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-tag--good:not(.is-right):not(.is-wrong) {
-    border: 1px solid color-mix(in srgb, var(--q-good) 40%, #e1e4e8);
-    background: var(--q-good-bg);
+    border: 1px solid var(--q-good-edge);
+    background: var(--q-good-tint);
     color: #1f4d1d;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-tag--bad:not(.is-right):not(.is-wrong) {
-    border: 1px solid color-mix(in srgb, var(--q-bad) 40%, #e1e4e8);
-    background: var(--q-bad-bg);
+    border: 1px solid var(--q-bad-edge);
+    background: var(--q-bad-tint);
     color: #7d1f14;
 }
 
-/* Category sort: green / red for good and bad groups, a colour of its own for any other group. */
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong) {
-    border-style: solid;
-    border-color: color-mix(in srgb, var(--bk) 40%, #e1e4e8);
-    background: color-mix(in srgb, var(--bk) 5%, #fff);
-}
-
+/* Category sort: white groups with a soft outline; good and bad groups in green and red, every other group in the
+   theme colour (no extra palette). The header is a quiet tint of the same colour, no thick bar. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket {
     --bk: var(--cc16-strong);
 }
@@ -15477,66 +15491,76 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     --bk: var(--q-bad);
 }
 
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c1 {
-    --bk: #008196;
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong) {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--bk) 30%, #e1e4e8);
+    background: #fff;
 }
 
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c2 {
-    --bk: #6f42c1;
-}
-
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c3 {
-    --bk: #c4590f;
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong):hover {
+    border-color: var(--bk);
+    background: color-mix(in srgb, var(--bk) 6%, #fff);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket-h {
-    border-top: 4px solid var(--bk);
-    border-bottom-color: color-mix(in srgb, var(--bk) 25%, #eceef1);
-    background: color-mix(in srgb, var(--bk) 12%, #fff);
-    color: color-mix(in srgb, var(--bk) 70%, #1d2125);
+    border-top: 0;
+    border-bottom-color: color-mix(in srgb, var(--bk) 20%, #eceef1);
+    background: color-mix(in srgb, var(--bk) 6%, #fff);
+    color: color-mix(in srgb, var(--bk) 75%, #1d2125);
 }
 
-/* Items to drag: theme-tinted chips. */
+/* Items to drag: white chips with the theme outline; hover = outline colour, fill at 6%. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-chip:not(.is-right):not(.is-wrong) {
     border-color: var(--q-edge);
+    background: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-chip:not(.is-right):not(.is-wrong):not(:disabled):hover {
+    border-color: var(--cc16-strong);
     background: var(--q-tint);
 }
 
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-chip:not(.is-right):not(.is-wrong):hover {
-    border-color: var(--cc16-strong);
+/* Flip cards: white fronts with the theme outline, a quiet green tint once opened. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip-f {
+    border: 1px solid var(--q-edge);
+    background: #fff;
 }
 
-/* Flip cards: theme-coloured fronts, a green wash once opened. */
-.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip-f {
-    border-top: 4px solid var(--cc16-strong);
-    background: linear-gradient(180deg, var(--q-tint), #fff 70%);
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip:hover .cc16-q-flip-f {
+    border-color: var(--cc16-strong);
+    background: var(--q-tint);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip-b {
-    border-top: 4px solid var(--q-good);
-    background: linear-gradient(180deg, var(--q-good-bg), #fff 70%);
+    border: 1px solid var(--q-good-edge);
+    background: var(--q-good-tint);
 }
 
-/* Ordering and matching: numbered and left-hand items in the theme colour. */
+/* Ordering and matching: a small theme number badge; left-hand items as quiet tinted cards. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-ord-n {
-    background: var(--cc16-strong);
-    color: #fff;
+    background: var(--q-tint);
+    box-shadow: inset 0 0 0 1px var(--q-edge);
+    color: var(--cc16-strong);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-match-l {
-    border-left: 4px solid var(--cc16-strong);
+    border: 1px solid var(--q-edge);
     background: var(--q-tint);
 }
 
 /* Select the word: tappable words show it; the count and, after marking, a key say what the colours mean. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w:not(:disabled) {
-    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cc16-strong) 35%, transparent);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cc16-strong) 30%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w:not(:disabled):not([aria-pressed="true"]):hover {
+    background: var(--q-tint);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w[aria-pressed="true"]:not(.is-right):not(.is-wrong):not(.is-missed) {
-    background: var(--cc16-strong);
-    color: #fff;
-    box-shadow: none;
+    background: color-mix(in srgb, var(--cc16-strong) 12%, #fff);
+    color: var(--cc16-strong);
+    box-shadow: inset 0 0 0 1px var(--cc16-strong);
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w.is-right {
@@ -15570,17 +15594,17 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     gap: 8px;
     min-height: 32px;
     padding: 0 12px;
-    border: 1px solid var(--q-edge);
+    border: 1px solid #e1e4e8;
     border-radius: 99px !important;
-    background: var(--q-tint);
-    color: var(--cc16-strong);
+    background: #f7f8fa;
+    color: #495057;
     font-size: 14px;
     font-weight: 600;
 }
 
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-count.is-done {
-    border-color: var(--q-good);
-    background: var(--q-good-bg);
+    border-color: var(--q-good-edge);
+    background: var(--q-good-tint);
     color: var(--q-good);
 }
 
@@ -15654,8 +15678,9 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     margin: 0 0 4px 8px;
     padding: 0 10px;
     border-radius: 99px !important;
-    background: linear-gradient(90deg, #f0ad4e, #e8590c);
-    color: #fff;
+    border: 1px solid color-mix(in srgb, #f0ad4e 45%, #e1e4e8);
+    background: #fdf6ec;
+    color: #8a5a00;
     font-size: 13px;
     font-weight: 700;
     vertical-align: middle;
@@ -15702,8 +15727,8 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 /* 16.4.46: empty drop slots (matching, gaps) show where to drop in the theme colour. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-match-row .cc16-q-dnd:not(.is-over, .is-ready, .is-right, .is-wrong),
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-gap:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong) {
-    border-color: color-mix(in srgb, var(--cc16-strong) 40%, #c9ced4);
-    background: var(--q-tint);
+    border-color: color-mix(in srgb, var(--cc16-strong) 30%, #c9ced4);
+    background: #fff;
 }
 
 /* 16.4.49 (Jamie, 26 Dec 2026): Mapping page. */
