@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.4.45 (2026-12-26)
+
+- Knowledge Check activities get more colour. Swipe cards have a theme-coloured edge, with Safe-type buttons, stamps and sorted answers in green and Unsafe-type in red. Category sort groups are green, red or a colour of their own. True / false buttons are green and red. Options, items to drag, flip cards, ordering numbers and matches carry the site's colour.
+- Select the word makes sense: it shows how many words to select and how many are selected, and after checking, a key explains the colours (right, not one of them, one of them you missed). New questions must say what to select and how many. A question that asks to "complete" an already complete sentence is flagged for review, and the automatic fix rewrites it.
+- The question writer is told that every prompt must say exactly what to do. Slider questions must ask for a number the content states, and typed gaps must have one clear answer.
+- Celebrations: confetti on a right answer, a "3 in a row" streak, a pop on each right piece, and a confetti shower when a Knowledge Check is passed and on the results screen. These are skipped with reduced motion, calm mode or celebrations turned off.
+- What you need to do: nothing. Questions already written that are flagged show on the Questions tab for review.
+
 ## 16.4.44 (2026-12-26)
 
 - Mistakes slides in existing courses now get a picture for each mistake. 16.4.31 added them but never queued existing courses, so those kept one picture per slide. The free background redraw now picks them up after the upgrade.

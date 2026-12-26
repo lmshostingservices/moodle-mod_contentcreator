@@ -15331,3 +15331,358 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
         animation: none;
     }
 }
+
+/* ==== 16.4.45: colour pass on every Knowledge Check activity (Jamie, 26 Dec 2026, "let's add some color") ====
+   Theme colour (--cc16-strong, the site's primary) on edges and accents; green for safe / do / true, red for
+   unsafe / don't / false sides. Marking states (is-right, is-wrong, checked) keep their own colours: every rule
+   here leaves them alone. */
+.cc16.cc16.cc16.cc16 .cc16-layer {
+    --q-good: #357a32;
+    --q-good-bg: #eef6ee;
+    --q-bad: #ca3120;
+    --q-bad-bg: #fdf0ee;
+    --q-edge: color-mix(in srgb, var(--cc16-strong) 30%, #e1e4e8);
+    --q-tint: color-mix(in srgb, var(--cc16-strong) 6%, #fff);
+}
+
+/* Answer options: a theme-coloured edge and a soft wash on hover. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opt:not([aria-checked="true"]):not(.is-right):not(.is-wrong):not(.is-answer) {
+    border-color: var(--q-edge);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opt:not([aria-checked="true"]):not(.is-right):not(.is-wrong):not(:disabled):hover {
+    border-color: var(--cc16-strong);
+    background: var(--q-tint);
+}
+
+/* True / false: the two big buttons and each row's pair carry green and red. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"]:not(.is-right):not(.is-wrong) {
+    border-color: color-mix(in srgb, var(--q-good) 45%, #e1e4e8);
+    background: linear-gradient(180deg, var(--q-good-bg), #fff 70%);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"]:not(.is-right):not(.is-wrong) {
+    border-color: color-mix(in srgb, var(--q-bad) 45%, #e1e4e8);
+    background: linear-gradient(180deg, var(--q-bad-bg), #fff 70%);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
+    border-color: var(--q-good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-good) 22%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
+    border-color: var(--q-bad);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--q-bad) 22%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-seg button[data-v="true"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
+    background: var(--q-good);
+    border-color: var(--q-good);
+    color: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-seg button[data-v="false"][aria-checked="true"]:not(.is-right):not(.is-wrong) {
+    background: var(--q-bad);
+    border-color: var(--q-bad);
+    color: #fff;
+}
+
+/* Swipe: a theme-coloured card, then green and red sides. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-card:not(.is-under) {
+    border: 2px solid var(--cc16-strong);
+    background: linear-gradient(180deg, var(--q-tint), #fff 60%);
+    box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--cc16-strong) 22%, transparent), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-card.is-under {
+    border-color: var(--q-edge);
+    background: var(--q-tint);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--good {
+    border-color: var(--q-good) !important;
+    background: var(--q-good-bg) !important;
+    color: var(--q-good) !important;
+    font-weight: 600;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--bad {
+    border-color: var(--q-bad) !important;
+    background: var(--q-bad-bg) !important;
+    color: var(--q-bad) !important;
+    font-weight: 600;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--good:hover {
+    background: var(--q-good) !important;
+    color: #fff !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-side--bad:hover {
+    background: var(--q-bad) !important;
+    color: #fff !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-stamp--good {
+    border-color: var(--q-good);
+    color: var(--q-good);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-stamp--bad {
+    border-color: var(--q-bad);
+    color: var(--q-bad);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-tag--good:not(.is-right):not(.is-wrong) {
+    border: 1px solid color-mix(in srgb, var(--q-good) 40%, #e1e4e8);
+    background: var(--q-good-bg);
+    color: #1f4d1d;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-tag--bad:not(.is-right):not(.is-wrong) {
+    border: 1px solid color-mix(in srgb, var(--q-bad) 40%, #e1e4e8);
+    background: var(--q-bad-bg);
+    color: #7d1f14;
+}
+
+/* Category sort: green / red for good and bad groups, a colour of its own for any other group. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong) {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--bk) 40%, #e1e4e8);
+    background: color-mix(in srgb, var(--bk) 5%, #fff);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket {
+    --bk: var(--cc16-strong);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--good {
+    --bk: var(--q-good);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--bad {
+    --bk: var(--q-bad);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c1 {
+    --bk: #008196;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c2 {
+    --bk: #6f42c1;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket--c3 {
+    --bk: #c4590f;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-bucket-h {
+    border-top: 4px solid var(--bk);
+    border-bottom-color: color-mix(in srgb, var(--bk) 25%, #eceef1);
+    background: color-mix(in srgb, var(--bk) 12%, #fff);
+    color: color-mix(in srgb, var(--bk) 70%, #1d2125);
+}
+
+/* Items to drag: theme-tinted chips. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-chip:not(.is-right):not(.is-wrong) {
+    border-color: var(--q-edge);
+    background: var(--q-tint);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-chip:not(.is-right):not(.is-wrong):hover {
+    border-color: var(--cc16-strong);
+}
+
+/* Flip cards: theme-coloured fronts, a green wash once opened. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip-f {
+    border-top: 4px solid var(--cc16-strong);
+    background: linear-gradient(180deg, var(--q-tint), #fff 70%);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip-b {
+    border-top: 4px solid var(--q-good);
+    background: linear-gradient(180deg, var(--q-good-bg), #fff 70%);
+}
+
+/* Ordering and matching: numbered and left-hand items in the theme colour. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-ord-n {
+    background: var(--cc16-strong);
+    color: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-match-l {
+    border-left: 4px solid var(--cc16-strong);
+    background: var(--q-tint);
+}
+
+/* Select the word: tappable words show it; the count and, after marking, a key say what the colours mean. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w:not(:disabled) {
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cc16-strong) 35%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w[aria-pressed="true"]:not(.is-right):not(.is-wrong):not(.is-missed) {
+    background: var(--cc16-strong);
+    color: #fff;
+    box-shadow: none;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w.is-right {
+    background: var(--q-good);
+    color: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w.is-wrong {
+    background: var(--cc16-warn-bg, #fdf3e2);
+    color: #6b4300;
+    box-shadow: inset 0 0 0 2px var(--cc16-amber, #c77c02) !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-w.is-missed {
+    background: var(--q-good-bg);
+    box-shadow: inset 0 0 0 2px var(--q-good) !important;
+    outline: 2px dashed var(--q-good);
+    outline-offset: 1px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--q-edge);
+    border-radius: 99px !important;
+    background: var(--q-tint);
+    color: var(--cc16-strong);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-count.is-done {
+    border-color: var(--q-good);
+    background: var(--q-good-bg);
+    color: var(--q-good);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-key .is-right {
+    border-color: var(--q-good);
+    background: var(--q-good);
+    color: #fff;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-key .is-wrong {
+    border-color: var(--cc16-amber, #c77c02);
+    background: var(--cc16-warn-bg, #fdf3e2);
+    color: #6b4300;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-sw-key .is-missed {
+    border: 2px dashed var(--q-good);
+    background: var(--q-good-bg);
+    color: var(--q-good);
+}
+
+/* 16.4.45: confetti, the streak chip and a pop on each right piece. */
+.cc16-confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-confetti i {
+    position: absolute;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px !important;
+    opacity: 0;
+    animation: cc16-confetti 1200ms cubic-bezier(0.2, 0.6, 0.3, 1) var(--d) forwards;
+}
+
+.cc16.cc16.cc16.cc16 .cc16-confetti i[style*="50%"] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50% !important;
+}
+
+.cc16-confetti.is-big i {
+    animation-duration: 1900ms;
+}
+
+@keyframes cc16-confetti {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), calc(var(--dy) + 140px)) rotate(var(--r));
+    }
+}
+
+.cc16.cc16.cc16.cc16 .cc16-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    margin: 0 0 4px 8px;
+    padding: 0 10px;
+    border-radius: 99px !important;
+    background: linear-gradient(90deg, #f0ad4e, #e8590c);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    vertical-align: middle;
+    animation: cc16-streak-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cc16-streak-in {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body :is(.cc16-q-sw-w, .cc16-q-chip, .cc16-q-tag, .cc16-q-opt).is-right,
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body :is(.cc16-q-dnd, .cc16-q-gap, .cc16-q-row, .cc16-q-ord-item).is-right {
+    animation: cc16-right-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cc16-right-pop {
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(1.06);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-confetti {
+        display: none;
+    }
+
+    .cc16.cc16.cc16.cc16 .cc16-streak,
+    .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .is-right {
+        animation: none !important;
+    }
+}

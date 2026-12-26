@@ -5042,10 +5042,34 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 hintBtn.hidden = true;
             }
             // v16.0.1: a right answer's tick pops with a small burst; a wrong one gives a gentle shake.
+            // 16.4.45: three or more right first time in a row earns a streak chip; any slip starts the count again.
+            if (!(res && res.previous)) {
+                this.streak = full ? (this.streak || 0) + 1 : 0;
+            }
+            var streakHtml = full && !(res && res.previous) && this.streak >= 3 ? '<span class="cc16-streak">' + fa('fire') +
+                ' ' + esc(S.qStreak.replace('{$a}', this.streak)) + '</span>' : '';
             this.layer.querySelector('.cc16-q-fb').innerHTML = '<div class="cc16-alert cc16-alert--' + cls +
                 (full ? ' cc16-fx-right' : res.fraction > 0 ? '' : ' cc16-fx-wrong') + '">' +
                 fa(full ? 'circle-check' : 'circle-exclamation') + '<div><b>' + esc(head) +
-                (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + esc(said) + '</div></div>';
+                (res.max > 1 ? ' · ' + res.points + ' / ' + res.max : '') + '</b>' + streakHtml + esc(said) + '</div></div>';
+            if (full && !(res && res.previous)) {
+                this.confetti(this.layer.querySelector('.cc16-q-fb .cc16-alert'), false);
+                // A check passed with this answer: a shower, once per check per visit.
+                var tidc = this.state.layerTopic;
+                var qsc = tidc ? this.checkQuestions(tidc) : [];
+                var selfc = this;
+                var allDone = qsc.length && qsc.every(function(x) {
+                    var a = selfc.answers[x.id];
+                    return a && !a.previous;
+                });
+                this._showered = this._showered || {};
+                if (allDone && !this._showered[tidc] && this.topicPassed(tidc)) {
+                    this._showered[tidc] = true;
+                    window.setTimeout(function() {
+                        selfc.confetti(null, true);
+                    }, 450);
+                }
+            }
             if (!(res && res.previous)) {
                 this.speakKc(head + '. ' + spoken, 'kcf' + (row ? row.id : 0) + (full ? 'r' : res.fraction > 0 ? 'p' : 'w') +
                     Math.abs(this.hash(spoken)), row ? row.id : 0);
@@ -5291,6 +5315,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 }
             };
             window.requestAnimationFrame(tick);
+            // 16.4.45: a pass is celebrated with a confetti shower as the ring fills (once per visit).
+            if (passed && !this._finShower) {
+                this._finShower = true;
+                var selff = this;
+                window.setTimeout(function() {
+                    selff.confetti(null, true);
+                }, 700);
+            }
         },
 
         /* ------------------------------------------------------------------ */
@@ -5679,6 +5711,46 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.celebrate(this.S.halfwayThere, this.S.halfwaySub, false, true);
             }
             this.prevPctC = pct;
+        },
+
+        /**
+         * 16.4.45 (Jamie, 26 Dec 2026, "bells and whistles ... confetti"): a short burst of confetti from an element,
+         * in the site's own colour plus green and gold. Skipped with reduced motion, the calm option or celebrations
+         * turned off for the course.
+         *
+         * @param {Element} from Where the burst starts.
+         * @param {Boolean} big A shower over the whole player (a check passed) instead of a small burst.
+         */
+        confetti: function(from, big) {
+            if ((this.extras.config || {}).celebrate === false || this.opts.calm ||
+                    (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+                return;
+            }
+            var host = this.root;
+            var hr = host.getBoundingClientRect();
+            var r = from ? from.getBoundingClientRect() : hr;
+            var ox = big ? hr.width / 2 : r.left - hr.left + Math.min(r.width, 160) / 2;
+            var oy = big ? hr.height * 0.35 : r.top - hr.top + 18;
+            var accent = getComputedStyle(host).getPropertyValue('--cc16-strong') || '#0f6cbf';
+            var colours = [accent.trim(), '#357a32', '#f0ad4e', '#5d955b', '#ffd166'];
+            var box = document.createElement('div');
+            box.className = 'cc16-confetti' + (big ? ' is-big' : '');
+            box.setAttribute('aria-hidden', 'true');
+            var n = big ? 90 : 28;
+            var html = '';
+            for (var i = 0; i < n; i++) {
+                var a = (big ? Math.random() * 360 : -150 + Math.random() * 120) * Math.PI / 180;
+                var d = (big ? 180 : 70) + Math.random() * (big ? 260 : 110);
+                html += '<i style="left:' + Math.round(ox) + 'px;top:' + Math.round(oy) + 'px;--dx:' +
+                    Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;--r:' +
+                    Math.round(Math.random() * 720 - 360) + 'deg;--d:' + Math.round(Math.random() * 120) + 'ms;background:' +
+                    colours[i % colours.length] + (i % 3 ? '' : ';border-radius:50%') + '"></i>';
+            }
+            box.innerHTML = html;
+            host.appendChild(box);
+            window.setTimeout(function() {
+                box.remove();
+            }, big ? 2200 : 1400);
         },
 
         celebrate: function(title, sub, big, quiet) {

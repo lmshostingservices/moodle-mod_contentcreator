@@ -66,7 +66,10 @@ function(Ajax, Notification, Config, Q, CcState) {
         'fill_gap': '{"type":"fill_gap","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"...","alternatives":["..."]}]}',
         'drag_words': '{"type":"drag_words","passage":"text with [[1]] and [[2]]","gaps":[{"answer":"..."}],' +
             '"distractors":["2 to 3 wrong words"]}',
-        'select_words': '{"type":"select_words","passage":"a sentence or two with each correct word or phrase in **double asterisks**"}',
+        'select_words': '{"type":"select_words","prompt":"names WHAT to select and HOW MANY, e.g. Select the three checks Jake makes ' +
+            'before digging (never ask to complete or fill in the sentence: it is already complete)","passage":"one or two ' +
+            'complete sentences from the content; each of the 2 to 4 words or short phrases to select is in **double asterisks**, ' +
+            'and the other words are plausible but not the thing asked for"}',
         'dropdown_gaps': '{"type":"dropdown_gaps","passage":"text with [[1]]","gaps":[{"answer":"...","distractors":["...","..."]}]}',
         hotspot: '{"type":"hotspot","diagram":{"svg":"<svg viewBox=\\"0 0 400 300\\">flat shapes, no text, no scripts</svg>",' +
             '"targets":[{"id":"t1","label":"...","x":0-100,"y":0-100},...3 to 5]},"correctTargetId":"t1"}',
@@ -84,6 +87,10 @@ function(Ajax, Notification, Config, Q, CcState) {
     var SYSTEM = 'You are an assessment designer for workplace and vocational training. You write excellent, ' +
         'self-marking knowledge check questions from the training content you are given.\n\nRules:\n' +
         '- Every question must be answerable from the content alone. Never invent facts, figures, laws or rules.\n' +
+        '- The prompt alone tells the learner exactly what to do and what counts as right: a learner who reads only the ' +
+        'prompt knows what to pick, sort, type or find, and how many. select_words: say WHAT to select and how many; the ' +
+        'sentence is already complete, so never ask to complete or fill it. slider: ask for one number that the content ' +
+        'states, and say the unit. fill_gap: each gap has one clear answer from the content; list real alternatives.\n' +
         '- Plain, friendly language at the learner\'s level. Keep options and cards under 12 words so they fit on a phone.\n' +
         '- Wrong options are plausible: real misconceptions, never jokes.\n' +
         '- feedbackCorrect says why it is right. feedbackIncorrect kindly teaches the right answer.\n' +

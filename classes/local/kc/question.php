@@ -454,9 +454,14 @@ class question {
                 }
                 break;
             case 'select_words':
+                $toks = self::tokens($q['passage']);
                 $c['tokens'] = array_map(function ($t) {
                     return $t['text'];
-                }, self::tokens($q['passage']));
+                }, $toks);
+                // 16.4.45: how many to pick (never which), so the learner knows when they are done.
+                $c['pick'] = count(array_filter($toks, function ($t) {
+                    return $t['correct'];
+                }));
                 break;
             case 'hotspot':
                 $c['diagram'] = ['svg' => $q['diagram']['svg'], 'targets' => array_map(function ($t) {

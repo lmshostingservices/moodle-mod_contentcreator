@@ -198,6 +198,21 @@ class quality {
                     }
                 }
                 break;
+            case 'select_words':
+                // 16.4.45 (Jamie, 26 Dec 2026, "I don't even understand this activity type"): the sentence is already
+                // whole, so a prompt that asks to complete or fill it in cannot be answered. The prompt must name what
+                // to pick ("Select the three checks ...") and should say how many.
+                if (preg_match('/\b(complete|completes|completing|fill|missing|blank)\b/i', $prompt)) {
+                    $add('selectvague');
+                }
+                $n = count(array_filter(question::tokens($q['passage']), function ($t) {
+                    return $t['correct'];
+                }));
+                $words = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+                if ($n > 0 && !preg_match('/\b(' . $n . '|' . ($words[$n] ?? $n) . ')\b/i', $prompt)) {
+                    $add('selectcount', self::WARN);
+                }
+                break;
             case 'swipe':
                 $sides = array_unique(array_column($q['cards'], 'side'));
                 if (count($sides) < 2) {

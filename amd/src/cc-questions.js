@@ -375,11 +375,18 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
             })();
                 break;
             case 'category_sort': (function() {
-                root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-buckets">' + q.categories.map(function(c) {
+                root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-buckets">' + q.categories.map(function(c, ci) {
                     // 16.4.0: a group with a tone (converted from the old Do's / Don'ts activity) is drawn as the old
                     // activity drew it: a green tick or a red cross in an outlined tile before the heading.
+                    // 16.4.45: groups named like Safe / Unsafe get that tone too; any other group gets a colour of
+                    // its own, so the buckets are told apart at a glance.
                     var tone = c.tone === 'good' || c.tone === 'bad' ? c.tone : '';
-                    return '<div class="cc16-q-bucket cc16-slot' + (tone ? ' cc16-q-bucket--' + tone : '') +
+                    if (!tone && /^\s*(un|not\b|no\b|don'?t|never|avoid|wrong|incorrect|false|bad|hazard|danger|myth)/i.test(c.name)) {
+                        tone = 'bad';
+                    } else if (!tone && /^\s*(safe|yes\b|do\b|do'?s\b|right|correct|true|good|fact)/i.test(c.name)) {
+                        tone = 'good';
+                    }
+                    return '<div class="cc16-q-bucket cc16-slot' + (tone ? ' cc16-q-bucket--' + tone : ' cc16-q-bucket--c' + (ci % 4)) +
                         '" role="button" tabindex="0" data-t="' + esc(c.id) + '" aria-label="' +
                         esc(S.qAddTo.replace('{$a}', c.name)) + '"><b class="cc16-q-bucket-h">' +
                         (tone ? '<span class="cc16-q-tone" aria-hidden="true">' + fa(tone === 'good' ? 'check' : 'xmark') +
@@ -671,7 +678,7 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                             (res ? ' disabled' : '') + '>' + esc(t) + '</button>';
                     }).reduce(function(all, html, i) {
                         return all + (i && html.indexOf('cc16-q-sw-p') < 0 ? ' ' : '') + html;
-                    }, '') + '</p>';
+                    }, '') + '</p>' + meta(res);
                     root.querySelectorAll('[data-t]').forEach(function(b) {
                         b.addEventListener('click', function() {
                             if (locked) {
@@ -680,9 +687,29 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                             var i = +b.getAttribute('data-t');
                             picked[i] = !picked[i];
                             b.setAttribute('aria-pressed', picked[i] ? 'true' : 'false');
+                            var m = root.querySelector('.cc16-q-sw-meta');
+                            if (m) {
+                                m.outerHTML = meta(null);
+                            }
                             changed();
                         });
                     });
+                };
+                // 16.4.45 (Jamie, 26 Dec 2026, "I don't even understand this activity type"): say how many to pick and
+                // how many are picked; after marking, a key explains the colours.
+                var meta = function(res) {
+                    var n = Object.keys(picked).filter(function(k) {
+                        return picked[k];
+                    }).length;
+                    if (res) {
+                        return '<div class="cc16-q-sw-meta cc16-q-sw-key"><span class="is-right">' + fa('check') + ' ' +
+                            esc(S.qSwKeyRight) + '</span><span class="is-wrong">' + fa('xmark') + ' ' + esc(S.qSwKeyWrong) +
+                            '</span><span class="is-missed">' + fa('circle', 'regular') + ' ' + esc(S.qSwKeyMissed) + '</span></div>';
+                    }
+                    return '<div class="cc16-q-sw-meta"><span class="cc16-q-sw-count' + (q.pick && n === q.pick ? ' is-done' : '') +
+                        '">' + fa(q.pick && n === q.pick ? 'circle-check' : 'hand-pointer') + ' ' +
+                        esc(q.pick ? S.qSwPicked.replace('{$a->n}', n).replace('{$a->m}', q.pick) : S.qSwPickedAny.replace('{$a}', n)) +
+                        '</span></div>';
                 };
                 draw();
                 r = {
@@ -961,6 +988,26 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
             })();
                 break;
             case 'swipe': (function() {
+                // 16.4.45 (Jamie, 26 Dec 2026, "the safe could be a green outline ... the unsafe one can be a red one"):
+                // each side gets a tone from its label; with no clear word, left is the "no" side, right the "yes" side.
+                var NEG = /\b(un|not|no|don'?t|never|avoid|wrong|incorrect|false|bad|risk|hazard|danger|reject|fail|myth|stop)/i;
+                var POS = /\b(safe|yes|do|right|correct|true|good|ok|okay|accept|pass|fact|keep|go)\b/i;
+                var tone = function(label, side) {
+                    var t = String(label || '');
+                    if (NEG.test(t)) {
+                        return 'bad';
+                    }
+                    if (POS.test(t)) {
+                        return 'good';
+                    }
+                    return side === 'left' ? 'bad' : 'good';
+                };
+                var tl = tone(q.leftLabel, 'left');
+                var tr = tone(q.rightLabel, 'right');
+                if (tl === tr) {
+                    tl = 'bad';
+                    tr = 'good';
+                }
                 var map = {};
                 var idx = 0;
                 var fly = false;
@@ -970,12 +1017,14 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                         var c = q.cards[idx];
                         h += '<div class="cc16-q-deck" tabindex="0" aria-label="' + esc(c.text) + '">' +
                             (idx + 1 < q.cards.length ? '<div class="cc16-q-card is-under">' + esc(q.cards[idx + 1].text) + '</div>' : '') +
-                            '<div class="cc16-q-card" aria-live="polite"><span class="cc16-q-stamp cc16-q-stamp--l">' + esc(q.leftLabel) +
-                            '</span><span class="cc16-q-stamp cc16-q-stamp--r">' + esc(q.rightLabel) + '</span>' +
+                            '<div class="cc16-q-card" aria-live="polite"><span class="cc16-q-stamp cc16-q-stamp--l cc16-q-stamp--' + tl + '">' + esc(q.leftLabel) +
+                            '</span><span class="cc16-q-stamp cc16-q-stamp--r cc16-q-stamp--' + tr + '">' + esc(q.rightLabel) + '</span>' +
                             '<span class="cc16-q-card-t">' + esc(c.text) + '</span></div></div>' +
-                            '<div class="cc16-q-swipe-btns"><button type="button" class="cc16-btn cc16-btn--secondary" data-s="left">' +
+                            '<div class="cc16-q-swipe-btns"><button type="button" class="cc16-btn cc16-btn--secondary ' +
+                            'cc16-q-side cc16-q-side--' + tl + '" data-s="left">' +
                             fa('arrow-left') + ' ' + esc(q.leftLabel) + '</button><button type="button" ' +
-                            'class="cc16-btn cc16-btn--secondary" data-s="right">' + esc(q.rightLabel) + ' ' + fa('arrow-right') +
+                            'class="cc16-btn cc16-btn--secondary cc16-q-side cc16-q-side--' + tr + '" data-s="right">' +
+                            esc(q.rightLabel) + ' ' + fa('arrow-right') +
                             '</button></div><span class="cc16-q-hint">' + esc(S.qCardNofM.replace('{$a->n}', idx + 1)
                             .replace('{$a->m}', q.cards.length)) + '</span>';
                     }
@@ -987,7 +1036,7 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                         return map[c.id];
                     }).map(function(c) {
                         var st = res ? (res.parts[c.id] ? ' is-right' : ' is-wrong') : '';
-                        return '<span class="cc16-q-tag' + st + '">' + (res ? fa(res.parts[c.id] ? 'check' : 'xmark') + ' ' : '') +
+                        return '<span class="cc16-q-tag cc16-q-tag--' + (map[c.id] === 'left' ? tl : tr) + st + '">' + (res ? fa(res.parts[c.id] ? 'check' : 'xmark') + ' ' : '') +
                             esc(c.text) + ' &rarr; ' + esc(map[c.id] === 'left' ? q.leftLabel : q.rightLabel) + '</span>';
                     }).join('') + '</div></div>';
                     root.innerHTML = h;
