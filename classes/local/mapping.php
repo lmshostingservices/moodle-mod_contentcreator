@@ -61,8 +61,9 @@ class mapping {
                 if (!is_array($s)) {
                     continue;
                 }
-                $where = ['topic' => $ttitle, 'topicn' => $ti + 1, 'page' => trim((string)($s['title'] ?? '')),
-                    'pagen' => $si + 1];
+                $sections = (array)($t['sections'] ?? ($t['subtopics'] ?? []));
+                $where = ['topic' => self::untag($ttitle), 'topicn' => $ti + 1, 'page' => self::untag((string)($s['title'] ?? '')),
+                    'pagen' => count($sections) > 1 ? $si + 1 : 0, 'slides' => count((array)($s['cards'] ?? []))];
                 $cov = (array)($s['coversMappings'] ?? []);
                 $codes = ['pc' => self::pc_codes($s)];
                 foreach (self::GROUPS as $g) {
@@ -137,6 +138,7 @@ class mapping {
             'groups' => $groups,
             'ac' => $unit['ac'] ?? [],
             'unitfound' => $unit !== null,
+            'known' => ['ke' => !empty($unit['ke']), 'pe' => !empty($unit['pe']), 'fs' => !empty($unit['fs'])],
             'stats' => [
                 'pc' => $count($pcs),
                 'pcq' => $count($pcs, 'questions'),
@@ -147,6 +149,32 @@ class mapping {
             'topics' => count($topics),
             'questions' => array_sum(array_map('count', $questions)),
         ];
+    }
+
+    /**
+     * A title without a leading criterion number ("1.3. Identify hazards" becomes "Identify hazards").
+     *
+     * @param string $t
+     * @return string
+     */
+    protected static function untag(string $t): string {
+        return trim(preg_replace('/^(PC\s*)?\d+(\.\d+)*\.?\s+/i', '', trim($t)));
+    }
+
+    /**
+     * How a place in the activity reads: "Topic 2 · Obtain work requirements · 6 slides", or with a page number
+     * when the topic has several pages.
+     *
+     * @param array $p A place from build().
+     * @return string
+     */
+    public static function place(array $p): string {
+        $out = get_string('map_topicn', 'mod_contentcreator', $p['topicn']) . ($p['pagen'] ? '.' . $p['pagen'] : '') . ' · ' .
+            ($p['pagen'] && $p['page'] !== '' ? $p['page'] : $p['topic']);
+        if (!empty($p['slides'])) {
+            $out .= ' · ' . get_string('map_nslides', 'mod_contentcreator', $p['slides']);
+        }
+        return $out;
     }
 
     /**
@@ -192,7 +220,7 @@ class mapping {
     }
 
     /**
-     * The unit's evidence wording from the LMS Labs unit service, kept for a week (a failed lookup for 15 minutes).
+     * The unit's evidence wording from the LMS Labs unit service, kept for a week (a failed lookup for an hour).
      *
      * @param string $code Unit code.
      * @param bool $fetch Whether the service may be called.
@@ -202,7 +230,7 @@ class mapping {
         $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION, 'mod_contentcreator', 'mappingunit');
         $key = preg_replace('/[^A-Z0-9]/', '', $code);
         $hit = $cache->get($key);
-        if (is_array($hit) && (!empty($hit['ok']) || (time() - (int)($hit['at'] ?? 0)) < 15 * MINSECS)) {
+        if (is_array($hit) && (!empty($hit['ok']) || (time() - (int)($hit['at'] ?? 0)) < HOURSECS)) {
             return !empty($hit['ok']) ? $hit['unit'] : null;
         }
         if (!$fetch) {
@@ -211,7 +239,7 @@ class mapping {
         $unit = null;
         try {
             $curl = new \curl();
-            $curl->setopt(['CURLOPT_TIMEOUT' => 8, 'CURLOPT_CONNECTTIMEOUT' => 4]);
+            $curl->setopt(['CURLOPT_TIMEOUT' => 4, 'CURLOPT_CONNECTTIMEOUT' => 3]);
             $curl->setHeader(['Accept: application/json']);
             $body = $curl->get('https://lms-labs.com/api/tga/unit/' . rawurlencode($key));
             $data = json_decode((string)$body, true);
@@ -284,9 +312,7 @@ class mapping {
             return get_string('map_' . $k, 'mod_contentcreator');
         };
         $where = function (array $pages): string {
-            return implode('; ', array_map(function ($p) {
-                return $p['topicn'] . '.' . $p['pagen'] . ' ' . $p['topic'] . ' - ' . $p['page'];
-            }, $pages));
+            return implode('; ', array_map([self::class, 'place'], $pages));
         };
         $rows = [[$s('colgroup'), $s('colcode'), $s('coltext'), $s('colpages'), $s('colquestions'), $s('colstatus')]];
         foreach ($map['pcs'] as $r) {

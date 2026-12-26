@@ -135,7 +135,7 @@ if ($download === 'pdf') {
             return '<span style="color:#8a5200">-</span>';
         }
         return implode('<br>', array_map(function ($p) use ($e) {
-            return $e($p['topicn'] . '.' . $p['pagen'] . ' ' . $p['page']);
+            return $e(\mod_contentcreator\local\mapping::place($p));
         }, $list));
     };
     $status = function (bool $ok) use ($str): string {
@@ -146,8 +146,10 @@ if ($download === 'pdf') {
     $st = $map['stats'];
     $html = '<table cellpadding="6" cellspacing="0" border="0"><tr>';
     foreach ([['pc', 'pcs'], ['pcq', 'pcsassessed'], ['ke', 'ke'], ['pe', 'pe'], ['fs', 'fs']] as $k) {
+        $known = !isset($map['known'][$k[0]]) || $map['known'][$k[0]];
+        $value = $known ? $st[$k[0]]['covered'] . ' / ' . $st[$k[0]]['total'] : $str('nmapped', $st[$k[0]]['covered']);
         $html .= '<td style="background-color:#f4f6f8;border-left:3px solid ' . $brand . '"><b style="font-size:16pt">' .
-            $st[$k[0]]['covered'] . ' / ' . $st[$k[0]]['total'] . '</b><br><span style="font-size:8pt;color:#495057">' .
+            $e($value) . '</b><br><span style="font-size:8pt;color:#495057">' .
             $e($str('tile_' . $k[1])) . '</span></td><td width="6"></td>';
     }
     $html .= '</tr></table>';
@@ -209,14 +211,15 @@ $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/player16.css', [
 $fa = function ($name, $style = 'solid') {
     return html_writer::tag('i', '', ['class' => "fa-$style fa-$name", 'aria-hidden' => 'true']);
 };
-$chips = function (array $list) use ($fa): string {
+$chips = function (array $list): string {
     if (!$list) {
         return '<span class="cc16-mt-none">-</span>';
     }
     $out = '';
     foreach (array_slice($list, 0, 4) as $p) {
-        $out .= '<span class="cc16-mt-pg" title="' . s($p['topic'] . ' - ' . $p['page']) . '"><b>' . $p['topicn'] . '.' .
-            $p['pagen'] . '</b> ' . s($p['page']) . '</span>';
+        $label = \mod_contentcreator\local\mapping::place($p);
+        $parts = explode(' · ', $label, 2);
+        $out .= '<span class="cc16-mt-pg" title="' . s($label) . '"><b>' . s($parts[0]) . '</b> ' . s($parts[1] ?? '') . '</span>';
     }
     if (count($list) > 4) {
         $out .= '<span class="cc16-mt-more">+' . (count($list) - 4) . '</span>';
@@ -253,10 +256,14 @@ $tiles = [['pc', 'pcs', 'list-check', 'green'], ['pcq', 'pcsassessed', 'clipboar
 $o .= '<div class="cc16-kpis cc16-mt-kpis">';
 foreach ($tiles as $i => $t) {
     $s = $st[$t[0]];
-    $o .= '<section class="cc16-card cc16-kpi cc16-ins-' . $t[3] . '" style="animation-delay:' . ($i * 70) . 'ms">' .
-        '<span class="cc16-ins-ring" style="--p:' . $s['pct'] . '"><i>' . $s['pct'] . '%</i></span><div class="cc16-grow">' .
-        '<div class="cc16-lx-eyebrow">' . s($str('tile_' . $t[1])) . '</div><div class="cc16-stat">' . $s['covered'] . ' / ' .
-        $s['total'] . '</div></div></section>';
+    // Without the unit's own list only the codes the pages carry are known, so there is no honest denominator.
+    $known = !isset($map['known'][$t[0]]) || $map['known'][$t[0]];
+    $visual = $known ? '<span class="cc16-ins-ring" style="--p:' . $s['pct'] . '"><i>' . $s['pct'] . '%</i></span>' :
+        '<span class="cc16-ins-ic">' . $fa($t[2]) . '</span>';
+    $value = $known ? $s['covered'] . ' / ' . $s['total'] : $str('nmapped', $s['covered']);
+    $o .= '<section class="cc16-card cc16-kpi cc16-ins-' . $t[3] . '" style="animation-delay:' . ($i * 70) . 'ms">' . $visual .
+        '<div class="cc16-grow"><div class="cc16-lx-eyebrow">' . s($str('tile_' . $t[1])) . '</div><div class="cc16-stat">' .
+        s($value) . '</div></div></section>';
 }
 $o .= '</div>';
 if ($map['unitcode'] && !$map['unitfound']) {

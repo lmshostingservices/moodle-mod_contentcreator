@@ -53,7 +53,7 @@ final class mapping_test extends \advanced_testcase {
      * The CSV has one row per item, a header first, and says where each is taught.
      */
     public function test_csv_rows(): void {
-        $page = ['topic' => 'Plans', 'topicn' => 1, 'page' => 'Read the drawings', 'pagen' => 2];
+        $page = ['topic' => 'Plans', 'topicn' => 1, 'page' => 'Read the drawings', 'pagen' => 2, 'slides' => 6];
         $rows = mapping::csv_rows([
             'pcs' => [
                 ['code' => '1.1', 'text' => 'Access documentation', 'pages' => [$page], 'questions' => ['single', 'flip_cards']],
@@ -64,7 +64,9 @@ final class mapping_test extends \advanced_testcase {
         ]);
         $this->assertCount(5, $rows);
         $this->assertSame('PC 1.1', $rows[1][1]);
-        $this->assertSame('1.2 Plans - Read the drawings', $rows[1][3]);
+        $this->assertSame('Topic 1.2 · Read the drawings · 6 slides', $rows[1][3]);
+        $one = ['topic' => 'Plans', 'topicn' => 3, 'page' => 'Plans', 'pagen' => 0, 'slides' => 0];
+        $this->assertSame('Topic 3 · Plans', mapping::place($one));
         $this->assertSame(2, $rows[1][4]);
         $this->assertSame(get_string('map_gap', 'mod_contentcreator'), $rows[2][5]);
         $this->assertSame('KE1', $rows[3][1]);
