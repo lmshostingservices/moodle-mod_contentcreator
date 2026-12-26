@@ -734,3 +734,9 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Background pictures (`task\redraw_pictures`): status per activity on the plugin settings page; card title falls back to the slide title (empty-string titles on older courses); failed jobs are skipped, only service errors stop the run.
 - `local\picture_words`: every picture request (ajax `generate_image`, BYOK, background task) gets industry word meanings appended to `requirements`. Beauty: "mask" = skincare mask, never PPE/face shield (Casey drew face shields). Add new industries/words to `table()`.
 - Casey cron is fine (www-data, every minute, PHP 8.4); see the Moodle Server Control findings in the project doc.
+
+## 16.4.54-16.4.56 (2026-12-26) - export headings, bottom bar position
+- Export PDF/text: the seven slide cards have no PROSE_HEADINGS entry, so the export printed the raw cardType ("mental-model"), and concept-explainer printed card.heading (a reference document name) as its heading. Export now uses the same slot labels as the player (sceneSetting, whatThisMeans, ...; policy route has its own), card.title under it, card.heading as a small line.
+- Bottom bar (`pinBar`): the bar sits directly UNDER the frame (bottom = max(sticky footer, innerHeight - frame bottom - bar height)); it is pinned to the window only while the frame runs past it. 16.4.55 attached it to the frame's bottom edge instead and left a 57px empty strip in normal view - don't repeat that.
+- Edit mode (`fit()` editing branch): frame height = band height - the frame's offset below the band top (measured from page top) - bar height, floor 520, so frame + bar fit the window under Moodle's activity header and edit controls.
+- Measure all three after any change here: normal view (CB 1104), view-as student, Moodle Edit mode on (Casey 11): bar top == frame bottom, bar bottom <= window bottom.
