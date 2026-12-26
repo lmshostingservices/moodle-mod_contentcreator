@@ -694,7 +694,7 @@ define([], function() {
             correctSequence: 'Correct Sequence',
             escalationSituations: 'Escalation Situations',
             reflectionPoints: 'Reflection Points',
-            imageUploadHint: 'Accepted formats: JPEG, PNG, WebP, GIF (max 5MB). Landscape images work best &mdash; ideal ratio is 16:9 (e.g. 1920&times;1080).',
+            imageUploadHint: 'Accepted formats: JPEG, PNG, WebP, GIF (max 5MB). Square pictures work best (e.g. 1024&times;1024), with the main subject in the middle.',
             correctAnswerLabel: 'Correct answer',
             quizTryAgainPrompt: 'Not quite. Read the feedback, then try another answer.',
             sortTryAgainPrompt: 'Not quite. Think again and try the other column.',

@@ -477,16 +477,19 @@ define([
         img.onload = function() {
             URL.revokeObjectURL(url);
             var ratio = img.width / img.height;
-            if (ratio < 1.0) {
+            // 16.4.49: pictures are shown square (16.4.13), so tall, square and wide pictures are all accepted; only
+            // strips too narrow or too wide to crop to a square are refused. The hint and this check used to disagree
+            // (the hint asked for tall pictures, this refused them).
+            if (ratio < 0.4) {
                 showErrorToast(
-                    'Portrait images are not supported. Please use a landscape image (wider than it is tall). Ideal ratio is 16:9, e.g. 1920\u00d71080.',
+                    'This image is too tall and narrow. Please use a square picture, e.g. 1024\u00d71024.',
                     'imageRatioPortrait'
                 );
                 return;
             }
             if (ratio > 3.5) {
                 showErrorToast(
-                    'This image is too wide (panoramic). Please use a standard landscape image. Ideal ratio is 16:9, e.g. 1920\u00d71080.',
+                    'This image is too wide (panoramic). Please use a square picture, e.g. 1024\u00d71024.',
                     'imageRatioPanoramic'
                 );
                 return;
@@ -11663,7 +11666,6 @@ define([
             this.generateCardImage(sec, t.k, function(ok) {
                 $container.find('.cc5-image-loading--over').remove();
                 if (ok) {
-                    self.render();
                     self.repaintPic();
                     Notification.addNotification({message: getLabel('cardPictureUpdated'), type: 'success'});
                 } else {
@@ -12098,7 +12100,7 @@ define([
             var self = this;
             
             // Update manifest with selected image (16.4.49: on the picture the editor chose, a card's own included).
-            self.putPic(sectionData, {
+            var onCard = self.putPic(sectionData, {
                 url: selectedUrl,
                 type: 'generated',
                 prompt: prompt,
@@ -12169,8 +12171,10 @@ define([
             //      3 retries fire automatically.
             self.saveManifestSilent();
 
-            // Re-render the slide
-            self.render();
+            // Re-render the slide. A card's own picture is swapped in place, so the teacher stays on the same card.
+            if (!onCard) {
+                self.render();
+            }
             self.repaintPic();
         },
         
@@ -12712,7 +12716,7 @@ define([
                         throw new Error('Failed to use community image');
                     }
                     // Update manifest with community image (16.4.49: on the picture the editor chose).
-                    self.putPic(sectionData, {
+                    var onCard = self.putPic(sectionData, {
                         url: response.image.imageUrl,
                         type: 'community',
                         communityImageId: imageId,
@@ -12733,7 +12737,9 @@ define([
 
                     // Close modal and re-render
                     $('.cc5-community-modal-overlay').remove();
-                    self.render();
+                    if (!onCard) {
+                        self.render();
+                    }
                     self.repaintPic();
 
                     Notification.addNotification({
@@ -12808,7 +12814,14 @@ define([
             }
 
             var $container = this.container.find('.cc5-slide-image-container[data-section-id="' + sectionId + '"]');
-            $container.html('<div class="cc5-image-loading"><div class="cc5-image-spinner"></div><span>' + getLabel('uploading') + '</span></div>');
+            var cardUp = !!this.picEditFor(sectionId);
+            var busy = '<div class="cc5-image-loading' + (cardUp ? ' cc5-image-loading--over' : '') +
+                '"><div class="cc5-image-spinner"></div><span>' + getLabel('uploading') + '</span></div>';
+            if (cardUp) {
+                $container.find('.cc5-slide-image-wrapper').append(busy);
+            } else {
+                $container.html(busy);
+            }
 
             CcState.vendorUpload(this.cmid, 'uploadslideimage', file)
                 .then(function(response) {
@@ -12816,7 +12829,8 @@ define([
                         throw new Error('Failed to upload image');
                     }
                     // Update manifest (16.4.49: the picture the editor chose, a card's own included).
-                    self.putPic(sectionData, {
+                    $container.find('.cc5-image-loading--over').remove();
+                    var onCard = self.putPic(sectionData, {
                         url: response.imageUrl,
                         type: 'uploaded',
                         fileName: response.fileName,
@@ -12834,8 +12848,10 @@ define([
                         showErrorToast('Image was uploaded but settings could not be saved. Please try again.', 'imageUploadManifestSave', error);
                     });
 
-                    // Re-render the slide
-                    self.render();
+                    // Re-render the slide (a card's own picture is swapped in place).
+                    if (!onCard) {
+                        self.render();
+                    }
                     self.repaintPic();
 
                     Notification.addNotification({
@@ -12848,7 +12864,12 @@ define([
                     ccError('Slide image upload failed', err);
 
                     // Restore empty state
-                    self.render();
+                    self.picEdit = null;
+                    if (cardUp) {
+                        $container.find('.cc5-image-loading--over').remove();
+                    } else {
+                        self.render();
+                    }
 
                     Notification.addNotification({
                         message: err.message || 'Image upload failed',
@@ -12873,7 +12894,6 @@ define([
             if (self.picEditFor(sectionId)) {
                 self.putPic(sectionData, {url: '', removed: true, removedAt: new Date().toISOString()});
                 self.saveManifestSilent();
-                self.render();
                 self.repaintPic();
                 Notification.addNotification({message: getLabel('imageRemoved') || 'Image removed', type: 'info'});
                 return;
