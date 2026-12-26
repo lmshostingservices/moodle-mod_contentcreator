@@ -882,6 +882,15 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                 range.addEventListener('input', function() {
                     set(Number(range.value), 'range');
                 });
+                // 16.4.48: the thumb starts in the middle. A learner who taps or clicks it there (or presses a key on
+                // it) chooses that value too; before this, the middle could not be given without moving away and back.
+                ['change', 'pointerup', 'keyup'].forEach(function(ev) {
+                    range.addEventListener(ev, function() {
+                        if (!locked && val === null) {
+                            set(Number(range.value), 'range');
+                        }
+                    });
+                });
                 num.addEventListener('input', function() {
                     if (num.value !== '') {
                         set(Number(num.value), 'num');

@@ -230,6 +230,15 @@ class quality {
                     $add('nodistractors', self::WARN);
                 }
                 break;
+            case 'dropdown_gaps':
+                // 16.4.48: a gap whose list holds only the answer gives it away.
+                foreach ($q['gaps'] as $g) {
+                    if (empty($g['distractors'])) {
+                        $add('dropnochoice');
+                        break;
+                    }
+                }
+                break;
             case 'slider':
                 $range = $q['max'] - $q['min'];
                 if ($range > 0 && $q['tolerance'] > 0.25 * $range) {

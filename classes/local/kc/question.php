@@ -242,16 +242,29 @@ class question {
                         }, (array)($g['alternatives'] ?? []))));
                     }
                     if ($type === 'dropdown_gaps') {
-                        $out['distractors'] = array_values(array_filter(array_map(function ($a) {
-                            return self::text($a, 120);
-                        }, (array)($g['distractors'] ?? []))));
+                        // 16.4.48: a choice that repeats the answer, or another choice, is dropped.
+                        $seen = [self::norm($out['answer'])];
+                        $out['distractors'] = [];
+                        foreach ((array)($g['distractors'] ?? []) as $a) {
+                            $a = self::text($a, 120);
+                            if ($a !== '' && !in_array(self::norm($a), $seen, true)) {
+                                $seen[] = self::norm($a);
+                                $out['distractors'][] = $a;
+                            }
+                        }
                     }
                     return $out;
                 }, array_filter((array)($q['gaps'] ?? []), 'is_array')));
                 if ($type === 'drag_words') {
+                    // 16.4.48: a distractor that is also an answer would be a second right word: dropped.
+                    $answers = array_map(function ($g) {
+                        return self::norm($g['answer']);
+                    }, $c['gaps']);
                     $c['distractors'] = array_values(array_filter(array_map(function ($a) {
                         return self::text($a, 120);
-                    }, (array)($q['distractors'] ?? []))));
+                    }, (array)($q['distractors'] ?? [])), function ($a) use ($answers) {
+                        return $a !== '' && !in_array(self::norm($a), $answers, true);
+                    }));
                 }
                 $n = self::gaps($c['passage']);
                 return ($n > 0 && $n === count($c['gaps'])) ? $c : null;
@@ -533,7 +546,23 @@ class question {
         if (\core_text::strlen($b) < 6 || $a === '') {
             return false;
         }
-        return levenshtein($a, $b) <= 1;
+        if (levenshtein($a, $b) <= 1) {
+            return true;
+        }
+        // 16.4.48: two letters swapped ("complaince" for "compliance") is one slip too.
+        $x = preg_split('//u', $a, -1, PREG_SPLIT_NO_EMPTY);
+        $y = preg_split('//u', $b, -1, PREG_SPLIT_NO_EMPTY);
+        if (count($x) !== count($y)) {
+            return false;
+        }
+        $diff = [];
+        foreach ($x as $i => $ch) {
+            if ($ch !== $y[$i]) {
+                $diff[] = $i;
+            }
+        }
+        return count($diff) === 2 && $diff[1] === $diff[0] + 1 && $x[$diff[0]] === $y[$diff[1]] &&
+            $x[$diff[1]] === $y[$diff[0]];
     }
 
     /**

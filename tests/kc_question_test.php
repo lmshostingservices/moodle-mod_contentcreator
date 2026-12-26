@@ -134,4 +134,24 @@ final class kc_question_test extends \basic_testcase {
         $this->assertCount(21, question::TYPES);
         $this->assertContains('flip_cards', question::TYPES);
     }
+
+    /**
+     * 16.4.48: a typed answer forgives two swapped letters; distractors never repeat an answer.
+     */
+    public function test_slips_and_distractors(): void {
+        $q = question::repair(['type' => 'fill_gap', 'prompt' => 'Type the word.', 'passage' => 'The [[1]] plate.',
+            'gaps' => [['answer' => 'compliance']]]);
+        $this->assertEquals(1, question::score($q, ['texts' => ['complaince']])['points']);
+        $this->assertEquals(1, question::score($q, ['texts' => ['complianec']])['points']);
+        $this->assertEquals(0, question::score($q, ['texts' => ['complaicne']])['points']);
+        $d = question::repair(['type' => 'drag_words', 'prompt' => 'Drag the words.', 'passage' => 'A [[1]] then [[2]].',
+            'gaps' => [['answer' => 'access'], ['answer' => 'review']], 'distractors' => ['Access', 'skip', ' review ']]);
+        $this->assertSame(['skip'], $d['distractors']);
+        $g = question::repair(['type' => 'dropdown_gaps', 'prompt' => 'Choose.', 'passage' => 'Mark an [[1]] zone.',
+            'gaps' => [['answer' => 'exclusion', 'distractors' => ['Exclusion', 'parking', 'Parking']]]]);
+        $this->assertSame(['parking'], $g['gaps'][0]['distractors']);
+        $only = question::repair(['type' => 'dropdown_gaps', 'prompt' => 'Choose.', 'passage' => 'Mark an [[1]] zone.',
+            'gaps' => [['answer' => 'exclusion', 'distractors' => ['exclusion']]]]);
+        $this->assertContains('dropnochoice', array_column(\mod_contentcreator\local\kc\quality::check($only), 'code'));
+    }
 }

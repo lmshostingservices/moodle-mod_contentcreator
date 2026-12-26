@@ -418,6 +418,7 @@ class strings {
             'issue_oneside' => 'p16t_issue_oneside',
             'issue_selectcount' => 'p16t_issue_selectcount',
             'issue_selectvague' => 'p16t_issue_selectvague',
+            'issue_dropnochoice' => 'p16t_issue_dropnochoice',
             'issue_nodistractors' => 'p16t_issue_nodistractors',
             'issue_slidertolerance' => 'p16t_issue_slidertolerance',
             'issue_nooutcome' => 'p16t_issue_nooutcome',

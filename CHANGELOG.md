@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.48 (2026-12-26)
+
+- Typed gaps forgive two swapped letters ("complaince" for "compliance"), as they already forgave one wrong or missing letter.
+- Slider questions: tapping or clicking the slider where it starts now counts as an answer, so the middle value can be given.
+- Drag the words and dropdown gaps never offer a wrong choice that repeats the answer; repeated choices are removed. A dropdown gap that lists only its answer is flagged on the Questions tab.
+- Clearer instructions on slider and typed-gap questions.
+
 ## 16.4.47 (2026-12-26)
 
 - Risk matrix: the grid now sits under the two scales at full width, so every cell reads in full ("Medium" and "Extreme" were cut off).
