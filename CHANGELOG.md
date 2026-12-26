@@ -6,6 +6,7 @@
 - Glossary tab: each term now has the full width of its card, with Full form underneath, so long terms read in full (they were cut off).
 - The glossary writer and the question writer use Australian spelling for Australian English courses (organise, minimise, authorised, colour).
 - Results screen: the amber "Below the pass mark" flag sits on one line, in a smaller size that fits narrow topic cards.
+- Feedback after an answer always starts with a capital letter. When the written feedback began with the same word as the heading ("Correct, these activities..."), the repeat was dropped and the rest started in lower case. The same applies to feedback in the older in-lesson activities.
 
 ## 16.4.48 (2026-12-26)
 

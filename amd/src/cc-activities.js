@@ -37,6 +37,14 @@ define([], function() {
     // Helper references populated by init()
     var getLabel, escapeHtml, fixGrammar, formatText, capitalizeFirst;
 
+    // 16.4.49 (Jamie, 26 Dec 2026): feedback shown on screen always starts with a capital letter. Display only:
+    // fixGrammar keys the voiceover recordings, so it is left alone.
+    var capFirst = function(t) {
+        return String(t || '').replace(/^(["'\u2018\u201c(]?)(\p{Ll})/u, function(m, q, c) {
+            return q + c.toUpperCase();
+        });
+    };
+
     /**
      * Inject helper functions from player5.js scope.
      * Must be called before any render* method.
@@ -104,7 +112,7 @@ define([], function() {
                     html += '<span class="cc5-option-text">' + formatText(capitalizeFirst(opt.text)) + '</span>';
                     html += '<div class="cc5-option-feedback">';
                     html += '<span class="cc5-feedback-icon"></span>';
-                    html += '<span class="cc5-feedback-text">' + escapeHtml(fixGrammar(opt.feedback)) + '</span>';
+                    html += '<span class="cc5-feedback-text">' + escapeHtml(capFirst(fixGrammar(opt.feedback))) + '</span>';
                     html += '</div>';
                     html += '</button>';
                 });
@@ -210,7 +218,7 @@ define([], function() {
                 html += '<div class="cc5-response-text">' + formatText(resp.text) + '</div>';
                 html += '<div class="cc5-response-reveal cc5-hidden">';
                 html += '<span class="cc5-classification-badge ' + classIcon + '">' + classLabel + '</span>';
-                html += '<p class="cc5-explanation">' + escapeHtml(fixGrammar(resp.explanation)) + '</p>';
+                html += '<p class="cc5-explanation">' + escapeHtml(capFirst(fixGrammar(resp.explanation))) + '</p>';
                 html += '</div>';
                 html += '<button type="button" class="cc5-reveal-btn" aria-label="' + getLabel('showAnswer') + '">' + getLabel('showClassification') + '</button>';
                 html += '</div>';
@@ -531,7 +539,7 @@ define([], function() {
                 html += '</div>';
                 html += '<div class="cc5-situation-feedback cc5-hidden">';
                 html += '<div class="cc5-feedback-icon"></div>';
-                html += '<p>' + escapeHtml(fixGrammar(sit.explanation)) + '</p>';
+                html += '<p>' + escapeHtml(capFirst(fixGrammar(sit.explanation))) + '</p>';
                 html += '</div>';
                 html += '</div>';
             });

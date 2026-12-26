@@ -5031,6 +5031,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (said.toLowerCase().indexOf(String(head).toLowerCase()) === 0) {
                 said = said.slice(String(head).length).replace(/^[\s.!:,-]+/, '');
             }
+            // 16.4.49 (Jamie, 26 Dec 2026): dropping a repeated "Correct," left "these activities..." in lower case.
+            said = String(said || '').replace(/^(["'\u2018\u201c(]?)(\p{Ll})/u, function(m, q, c) {
+                return q + c.toUpperCase();
+            });
             // 16.4.20 (Jamie, 25 Dec 2026, 22:43: "I didn't hear the voiceover reading out the feedback, it only said
             // correct"): the voice reads exactly the feedback shown. It used to be worked out before the feedback
             // shown fell back to the reason on the learner's own answer, so on those questions it said only "Correct".
