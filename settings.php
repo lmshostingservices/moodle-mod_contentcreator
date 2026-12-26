@@ -271,6 +271,17 @@ if ($hassiteconfig && isset($settings)) {
             0
         )
     );
+    // 16.4.49 (Jamie, 26 Dec 2026): a logo of its own for the player's contents menu.
+    $settings->add(
+        new admin_setting_configstoredfile(
+            'mod_contentcreator/menulogo',
+            get_string('menulogo', 'mod_contentcreator'),
+            get_string('menulogosite_desc', 'mod_contentcreator'),
+            'menulogo',
+            0,
+            ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.webp', '.svg']]
+        )
+    );
 
     // Focus requirement setting.
     $settings->add(

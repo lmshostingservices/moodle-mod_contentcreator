@@ -73,6 +73,16 @@ class mod_contentcreator_mod_form extends moodleform_mod {
         }
         $mform->addHelpButton('logoitem_shirt', 'clientlogoitems', 'contentcreator');
 
+        // 16.4.49 (Jamie, 26 Dec 2026): the logo at the top of the player's contents menu.
+        $mform->addElement(
+            'filemanager',
+            'menulogo',
+            get_string('menulogo', 'contentcreator'),
+            null,
+            \mod_contentcreator\local\menulogo::filemanageroptions()
+        );
+        $mform->addHelpButton('menulogo', 'menulogo', 'contentcreator');
+
         $this->standard_coursemodule_elements();
 
         $this->add_action_buttons();
@@ -97,6 +107,17 @@ class mod_contentcreator_mod_form extends moodleform_mod {
             \mod_contentcreator\local\clientlogo::filemanageroptions()
         );
         $defaultvalues['clientlogo'] = $draftitemid;
+
+        $menudraft = file_get_submitted_draft_itemid('menulogo');
+        file_prepare_draft_area(
+            $menudraft,
+            $this->context ? $this->context->id : null,
+            'mod_contentcreator',
+            'menulogo',
+            0,
+            \mod_contentcreator\local\menulogo::filemanageroptions()
+        );
+        $defaultvalues['menulogo'] = $menudraft;
 
         if (!empty($this->current->instance)) {
             $stored = $defaultvalues['logoitems'] ?? null;

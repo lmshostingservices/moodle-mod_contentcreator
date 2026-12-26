@@ -211,6 +211,7 @@ class backup_contentcreator_activity_structure_step extends backup_activity_stru
         // the itemid is remapped explicitly by the restore step.
         $contentcreator->annotate_files('mod_contentcreator', 'voiceovers', null);
         $contentcreator->annotate_files('mod_contentcreator', 'clientlogo', null);
+        $contentcreator->annotate_files('mod_contentcreator', 'menulogo', null);
 
         return $this->prepare_activity_structure($contentcreator);
     }

@@ -237,6 +237,11 @@ if ($showplayer) {
 }
 if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
     $logo = $OUTPUT->get_compact_logo_url(300, 96) ?: $OUTPUT->get_logo_url(300, 96);
+    // 16.4.49: the activity's or the site's own menu logo comes first.
+    $menulogo = \mod_contentcreator\local\menulogo::url($context);
+    if ($menulogo) {
+        $logo = new moodle_url($menulogo);
+    }
     $brand = (string)get_config('theme_' . $PAGE->theme->name, 'brandcolor');
     // A teacher can send this learner back through a topic; the flag is read once, then cleared.
     $sbkey = 'contentcreator_sendback_' . $cm->id;

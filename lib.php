@@ -75,6 +75,7 @@ function contentcreator_add_instance($contentcreator, ?object $mform = null) {
     $id = $DB->insert_record('contentcreator', $contentcreator);
     $contentcreator->id = $id;
     \mod_contentcreator\local\clientlogo::save($contentcreator);
+    \mod_contentcreator\local\menulogo::save($contentcreator);
 
     return $id;
 }
@@ -97,6 +98,7 @@ function contentcreator_update_instance($contentcreator, ?object $mform = null) 
 
     $result = $DB->update_record('contentcreator', $contentcreator);
     \mod_contentcreator\local\clientlogo::save($contentcreator);
+    \mod_contentcreator\local\menulogo::save($contentcreator);
 
     return $result;
 }
@@ -258,6 +260,20 @@ function contentcreator_get_coursemodule_info($coursemodule) {
  * @return bool False if the file was not found or may not be served.
  */
 function mod_contentcreator_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    // 16.4.49: the player's menu logo, from the activity or the site-wide setting. The first path part is a revision.
+    if ($filearea === 'menulogo' && in_array((int)$context->contextlevel, [CONTEXT_SYSTEM, CONTEXT_MODULE], true)) {
+        if ($context->contextlevel == CONTEXT_MODULE) {
+            require_login($course, true, $cm);
+        }
+        array_shift($args);
+        $filename = array_pop($args);
+        $filepath = $args ? ('/' . implode('/', $args) . '/') : '/';
+        $file = get_file_storage()->get_file($context->id, 'mod_contentcreator', $filearea, 0, $filepath, $filename);
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 86400, 0, $forcedownload, $options);
+    }
     if ($context->contextlevel != CONTEXT_MODULE) {
         return false;
     }

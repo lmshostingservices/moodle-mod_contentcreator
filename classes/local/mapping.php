@@ -51,6 +51,7 @@ class mapping {
         // Which pages carry each code.
         $pages = ['pc' => [], 'ke' => [], 'pe' => [], 'fs' => []];
         $topics = [];
+        $seq = 0;
         foreach ((array)($manifest['topics'] ?? []) as $ti => $t) {
             if (!is_array($t)) {
                 continue;
@@ -61,9 +62,11 @@ class mapping {
                 if (!is_array($s)) {
                     continue;
                 }
-                $sections = (array)($t['sections'] ?? ($t['subtopics'] ?? []));
-                $where = ['topic' => self::untag($ttitle), 'topicn' => $ti + 1, 'page' => self::untag((string)($s['title'] ?? '')),
-                    'pagen' => count($sections) > 1 ? $si + 1 : 0, 'slides' => count((array)($s['cards'] ?? []))];
+                // The player numbers every page as a topic ("Topic 3 of 8"), so the mapping does too.
+                $seq++;
+                $page = self::untag((string)($s['title'] ?? ''));
+                $where = ['topic' => $page !== '' ? $page : self::untag($ttitle), 'topicn' => $seq, 'page' => $page, 'pagen' => 0,
+                    'slides' => 0];
                 $cov = (array)($s['coversMappings'] ?? []);
                 $codes = ['pc' => self::pc_codes($s)];
                 foreach (self::GROUPS as $g) {
