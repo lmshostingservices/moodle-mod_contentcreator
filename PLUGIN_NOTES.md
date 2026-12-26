@@ -699,3 +699,9 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - **Knowledge Check type planner** (checks page `plan()` and `cc-kc-generator.js`): `types[i % types.length]`. The old `(i * 7 + ...) % n` only reached a few types when 7, 14 or 21 were ticked. Guarded by tests/js/test-kc-type-spread.js.
 - **Admin pages** (checks, glossary, insights): `.cc16-card` is 12px. Insights adds `.cc16-ins` on the root; the theme styles `.cc16-stat` with a white box, overridden under `.cc16-admin.cc16-ins`.
 - **Entrance animations on the checks page** run once per page load (`_pvShown`, `_glShown`), because the page re-renders on every click.
+- **Audit lessons (16.4.42–16.4.44):**
+  - Moodle's drawer layout scrolls `#page`, not the window. Anything that must follow the frame (`pinBar`) listens with `document.addEventListener('scroll', …, {capture: true})`.
+  - "Back" inside a topic is a *peek*: the player still treats the furthest card as current, so its own Play button plays that card. Use `playPeekCard()` (the card's own `data-vo-card` clip via `playPreparedCardNarration`). Next and Back both hand on listening through `continueIfListening()`.
+  - Any change to which cards need pictures (`pictures::todo`) needs an upgrade step that queues existing courses, or they never get them.
+  - Test narration with a probe on `HTMLMediaElement.prototype.play` installed **before** the first Play: the clips are `new Audio()` objects, not page elements.
+  - Use `window.CC5Player.manifest` to read course data (e.g. `partImages`) from the browser console.
