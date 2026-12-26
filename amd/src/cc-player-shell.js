@@ -2829,6 +2829,31 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
         },
 
+        /**
+         * 16.4.42: on a page reached with Back (a "peek"), start THAT page's own saved clip. Per-card narration is
+         * keyed to the furthest card the learner reached, so the player's own Play button started the later
+         * page's voice there (measured: slide 2 reached with Back played voiceover_c2, slide 3's clip). Nothing is
+         * generated, so this never spends credits.
+         *
+         * @return {Boolean} True when a clip for the peeked page was started.
+         */
+        playPeekCard: function() {
+            var p = this.player;
+            if (this.state.peek === null || !this.screenIn || !p || !p.playPreparedCardNarration ||
+                    !p.voiceoverEnabled || p.voiceoverMuted) {
+                return false;
+            }
+            var box = this.screenIn.querySelector('.cc5-prose-grid [data-prose-index="' + this.state.peek + '"]');
+            var vo = box ? (box.matches('[data-vo-card]') ? box : box.querySelector('[data-vo-card]')) : null;
+            var btn = this.screenIn.querySelector('.cc5-voiceover-btn-large[data-section-id]');
+            var section = btn && p.findSectionForNarration ? p.findSectionForNarration(btn.getAttribute('data-section-id')) : null;
+            var idx = vo ? parseInt(vo.getAttribute('data-vo-card'), 10) : NaN;
+            if (!section || isNaN(idx)) {
+                return false;
+            }
+            return p.playPreparedCardNarration(section, idx) !== false;
+        },
+
         heavyAt: 560,
 
         stageClasses: function() {
@@ -3993,6 +4018,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.scrollIntoPlace();
             if (f.kind === 'peek') {
                 this.pauseVoiceoverForNavigation();
+                var peekListening = this._wasListening;
                 // 16.4.33 (Jamie, 26 Dec 2026): going back over a topic already finished, its slides are shown as
                 // "peeks". Next on the LAST one used to drop back to the topic's own place and then run on into the
                 // next topic, skipping the Knowledge Check. Now it carries on as from any last slide: the check that
@@ -4020,6 +4046,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.state.peek = null;
                 }
                 this.sync();
+                // 16.4.42: a learner who was listening hears the next page's own voiceover, as on any Next.
+                this.continueIfListening(peekListening);
                 return;
             }
             if (f.kind === 'start') {
@@ -4461,8 +4489,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     return;
                 }
                 var a = p.currentAudio;
+                if (a && !a.paused) {
+                    return;
+                }
+                if (self.state.peek !== null) {
+                    // A page reached with Back plays its own clip; a topic narrated as one clip is placed first.
+                    if (a && self.seekSharedClipToPeek(a)) {
+                        a._ccNavStopped = false;
+                        a.play();
+                    } else {
+                        self.playPeekCard();
+                    }
+                    self.bar();
+                    return;
+                }
                 var btn = self.screenIn && self.screenIn.querySelector('.cc5-voiceover-btn-large:not(:disabled)');
-                if (btn && p.voiceoverEnabled && !p.voiceoverMuted && !(a && !a.paused)) {
+                if (btn && p.voiceoverEnabled && !p.voiceoverMuted) {
                     btn.click();
                     self.bar();
                 }
@@ -5908,6 +5950,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         if (aud && aud.paused && aud.currentTime > 0 && !aud.ended && (placed || !aud._ccNavStopped)) {
                             aud._ccNavStopped = false;
                             aud.play();
+                            p._narrationActive = true;
+                        } else if (this.playPeekCard()) {
                             p._narrationActive = true;
                         } else if (vb && !vb.disabled) {
                             vb.click();

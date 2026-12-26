@@ -1,8 +1,9 @@
 # Changelog
 
-## 16.4.42 (2026-12-26)
+## 16.4.43 (2026-12-26)
 
 - Back behaves like Next: if the voiceover was playing, the earlier page carries on with its own voiceover; if it was paused, it stays paused. Back used to go silent every time.
+- A page reached with Back now plays its own voiceover when you press Play. It used to start the voiceover of the furthest page you had reached (for example slide 3's voice on slide 2).
 - Knowledge Checks: the bottom of a question (feedback, Try again, Check answer) no longer slips behind the bottom bar after the page is scrolled. Moodle scrolls the page inside its own container, and the player was not re-measuring when that happened.
 - What you need to do: nothing.
 
