@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.36 (2026-12-26)
+
+- Rounded corners everywhere learners work: Knowledge Check start pages (chips, question cards, number badges, icon tiles), every question screen and results, the welcome page (topic cards, tags, chips, teacher buttons) and activity pages now use the Moodle Design System radius instead of square edges. The player frame, bars, menu and lesson pictures stay square.
+- Knowledge checks page: writing questions when some already exist now asks plainly: add only the questions your new counts still need, replace every question, or cancel. Cancel used to add a full new set of questions (and use credits), because Moodle showed its "Add" button as "Cancel".
+- What you need to do: nothing.
+
 ## 16.4.35 (2026-12-26)
 
 - Going back over a finished topic: Next on its last slide opens the topic's Knowledge Check (it used to jump back into the topic and then on to the next topic). The Next button says "Knowledge Check" there.

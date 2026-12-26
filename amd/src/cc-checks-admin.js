@@ -819,10 +819,96 @@ function(Ajax, Notification, Config, Q, CcState) {
             return next();
         },
 
+        /**
+         * The rows of a plan that the existing questions do not already cover (16.4.36).
+         *
+         * @param {Array} slots The full plan.
+         * @returns {Array} The slots still missing a question.
+         */
+        missingSlots: function(slots) {
+            var perPc = this.cfg.per !== 'topic' && this.criteria.some(function(c) {
+                return c.kind === 'pc';
+            });
+            var have = {};
+            this.questions.forEach(function(q) {
+                if (perPc) {
+                    String(q.pc || '').split(',').filter(Boolean).forEach(function(c) {
+                        have[c] = (have[c] || 0) + 1;
+                    });
+                } else {
+                    var k = 'T:' + (q.topicid || '');
+                    have[k] = (have[k] || 0) + 1;
+                }
+            });
+            var seen = {};
+            return slots.filter(function(s) {
+                var k = perPc ? s.code : s.key;
+                seen[k] = (seen[k] || 0) + 1;
+                return seen[k] > (have[k] || 0);
+            });
+        },
+
+        /**
+         * 16.4.36: when questions already exist, ask with three plain choices: add only the questions
+         * the new counts still need, replace every question, or cancel (which changes nothing).
+         */
+        askReplaceOrFill: function() {
+            var self = this;
+            var S = this.S;
+            var have = this.questions.length;
+            var need = this.missingSlots(this.plan()).length;
+            var old = document.querySelector('.cc16-ask');
+            if (old) {
+                old.remove();
+            }
+            var body = need ? S.askFillBody.replace('{$a->have}', have).replace('{$a->need}', need) :
+                S.askFullBody.replace('{$a}', have);
+            var wrap = document.createElement('div');
+            wrap.className = 'cc16-ask';
+            wrap.innerHTML = '<div class="cc16-ask-box" role="dialog" aria-modal="true" aria-labelledby="cc16-ask-h">' +
+                '<h2 id="cc16-ask-h">' + esc(S.askTitle.replace('{$a}', have)) + '</h2><p>' + esc(body) + '</p>' +
+                '<div class="cc16-ask-foot">' +
+                '<button type="button" class="cc16-btn cc16-btn--ghost" data-ask="cancel">' + esc(S.cancel) + '</button>' +
+                '<button type="button" class="cc16-btn cc16-btn--secondary" data-ask="replace">' +
+                esc(S.askReplace.replace('{$a}', have)) + '</button>' +
+                (need ? '<button type="button" class="cc16-btn cc16-btn--primary" data-ask="fill">' +
+                    esc(need === 1 ? S.askFillOne : S.askFill.replace('{$a}', need)) + '</button>' : '') +
+                '</div></div>';
+            var close = function() {
+                document.removeEventListener('keydown', onKey);
+                wrap.remove();
+            };
+            var onKey = function(e) {
+                if (e.key === 'Escape') {
+                    close();
+                }
+            };
+            wrap.addEventListener('click', function(e) {
+                var b = e.target.closest('[data-ask]');
+                if (!b && e.target !== wrap) {
+                    return;
+                }
+                var a = b ? b.getAttribute('data-ask') : 'cancel';
+                close();
+                if (a === 'replace') {
+                    self.generate('replace');
+                } else if (a === 'fill') {
+                    self.generate('fill');
+                }
+            });
+            document.addEventListener('keydown', onKey);
+            document.body.appendChild(wrap);
+            var first = wrap.querySelector('[data-ask="fill"]') || wrap.querySelector('[data-ask="cancel"]');
+            first.focus();
+        },
+
         generate: function(mode) {
             var self = this;
             var S = this.S;
             var slots = this.plan();
+            if (mode === 'fill') {
+                slots = this.missingSlots(slots);
+            }
             var byTopic = {};
             slots.forEach(function(s) {
                 (byTopic[s.topicid || ''] = byTopic[s.topicid || ''] || []).push(s);
@@ -845,9 +931,9 @@ function(Ajax, Notification, Config, Q, CcState) {
             var i = 0;
             var step = function() {
                 if (i >= keys.length) {
-                    var keep = mode === 'add' ? self.questions : [];
+                    var keep = mode === 'add' || mode === 'fill' ? self.questions : [];
                     return self.saveQuestions(keep.concat(made), true).then(function() {
-                        return self.topUp(slots);
+                        return self.topUp(mode === 'fill' ? self.plan() : slots);
                     }).then(function() {
                         return self.fixFlagged();
                     }).then(function() {
@@ -1064,11 +1150,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                         break;
                     case 'generate':
                         if (this.questions.length) {
-                            Notification.confirm(S.tabQuestions, S.replaceOrAdd, S.replace, S.add, function() {
-                                self.generate('replace');
-                            }, function() {
-                                self.generate('add');
-                            });
+                            // 16.4.36: Moodle's confirm() shows its second button as "Cancel" on current
+                            // versions but still runs its callback, so Cancel used to ADD a full new set of
+                            // questions (and spend credits). Three real choices, and Cancel does nothing.
+                            this.askReplaceOrFill();
                         } else {
                             this.generate('replace');
                         }
