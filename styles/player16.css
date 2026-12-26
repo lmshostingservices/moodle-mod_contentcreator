@@ -14987,3 +14987,331 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
         animation: none;
     }
 }
+
+/* ==== 16.4.40: Class insights, MDS Premium redesign (Jamie, 26 Dec 2026) ==== */
+.cc16-ins {
+    --ins-pass: #357a32;
+    --ins-close: #c77c02;
+    --ins-low: #ca3120;
+}
+
+.cc16-ins .cc16-ins-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px 24px;
+    border: 1px solid color-mix(in srgb, var(--cc16-strong) 20%, #e1e4e8);
+    border-radius: 16px;
+    background:
+        linear-gradient(
+            120deg,
+            color-mix(in srgb, var(--cc16-strong) 12%, #fff),
+            #fff 55%,
+            color-mix(in srgb, #6f42c1 8%, #fff)
+        );
+    animation: cc16-pv-in 400ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins .cc16-ins-hero .cc16-lead {
+    margin: 0;
+}
+
+.cc16-ins-hero-ic {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--cc16-strong);
+    color: #fff;
+    font-size: 22px;
+    box-shadow: 0 4px 8px -2px color-mix(in srgb, var(--cc16-strong) 40%, transparent);
+}
+
+.cc16-ins .cc16-card {
+    border-radius: 12px;
+    animation: cc16-pv-in 400ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins .cc16-kpi {
+    --tone: #0f6cbf;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-color: color-mix(in srgb, var(--tone) 22%, #e1e4e8);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 9%, #fff), #fff 70%);
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.cc16-ins .cc16-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(16, 24, 40, 0.14), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+}
+
+.cc16-ins-green {
+    --tone: #357a32;
+}
+
+.cc16-ins-blue {
+    --tone: #0f6cbf;
+}
+
+.cc16-ins-amber {
+    --tone: #c77c02;
+}
+
+.cc16-ins-purple {
+    --tone: #6f42c1;
+}
+
+.cc16-ins-red {
+    --tone: #ca3120;
+}
+
+.cc16-ins-teal {
+    --tone: #008196;
+}
+
+.cc16-ins .cc16-kpi .cc16-stat {
+    color: #1d2125;
+}
+
+.cc16-ins .cc16-kpi .cc16-delta {
+    color: #6a737b;
+}
+
+.cc16-ins .cc16-kpi .cc16-delta.is-up {
+    color: var(--ins-pass);
+}
+
+.cc16-ins .cc16-kpi .cc16-delta.is-down {
+    color: var(--ins-low);
+}
+
+.cc16-ins-ic {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--tone) 14%, #fff);
+    color: var(--tone);
+    font-size: 24px;
+}
+
+.cc16-ins-ring {
+    --tone-r: var(--tone, #0f6cbf);
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: conic-gradient(var(--tone-r) calc(var(--p) * 1%), color-mix(in srgb, var(--tone-r) 14%, #fff) 0);
+    animation: cc16-ins-spin 900ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins-ring::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.cc16-ins-ring i {
+    position: relative;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--tone-r);
+}
+
+.cc16-ins .cc16-pcbar .cc16-tr {
+    height: 12px;
+    border-radius: 99px;
+    background: #eef0f3;
+}
+
+.cc16-ins .cc16-pcbar .cc16-tr i {
+    border-radius: 99px;
+    animation: cc16-ins-grow 900ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins .cc16-pcbar.is-pass .cc16-tr i,
+.cc16-ins .cc16-legend i.is-pass {
+    background: linear-gradient(90deg, #5d955b, var(--ins-pass));
+}
+
+.cc16-ins .cc16-pcbar.is-close .cc16-tr i,
+.cc16-ins .cc16-legend i.is-close {
+    background: linear-gradient(90deg, #f0ad4e, var(--ins-close));
+}
+
+.cc16-ins .cc16-pcbar.is-low .cc16-tr i,
+.cc16-ins .cc16-legend i.is-low {
+    background: linear-gradient(90deg, #e9877c, var(--ins-low));
+}
+
+.cc16-ins .cc16-pcbar code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--cc16-tint);
+    color: var(--cc16-strong);
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.cc16-ins .cc16-pcbar.is-pass b {
+    color: var(--ins-pass);
+}
+
+.cc16-ins .cc16-pcbar.is-close b {
+    color: var(--ins-close);
+}
+
+.cc16-ins .cc16-pcbar.is-low b {
+    color: var(--ins-low);
+}
+
+.cc16-ins .cc16-pcbar b .fa {
+    color: var(--ins-low);
+}
+
+.cc16-ins .cc16-pcbar .cc16-tr .cc16-mark {
+    width: 2px;
+    border-radius: 2px;
+    background: #1d2125;
+    opacity: 0.55;
+}
+
+.cc16-ins .cc16-hq-item {
+    --tone: var(--ins-pass);
+    border: 1px solid #e1e4e8;
+    border-left: 4px solid var(--tone);
+    border-radius: 12px;
+    background: #fff;
+    transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.cc16-ins .cc16-hq-item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.05);
+}
+
+.cc16-ins .cc16-hq-item.is-close {
+    --tone: var(--ins-close);
+}
+
+.cc16-ins .cc16-hq-item.is-low {
+    --tone: var(--ins-low);
+}
+
+.cc16-ins .cc16-hq-top {
+    align-items: center;
+}
+
+.cc16-ins .cc16-hq-ring {
+    width: 48px;
+    height: 48px;
+}
+
+.cc16-ins .cc16-hq-ring::before {
+    inset: 5px;
+}
+
+.cc16-ins .cc16-hq-item .cc16-badge {
+    border-radius: 99px;
+}
+
+.cc16-ins .cc16-funnel > div > i {
+    border-radius: 8px 8px 4px 4px;
+    transform-origin: bottom;
+    animation: cc16-ins-rise 800ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins .cc16-taglist span {
+    border-radius: 99px;
+}
+
+.cc16-ins .cc16-ltab {
+    overflow: hidden;
+    border: 1px solid #e1e4e8;
+    border-radius: 12px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.cc16-ins .cc16-ltab thead th {
+    background: #f7f8fa;
+}
+
+.cc16-ins .cc16-ltab tbody tr {
+    transition: background-color 150ms;
+}
+
+.cc16-ins .cc16-ltab tbody tr:hover {
+    background: var(--cc16-tint);
+}
+
+.cc16-ins .cc16-ltab .cc16-tr {
+    border-radius: 99px;
+}
+
+.cc16-ins .cc16-ltab .cc16-tr i {
+    border-radius: 99px;
+    animation: cc16-ins-grow 900ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.cc16-ins .cc16-status-badge,
+.cc16-ins .cc16-miss span,
+.cc16-ins .cc16-seg,
+.cc16-ins .cc16-seg button {
+    border-radius: 99px;
+}
+
+.cc16-ins .cc16-ins2 > *,
+.cc16-ins .cc16-stack > .cc16-card {
+    animation-delay: 200ms;
+}
+
+@keyframes cc16-ins-grow {
+    from {
+        width: 0;
+    }
+}
+
+@keyframes cc16-ins-rise {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes cc16-ins-spin {
+    from {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.85);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16-ins .cc16-card,
+    .cc16-ins .cc16-ins-hero,
+    .cc16-ins-ring,
+    .cc16-ins .cc16-pcbar .cc16-tr i,
+    .cc16-ins .cc16-ltab .cc16-tr i,
+    .cc16-ins .cc16-funnel > div > i {
+        animation: none;
+    }
+}

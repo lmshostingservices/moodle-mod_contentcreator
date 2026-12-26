@@ -95,8 +95,10 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading($str('title'));
 groups_print_activity_menu($cm, $url);
 
-$o = '<div class="cc16-admin" id="cc16-insights-' . $cm->id . '">';
-$o .= '<div class="cc16-ins-head"><p class="cc16-lead">' . s($str('lead')) . '</p>' .
+// 16.4.40 (Jamie, 26 Dec 2026): MDS Premium redesign - colour, rounded cards, rings, animated bars.
+$o = '<div class="cc16-admin cc16-ins" id="cc16-insights-' . $cm->id . '">';
+$o .= '<div class="cc16-ins-head cc16-ins-hero"><span class="cc16-ins-hero-ic">' . $fa('chart-simple') . '</span>' .
+    '<p class="cc16-lead cc16-grow">' . s($str('lead')) . '</p>' .
     html_writer::link(
         new moodle_url($url, ['download' => 'csv']),
         $fa('file-csv') . ' ' . s($str('downloadcsv')),
@@ -111,19 +113,26 @@ if (!$n) {
 }
 
 // Headline figures.
+$donepct = (int)round($data['completed'] / $n * 100);
+$avgok = $data['average'] !== null && $data['average'] >= $data['passmark'];
+// Each tile: label, value, note, delta class, icon, tone, ring percentage (null shows the icon tile).
 $kpis = [
     [$str('completed'), $str('nofm', (object)['n' => $data['completed'], 'm' => $n]),
-        $str('pctofclass', round($data['completed'] / $n * 100)), 'is-up', 'arrow-trend-up'],
+        $str('pctofclass', $donepct), 'is-up', 'arrow-trend-up', 'green', $donepct],
     [$str('average'), $data['average'] === null ? '-' : $data['average'] . '%', $str('passmarkis', $data['passmark']),
-        $data['average'] !== null && $data['average'] >= $data['passmark'] ? 'is-up' : 'is-down', 'bullseye'],
-    [$str('questions'), (string)$data['questions'], $str('firsttryonly'), '', 'list-check'],
+        $avgok ? 'is-up' : 'is-down', 'bullseye', $avgok || $data['average'] === null ? 'blue' : 'amber',
+        $data['average'] === null ? null : (int)$data['average']],
+    [$str('questions'), (string)$data['questions'], $str('firsttryonly'), '', 'list-check', 'purple', null],
     [$str('attention'), (string)$data['attention'], $str('attentionhelp', \mod_contentcreator\local\kc\insights::INACTIVEDAYS),
-        $data['attention'] ? 'is-down' : '', 'user-clock'],
+        $data['attention'] ? 'is-down' : '', 'user-clock', $data['attention'] ? 'red' : 'teal', null],
 ];
 $o .= '<div class="cc16-kpis">';
-foreach ($kpis as $k) {
-    $o .= '<section class="cc16-card cc16-kpi"><div class="cc16-lx-eyebrow">' . s($k[0]) . '</div><div class="cc16-stat">' .
-        s($k[1]) . '</div><div class="cc16-delta ' . $k[3] . '">' . $fa($k[4]) . ' ' . s($k[2]) . '</div></section>';
+foreach ($kpis as $i => $k) {
+    $visual = $k[6] === null ? '<span class="cc16-ins-ic">' . $fa($k[4]) . '</span>' :
+        '<span class="cc16-ins-ring" style="--p:' . max(0, min(100, $k[6])) . '"><i>' . $k[6] . '%</i></span>';
+    $o .= '<section class="cc16-card cc16-kpi cc16-ins-' . $k[5] . '" style="animation-delay:' . ($i * 80) . 'ms">' . $visual .
+        '<div class="cc16-grow"><div class="cc16-lx-eyebrow">' . s($k[0]) . '</div><div class="cc16-stat" data-count="1">' .
+        s($k[1]) . '</div><div class="cc16-delta ' . $k[3] . '">' . s($k[2]) . '</div></div></section>';
 }
 $o .= '</div>';
 
@@ -137,15 +146,15 @@ foreach ($data['criteria'] as $c) {
     if (!$c['questions']) {
         $nomap++;
     }
-    $col = $v === null ? 'transparent' : ($v >= $data['passmark'] ? '#5d955b' : ($v >= 65 ? '#f0ad4e' : '#e06a5d'));
+    $band = $v === null ? 'is-none' : ($v >= $data['passmark'] ? 'is-pass' : ($v >= 65 ? 'is-close' : 'is-low'));
     $flag = in_array($c['code'], $data['weakest'], true) ? ' ' . $fa('flag') : '';
-    $o .= '<div class="cc16-pcbar" title="' . s($c['text']) . '"><code>' . ($c['kind'] === 'pc' ? 'PC ' : '') . s($c['code']) .
-        '</code><span class="cc16-desc">' . s(!$c['questions'] ? $str('noquestions') : $c['text']) . '</span>' .
-        '<div class="cc16-tr"><i style="width:' . (int)$v . '%;background:' . $col . '"></i><span class="cc16-mark" style="left:' .
+    $o .= '<div class="cc16-pcbar ' . $band . '" title="' . s($c['text']) . '"><code>' . ($c['kind'] === 'pc' ? 'PC ' : '') .
+        s($c['code']) . '</code><span class="cc16-desc">' . s(!$c['questions'] ? $str('noquestions') : $c['text']) . '</span>' .
+        '<div class="cc16-tr"><i style="width:' . (int)$v . '%"></i><span class="cc16-mark" style="left:' .
         (int)$data['passmark'] . '%"></span></div><b>' . ($v === null ? '-' : $v . '%') . $flag . '</b></div>';
 }
-$o .= '</div><div class="cc16-legend"><span><i style="background:#5d955b"></i>' . s($str('legendpass')) . '</span><span>' .
-    '<i style="background:#f0ad4e"></i>' . s($str('legendclose')) . '</span><span><i style="background:#e06a5d"></i>' .
+$o .= '</div><div class="cc16-legend"><span><i class="is-pass"></i>' . s($str('legendpass')) . '</span><span>' .
+    '<i class="is-close"></i>' . s($str('legendclose')) . '</span><span><i class="is-low"></i>' .
     s($str('legendlow')) . '</span></div>';
 if ($nomap) {
     $o .= '<div class="cc16-alert cc16-alert--warning" style="margin-top:12px">' . $fa('triangle-exclamation') . '<div><b>' .
@@ -157,9 +166,11 @@ $hardo = '<section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($s
 if ($data['hard']) {
     $hardo .= '<div class="cc16-hq">';
     foreach ($data['hard'] as $h) {
-        $hardo .= '<div class="cc16-hq-item"><div class="cc16-hq-top"><b>' . s($h['prompt']) . '</b><span class="cc16-badge">' .
-            s(get_string('p16_type_' . $h['type'], 'mod_contentcreator')) . '</span><span class="cc16-hq-pct">' . $h['score'] .
-            '%</span></div><p>' . ($h['pc'] ? 'PC ' . s(str_replace(',', ', ', $h['pc'])) . ' &middot; ' : '') .
+        $hband = $h['score'] >= $data['passmark'] ? 'is-pass' : ($h['score'] >= 65 ? 'is-close' : 'is-low');
+        $hardo .= '<div class="cc16-hq-item ' . $hband . '"><div class="cc16-hq-top"><span class="cc16-ins-ring cc16-hq-ring" ' .
+            'style="--p:' . (int)$h['score'] . '"><i>' . (int)$h['score'] . '%</i></span><b>' . s($h['prompt']) .
+            '</b><span class="cc16-badge">' . s(get_string('p16_type_' . $h['type'], 'mod_contentcreator')) . '</span></div>' .
+            '<p>' . ($h['pc'] ? 'PC ' . s(str_replace(',', ', ', $h['pc'])) . ' &middot; ' : '') .
             s($str('nanswers', $h['n'])) .
             ($h['common'] !== '' ? '<br>' . s($str('commonwrong')) . ' <b>' . s($h['common']) . '</b>' : '') .
             '</p></div>';

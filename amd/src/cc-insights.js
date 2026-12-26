@@ -29,7 +29,34 @@ define([], function() {
             if (!root) {
                 return;
             }
+            // 16.4.40: headline numbers count up once on load (skipped with reduced motion). The final text is
+            // always exactly what the server wrote.
+            var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!still) {
+                root.querySelectorAll('[data-count]').forEach(function(el) {
+                    var text = el.textContent;
+                    var m = text.match(/\d+/);
+                    if (!m || +m[0] === 0) {
+                        return;
+                    }
+                    var to = +m[0];
+                    var t0 = null;
+                    var step = function(t) {
+                        t0 = t0 === null ? t : t0;
+                        var k = Math.min(1, (t - t0) / 700);
+                        var eased = 1 - Math.pow(1 - k, 3);
+                        el.textContent = k < 1 ? text.replace(m[0], String(Math.round(to * eased))) : text;
+                        if (k < 1) {
+                            window.requestAnimationFrame(step);
+                        }
+                    };
+                    window.requestAnimationFrame(step);
+                });
+            }
             var tbody = root.querySelector('.cc16-ltab tbody');
+            if (!tbody) {
+                return;
+            }
             var empty = root.querySelector('[data-empty]');
             var state = {filter: 'all', q: '', sort: 'name', dir: 1};
             var apply = function() {
