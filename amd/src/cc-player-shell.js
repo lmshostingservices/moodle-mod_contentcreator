@@ -5664,6 +5664,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     esc(S.checksAndGlossary) + '</b><small>' + esc(S.checksAndGlossaryHelp) + '</small></span></a>' : '') +
                     (this.cfg.urls.insights ? '<a href="' + esc(this.cfg.urls.insights) + '">' + fa('chart-column') + '<span><b>' +
                     esc(S.classInsights) + '</b><small>' + esc(S.classInsightsHelp) + '</small></span></a>' : '') +
+                    // 16.4.49 (Jamie, 26 Dec 2026): the unit mapping, with CSV and PDF.
+                    (this.cfg.urls.mapping ? '<a href="' + esc(this.cfg.urls.mapping) + '">' + fa('sitemap') + '<span><b>' +
+                    esc(S.mapping) + '</b><small>' + esc(S.mappingHelp) + '</small></span></a>' : '') +
                     (this.cfg.urls.builder ? '<a href="' + esc(this.cfg.urls.builder) + '">' + fa('wand-magic-sparkles') + '<span><b>' +
                     esc(S.openBuilder) + '</b><small>' + esc(S.openBuilderHelp) + '</small></span></a>' : '') +
                     // v16.0.7: the lesson's behaviour settings (listening, timing, scores, topic order),

@@ -130,6 +130,8 @@ class strings {
             'light' => 'p16_light',
             'locked' => 'p16_locked',
             'lookedUpNofM' => 'p16_lookedupnofm',
+            'mapping' => 'p16_mapping',
+            'mappingHelp' => 'p16_mappinghelp',
             'matchMoodle' => 'p16_matchmoodle',
             'metPassMark' => 'p16_metpassmark',
             'moduleComplete' => 'p16_modulecomplete',

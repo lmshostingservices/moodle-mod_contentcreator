@@ -411,5 +411,14 @@ function contentcreator_extend_settings_navigation(settings_navigation $settings
             'contentcreatorinsights',
             new pix_icon('i/report', '')
         );
+        // 16.4.49 (Jamie, 26 Dec 2026): how the activity covers the unit, with CSV and PDF.
+        $node->add(
+            get_string('map_title', 'mod_contentcreator'),
+            new moodle_url('/mod/contentcreator/mapping.php', ['id' => $cm->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'contentcreatormapping',
+            new pix_icon('i/withsubcat', '')
+        );
     }
 }

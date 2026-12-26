@@ -2,6 +2,7 @@
 
 ## 16.4.49 (2026-12-26)
 
+- New Mapping page for teachers (activity menu and the player's Teacher tools): every performance criterion, knowledge evidence, performance evidence and foundation skill item, the pages that teach it, the approved Knowledge Check questions that assess it, and any gaps. The unit's assessment conditions are listed to confirm in your assessment tools. Download it as a CSV, or as a PDF with the client's logo and the site's colour. The wording of the evidence comes from training.gov.au through LMS Labs when it can be reached, and codes are shown until then.
 - Questions tab: the editor fields are labelled Question, Hint, Feedback when right and Feedback when wrong (they read Questions, Show hints, Correct and Not quite). On an approved question the button that takes it away from learners now says Hide from learners, not Waiting for review.
 - Glossary tab: each term now has the full width of its card, with Full form underneath, so long terms read in full (they were cut off).
 - The glossary writer and the question writer use Australian spelling for Australian English courses (organise, minimise, authorised, colour).

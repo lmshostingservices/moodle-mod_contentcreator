@@ -265,6 +265,7 @@ if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
         'urls' => [
             'checks' => $canmanage ? (new moodle_url('/mod/contentcreator/checks.php', ['id' => $cm->id]))->out(false) : '',
             'insights' => $canreview ? (new moodle_url('/mod/contentcreator/insights.php', ['id' => $cm->id]))->out(false) : '',
+            'mapping' => $canreview ? (new moodle_url('/mod/contentcreator/mapping.php', ['id' => $cm->id]))->out(false) : '',
             'builder' => $canmanage
                 ? (new moodle_url('/mod/contentcreator/view.php', ['id' => $cm->id, 'edit' => 1]))->out(false) : '',
         ],
