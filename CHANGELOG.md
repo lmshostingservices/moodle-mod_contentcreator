@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.55 (2026-12-26)
+
+- Site owner view (Moodle Edit mode on): the bottom bar stays attached to the slide. It was pinned to the bottom of the window, so when the page scrolled, or the frame ended higher up, a gap opened between the slide and the bar. It now sits at the frame's bottom and is pinned to the window only while the frame runs past it.
+- Site owner view: the frame's height leaves out the space the page puts above it, so the whole player fits in the window instead of running past the bottom.
+
 ## 16.4.54 (2026-12-26)
 
 - Fixed the Export PDF and Export text headings: each card printed its internal type ("hook-scenario", "mental-model") or its reference document as its heading. It now prints the name the player shows (Scene Setting, What This Means, How to Handle It, On the Job, Watch Out For, You Are Ready When You Can), with the card's own title under it and any reference document as a small line.

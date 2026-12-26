@@ -539,7 +539,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // viewing mode (the room under the page header), and none of the edge pulls and trims that clashed
                 // with Moodle's editing controls (the reason for v16.3.77).
                 var be = this.band();
-                this.root.style.setProperty('--cc16-frame-h', Math.max(520, Math.floor(be.bottom - be.top)) + 'px');
+                // 16.4.54 (Jamie, 26 Dec 2026, site owner view: a gap between the slide and the bottom bar): the frame
+                // was the whole band tall but starts below the band's top (the page's own padding and editing
+                // controls), so it ran past the bottom of the window and the page scrolled. Take the gap above it
+                // off, measured from the top of the page so the scroll position does not change the answer.
+                var sce = this.scroller();
+                var soe = sce ? sce.scrollTop : (window.pageYOffset || 0);
+                var gte = Math.max(0, Math.round(this.root.getBoundingClientRect().top + soe - be.top));
+                this.root.style.setProperty('--cc16-frame-h', Math.max(520, Math.floor(be.bottom - be.top) - gte - 8) + 'px');
                 this.pinBar();
                 return;
             }
@@ -826,6 +833,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             });
             bar.style.left = Math.round(r.left) + 'px';
             bar.style.width = Math.round(r.width) + 'px';
+            // 16.4.54: the bar stays on the frame. Pinned to the window's bottom it floated free of a frame that ends
+            // higher up (site owner view, scrolled: the slide stopped 36px above the bar). It is pinned to the window
+            // only while the frame runs past it.
+            foot = Math.max(foot, Math.round(window.innerHeight - r.bottom));
             bar.style.bottom = foot + 'px';
             // 16.4.0: the stage used to reserve the bar's full height (56px) at its foot whether or not the
             // pinned bar was over it. When the frame ends above the bar, as it does on most desktop pages, that
