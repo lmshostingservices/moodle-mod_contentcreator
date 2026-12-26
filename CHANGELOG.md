@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.35 (2026-12-26)
+
+- Going back over a finished topic: Next on its last slide opens the topic's Knowledge Check (it used to jump back into the topic and then on to the next topic). The Next button says "Knowledge Check" there.
+- Flip cards: every card in a set is the same size, whichever row it is in.
+- What you need to do: nothing.
+
 ## 16.4.34 (2026-12-26)
 
 - Next on the last slide of a topic (or of a PC) always opens its Knowledge Check, also when it was done before; it opens showing the answers given. It used to skip a check already done and go straight to the next topic. The Next button says "Knowledge Check" there.

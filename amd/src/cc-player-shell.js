@@ -3762,6 +3762,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (f.kind === 'slide' && this.checkAfterCurrent()) {
                     nextLabel = S.knowledgeCheck;
                 }
+            } else if (f.kind === 'peek') {
+                if (this.peekIsLast() && this.checkAfterCurrent()) {
+                    nextLabel = S.knowledgeCheck;
+                }
             } else if (f.kind === 'start' || f.kind === 'repeat' || f.kind === 'actStart') {
                 nextLabel = f.label;
             } else if (f.kind === 'check' && this.state.kcIntro) {
@@ -3973,6 +3977,22 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.scrollIntoPlace();
             if (f.kind === 'peek') {
                 this.pauseVoiceoverForNavigation();
+                // 16.4.33 (Jamie, 26 Dec 2026): going back over a topic already finished, its slides are shown as
+                // "peeks". Next on the LAST one used to drop back to the topic's own place and then run on into the
+                // next topic, skipping the Knowledge Check. Now it carries on as from any last slide: the check that
+                // follows (done or not), otherwise the next item in the course.
+                if (this.peekIsLast()) {
+                    var ckAfter = this.checkAfterCurrent();
+                    this.state.peek = null;
+                    if (ckAfter) {
+                        if (!this.afterScope(ckAfter.checkId)) {
+                            this.openCheck(ckAfter.checkId);
+                        }
+                    } else {
+                        this.go(Math.min(this.model.items.length - 1, this.model.cur + 1), true);
+                    }
+                    return;
+                }
                 var grid = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
                 var active = grid ? +(grid.querySelector('.cc5-prose-active') || {getAttribute: function() {
                     return 0;
@@ -4215,6 +4235,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
          *
          * @returns {Object|null}
          */
+        peekIsLast: function() {
+            if (this.state.peek === null || !this.screenIn) {
+                return false;
+            }
+            var cards = this.screenIn.querySelectorAll('.cc5-prose-grid[data-prose-seq] [data-prose-index]');
+            var max = -1;
+            Array.prototype.forEach.call(cards, function(c) {
+                max = Math.max(max, +c.getAttribute('data-prose-index'));
+            });
+            return max >= 0 && this.state.peek >= max;
+        },
+
         checkAfterCurrent: function() {
             var items = this.model ? this.model.items : this.items();
             var cur = this.model ? this.model.cur : this.currentIndex(items);

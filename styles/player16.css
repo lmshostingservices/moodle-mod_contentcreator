@@ -14419,3 +14419,9 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 .cc16.cc16-vo-still .cc16-eq i {
     animation-play-state: paused !important;
 }
+
+/* 16.4.35 (Jamie, 26 Dec 2026, "the second row of cards are a different height to the top row ... looks terrible"):
+   every row of flip cards is as tall as the tallest card in the set, so all cards are one size. */
+.cc16.cc16.cc16.cc16 .cc16-q-body .cc16-q-flips {
+    grid-auto-rows: 1fr;
+}
