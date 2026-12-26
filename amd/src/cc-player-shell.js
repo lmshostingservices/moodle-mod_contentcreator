@@ -177,7 +177,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
         this.state = {
             collapsed: !!LS.get('collapsed'), overlay: false, sheet: false, layer: null, layerTopic: null, qi: 0,
             peek: null, drawer: null, pop: null, glq: '', speed: LS.get('speed') || 1, trans: false, lastKey: '',
-            open: {}, goCard: null
+            open: {}, goCard: null, review: false
         };
         this.opts = Object.assign({text: 'md', theme: 'auto', captions: null, readable: false, calm: false},
             LS.get('opts:' + this.cmid) || {});
@@ -1455,6 +1455,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (!this.player) {
                 return;
             }
+            if (this.state.peek === null) {
+                this.state.review = false;
+            }
             var items = this.items();
             var cur = this.currentIndex(items);
             this.model = {items: items, cur: cur};
@@ -1519,9 +1522,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             // card's own picture, one side of a comparison, or the topic picture.
             var pIdx = this.partNow || 0;
             var tgt = {sectionId: String(sec.id), k: null, part: null, side: '', at: Date.now()};
-            if (card && this.state.peek === null && Array.isArray(card.partImages) && card.partImages.length) {
+            if (card && Array.isArray(card.partImages) && card.partImages.length) {
                 tgt.k = k;
-                tgt.part = pIdx;
+                tgt.part = this.state.peek === null ? pIdx : card.partImages.length - 1;
             } else if (card && (k > 0 || (card.image && card.image.url))) {
                 tgt.k = k;
             }
@@ -1568,8 +1571,20 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var want = own ? card.image.url : (sec.image && sec.image.url) || '';
             // 16.4.4 (Jamie, 25 Dec 2026): each text card has a picture of its own; the one being read is shown.
             var pi = this.partNow || 0;
-            var partPic = card && Array.isArray(card.partImages) && (card.partImages[pi] || card.partImages[0]);
-            if (this.state.peek === null && partPic && partPic.url) {
+            var parts = card && Array.isArray(card.partImages) ? card.partImages : [];
+            // 16.4.50 (Jamie, 26 Dec 2026, "the last image that was shown would be fine"): a card shown again with
+            // Back (review) shows its last text card's picture, as it looked when the learner left it.
+            if (this.state.peek !== null) {
+                pi = -1;
+                for (var pj = parts.length - 1; pj >= 0; pj--) {
+                    if (parts[pj] && parts[pj].url) {
+                        pi = pj;
+                        break;
+                    }
+                }
+            }
+            var partPic = pi >= 0 ? (parts[pi] && parts[pi].url ? parts[pi] : parts[0]) : null;
+            if (partPic && partPic.url) {
                 want = partPic.url;
             }
             if (!want || img.getAttribute('data-cc16-src') === want) {
@@ -1607,6 +1622,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var pre = new Image();
             pre.onerror = done;
             pre.onload = function() {
+                // 16.4.50 (Jamie, 26 Dec 2026, "the new image won't load in"): a picture that finishes loading after a
+                // newer one was asked for is dropped. Before, a slow earlier picture could land last and stay on screen,
+                // and every later swap to the right picture was then skipped as "already showing".
+                if (self.picSwapId !== swapId) {
+                    return;
+                }
                 self.picShape(pre, want);
                 // v16.3.45: each card's picture fades in over the previous one. 16.4.3: .6s, so the text can follow it.
                 if (first || !img.parentNode) {
@@ -1633,7 +1654,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 });
                 window.setTimeout(done, 620);
                 window.setTimeout(function() {
-                    img.src = want;
+                    if (self.picSwapId === swapId) {
+                        img.src = want;
+                    }
                     if (top.parentNode) {
                         top.parentNode.removeChild(top);
                     }
@@ -2542,6 +2565,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 s.el.classList.add('cc16-sub-in');
                 if (!whole) {
                     showPart(s.el);
+                    // 16.4.50 (Jamie, 26 Dec 2026): a text card that appears below the fold is brought into view.
+                    self.revealInView(s.el);
                 }
             };
             var hide = function(i) {
@@ -2742,6 +2767,51 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // The player already knows how to lay out a screen without a picture.
                 this.root.classList.remove('cc16--has-image');
             }
+        },
+
+        /**
+         * 16.4.50 (Jamie, 26 Dec 2026, "when the text cards go below the fold line ... can it auto scroll?"): while the
+         * voice reads, the text card that has just appeared is scrolled into view if it sits below the visible area.
+         * A learner who has scrolled by hand in the last few seconds is left where they are.
+         *
+         * @param {Element} el The text card just shown.
+         */
+        revealInView: function(el) {
+            var self = this;
+            if (!el || !this.screenIn) {
+                return;
+            }
+            if (!this._scrollWatch) {
+                this._scrollWatch = true;
+                var mark = function() {
+                    self.userScrollAt = Date.now();
+                };
+                ['wheel', 'touchmove', 'keydown'].forEach(function(ev) {
+                    self.root.addEventListener(ev, mark, {passive: true});
+                });
+            }
+            if (Date.now() - (this.userScrollAt || 0) < 4000) {
+                return;
+            }
+            window.setTimeout(function() {
+                var sc = el.parentElement;
+                while (sc && sc !== self.root && !(sc.scrollHeight > sc.clientHeight + 4 &&
+                        /auto|scroll/.test(window.getComputedStyle(sc).overflowY))) {
+                    sc = sc.parentElement;
+                }
+                if (!sc || sc === self.root) {
+                    return;
+                }
+                var r = el.getBoundingClientRect();
+                var b = sc.getBoundingClientRect();
+                var below = r.bottom - (b.bottom - 16);
+                if (below > 4) {
+                    var d = Math.min(below, r.top - b.top - 16);
+                    if (d > 4) {
+                        sc.scrollTo({top: sc.scrollTop + d, behavior: self.opts.calm ? 'auto' : 'smooth'});
+                    }
+                }
+            }, 120);
         },
 
         scrollCue: function() {
@@ -4047,6 +4117,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 // "peeks". Next on the LAST one used to drop back to the topic's own place and then run on into the
                 // next topic, skipping the Knowledge Check. Now it carries on as from any last slide: the check that
                 // follows (done or not), otherwise the next item in the course.
+                if (this.peekIsLast() && this.state.review &&
+                        this.screenIn.querySelector('.cc5-prose-activities.cc5-prose-hidden')) {
+                    // 16.4.50: a slide reached with Back keeps its order going forward: its activity comes next.
+                    this.state.review = false;
+                    this.showCard('acts');
+                    this.continueIfListening(peekListening);
+                    return;
+                }
                 if (this.peekIsLast()) {
                     var ckAfter = this.checkAfterCurrent();
                     this.state.peek = null;
@@ -4064,6 +4142,14 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     return 0;
                 }}).getAttribute('data-prose-index') : 0;
                 var nextPeek = this.state.peek + 1;
+                if (this.state.review && nextPeek > active) {
+                    // 16.4.50: on a slide reached with Back the live card is the first one, so Next steps through the
+                    // rest in review rather than dropping back to the first card and replaying it.
+                    this.state.peek = nextPeek;
+                    this.sync();
+                    this.continueIfListening(peekListening);
+                    return;
+                }
                 this.state.peek = nextPeek >= active && !this.screenIn.querySelector('.cc5-prose-activities:not(.cc5-prose-hidden)') ?
                     null : nextPeek;
                 if (this.state.peek !== null && nextPeek > active) {
@@ -4561,6 +4647,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (grid && cur > 0) {
                     this.pauseVoiceoverForNavigation();
                     st.peek = cur - 1;
+                    st.review = true;
                     this.sync();
                     this.screenIn.scrollTop = 0;
                     this.continueIfListening(listening);
@@ -4572,7 +4659,23 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (p.currentSlideIndex > 0 && typeof p.navigateToSlide === 'function') {
                     this.pauseVoiceoverForNavigation();
                     p.navigateToSlide(p.currentSlideIndex - 1);
+                    // 16.4.50 (Jamie, 26 Dec 2026: Back "shouldn't re-go through everything ... it should just be like
+                    // a review mode"): the slide before opens on its LAST card, every text card already showing and its
+                    // last picture on screen. Before, it was drawn afresh and replayed from its first text card.
+                    this.pauseVoiceoverForNavigation();
+                    var g2 = this.screenIn.querySelector('.cc5-prose-grid[data-prose-seq]');
+                    var last = -1;
+                    if (g2) {
+                        g2.querySelectorAll(':scope > [data-prose-index]').forEach(function(c) {
+                            last = Math.max(last, +c.getAttribute('data-prose-index'));
+                        });
+                    }
+                    if (last >= 0) {
+                        st.peek = last;
+                        st.review = true;
+                    }
                     this.sync();
+                    this.screenIn.scrollTop = 0;
                     this.continueIfListening(listening);
                     return;
                 }

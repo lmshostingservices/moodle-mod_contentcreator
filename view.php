@@ -235,7 +235,7 @@ if ($showplayer) {
         ['type' => 'application/json', 'id' => 'cc-clip-seconds-' . (int)$cm->id]
     );
 }
-if ($showplayer && !get_config('mod_contentcreator', 'legacyplayer')) {
+if ($showplayer) {
     $logo = $OUTPUT->get_compact_logo_url(300, 96) ?: $OUTPUT->get_logo_url(300, 96);
     // 16.4.49: the activity's or the site's own menu logo comes first.
     $menulogo = \mod_contentcreator\local\menulogo::url($context);

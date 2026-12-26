@@ -1,5 +1,14 @@
 # Changelog
 
+## 16.4.50 (2026-12-26)
+
+- Back is now a review: going back into the previous slide opens it on its last card with every text card already showing and its last picture on screen, instead of drawing it again and replaying it from the first text card. Next then walks forward through it the same way (and on to its activity, if it has one). Back within a slide still steps back one card at a time, also in review.
+- A card shown again with Back shows its last text card's picture (it showed the slide's first picture).
+- Fixed pictures sometimes not changing between text cards: when cards changed quickly, an earlier picture that finished loading late could stay on screen, and the correct picture was then skipped as already showing.
+- A text card that appears below the bottom of the slide is scrolled into view while the voice reads it (left alone if the learner has just scrolled), and the "Scroll for more" cue with a moving arrow shows again when there is more below.
+- Settings: Apply voiceover to all slides no longer counts slides that already play their narration (their slide clip is divided into text cards in the browser), so it no longer offers to charge for them; it shows only when a slide really has no narration.
+- Plugin settings: the "Use the classic scrolling player" switch is removed. None of the Content Creator 16 features run in the classic layout. Nothing to do after upgrading.
+
 ## 16.4.49 (2026-12-26)
 
 - A logo of its own for the player's contents menu: upload one on the activity settings (Logo in the player menu), or set a site-wide one in the plugin settings. Without either, the site's logo shows as before. It is kept in backups.

@@ -9982,7 +9982,10 @@ define([
                         // offered to regenerate a whole course that was already narrated,
                         // and the count a teacher used to decide was meaningless. A section
                         // needs work when ANY of its narrated cards is missing or stale.
-                        if (self.sectionIsPerCard(section)) {
+                        // 16.4.50 (Jamie, 26 Dec 2026: the button said "6 slides need voiceover" on slides that play
+                        // their narration fine, and pressing it did nothing): a slide whose single clip is cut into card
+                        // clips in the browser is narrated; only slides with clips of their own are checked card by card.
+                        if (self.sectionHasOwnCardClips(section)) {
                             if (self.cardClipsNeedingWork(section).length) { count++; }
                             continue;
                         }
@@ -10521,7 +10524,7 @@ define([
                         // file nothing plays, billed in full, and it would then sit in
                         // section.voiceoverUrl making the section look done while the card
                         // that actually needed a clip still had none.
-                        if (self.sectionIsPerCard(section)) {
+                        if (self.sectionHasOwnCardClips(section)) {
                             if (self.cardClipsNeedingWork(section).length) {
                                 slidesToProcess.push({
                                     section: section, topicIndex: i, sectionIndex: j,
@@ -20014,6 +20017,23 @@ define([
          * @param {Object} section A manifest section.
          * @return {Boolean} True when per-card clips are the narration for this section.
          */
+        /**
+         * 16.4.50: does this slide carry narration clips on its cards (rather than one slide clip that the browser cuts
+         * into card clips)? Only then can a card be "missing" its clip.
+         *
+         * @param {Object} section A manifest section.
+         * @return {Boolean}
+         */
+        sectionHasOwnCardClips: function(section) {
+            if (!section || !section.cards || !section.cards.length) { return false; }
+            if (section.voiceoverPerCard === true) { return true; }
+            for (var i = 0; i < section.cards.length; i++) {
+                var c = section.cards[i];
+                if (c && typeof c.voiceoverUrl === 'string' && c.voiceoverUrl) { return true; }
+            }
+            return false;
+        },
+
         sectionIsPerCard: function(section) {
             if (!section || !section.cards || !section.cards.length) { return false; }
             if (section.voiceoverPerCard === true) { return true; }

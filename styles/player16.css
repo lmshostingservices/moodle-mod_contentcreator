@@ -10806,7 +10806,29 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 :is(.cc5-scroll-hint, .cc5-scroll-more, .cc5-scroll-indicator, [class*="scroll-more"], [class*="scroll-hint"]) {
     display: none !important;
 }
-.cc16 .cc16-more { display: none !important; }
+/* 16.4.50 (Jamie, 26 Dec 2026): slides can run past the fold after all, so the cue is back, with a gently moving
+   arrow. While the voice reads, the card being read is scrolled into view instead (revealInView). */
+.cc16 .cc16-more span::after {
+    display: inline-block;
+    animation: cc16-more-bob 1.4s ease-in-out infinite;
+}
+
+@keyframes cc16-more-bob {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(3px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc16 .cc16-more span::after {
+        animation: none;
+    }
+}
 
 /* v16.0.15: no scrolling on a slide. Content is written and checked to fit; phones keep scrolling. */
 .cc16.cc16.cc16--slides:not(.cc16--phone) .cc16-screen-in {

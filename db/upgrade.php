@@ -640,5 +640,11 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122615, 'contentcreator');
     }
 
+    if ($oldversion < 2026122621) {
+        // V16.4.50 (Jamie, 26 Dec 2026): the classic scrolling player switch is removed; drop any saved value.
+        unset_config('legacyplayer', 'mod_contentcreator');
+        upgrade_mod_savepoint(true, 2026122621, 'contentcreator');
+    }
+
     return true;
 }

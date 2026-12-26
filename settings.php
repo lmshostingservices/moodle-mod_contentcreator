@@ -253,9 +253,6 @@ if ($hassiteconfig && isset($settings)) {
         )
     );
 
-    // V16.0.0: the traditional player is the default. Kept as a site switch so a site that
-    // hits a problem on upgrade can go back to the classic scrolling layout at once, with no
-    // code change, while it is reported.
     $settings->add(
         new admin_setting_heading(
             'mod_contentcreator/playerheading',
@@ -263,14 +260,7 @@ if ($hassiteconfig && isset($settings)) {
             ''
         )
     );
-    $settings->add(
-        new admin_setting_configcheckbox(
-            'mod_contentcreator/legacyplayer',
-            get_string('legacyplayer', 'mod_contentcreator'),
-            get_string('legacyplayerdesc', 'mod_contentcreator'),
-            0
-        )
-    );
+    // 16.4.50 (Jamie, 26 Dec 2026): the classic scrolling player switch is gone; nothing from 16.x runs there.
     // 16.4.49 (Jamie, 26 Dec 2026): a logo of its own for the player's contents menu.
     $settings->add(
         new admin_setting_configstoredfile(
