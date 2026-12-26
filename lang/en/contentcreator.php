@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['aisettings'] = 'AI Configuration';
 $string['aisettingsdesc'] = 'Configure the AI provider settings for content generation.';
 $string['apikey'] = 'API Key';
-$string['apikeydesc'] = 'Your EssayGraderAI API key from lms-labs.com';
+$string['apikeydesc'] = 'Your LMS Labs API key, from your account at lms-labs.com.';
 $string['byok_said'] = 'Your AI said: {$a}';
 $string['byokcredits'] = 'LMS Labs credits';
 $string['byoknarration'] = 'Narration';
@@ -2169,7 +2169,7 @@ $string['resetuserdata'] = 'Delete all attempts, slide progress and checklist re
 $string['sectionviewrecorded'] = 'Section view recorded.';
 $string['settingfallbacknote'] = '{$a} This value is only a fallback: AI Grader Central Config takes priority.';
 $string['siteid'] = 'Site ID';
-$string['siteiddesc'] = 'Your EssayGraderAI Site ID from lms-labs.com';
+$string['siteiddesc'] = 'Your LMS Labs Site ID, from your account at lms-labs.com.';
 $string['sitelimitgenerate'] = 'Site AI requests per hour';
 $string['sitelimitgeneratedesc'] = 'Maximum credit-consuming AI requests per hour across the whole site, excluding voiceovers. Default 1000. Set to 0 for no site ceiling.';
 $string['sitelimitheading'] = 'Site-wide ceilings';
