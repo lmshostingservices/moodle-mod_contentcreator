@@ -14521,8 +14521,16 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 }
 
 @media (max-width: 991.98px) {
-    .cc16-pv-tiles {
+    .cc16-pv-tiles,
+    .cc16-pv-groups {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .cc16-pv-tiles,
+    .cc16-pv-groups {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -14676,7 +14684,7 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 
 .cc16-pv-groups {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 

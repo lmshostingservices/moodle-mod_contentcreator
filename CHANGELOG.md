@@ -1,7 +1,8 @@
 # Changelog
 
-## 16.4.38 (2026-12-26)
+## 16.4.39 (2026-12-26)
 
+- Knowledge checks now use every question type you tick, in turn. With 7, 14 or 21 types ticked, the plan used only a few of them (21 ticked and 40 questions gave just 6 types). This applied on the knowledge checks page and in the course wizard. Write or add questions again to get the wider mix.
 - Knowledge checks page: the plan is now a full-width card under the settings instead of a narrow column with its own scrollbar. It shows headline figures (questions and minutes, criteria covered as a ring, credits, types in use), the mix of question types, and every planned question grouped by criterion, all visible at once.
 - Glossary: one card per term. Definition and example boxes grow to fit, so long definitions are never cut off. Coloured initials, a big "Add a term" card, and clearer save and write buttons.
 - Every card on the knowledge checks, glossary and Class insights pages has rounded corners.

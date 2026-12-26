@@ -225,8 +225,10 @@ function(Ajax, Notification, Config, Q, CcState) {
                     slots.push({key: r.key, code: r.code, text: r.text, topicid: r.topicid});
                 }
             });
+            // 16.4.38: every ticked type in turn. The old (i * 7 + ...) % n stepped by 7, so with 7, 14 or 21
+            // types ticked it only ever reached 3 to 6 of them (21 ticked, 40 questions: 6 types).
             slots.forEach(function(s, i) {
-                s.type = types.length ? types[(i * 7 + Math.floor(i / types.length)) % types.length] : null;
+                s.type = types.length ? types[i % types.length] : null;
             });
             return slots;
         },
@@ -432,7 +434,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                     '</b><span class="cc16-pv-lbl">' + esc(S.pcsCovered) + '</span></div></div>' : '') +
                 tile('coins', 'purple', cost.credits, S.costRow, cost.n ? S.costExtra.replace('{$a->n}', cost.n)
                     .replace('{$a->c}', cost.credits) : S.costNote) +
-                tile('shapes', 'teal', Math.min(sel.length, slots.length), S.typesInUse, '') + '</div>' +
+                tile('shapes', 'teal', Object.keys(typeCount).length, S.typesInUse, '') + '</div>' +
                 (perPc && covered < total ? '<div class="cc16-alert cc16-alert--warning">' + fa('triangle-exclamation') + '<div>' +
                     esc(S.pcsUncovered.replace('{$a}', total - covered)) + '</div></div>' : '') +
                 '<div class="cc16-pv-types">' + Object.keys(typeCount).sort(function(a, b) {

@@ -164,7 +164,7 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
             }
         });
         slots.forEach(function(s, i) {
-            s.type = types.length ? types[(i * 7 + Math.floor(i / types.length)) % types.length] : null;
+            s.type = types.length ? types[i % types.length] : null;
         });
         return slots;
     };
