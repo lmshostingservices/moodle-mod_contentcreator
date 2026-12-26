@@ -87,6 +87,17 @@ class get_manifest extends external_api {
             unset($topic);
             $rawmanifest = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         }
+        // 16.4.48: narration links carry a stamp of their file, so a cached answer for an old link is never served.
+        if (is_array($decoded) && strpos((string)$rawmanifest, '/mod_contentcreator/voiceovers/') !== false) {
+            $hashes = \mod_contentcreator\local\voiceurl::hashes($context, (int)$cm->id);
+            if ($hashes) {
+                $decoded = json_decode((string)$rawmanifest, true);
+                $rawmanifest = json_encode(
+                    \mod_contentcreator\local\voiceurl::stamp_tree($decoded, $hashes),
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+            }
+        }
 
         // V15.6.1 REVERT-CC-ANSWER-IN-DOM. V15.5.0 stripped the answer key from this payload
         // for non-staff, which forced every challenge answer through a web service call to

@@ -2049,6 +2049,8 @@ try {
             $filename
         );
 
+        // 16.4.48: the link carries a stamp of this recording, so a cached answer for the old one is never served.
+        $url->param('v', substr($storedfile->get_contenthash(), 0, 8));
         mod_contentcreator_response(
             [
                 'success' => true,

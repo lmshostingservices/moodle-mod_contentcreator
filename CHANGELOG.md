@@ -6,6 +6,7 @@
 - Slider questions: tapping or clicking the slider where it starts now counts as an answer, so the middle value can be given.
 - Drag the words and dropdown gaps never offer a wrong choice that repeats the answer; repeated choices are removed. A dropdown gap that lists only its answer is flagged on the Questions tab.
 - Clearer instructions on slider and typed-gap questions.
+- Narration links now carry a stamp of their recording, so a web server or proxy can never keep serving an old or failed copy of a clip (one topic on the demo site had no voice because the server kept replaying a cached error). Re-recorded clips are always fetched fresh.
 
 ## 16.4.47 (2026-12-26)
 
