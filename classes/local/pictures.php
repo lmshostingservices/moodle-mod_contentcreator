@@ -365,7 +365,8 @@ class pictures {
         $str = function ($v) {
             return is_string($v) ? $v : '';
         };
-        return [
+        // 16.4.52: the course industry's meaning of words such as "mask" (a skincare treatment in beauty, not PPE).
+        return picture_words::apply([
             'slideTitle' => $title,
             'slideDescription' => \core_text::substr($body, 0, 500),
             'topicTitle' => $str($context['unitTitle'] ?? '') ?: $str($section['title'] ?? ''),
@@ -383,7 +384,7 @@ class pictures {
             'aspectRatio' => '1:1',
             'subtopicKey' => self::billing_key($section, $cmid),
             'sectionId' => preg_replace('/[^a-zA-Z0-9_\-]/', '', $ref),
-        ];
+        ]);
     }
 
     /**

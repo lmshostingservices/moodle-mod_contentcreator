@@ -9812,44 +9812,82 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     position: relative;
 }
 
+/* 16.4.52 (Jamie, 26 Dec 2026): no "Scroll for more" label. A soft fade over the bottom of the text column and a
+   small round arrow in the theme colour, shown only when text is still hidden below after auto-scroll. */
 .cc16-more {
     position: absolute;
     left: 20px;
     right: 20px;
-    bottom: 16px;
-    height: 56px;
+    bottom: 0;
+    height: 64px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    padding-bottom: 12px;
     pointer-events: none;
     opacity: 0;
-    transition: opacity .2s ease;
-    background: linear-gradient(to top, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0));
+    visibility: hidden;
+    transition: opacity .2s ease, visibility 0s linear .2s;
+    background: linear-gradient(to top, var(--cc16-surface, #fff) 18%, transparent);
     z-index: 3;
 }
 
 .cc16-more.is-on {
     opacity: 1;
+    visibility: visible;
+    transition: opacity .2s ease, visibility 0s;
 }
 
-.cc16-more span {
-    margin-bottom: 4px;
-    padding: 3px 12px;
-    border: 1px solid var(--cc16-line, #dee2e6);
-    border-radius: var(--cc16-radius-md);
-    background: #fff;
-    color: var(--cc16-muted, #495057);
-    font-size: 13px;
-    font-weight: 600;
+.cc16-more .cc16-more-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cc16-accent, #0f6cbf);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, .18);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform .15s ease, box-shadow .15s ease;
 }
 
-.cc16-more span::after {
-    content: " \2193";
+.cc16-more.is-on .cc16-more-btn {
+    animation: cc16-more-nudge 1.1s ease-out 1;
+}
+
+.cc16-more .cc16-more-btn:hover {
+    transform: translateY(1px);
+    box-shadow: 0 3px 10px rgba(16, 24, 40, .24);
+}
+
+.cc16-more .cc16-more-btn:focus-visible {
+    outline: 2px solid var(--cc16-accent, #0f6cbf);
+    outline-offset: 2px;
+}
+
+@keyframes cc16-more-nudge {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+
+    30% {
+        transform: translateY(4px);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .cc16-more {
+    .cc16-more,
+    .cc16-more .cc16-more-btn {
         transition: none;
+        animation: none !important;
     }
 }
 
@@ -10806,30 +10844,6 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 .cc16 :is(.cc5-scroll-hint, .cc5-scroll-more, .cc5-scroll-indicator, [class*="scroll-more"], [class*="scroll-hint"]) {
     display: none !important;
 }
-/* 16.4.50 (Jamie, 26 Dec 2026): slides can run past the fold after all, so the cue is back, with a gently moving
-   arrow. While the voice reads, the card being read is scrolled into view instead (revealInView). */
-.cc16 .cc16-more span::after {
-    display: inline-block;
-    animation: cc16-more-bob 1.4s ease-in-out infinite;
-}
-
-@keyframes cc16-more-bob {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(3px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .cc16 .cc16-more span::after {
-        animation: none;
-    }
-}
-
 /* v16.0.15: no scrolling on a slide. Content is written and checked to fit; phones keep scrolling. */
 .cc16.cc16.cc16--slides:not(.cc16--phone) .cc16-screen-in {
     overflow: hidden !important;

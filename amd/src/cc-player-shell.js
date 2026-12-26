@@ -2794,6 +2794,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             if (Date.now() - (this.userScrollAt || 0) < 4000) {
                 return;
             }
+            this.revealAt = Date.now();
             window.setTimeout(function() {
                 var sc = el.parentElement;
                 while (sc && sc !== self.root && !(sc.scrollHeight > sc.clientHeight + 4 &&
@@ -2815,20 +2816,38 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }, 120);
         },
 
+        /**
+         * 16.4.52 (Jamie, 26 Dec 2026, "your scroll for more icon is terrible"): no label. Auto-scroll (revealInView)
+         * brings each new card into view; this cue only appears when text is still hidden below once that has had
+         * its chance: a single card taller than the screen, a learner who scrolled back up, or review mode after
+         * Back. It is a soft fade over the bottom of the text column with a small round arrow in the theme colour.
+         * The arrow is a real button that only scrolls: the old pill let the click fall through to the card under
+         * it, which restarted that card's voice and looked like the slide had reset.
+         */
         scrollCue: function() {
             var sc = this.screenIn;
             var stage = sc && sc.parentNode;
             if (!stage) {
                 return;
             }
+            var self = this;
             var cue = stage.querySelector(':scope > .cc16-more');
             if (!cue) {
                 cue = document.createElement('div');
                 cue.className = 'cc16-more';
-                cue.setAttribute('aria-hidden', 'true');
-                cue.innerHTML = '<span>' + esc(this.S.scrollMore || 'Scroll for more') + '</span>';
+                cue.innerHTML = '<button type="button" class="cc16-more-btn" tabindex="-1" aria-label="' +
+                    esc(this.S.scrollMore || 'Show more below') + '">' + fa('chevron-down') + '</button>';
                 stage.appendChild(cue);
-                var self = this;
+                cue.querySelector('.cc16-more-btn').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var s = self.cueScroller;
+                    if (s) {
+                        self.userScrollAt = Date.now();
+                        s.scrollTo({top: s.scrollTop + Math.round(s.clientHeight * 0.8),
+                            behavior: self.opts.calm ? 'auto' : 'smooth'});
+                    }
+                });
                 sc.addEventListener('scroll', function() {
                     self.scrollCue();
                 }, {passive: true});
@@ -2840,18 +2859,28 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var scr = sc.getBoundingClientRect();
             cue.style.left = Math.max(0, cr.left - sr.left) + 'px';
             cue.style.right = Math.max(0, sr.right - Math.min(cr.right, scr.right)) + 'px';
-            cue.style.bottom = Math.max(0, sr.bottom - scr.bottom) + 'px';
+            cue.style.bottom = Math.max(0, sr.bottom - Math.min(cr.bottom, scr.bottom)) + 'px';
             // 16.4.50: on a slide the text column scrolls on its own (.cc5-slide-body), not the screen around it.
             var scroller = col !== sc && col.scrollHeight > col.clientHeight + 4 ? col : sc;
+            this.cueScroller = scroller;
             if (scroller !== sc && !scroller.hasAttribute('data-cc16-cue')) {
                 scroller.setAttribute('data-cc16-cue', '1');
-                var selfc = this;
                 scroller.addEventListener('scroll', function() {
-                    selfc.scrollCue();
+                    self.scrollCue();
                 }, {passive: true});
             }
             var more = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 10;
-            cue.classList.toggle('is-on', more && !this.root.classList.contains('cc16--layer'));
+            // Give auto-scroll its turn first; look again once it has finished.
+            var wait = 900 - (Date.now() - (this.revealAt || 0));
+            if (more && wait > 0) {
+                window.clearTimeout(this.cueT);
+                this.cueT = window.setTimeout(function() {
+                    self.scrollCue();
+                }, wait + 20);
+            }
+            var on = more && wait <= 0 && !this.root.classList.contains('cc16--layer');
+            cue.classList.toggle('is-on', on);
+            cue.querySelector('.cc16-more-btn').tabIndex = on ? 0 : -1;
         },
 
         /**

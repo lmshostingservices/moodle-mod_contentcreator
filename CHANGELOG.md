@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.52 (2026-12-26)
+
+- The "Scroll for more" label is gone. Each new text card is still scrolled into view automatically; when text is still hidden below after that (a card taller than the screen, a learner who scrolled back up, or review mode after Back), a soft fade and a small round arrow in the course colour show at the bottom of the text. Tapping the arrow scrolls down.
+- Fixed tapping the old "Scroll for more" label restarting the voice of the text card underneath it, which looked like the slide had reset. The arrow is a real button and only scrolls.
+- Slide pictures for beauty courses read beauty words in their beauty meaning: a "mask" is a skincare treatment on the client's skin, not a protective mask or face shield, and "file", "polish", "peel", "tint", "foils" and similar words are explained the same way. Therapists are shown without face shields or protective masks unless the text is about protective equipment. Existing pictures are not changed; redraw any that show the wrong thing.
+
 ## 16.4.51 (2026-12-26)
 
 - Fixed the background picture drawing stopping for good on courses whose text cards have an empty title (Casey College: every run failed with "slide has no title" and drew nothing, so most slides never got a picture for each text card). The slide's title is now used, as intended.

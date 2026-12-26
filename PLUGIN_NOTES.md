@@ -726,3 +726,11 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - `pictures::wide()` treats chosen/removed as done and `pictures::draw()` never draws over them, so the overnight redraw cannot replace a teacher's choice.
 - Card redraws go through `generateCardImage(..., opts)` with the picture's own reference (`pic.ref`, stored on new pictures), so the picture service bills them as redraws. Pictures made before 16.4.49 have no ref: a stable `<section>-c<k>[-b][-p<n>]` reference is used.
 - Step-card length: CC_FIELD_SPECS mental-model `steps[].detail` is 50-80 words (PD 55-90) since 16.4.49.
+
+## 16.4.50-16.4.52 (2026-12-26) - review mode, auto-scroll, scroll cue, background pictures, picture word meanings
+- Back = review (`state.review`): crossing back opens the previous slide on its last card, all cards shown, last part picture.
+- Auto-scroll: `revealInView(el)` scrolls the text column (`.cc5-slide-body`, NOT the screen) so a new card/part is in view; skipped 4 s after a manual wheel/touch/key. It stamps `revealAt`.
+- Scroll cue (`scrollCue`, `.cc16-more`): no label. Fade + 32px round accent button, shown only when content is below AND >900 ms after the last auto-scroll (so it appears only for: a card taller than the view, learner scrolled up, review mode). The button stops propagation: anything clickable over a card must, because a click on an active card falls to `replayCard()` and restarts that card's voice (Jamie read that as "the slide reset").
+- Background pictures (`task\redraw_pictures`): status per activity on the plugin settings page; card title falls back to the slide title (empty-string titles on older courses); failed jobs are skipped, only service errors stop the run.
+- `local\picture_words`: every picture request (ajax `generate_image`, BYOK, background task) gets industry word meanings appended to `requirements`. Beauty: "mask" = skincare mask, never PPE/face shield (Casey drew face shields). Add new industries/words to `table()`.
+- Casey cron is fine (www-data, every minute, PHP 8.4); see the Moodle Server Control findings in the project doc.

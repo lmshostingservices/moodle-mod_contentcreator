@@ -1944,6 +1944,8 @@ try {
             'subtopicKey' => $imgsubtopickey,
             'sectionId' => $imgsectionid,
         ];
+        // 16.4.52: the course industry's meaning of words such as "mask" (a skincare treatment in beauty, not PPE).
+        $payload = \mod_contentcreator\local\picture_words::apply($payload);
         // The client's logo, to be drawn onto the shirt, hat, vehicle door or building (v16.3.0).
         $clientlogo = $byokimage ? null : \mod_contentcreator\local\clientlogo::payload((int)$cmid);
         if ($clientlogo !== null) {
