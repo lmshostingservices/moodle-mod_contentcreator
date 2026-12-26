@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.42 (2026-12-26)
+
+- Back behaves like Next: if the voiceover was playing, the earlier page carries on with its own voiceover; if it was paused, it stays paused. Back used to go silent every time.
+- Knowledge Checks: the bottom of a question (feedback, Try again, Check answer) no longer slips behind the bottom bar after the page is scrolled. Moodle scrolls the page inside its own container, and the player was not re-measuring when that happened.
+- What you need to do: nothing.
+
 ## 16.4.41 (2026-12-26)
 
 - Class insights redesigned: a coloured header, headline tiles with progress rings and numbers that count up, criterion bars that grow in and are coloured pass, close or low, hardest questions with score rings coloured by score (100% no longer shows in red), an animated drop-off chart and a rounded learner table.

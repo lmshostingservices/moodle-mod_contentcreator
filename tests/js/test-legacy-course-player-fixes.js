@@ -397,6 +397,7 @@ const previousShell = {
     state: {layer: null, peek: null},
     screenIn: {querySelector: function() { return null; }, scrollTop: 0},
     pauseVoiceoverForNavigation: function() {},
+    continueIfListening: function() {},
     sync: function() { previousSyncCount++; },
     model: {cur: 2, items: [{}, {}, {}]},
     go: function() {}

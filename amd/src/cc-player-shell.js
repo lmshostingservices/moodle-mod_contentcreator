@@ -1046,11 +1046,27 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             window.setTimeout(function() {
                 self.avoidToggle();
             }, 800);
-            window.addEventListener('scroll', function() {
+            // 16.4.0: scrolling the page moves the frame against the pinned bar.
+            // 16.4.42: Moodle's drawer layout scrolls #page, not the window, and a window listener never heard it:
+            // after a scroll inside #page the bar's reserved space stayed stale and the bottom of a Knowledge Check
+            // (feedback, Try again) sat behind the bar. Listen in the capture phase, so a scroll of any element
+            // counts, at most once a frame; scrolls inside the player's own panes don't move the frame.
+            var pinQueued = false;
+            document.addEventListener('scroll', function(e) {
+                var t = e.target;
+                if (t && t.nodeType === 1 && self.root.contains(t)) {
+                    return;
+                }
                 self.avoidToggle();
-                // 16.4.0: scrolling the page moves the frame against the pinned bar.
-                self.pinBar();
-            }, {passive: true});
+                if (pinQueued) {
+                    return;
+                }
+                pinQueued = true;
+                window.requestAnimationFrame(function() {
+                    pinQueued = false;
+                    self.pinBar();
+                });
+            }, {passive: true, capture: true});
             // v16.0.7: the player may already have drawn its classic overview before this shell
             // was attached; draw the welcome page in its place.
             if (player.currentView === 'topics' && player.render) {
@@ -4425,11 +4441,41 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.go(items.length - 1, true);
         },
 
+        /**
+         * 16.4.42 (Jamie, 26 Dec 2026, "do a full code check of the back and next button under both conditions"):
+         * Back and Next behave the same. Paused stays paused; listening carries on with the new position's OWN
+         * voiceover once it is on screen. Pressing Back, Next or Pause again within 700ms cancels it (navSeq).
+         *
+         * @param {Boolean} listening Whether the learner was listening when they pressed the button.
+         */
+        continueIfListening: function(listening) {
+            var self = this;
+            var p = this.player;
+            if (!listening) {
+                return;
+            }
+            p._narrationActive = true;
+            var seqAtPress = this.navSeq;
+            window.setTimeout(function() {
+                if (self.navSeq !== seqAtPress || self._userPaused) {
+                    return;
+                }
+                var a = p.currentAudio;
+                var btn = self.screenIn && self.screenIn.querySelector('.cc5-voiceover-btn-large:not(:disabled)');
+                if (btn && p.voiceoverEnabled && !p.voiceoverMuted && !(a && !a.paused)) {
+                    btn.click();
+                    self.bar();
+                }
+            }, 700);
+        },
+
         prev: function() {
             var p = this.player;
             var st = this.state;
             // 16.4.2: Back gives the same clean slate as Next: whatever is talking stops and rewinds.
+            // 16.4.42: and, like Next, a learner who was listening hears the earlier page's own voiceover.
             this.pauseVoiceoverForNavigation();
+            var listening = this._wasListening;
             this._wasListening = false;
             if (st.layer === 'check' && st.qi > 0) {
                 st.qi--;
@@ -4451,6 +4497,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     st.peek = cur - 1;
                     this.sync();
                     this.screenIn.scrollTop = 0;
+                    this.continueIfListening(listening);
                     return;
                 }
                 // Use the player's slide index directly. The classic previous button is
@@ -4460,6 +4507,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.pauseVoiceoverForNavigation();
                     p.navigateToSlide(p.currentSlideIndex - 1);
                     this.sync();
+                    this.continueIfListening(listening);
                     return;
                 }
                 var realPrev = this.screenIn.querySelector('.cc5-slide-nav [data-action="prev"]');
