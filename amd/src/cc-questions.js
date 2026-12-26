@@ -375,6 +375,11 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
             })();
                 break;
             case 'category_sort': (function() {
+                // 16.4.46: with two groups and one of them negative ("Not part of ..."), the other is the positive one.
+                var negName = /^\s*(un|not\b|no\b|don'?t|never|avoid|wrong|incorrect|false|bad|hazard|danger|myth)/i;
+                var pairTone = q.categories.length === 2 && q.categories.filter(function(c) {
+                    return c.tone === 'bad' || (!c.tone && negName.test(c.name));
+                }).length === 1;
                 root.innerHTML = '<div class="cc16-q-dnd"><div class="cc16-q-buckets">' + q.categories.map(function(c, ci) {
                     // 16.4.0: a group with a tone (converted from the old Do's / Don'ts activity) is drawn as the old
                     // activity drew it: a green tick or a red cross in an outlined tile before the heading.
@@ -384,6 +389,9 @@ define(['mod_contentcreator/cc-dnd', 'mod_contentcreator/cc-sfx'], function(DnD,
                     if (!tone && /^\s*(un|not\b|no\b|don'?t|never|avoid|wrong|incorrect|false|bad|hazard|danger|myth)/i.test(c.name)) {
                         tone = 'bad';
                     } else if (!tone && /^\s*(safe|yes\b|do\b|do'?s\b|right|correct|true|good|fact)/i.test(c.name)) {
+                        tone = 'good';
+                    }
+                    if (!tone && pairTone) {
                         tone = 'good';
                     }
                     return '<div class="cc16-q-bucket cc16-slot' + (tone ? ' cc16-q-bucket--' + tone : ' cc16-q-bucket--c' + (ci % 4)) +

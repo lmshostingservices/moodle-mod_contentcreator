@@ -15686,3 +15686,10 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
         animation: none !important;
     }
 }
+
+/* 16.4.46: empty drop slots (matching, gaps) show where to drop in the theme colour. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-match-row .cc16-q-dnd:not(.is-over, .is-ready, .is-right, .is-wrong),
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-gap:not(.is-over, .is-ready, .is-selected, .is-right, .is-wrong) {
+    border-color: color-mix(in srgb, var(--cc16-strong) 40%, #c9ced4);
+    background: var(--q-tint);
+}
