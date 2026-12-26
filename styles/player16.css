@@ -15419,6 +15419,32 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     color: var(--q-bad);
 }
 
+/* Selected, focus and drop states follow the theme colour too (they were fixed Moodle blue, so a selected answer
+   showed a blue fill inside a theme-coloured border). Selected = full outline, the same colour at 10%, a soft ring. */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body {
+    --tint: color-mix(in srgb, var(--cc16-strong) 8%, transparent);
+    --tint2: color-mix(in srgb, var(--cc16-strong) 16%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opt[aria-checked="true"]:not(.is-right):not(.is-wrong) {
+    border-color: var(--cc16-strong);
+    background: color-mix(in srgb, var(--cc16-strong) 10%, #fff);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-strong) 18%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body :is(button, select, input):focus-visible,
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body :is(.cc16-q-gapin, select.cc16-q-gap):focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-strong) 22%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-pin {
+    box-shadow: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 0 0 6px color-mix(in srgb, var(--cc16-strong) 14%, transparent);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-flip:focus-visible .cc16-q-flip-face {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc16-strong) 22%, transparent);
+}
+
 /* The True and False icons take their button's colour (the cross was amber beside a red outline). */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"]:not(.is-right):not(.is-wrong) > .fa-check {
     color: var(--q-good);
