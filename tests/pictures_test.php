@@ -28,7 +28,7 @@ use mod_contentcreator\local\pictures;
  */
 final class pictures_test extends \advanced_testcase {
     /**
-     * A card whose title is an empty string takes the slide's title (16.4.51: every Casey picture failed with
+     * A card whose title is an empty string takes the slide's title (16.4.51: every picture failed with
      * "slide has no title" because ?? does not skip an empty string).
      */
     public function test_request_uses_slide_title_when_card_title_is_empty(): void {

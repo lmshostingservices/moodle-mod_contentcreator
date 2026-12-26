@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.58 (2026-12-27)
+
+- Tidied the release notes and code comments. Nothing changes in how the activity looks or works.
+- What you need to do: nothing.
+
 ## 16.4.57 (2026-12-26)
 
 Found by testing every route (Workplace, Policy & Compliance, University, General, Topics and Text) on live courses:
@@ -34,7 +39,7 @@ Found by testing every route (Workplace, Policy & Compliance, University, Genera
 
 ## 16.4.51 (2026-12-26)
 
-- Fixed the background picture drawing stopping for good on courses whose text cards have an empty title (Casey College: every run failed with "slide has no title" and drew nothing, so most slides never got a picture for each text card). The slide's title is now used, as intended.
+- Fixed the background picture drawing stopping for good on courses whose text cards have an empty title (every run failed with "slide has no title" and drew nothing, so most slides never got a picture for each text card). The slide's title is now used, as intended.
 - A picture that cannot be drawn is skipped for the rest of the run instead of being retried first every time, so one bad card no longer blocks every picture after it. Only the picture service itself failing (no key, no credits, no answer) pauses the run.
 
 ## 16.4.50 (2026-12-26)

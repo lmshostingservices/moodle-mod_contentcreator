@@ -347,7 +347,7 @@ class pictures {
             $parts = self::text_parts($card);
             $body = 'This picture shows only this point: ' . ($parts[$job['part']] ?? $body);
         }
-        // 16.4.51 (Casey College, 26 Dec 2026): older cards carry an empty title (""), and ?? does not skip an empty
+        // 16.4.51 (26 Dec 2026): older cards carry an empty title (""), and ?? does not skip an empty
         // string, so the slide's own title was never reached and every picture failed with "slide has no title".
         $title = '';
         foreach ([$card['title'] ?? '', $card['heading'] ?? '', $section['title'] ?? '', $section['heading'] ?? ''] as $cand) {

@@ -19,7 +19,7 @@ namespace mod_contentcreator\local;
 /**
  * Industry word meanings for slide pictures.
  *
- * 16.4.52 (Jamie, 26 Dec 2026, Casey College of Beauty): "the deluxe exfoliation and mask stages" came back as a nail
+ * 16.4.52 (26 Dec 2026): "the deluxe exfoliation and mask stages" came back as a nail
  * technician wearing a plastic face shield. In beauty a mask is a skincare treatment on the client's face, not
  * protective equipment. The picture service reads words in their everyday sense unless it is told otherwise, so each
  * picture request now carries the meaning of any such word in the course's own industry.
