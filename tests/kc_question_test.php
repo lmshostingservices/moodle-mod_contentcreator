@@ -107,6 +107,16 @@ final class kc_question_test extends \basic_testcase {
             'targets' => [['id' => 't1', 'x' => 1, 'y' => 1], ['id' => 't2', 'x' => 2, 'y' => 2]]], 'correctTargetId' => 't1',
             'feedbackCorrect' => 'x', 'feedbackIncorrect' => 'y']);
         $this->assertContains('needspicture', array_column(\mod_contentcreator\local\kc\quality::check($pic), 'code'));
+        // 16.4.49: a reason on every option is feedback; with no reasons and no feedback it is still flagged.
+        $reasons = question::repair(['type' => 'single', 'prompt' => 'Which is a harness?', 'options' => [
+            ['id' => 'a', 'text' => 'A full body harness', 'correct' => true, 'reason' => 'It spreads the load.'],
+            ['id' => 'b', 'text' => 'A lanyard', 'reason' => 'A lanyard connects, it does not hold you.'],
+        ]]);
+        $this->assertNotContains('nofeedback', array_column(\mod_contentcreator\local\kc\quality::check($reasons), 'code'));
+        $none = question::repair(['type' => 'single', 'prompt' => 'Which is a harness?', 'options' => [
+            ['id' => 'a', 'text' => 'A full body harness', 'correct' => true], ['id' => 'b', 'text' => 'A lanyard'],
+        ]]);
+        $this->assertContains('nofeedback', array_column(\mod_contentcreator\local\kc\quality::check($none), 'code'));
     }
 
     /**

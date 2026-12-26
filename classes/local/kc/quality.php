@@ -84,10 +84,17 @@ class quality {
                 }
             }
         }
-        $needfeedback = !in_array($type, ['scenario'], true);
+        // 16.4.49: flip cards have no wrong answer, so there is nothing to give feedback on.
+        $needfeedback = !in_array($type, ['scenario', 'flip_cards'], true);
         $fbright = trim((string)($q['feedbackCorrect'] ?? ''));
         $fbwrong = trim((string)($q['feedbackIncorrect'] ?? ''));
-        if ($needfeedback && ($fbright === '' || $fbwrong === '')) {
+        // 16.4.49: a reason on every option is the feedback learners see (the player shows the chosen option's
+        // reason), so a question written that way is not missing feedback.
+        $opts = is_array($q['options'] ?? null) ? $q['options'] : [];
+        $everyreason = count($opts) > 1 && count(array_filter($opts, function ($o) {
+            return trim((string)($o['reason'] ?? '')) !== '';
+        })) === count($opts);
+        if ($needfeedback && !$everyreason && ($fbright === '' || $fbwrong === '')) {
             $add('nofeedback');
         }
         if (in_array($type, ['single', 'multiple', 'odd_one_out', 'spot_mistake', 'image_cards'], true)) {
