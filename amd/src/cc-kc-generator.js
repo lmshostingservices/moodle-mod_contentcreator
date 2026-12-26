@@ -84,6 +84,8 @@ define(['core/ajax', 'mod_contentcreator/cc-state'], function(Ajax, CcState) {
         'sentence is already complete, so never ask to complete or fill it. slider: ask for one number that the content ' +
         'states, and say the unit. fill_gap: each gap has one clear answer from the content; list real alternatives.\n' +
         '- Plain, friendly language at the learner\'s level. Keep options and cards under 12 words so they fit on a phone.\n' +
+        '- Write in the language given. For Australian English (en-AU, the default), use Australian spelling: organise, ' +
+        'minimise, authorised, colour, centre, licence (noun).\n' +
         '- Wrong options are plausible: real misconceptions, never jokes.\n' +
         '- feedbackCorrect says why it is right. feedbackIncorrect kindly teaches the right answer.\n' +
         '- hint nudges without giving the answer away.\n' +

@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.49 (2026-12-26)
+
+- Questions tab: the editor fields are labelled Question, Hint, Feedback when right and Feedback when wrong (they read Questions, Show hints, Correct and Not quite). On an approved question the button that takes it away from learners now says Hide from learners, not Waiting for review.
+- Glossary tab: each term now has the full width of its card, with Full form underneath, so long terms read in full (they were cut off).
+- The glossary writer and the question writer use Australian spelling for Australian English courses (organise, minimise, authorised, colour).
+- Results screen: the amber "Below the pass mark" flag sits on one line, in a smaller size that fits narrow topic cards.
+
 ## 16.4.48 (2026-12-26)
 
 - Typed gaps forgive two swapped letters ("complaince" for "compliance"), as they already forgave one wrong or missing letter.
@@ -9,7 +16,6 @@
 - Plugin settings: the Site ID and API key help text names LMS Labs (it named another product).
 - Narration links now carry a stamp of their recording, so a web server or proxy can never keep serving an old or failed copy of a clip (one topic on the demo site had no voice because the server kept replaying a cached error). Re-recorded clips are always fetched fresh.
 - Results screen: a topic below the pass mark now shows an amber "Below the pass mark" flag, and the summary line points to it. It used to say "criteria marked in orange", but the topic cards take turns in colour, so a passed topic could be orange and a failed one green.
-- Questions tab: the editor fields are labelled Question, Hint, Feedback when right and Feedback when wrong (they read Questions, Show hints, Correct and Not quite). On an approved question the button that takes it away from learners now says Hide from learners, not Waiting for review.
 
 ## 16.4.47 (2026-12-26)
 

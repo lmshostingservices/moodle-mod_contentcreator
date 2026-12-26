@@ -1052,7 +1052,9 @@ function(Ajax, Notification, Config, Q, CcState) {
             fd.append('language', this.language || 'en-AU');
             fd.append('systemprompt', 'You write clear glossaries for workplace training. Pick the 15 to 40 terms a new ' +
                 'learner most needs from the content: jargon, acronyms, legal and technical words. Define each in one or two ' +
-                'plain sentences using only what the content says, and give a short workplace example. Return ONLY JSON: ' +
+                'plain sentences using only what the content says, and give a short workplace example. Write in the language ' +
+                'given; for Australian English (en-AU, the default) use Australian spelling (organise, minimise, authorised, ' +
+                'colour). Return ONLY JSON: ' +
                 '{"terms":[{"term":"...","expansion":"full form for an acronym, else empty","definition":"...","example":"..."}]}');
             fd.append('userprompt', 'Language: ' + this.language + '\n\n<content>\n' + this.topics.map(function(t) {
                 return t.text;

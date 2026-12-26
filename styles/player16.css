@@ -12625,12 +12625,15 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     align-items: center;
     gap: 8px;
     align-self: flex-start;
-    padding: 4px 12px;
+    padding: 4px 10px;
     border: 1px solid var(--cc16-amber);
     border-radius: 6px;
     background: #fdf3e2;
     color: #7a4a00;
+    font-size: 14px;
     font-weight: 600;
+    line-height: 20px;
+    white-space: nowrap;
 }
 
 .cc16 .cc16-rs-crit {
@@ -14866,9 +14869,15 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
 
 .cc16-gl-head {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) 32px;
+    grid-template-columns: 44px minmax(0, 1fr) 32px;
     align-items: end;
     gap: 12px;
+}
+
+/* 16.4.48: the term gets the full width of the card (long terms were cut off); the full form sits under it. */
+.cc16-gl-head > .cc16-gl-f:not(.cc16-gl-term) {
+    grid-column: 2 / 3;
+    grid-row: 2;
 }
 
 .cc16-gl-ini {
