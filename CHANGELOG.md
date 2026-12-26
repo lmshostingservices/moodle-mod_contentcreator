@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.30 (2026-12-26)
+
+- The player and its menu reach down to the bottom bar on sites whose page keeps room for Moodle's Previous / Next footer (seen on Moodle 5.3). Before, a white band about 64px tall was left under the menu and the slide.
+- What you need to do: nothing.
+
 ## 16.4.29 (2026-12-26)
 
 - Tidied the developer notes and a code comment that ship with the plugin. Nothing changes on screen.

@@ -14369,3 +14369,10 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     inline-size: 24px;
     block-size: 20px;
 }
+
+/* 16.4.30 (Jamie, 26 Dec 2026, Casey College admin view: white band under the player and its menu). Moodle keeps a
+   bottom margin on the page for its sticky Previous / Next footer. The player hides that footer, but the margin stayed,
+   so the page's scroll area ended 64px above the window and the player was sized to that shorter area. */
+body:has(#cc16) #page.drawers.hasstickyfooter {
+    margin-bottom: 0 !important;
+}
