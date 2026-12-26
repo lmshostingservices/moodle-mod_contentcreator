@@ -447,6 +447,10 @@ class strings {
             'family_Text' => 'p16t_family_text',
             'family_Visual' => 'p16t_family_visual',
             'family_Workplace' => 'p16t_family_workplace',
+            'fieldHint' => 'p16t_fieldhint',
+            'fieldPrompt' => 'p16t_fieldprompt',
+            'fieldRight' => 'p16t_fieldright',
+            'fieldWrong' => 'p16t_fieldwrong',
             'filterAll' => 'p16t_filterall',
             'final' => 'p16t_final',
             'firstQuestions' => 'p16t_firstquestions',
@@ -546,6 +550,7 @@ class strings {
             'term' => 'p16t_term',
             'topicN' => 'p16t_topicn',
             'typesInUse' => 'p16t_typesinuse',
+            'unapprove' => 'p16t_unapprove',
             'viewAsLearner' => 'p16t_viewaslearner',
             'writeGlossary' => 'p16t_writeglossary',
         ];

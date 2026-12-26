@@ -595,8 +595,8 @@ function(Ajax, Notification, Config, Q, CcState) {
                                 return '<li class="cc16-issue--' + esc(it.level) + '">' + esc(S['issue_' + it.code] || it.code) + '</li>';
                             }).join('') + '</ul></div>' : '') + '<div class="cc16-key"><b>' + esc(S.answerKey) + ':</b> ' +
                             esc(self.keyText(qq)) + '</div><div style="display:grid;gap:8px;margin-top:12px">' +
-                            [['prompt', self.PS.questions], ['hint', S.hints], ['feedbackCorrect', self.PS.correct],
-                                ['feedbackIncorrect', self.PS.notQuite]].map(function(f) {
+                            [['prompt', S.fieldPrompt], ['hint', S.fieldHint], ['feedbackCorrect', S.fieldRight],
+                                ['feedbackIncorrect', S.fieldWrong]].map(function(f) {
                                 return '<label class="cc16-small"><span>' + esc(f[1]) + '</span><textarea class="cc16-field" rows="2" ' +
                                     'data-qf="' + i + ':' + f[0] + '" style="min-height:60px;padding:8px 12px">' + esc(qq[f[0]] || '') +
                                     '</textarea></label>';
@@ -604,7 +604,7 @@ function(Ajax, Notification, Config, Q, CcState) {
                             'data-qjson="' + i + '" style="font-family:monospace;font-size:13px;padding:8px 12px">' +
                             esc(JSON.stringify(qq, null, 2)) + '</textarea></details></div><div class="cc16-row">' +
                             '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-approve="' + i + '">' +
-                            fa(q.approved ? 'eye-slash' : 'check') + ' ' + esc(q.approved ? S.notApproved : S.approve) + '</button>' +
+                            fa(q.approved ? 'eye-slash' : 'check') + ' ' + esc(q.approved ? S.unapprove : S.approve) + '</button>' +
                             '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm" data-saveq="' + i + '">' +
                             esc(S.save) + '</button><span class="cc16-grow"></span><button type="button" class="cc16-btn ' +
                             'cc16-btn--danger cc16-btn--sm" data-delete="' + i + '">' + fa('trash-can', 'regular') + ' ' + esc(S.delete) +
