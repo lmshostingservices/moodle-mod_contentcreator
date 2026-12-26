@@ -740,3 +740,10 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Bottom bar (`pinBar`): the bar sits directly UNDER the frame (bottom = max(sticky footer, innerHeight - frame bottom - bar height)); it is pinned to the window only while the frame runs past it. 16.4.55 attached it to the frame's bottom edge instead and left a 57px empty strip in normal view - don't repeat that.
 - Edit mode (`fit()` editing branch): frame height = band height - the frame's offset below the band top (measured from page top) - bar height, floor 520, so frame + bar fit the window under Moodle's activity header and edit controls.
 - Measure all three after any change here: normal view (CB 1104), view-as student, Moodle Edit mode on (Casey 11): bar top == frame bottom, bar bottom <= window bottom.
+
+## 16.4.57 (26 Dec 2026) - route tests
+- Test every route, not just VET, after any player change. CB test activities: VET 1104, General 1513, Workplace 1368, Policy 1510, University 1664, Topics & Text 1517.
+- Topics & Text cards can be saved with no title/heading field (only paragraphs, keyTerms...). cc-card-slots names them from keyTerms[0], else the first sentence; the menu reads the same rendered heading. Never show noContentYet over a card that has paragraphs.
+- Policy meta: gatherPolicyMeta() must not overwrite values with '' when the step-2 inputs are no longer in the DOM; it also runs on the 2->3 step change.
+- extras_teacher_get 'configured' is true if kcconfig OR questions exist, otherwise new courses show the old-course KC prompt.
+- Release desk: pushing a newer version to main makes a stalled older candidate fail Resume with release-downgrade-rejected. Discard it and release the newer commit.
