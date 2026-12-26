@@ -10,9 +10,10 @@
    that must beat them have to match it. */
 /* stylelint-disable declaration-no-important */
 
-/* 1. Tokens */
+/* 1. Tokens (16.4.36: .cc16-ask is the checks-page dialog, which sits on <body>) */
 .cc16,
-.cc16-admin {
+.cc16-admin,
+.cc16-ask {
     --cc16-accent: #0f6cbf;
     --cc16-strong: #0f6cbf;
     --cc16-tint: color-mix(in srgb, var(--cc16-accent) 9%, #fff);
