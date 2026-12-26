@@ -15013,8 +15013,19 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     animation: cc16-pv-in 400ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+.cc16-ins .cc16-ins-hero {
+    justify-content: flex-start;
+}
+
 .cc16-ins .cc16-ins-hero .cc16-lead {
+    flex: 1 1 auto;
+    max-width: none;
     margin: 0;
+    text-align: left;
+}
+
+.cc16-ins .cc16-ins-hero .cc16-btn {
+    margin-left: auto;
 }
 
 .cc16-ins-hero-ic {
@@ -15075,7 +15086,12 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     --tone: #008196;
 }
 
-.cc16-ins .cc16-kpi .cc16-stat {
+.cc16-admin.cc16-ins .cc16-kpi .cc16-stat {
+    margin: 4px 0 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
     color: #1d2125;
 }
 

@@ -118,7 +118,7 @@ $avgok = $data['average'] !== null && $data['average'] >= $data['passmark'];
 // Each tile: label, value, note, delta class, icon, tone, ring percentage (null shows the icon tile).
 $kpis = [
     [$str('completed'), $str('nofm', (object)['n' => $data['completed'], 'm' => $n]),
-        $str('pctofclass', $donepct), 'is-up', 'arrow-trend-up', 'green', $donepct],
+        $str('pctofclass', $donepct), $donepct ? 'is-up' : '', 'arrow-trend-up', 'green', $donepct],
     [$str('average'), $data['average'] === null ? '-' : $data['average'] . '%', $str('passmarkis', $data['passmark']),
         $avgok ? 'is-up' : 'is-down', 'bullseye', $avgok || $data['average'] === null ? 'blue' : 'amber',
         $data['average'] === null ? null : (int)$data['average']],

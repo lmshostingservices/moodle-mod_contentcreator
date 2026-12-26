@@ -1,6 +1,6 @@
 # Changelog
 
-## 16.4.40 (2026-12-26)
+## 16.4.41 (2026-12-26)
 
 - Class insights redesigned: a coloured header, headline tiles with progress rings and numbers that count up, criterion bars that grow in and are coloured pass, close or low, hardest questions with score rings coloured by score (100% no longer shows in red), an animated drop-off chart and a rounded learner table.
 - Knowledge checks now use every question type you tick, in turn. With 7, 14 or 21 types ticked, the plan used only a few of them (21 ticked and 40 questions gave just 6 types). This applied on the knowledge checks page and in the course wizard. Write or add questions again to get the wider mix.

@@ -690,3 +690,12 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Fix: `ondemand::is_activity_kc_text($cm, $text)` lets a learner's miss through only when sectionId starts `kcq`/`kcf` and every sentence (after a heading of up to three words such as "Correct.") is a whole sentence of this activity's approved `contentcreator_kcq.questionjson`, or a player question instruction string (`p16_q*`). Arbitrary text still returns errorgenerationstaffonly (tested live in student view).
 - Testing trap: "View as student" in the Harbourline header means you are a learner for these calls.
 - Testing trap: a background tab stops requestAnimationFrame, so slides do not render while audio carries on. The audit recorder overrides rAF/document.hidden in the page.
+
+## 26 Dec 2026 (16.4.36 to 16.4.41)
+
+- **Square reset scope.** player16.css has one blanket `.cc16.cc16 * { border-radius: 0 !important }`. Since 16.4.36 it is limited with `:not(:where(.cc16-layer *, .cc16-wl-host *, .cc16-act-shell *, .cc5-activity-in-view *, .cc5-slide-content[data-slide-type="activity"] *))`, so Knowledge Check screens, the welcome page and activity pages keep their own MDS radius. `:where()` keeps the rule at (0,2,0); don't change it to a plain `:not()` list, which raises specificity and starts beating rules it used to lose to. Structural parts (frame, bars, menu, lesson pictures) stay square.
+- **Notification.confirm on current Moodle** shows its second button as "Cancel" but still runs the second callback. Never put a real action on that callback. The checks page now uses its own `.cc16-ask` dialog (on `<body>`; the `.cc16-ask` class is in the token rule so its buttons get the `--cc16-*` variables).
+- **Same version = stale CSS.** The stylesheet URL is `?ver=<version>`; reinstalling a ZIP with an unchanged version leaves browsers on the old CSS. Always bump before handing a build over for testing.
+- **Knowledge Check type planner** (checks page `plan()` and `cc-kc-generator.js`): `types[i % types.length]`. The old `(i * 7 + ...) % n` only reached a few types when 7, 14 or 21 were ticked. Guarded by tests/js/test-kc-type-spread.js.
+- **Admin pages** (checks, glossary, insights): `.cc16-card` is 12px. Insights adds `.cc16-ins` on the root; the theme styles `.cc16-stat` with a white box, overridden under `.cc16-admin.cc16-ins`.
+- **Entrance animations on the checks page** run once per page load (`_pvShown`, `_glShown`), because the page re-renders on every click.
