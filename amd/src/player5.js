@@ -12326,6 +12326,25 @@ define([
                                     });
                                 }
                             }
+                            // 16.4.49: every text card's own picture can be reused too.
+                            (section.cards || []).forEach(function(card) {
+                                if (!card) {
+                                    return;
+                                }
+                                [card.image, card.imageBad].concat(Array.isArray(card.partImages) ? card.partImages : [])
+                                    .forEach(function(pic) {
+                                        if (pic && pic.url && !seenUrls[pic.url]) {
+                                            seenUrls[pic.url] = true;
+                                            allImages.push({
+                                                url: pic.url,
+                                                prompt: pic.prompt || card.title || section.title || 'Slide image',
+                                                sourceSlide: (topicIndex + 1) + '.' + (sectionIndex + 1) + ' ' +
+                                                    (card.title || section.title || 'Slide'),
+                                                inUse: true
+                                            });
+                                        }
+                                    });
+                            });
                         });
                     }
                 });
@@ -12493,13 +12512,13 @@ define([
             
             var selectedImage = allImages[galleryIndex];
             
-            // Update manifest with selected image
-            self.manifest.topics[sectionData.topicIndex].sections[sectionData.sectionIndex].image = {
+            // Update manifest with selected image (16.4.49: on the picture the editor chose, a card's own included).
+            var onCard = self.putPic(sectionData, {
                 url: selectedImage.url,
                 type: 'gallery',
                 prompt: selectedImage.prompt,
                 selectedAt: new Date().toISOString()
-            };
+            });
             
             // v7.2.48: Only remove from gallery array if it was an unused gallery image
             // Images already in use on slides stay there (they're being copied to this slide)
@@ -12524,8 +12543,11 @@ define([
                 ccError('Manifest save failed after image removal', error);
             });
 
-            // Re-render
-            self.render();
+            // Re-render (a card's own picture is swapped in place, so the teacher stays on the same card).
+            if (!onCard) {
+                self.render();
+            }
+            self.repaintPic();
             
             // Close modal
             $('.cc5-gallery-modal-overlay').remove();
