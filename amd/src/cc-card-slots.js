@@ -349,7 +349,7 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
      * 16.4.4 (Jamie, 25 Dec 2026): the text cards a slide shows, in screen order, so each one can have a
      * picture of its own (card.partImages[i]). Mirrors the renderers: scene parts, mental-model steps and
      * concept insights when the card has them, otherwise the sentence beats of its content on story,
-     * concept and applied cards. Other card types (mistakes, good/avoid, summaries) return none.
+     * concept and applied cards, and each mistake on a mistakes card (16.4.31). Good/avoid and summaries return none.
      *
      * @param {Object} card A slide (one entry of section.cards).
      * @return {Array} Plain strings, one per text card.
@@ -387,6 +387,22 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
         if (type === 'hook-scenario' || type === 'applied-scenario' || type === 'concept-explainer') {
             var content = card.content || card.bodyText || card.description || '';
             return content ? splitIntoBeats(content) : [];
+        }
+        // 16.4.31 (Jamie, 26 Dec 2026, "this slide didn't change images for each text card"): each mistake is a text
+        // card too, so it has a picture of its own. Same items, same limit of four as renderMistakesCard().
+        if (type === 'mistakes') {
+            var mitems = (Array.isArray(card.items) && card.items.length) ? card.items :
+                (card.errorItems || card.pitfallItems || []);
+            return mitems.slice(0, 4).map(function(item) {
+                if (typeof item === 'string') {
+                    return item.trim();
+                }
+                var m = (item && (item.mistake || item.error || item.pitfall)) || '';
+                var c = (item && item.consequence) || '';
+                return (m + (m && c ? '. ' : '') + c).trim();
+            }).filter(function(t) {
+                return !!t;
+            });
         }
         return [];
     }

@@ -120,6 +120,27 @@ class pictures {
                 }
             }
         }
+        // 16.4.31: each mistake on a mistakes card is a text card with a picture of its own (as the player, up to four).
+        if ($type === 'mistakes') {
+            $items = (!empty($card['items']) && is_array($card['items'])) ? $card['items']
+                : (array)($card['errorItems'] ?? $card['pitfallItems'] ?? []);
+            $out = [];
+            foreach (array_slice(array_values($items), 0, 4) as $item) {
+                if (is_string($item)) {
+                    $t = trim($item);
+                } else if (is_array($item)) {
+                    $m = (string)($item['mistake'] ?? $item['error'] ?? $item['pitfall'] ?? '');
+                    $c = (string)($item['consequence'] ?? '');
+                    $t = trim($m . ($m !== '' && $c !== '' ? '. ' : '') . $c);
+                } else {
+                    $t = '';
+                }
+                if ($t !== '') {
+                    $out[] = $t;
+                }
+            }
+            return $out;
+        }
         return [];
     }
 

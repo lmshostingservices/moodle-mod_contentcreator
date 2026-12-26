@@ -2459,10 +2459,15 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             this.subFor = scope;
             this.subU = st;
             // 16.4.4: the text card being read decides which of the slide's pictures is shown.
-            var partEls = Array.prototype.slice.call(scope.querySelectorAll('.cc5-scene-part, .cc5-concept-insight, .cc5-insight-chip'));
+            // 16.4.31: each mistake is a text card with its own picture; its red and green halves share it.
+            var partEls = Array.prototype.slice.call(scope.querySelectorAll(
+                '.cc5-scene-part, .cc5-concept-insight, .cc5-insight-chip, .cc5-mistake-item'));
             this.partNow = 0;
             var showPart = function(el) {
                 var pi = partEls.indexOf(el);
+                if (pi < 0 && el && el.closest) {
+                    pi = partEls.indexOf(el.closest('.cc5-mistake-item'));
+                }
                 if (pi >= 0 && pi !== self.partNow && self.subU === st) {
                     self.partNow = pi;
                     self.cardPicture();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.31 (2026-12-26)
+
+- Mistake slides: each mistake now has a picture of its own, shown while that mistake is read, like the other text cards. Pictures for existing courses are drawn in the background at no cost; until a mistake's picture is ready, the slide's picture stays.
+- What you need to do: nothing.
+
 ## 16.4.30 (2026-12-26)
 
 - The player and its menu reach down to the bottom bar on sites whose page keeps room for Moodle's Previous / Next footer (seen on Moodle 5.3). Before, a white band about 64px tall was left under the menu and the slide.
