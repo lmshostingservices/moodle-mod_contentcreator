@@ -15419,6 +15419,15 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     color: var(--q-bad);
 }
 
+/* The True and False icons take their button's colour (the cross was amber beside a red outline). */
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="1"]:not(.is-right):not(.is-wrong) > .fa-check {
+    color: var(--q-good);
+}
+
+.cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-opts--two .cc16-q-opt[data-v="0"]:not(.is-right):not(.is-wrong) > .fa-xmark {
+    color: var(--q-bad);
+}
+
 /* Swipe: a plain white card with the MDS large shadow; the side buttons outline in green and red. */
 .cc16.cc16.cc16.cc16 .cc16-layer .cc16-q-body .cc16-q-card:not(.is-under) {
     border: 1px solid var(--q-edge);
