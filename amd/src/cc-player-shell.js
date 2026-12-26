@@ -1657,10 +1657,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                         sync.lastSeg = i;
                         sync.holdFor = null;
                         sync.skipPlayMark = true;
+                        return true;
                     }
-                    return;
+                    return false;
                 }
             }
+            return false;
         },
 
         /**
@@ -2594,6 +2596,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     }
                 }
                 var playing = !!a && !a.paused && !a.ended && a.currentTime > 0;
+                // 16.4.33 (Jamie, 26 Dec 2026, "I've paused the voiceover ... the animated voiceover graphic is still
+                // playing"): the bars on the card being read stand still while the voice is paused.
+                self.root.classList.toggle('cc16-vo-still', !playing);
                 if (playing) {
                     st.started = true;
                     var t = a.currentTime;
@@ -3695,6 +3700,13 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             var self = this;
             ['play', 'pause', 'ended'].forEach(function(evt) {
                 aud.addEventListener(evt, function() {
+                    // 16.4.33: a pause that was not a slide change or the clip ending is the learner's (the pause
+                    // button, the "Slide paused" prompt); a play clears it.
+                    if (evt === 'play') {
+                        self._userPaused = false;
+                    } else if (evt === 'pause' && !aud._ccNavStopped && !aud.ended) {
+                        self._userPaused = true;
+                    }
                     self.bar();
                 });
             });
@@ -4020,7 +4032,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 f.el.click();
                 if (listening && !wasLast && !pcCheck) {
                     // Next was pressed while the voice was still going: carry on talking on the new slide.
+                    var seqAtPress = this.navSeq;
                     window.setTimeout(function() {
+                        // 16.4.33: only if the learner has not pressed Back, Next or Pause since.
+                        if (self.navSeq !== seqAtPress || self._userPaused) {
+                            return;
+                        }
                         var a = p.currentAudio;
                         var btn = self.screenIn && self.screenIn.querySelector('.cc5-voiceover-btn-large:not(:disabled)');
                         if (btn && p.voiceoverEnabled && !p.voiceoverMuted && !(a && !a.paused)) {
@@ -4066,7 +4083,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             }
             // v16.3.39: remember whether the learner was listening, so Next can hand that on. Pausing clears the
             // flag the next card reads, and the next slide's voiceover then never started if this one was unfinished.
-            this._wasListening = p._narrationActive === true || !!(p.currentAudio && !p.currentAudio.paused);
+            // 16.4.33: never "listening" once the learner has paused; every navigation gets a new number, so a
+            // delayed start queued by an earlier Next cannot fire on the slide the learner has since moved to.
+            this.navSeq = (this.navSeq || 0) + 1;
+            this._wasListening = !this._userPaused &&
+                (p._narrationActive === true || !!(p.currentAudio && !p.currentAudio.paused));
             // 16.4.2 (Jamie, 25 Dec 2026, "the next button is not stopping the current voiceover ... it needs to be a
             // clear slate"): pausing only player5's currentAudio left other narration sources talking (the slide's
             // section clip behind prose sync, a feedback clip), and a paused clip kept its place. Leaving a slide now
@@ -5759,18 +5780,28 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     }, 400);
                     var aud = p.currentAudio;
                     if (aud && !aud.paused) {
+                        // 16.4.33: the learner paused. Next and Back then leave the new slide quiet too (it used to
+                        // read "was listening" from a flag the pause did not always clear, and talked on).
+                        this._userPaused = true;
                         var pb = this.screenIn.querySelector('.cc5-voiceover-pause-btn');
                         if (pb) {
                             pb.click();
                         } else {
                             aud.pause();
                         }
+                        p._narrationActive = false;
                     } else {
+                        this._userPaused = false;
                         var vb = this.screenIn.querySelector('.cc5-voiceover-btn-large');
                         // 16.4.9: on a slide reached with Back, a topic narrated as one clip plays from THAT slide's
                         // own part, not from wherever the clip was paused (a later slide) or from the topic's start.
-                        this.seekSharedClipToPeek(aud);
-                        if (aud && aud.paused && aud.currentTime > 0 && !aud.ended) {
+                        var placed = this.seekSharedClipToPeek(aud);
+                        // 16.4.33 (Jamie, 26 Dec 2026, "can't be clicking the next button and the voiceover from the
+                        // previous slide plays"): a clip paused by the learner on THIS slide resumes where it stopped.
+                        // A clip that was stopped by leaving a slide belongs to that slide (a topic narrated as one
+                        // clip is still sitting at the old slide's place), so Play starts this slide's own voice.
+                        if (aud && aud.paused && aud.currentTime > 0 && !aud.ended && (placed || !aud._ccNavStopped)) {
+                            aud._ccNavStopped = false;
                             aud.play();
                             p._narrationActive = true;
                         } else if (vb && !vb.disabled) {

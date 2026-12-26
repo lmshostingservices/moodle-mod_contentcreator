@@ -14414,3 +14414,8 @@ body:has(#cc16) #page.drawers.hasstickyfooter {
     text-overflow: clip !important;
     white-space: normal !important;
 }
+
+/* 16.4.33: the voice bars on the card being read stand still while the voice is paused. */
+.cc16.cc16-vo-still .cc16-eq i {
+    animation-play-state: paused !important;
+}

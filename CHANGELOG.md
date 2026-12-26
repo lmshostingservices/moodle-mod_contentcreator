@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.33 (2026-12-26)
+
+- Back and Next with the voice paused: the new slide stays quiet until you press Play, and Play starts that slide's own voice (it could carry on the previous slide's voice, or start talking by itself).
+- Back and Next pressed quickly in a row: a voice start queued by an earlier Next no longer fires on the slide you have since moved to.
+- The voice bars on the card being read stand still while the voice is paused.
+- What you need to do: nothing.
+
 ## 16.4.32 (2026-12-26)
 
 - Mistake cards: no extra space above the heading or at the bottom; they match the other text cards.
