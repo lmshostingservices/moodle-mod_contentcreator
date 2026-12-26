@@ -177,7 +177,8 @@ if ($data['hard']) {
     }
     $hardo .= '</div>';
 } else {
-    $hardo .= '<div class="cc16-empty">' . $fa('clipboard-question') . s($str('noanswers')) . '</div>';
+    $hardo .= '<div class="cc16-empty">' . $fa('clipboard-question') . s($str($data['answered'] ? 'nomisses' : 'noanswers')) .
+        '</div>';
 }
 $hardo .= '</section>';
 $o .= '<section class="cc16-card"><header><div class="cc16-grow"><h2>' . s($str('lookedup')) . '</h2><p>' .

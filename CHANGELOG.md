@@ -7,6 +7,7 @@
 - The glossary writer and the question writer use Australian spelling for Australian English courses (organise, minimise, authorised, colour).
 - Results screen: the amber "Below the pass mark" flag sits on one line, in a smaller size that fits narrow topic cards.
 - Feedback after an answer always starts with a capital letter. When the written feedback began with the same word as the heading ("Correct, these activities..."), the repeat was dropped and the rest started in lower case. The same applies to feedback in the older in-lesson activities.
+- Class insights: only criteria below the pass mark are flagged (a criterion at 100% could be flagged as one of the weakest), and Hardest questions lists only questions somebody got wrong first time. When nobody has missed one, it says so.
 
 ## 16.4.48 (2026-12-26)
 

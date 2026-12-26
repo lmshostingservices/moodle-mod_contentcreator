@@ -215,8 +215,10 @@ class insights {
                         : $q['topicid'] === $c['topicid'];
                 }))];
         }
-        $scored = array_filter($critrows, function ($r) {
-            return $r['score'] !== null;
+        // 16.4.49: only criteria below the pass mark can be flagged as weakest (one scored criterion at 100%
+        // was flagged).
+        $scored = array_filter($critrows, function ($r) use ($pass) {
+            return $r['score'] !== null && $r['score'] < $pass;
         });
         usort($scored, function ($a, $b) {
             return $a['score'] <=> $b['score'];
@@ -239,6 +241,13 @@ class insights {
             if (!empty($wrongs[$qid])) {
                 arsort($wrongs[$qid]);
                 $common = (string)array_key_first($wrongs[$qid]);
+            }
+            $right = count(array_filter($vals, function ($v) {
+                return $v >= 1;
+            }));
+            if ($right === count($vals)) {
+                // 16.4.49: a question everyone got right first time is not one of the hardest.
+                continue;
             }
             $hard[] = ['id' => $qid, 'prompt' => $e['q']['prompt'], 'type' => $e['q']['type'], 'pc' => $e['pc'],
                 'score' => (int)round(count(array_filter($vals, function ($v) {
@@ -292,6 +301,7 @@ class insights {
         });
         return [
             'passmark' => $pass,
+            'answered' => !empty($first),
             'learners' => $learners,
             'completed' => $done,
             'average' => $scores ? (int)round(array_sum($scores) / count($scores)) : null,
