@@ -8351,7 +8351,20 @@ define([
                     }) : (section.cardType ? [section] : []);
                     exportCards.forEach(function(card) {
                         if (!card.cardType) return;
-                        lines.push('Card Type: ' + card.cardType);
+                        // 16.4.54: the name the player shows, not the internal card type ("mental-model").
+                        var _txtSlots = {'hook-scenario': ['sceneSetting', 'Scene Setting'],
+                            'concept-explainer': ['whatThisMeans', 'What This Means'],
+                            'mental-model': ['howToHandleIt', 'How to Handle It'],
+                            'applied-scenario': ['onTheJob', 'On the Job'], 'mistakes': ['watchOutFor', 'Watch Out For'],
+                            'competency-summary': ['youAreReadyWhenYouCan', 'You Are Ready When You Can'],
+                            'decision-point': ['yourDecision', 'Your Decision']};
+                        var _ts = _txtSlots[card.cardType];
+                        var _tl = _ts ? getLabel(_ts[0]) : '';
+                        lines.push(_ts ? ((_tl && _tl !== _ts[0]) ? _tl : _ts[1]) :
+                            String(card.cardType).replace(/-/g, ' ').replace(/^./, function(c) {
+                                return c.toUpperCase();
+                            }));
+                        if (_ts && card.title) lines.push('  ' + fixGrammar(card.title));
                         if (card.heading) lines.push('  ' + fixGrammar(card.heading));
 
                         // v13.92: Topics-and-Text keeps its body in paragraphs[], and
@@ -8898,9 +8911,13 @@ define([
         exportAsPdf: function() {
             var manifest = this.manifest;
             var topics = manifest.topics || [];
-            var title = manifest.context?.topic || 'Learning Content';
-            var subtitle = manifest.context?.unitCode ? (manifest.context.unitCode + ' - ' + (manifest.context.unitTitle || '')) : '';
-            
+            // 16.4.54: the activity's own name when the course has no topic line (it printed "Learning Content").
+            var _pageName = String(document.title || '').split(' | ')[0].trim();
+            var title = manifest.context?.topic || _pageName || 'Learning Content';
+            var _ut = manifest.context && manifest.context.unitTitle && manifest.context.unitTitle !== manifest.context.unitCode
+                ? manifest.context.unitTitle : '';
+            var subtitle = manifest.context?.unitCode ? (manifest.context.unitCode + (_ut ? ' - ' + _ut : '')) : '';
+
             // Create a printable HTML document
             var printHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8">';
             printHtml += '<title>' + escapeHtml(fixGrammar(title)) + '</title>';
@@ -9145,12 +9162,51 @@ define([
                         // supplied by the platform and deleted from the card, so even the
                         // heading printed as the raw cardType ("overview"). Both fixed here.
                         // v13.94.3: prefer the translated heading when one exists.
-                        var _printHeading = card.heading
+                        // 16.4.54 (Jamie, 26 Dec 2026: the PDF said "mental-model" instead of the slide title): the
+                        // seven slide cards have no heading of their own in the prose table, so the raw card type
+                        // was printed, and the concept card printed its reference document as its heading. The PDF
+                        // now uses the same name the player shows (Scene Setting, What This Means, ...), the
+                        // card's own title under it, and the reference document as a small line.
+                        var _7pdf = {
+                            'hook-scenario': ['sceneSetting', 'Scene Setting'],
+                            'concept-explainer': ['whatThisMeans', 'What This Means'],
+                            'mental-model': ['howToHandleIt', 'How to Handle It'],
+                            'applied-scenario': ['onTheJob', 'On the Job'],
+                            'mistakes': ['watchOutFor', 'Watch Out For'],
+                            'competency-summary': ['youAreReadyWhenYouCan', 'You Are Ready When You Can'],
+                            'decision-point': ['yourDecision', 'Your Decision']
+                        };
+                        var _7pdfPolicy = {
+                            'hook-scenario': ['policyCardScope', 'Scope & Purpose'],
+                            'concept-explainer': ['policyCardSays', 'What the Policy Says'],
+                            'mental-model': ['policyCardDo', 'What You Must Do'],
+                            'mistakes': ['policyCardMisreadings', 'Common Misreadings'],
+                            'competency-summary': ['policyCardGlance', 'Compliance at a Glance'],
+                            'decision-point': ['policyCardCheck', 'Check Your Understanding']
+                        };
+                        var _pdfRoute = String(manifest.mode || manifest.routeMode || section.routeMode || '').trim();
+                        var _slot = (_pdfRoute === 'policy' && _7pdfPolicy[card.cardType]) || _7pdf[card.cardType];
+                        var _slotLabel = '';
+                        if (_slot) {
+                            var _lb = getLabel(_slot[0]);
+                            _slotLabel = (_lb && _lb !== _slot[0]) ? _lb : _slot[1];
+                        }
+                        var _printHeading = _slotLabel || card.heading
                             || ((CcState && typeof CcState.proseHeadingFor === 'function')
                                 ? CcState.proseHeadingFor(card.cardType)
                                 : ((CcState && CcState.PROSE_HEADINGS) || {})[card.cardType])
-                            || card.cardType;
+                            || String(card.cardType || '').replace(/-/g, ' ').replace(/^./, function(c) {
+                                return c.toUpperCase();
+                            });
                         printHtml += '<h4>' + escapeHtml(fixGrammar(_printHeading)) + '</h4>';
+                        if (_slot && card.title && String(card.title).trim() !== _printHeading) {
+                            printHtml += '<p style="margin:0 0 8px 0;font-weight:600;">' + escapeHtml(fixGrammar(card.title)) + '</p>';
+                        }
+                        if (_slot && card.heading && String(card.heading).trim() !== _printHeading &&
+                                String(card.heading).trim() !== String(card.title || '').trim()) {
+                            printHtml += '<p style="margin:0 0 8px 0;font-size:9pt;color:#64748b;">' +
+                                escapeHtml(fixGrammar(card.heading)) + '</p>';
+                        }
                         if (card.paragraphs && card.paragraphs.length) {
                             card.paragraphs.forEach(function(para) {
                                 var _pt = (typeof para === 'string') ? para : (para && (para.text || para.content)) || '';

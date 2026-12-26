@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.54 (2026-12-26)
+
+- Fixed the Export PDF and Export text headings: each card printed its internal type ("hook-scenario", "mental-model") or its reference document as its heading. It now prints the name the player shows (Scene Setting, What This Means, How to Handle It, On the Job, Watch Out For, You Are Ready When You Can), with the card's own title under it and any reference document as a small line.
+- The PDF title is the activity's name when the course has no topic line (it said "Learning Content"), and the unit code is no longer repeated as its own title.
+
 ## 16.4.53 (2026-12-26)
 
 - The scroll arrow no longer shows while the rest of a slide's text cards are still waiting to appear. Cards that have not come in yet keep their space on the page, and that empty space was counted as "more below" (it is also why the old label showed early in a slide). Only text already on screen counts now.
