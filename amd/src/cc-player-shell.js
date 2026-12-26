@@ -2568,6 +2568,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // 16.4.50 (Jamie, 26 Dec 2026): a text card that appears below the fold is brought into view.
                     self.revealInView(s.el);
                 }
+                self.scrollCue();
             };
             var hide = function(i) {
                 var s = steps[i];
@@ -2840,7 +2841,16 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             cue.style.left = Math.max(0, cr.left - sr.left) + 'px';
             cue.style.right = Math.max(0, sr.right - Math.min(cr.right, scr.right)) + 'px';
             cue.style.bottom = Math.max(0, sr.bottom - scr.bottom) + 'px';
-            var more = sc.scrollHeight - sc.clientHeight - sc.scrollTop > 10;
+            // 16.4.50: on a slide the text column scrolls on its own (.cc5-slide-body), not the screen around it.
+            var scroller = col !== sc && col.scrollHeight > col.clientHeight + 4 ? col : sc;
+            if (scroller !== sc && !scroller.hasAttribute('data-cc16-cue')) {
+                scroller.setAttribute('data-cc16-cue', '1');
+                var selfc = this;
+                scroller.addEventListener('scroll', function() {
+                    selfc.scrollCue();
+                }, {passive: true});
+            }
+            var more = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 10;
             cue.classList.toggle('is-on', more && !this.root.classList.contains('cc16--layer'));
         },
 
