@@ -12619,6 +12619,20 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     line-height: 24px;
 }
 
+/* 16.4.49: below the pass mark reads the same on every card colour. */
+.cc16 .cc16-rs-tn--below {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border: 1px solid var(--cc16-amber);
+    border-radius: 6px;
+    background: #fdf3e2;
+    color: #7a4a00;
+    font-weight: 600;
+}
+
 .cc16 .cc16-rs-crit {
     padding: 24px;
     border: 1px solid var(--cc16-tile-line);

@@ -5263,8 +5263,10 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var tried = Math.max(1, self.nextTry(cid) - 1);
                 // v16.3.4: a learner can take any topic's questions again, not only review the topic.
                 return head + '<b>' + ts + '%</b></div>' + title +
-                    '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div><div class="cc16-rs-tn">' +
-                    esc(ts >= pass ? S.resPassedTry.replace('{$a}', tried) : S.resBelowPass) + '</div>' +
+                    '<div class="cc16-rs-bar" aria-hidden="true"><i style="width:' + Math.min(100, ts) + '%"></i></div>' +
+                    // 16.4.49: card colours rotate, so "below the pass mark" is its own amber note, on any card.
+                    (ts >= pass ? '<div class="cc16-rs-tn">' + esc(S.resPassedTry.replace('{$a}', tried)) + '</div>' :
+                        '<div class="cc16-rs-tn cc16-rs-tn--below">' + fa('triangle-exclamation') + ' ' + esc(S.resBelowPass) + '</div>') +
                     '<button type="button" class="cc16-btn cc16-btn--secondary cc16-btn--sm cc16-rs-retry" data-act="retryTopic" ' +
                     'data-tid="' + esc(String(cid)) + '">' + fa('rotate-left') + ' ' + esc(S.tryAgain) + '</button></div>';
             }).join('');
