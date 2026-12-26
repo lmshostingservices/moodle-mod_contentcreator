@@ -11625,8 +11625,11 @@ define([
                 html += '<p class="cc5-pic-edit-note">' + getIcon('image-plus') + ' ' + escapeHtml(label) + '</p>';
             }
             var pic = withPrompt ? this.picEditPic(sectionId) : null;
-            var said = pic && pic.prompt ? String(pic.prompt) : '';
-            if (said && said.length <= 600) {
+            var said = pic ? String(pic.teacherPrompt || pic.prompt || '') : '';
+            if (said.length > 220) {
+                said = said.substring(0, 220).replace(/\s+\S*$/, '') + '\u2026';
+            }
+            if (said) {
                 html += '<p class="cc5-pic-edit-prompt"><strong>' + escapeHtml(getLabel('currentPicturePrompt')) + '</strong> ' +
                     escapeHtml(said) + '</p>';
             }
