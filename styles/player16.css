@@ -9857,6 +9857,11 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     transition: transform .15s ease, box-shadow .15s ease;
 }
 
+/* The player's blanket square-corner rule would square it off; the arrow is a small round control. */
+.cc16.cc16.cc16 .cc16-more .cc16-more-btn {
+    border-radius: 50% !important;
+}
+
 .cc16-more.is-on .cc16-more-btn {
     animation: cc16-more-nudge 1.1s ease-out 1;
 }

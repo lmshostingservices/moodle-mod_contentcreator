@@ -2869,7 +2869,17 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     self.scrollCue();
                 }, {passive: true});
             }
-            var more = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 10;
+            // Only text the learner can already see counts: cards still waiting their turn keep their space in the
+            // layout (so scrollHeight says "more") but there is nothing to read there yet.
+            var limit = scroller.getBoundingClientRect().bottom - 8;
+            var more = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 10 &&
+                Array.prototype.some.call(scroller.querySelectorAll('p, li, h3, h4, h5, .cc5-column-header'), function(el) {
+                    if (el.closest('.cc5-prose-hidden, .cc16-sub-wait, [hidden], .cc16-more')) {
+                        return false;
+                    }
+                    var r = el.getBoundingClientRect();
+                    return r.height > 0 && r.bottom > limit;
+                });
             // Give auto-scroll its turn first; look again once it has finished.
             var wait = 900 - (Date.now() - (this.revealAt || 0));
             if (more && wait > 0) {

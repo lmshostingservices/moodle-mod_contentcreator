@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.53 (2026-12-26)
+
+- The scroll arrow no longer shows while the rest of a slide's text cards are still waiting to appear. Cards that have not come in yet keep their space on the page, and that empty space was counted as "more below" (it is also why the old label showed early in a slide). Only text already on screen counts now.
+- The scroll arrow is round (the player's square-corner rule had squared it off).
+
 ## 16.4.52 (2026-12-26)
 
 - The "Scroll for more" label is gone. Each new text card is still scrolled into view automatically; when text is still hidden below after that (a card taller than the screen, a learner who scrolled back up, or review mode after Back), a soft fade and a small round arrow in the course colour show at the bottom of the text. Tapping the arrow scrolls down.
