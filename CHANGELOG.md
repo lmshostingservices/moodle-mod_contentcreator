@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.38 (2026-12-26)
+
+- Knowledge checks page: the plan is now a full-width card under the settings instead of a narrow column with its own scrollbar. It shows headline figures (questions and minutes, criteria covered as a ring, credits, types in use), the mix of question types, and every planned question grouped by criterion, all visible at once.
+- Glossary: one card per term. Definition and example boxes grow to fit, so long definitions are never cut off. Coloured initials, a big "Add a term" card, and clearer save and write buttons.
+- Every card on the knowledge checks, glossary and Class insights pages has rounded corners.
+- What you need to do: nothing.
+
 ## 16.4.37 (2026-12-26)
 
 - Rounded corners everywhere learners work: Knowledge Check start pages (chips, question cards, number badges, icon tiles), every question screen and results, the welcome page (topic cards, tags, chips, teacher buttons) and activity pages now use the Moodle Design System radius instead of square edges. The player frame, bars, menu and lesson pictures stay square.

@@ -26,6 +26,11 @@ function(Ajax, Notification, Config, Q, CcState) {
     'use strict';
 
     var esc = Q.esc;
+    /** 16.4.37: a glossary text box grows to fit its text, so nothing is cut off behind a scrollbar. */
+    var autosize = function(t) {
+        t.style.height = 'auto';
+        t.style.height = (t.scrollHeight + 2) + 'px';
+    };
     var fa = function(n, style) {
         return '<i class="fa-' + (style || 'solid') + ' fa-' + n + '" aria-hidden="true"></i>';
     };
@@ -252,6 +257,7 @@ function(Ajax, Notification, Config, Q, CcState) {
             h += '</div>';
             var sc = window.scrollY;
             this.el.innerHTML = h;
+            this.el.querySelectorAll('textarea.cc16-gl-auto').forEach(autosize);
             window.scrollTo(0, sc);
         },
 
@@ -310,7 +316,7 @@ function(Ajax, Notification, Config, Q, CcState) {
             var perPc = this.cfg.per !== 'topic' && this.criteria.some(function(c) {
                 return c.kind === 'pc';
             });
-            var h = '<div class="cc16-grid2"><div>';
+            var h = '<div class="cc16-grid2 cc16-grid2--stack"><div>';
             h += '<section class="cc16-card"><header><span class="cc16-step">1</span><div class="cc16-grow"><h2>' + esc(S.step1) +
                 '</h2><p>' + esc(S.step1Help.replace('{$a}', types.length)) + '</p></div><span class="cc16-badge">' +
                 esc(S.nSelected.replace('{$a->n}', sel.length).replace('{$a->total}', types.length)) +
@@ -386,37 +392,72 @@ function(Ajax, Notification, Config, Q, CcState) {
                 });
             }
             var place = {topic: S.placeTopic, final: S.placeFinal, both: S.placeBoth}[this.cfg.place];
-            h += '<aside class="cc16-summary"><section class="cc16-card"><div class="cc16-lx-eyebrow">' + esc(S.planPreview) +
-                '</div><div class="cc16-stat" style="margin:6px 0 2px">' + esc(slots.length === 1 ? S.nQuestionsPlannedOne : S.nQuestionsPlanned.replace('{$a}', slots.length)) +
-                '</div><div class="cc16-small">' + esc(Math.max(1, Math.round(slots.length * 0.75)) === 1 ? S.aboutMinutesOne :
-                    S.aboutMinutes.replace('{$a}', Math.max(1, Math.round(slots.length * 0.75)))) +
-                '</div>';
-            if (perPc) {
-                h += '<div class="cc16-sum-row" style="margin-top:12px"><span>' + esc(S.pcsCovered) + '</span><span>' + covered +
-                    ' / ' + total + '</span></div><div class="cc16-meter"><i style="width:' + (total ? covered / total * 100 : 0) +
-                    '%;' + (covered < total ? 'background:#f0ad4e' : '') + '"></i></div>' + (covered < total ?
-                    '<div class="cc16-alert cc16-alert--warning" style="margin-top:8px;font-size:13px;line-height:18px">' +
-                    fa('triangle-exclamation') + '<div>' + esc(S.pcsUncovered.replace('{$a}', total - covered)) + '</div></div>' : '');
-            }
+            // 16.4.37 (Jamie, 26 Dec 2026): the plan is a full-width card under the settings, not a narrow side
+            // column with its own scrollbar. Headline figures, the type mix, then every question grouped by
+            // criterion - all visible at once.
+            var mins = Math.max(1, Math.round(slots.length * 0.75));
             var cost = this.extras(slots);
-            h += '<div class="cc16-sum-row"><span>' + esc(S.costRow) + '</span><span>' + cost.credits + '</span></div>' +
-                '<div class="cc16-small">' + esc(cost.n ? S.costExtra.replace('{$a->n}', cost.n).replace('{$a->c}', cost.credits) :
-                S.costNote) + '</div>';
-            h += '<div class="cc16-sum-row"><span>' + esc(S.typesInUse) + '</span><span>' + Math.min(sel.length, slots.length) +
-                '</span></div><div class="cc16-sum-row"><span>' + esc(S.placement) + '</span><span>' + esc(place) + '</span></div>' +
-                '<div class="cc16-sum-row"><span>' + esc(S.passMark) + '</span><span>' + this.cfg.passmark + '%</span></div>' +
-                '<div class="cc16-lx-eyebrow" style="margin-top:16px">' + esc(S.firstQuestions) + '</div><div class="cc16-plan">' +
-                slots.slice(0, 40).map(function(s) {
-                    return '<div><code>' + esc(perPc ? 'PC ' + s.code : self.unitLabel(false, s.code)) + '</code>' +
-                        (s.type ? esc(self.PS['type_' + s.type]) : '<em>' + esc(S.noTypeSelected) + '</em>') + '</div>';
-                }).join('') + (slots.length > 40 ? '<div class="cc16-small">' + esc(S.andNMore.replace('{$a}', slots.length - 40)) +
-                '</div>' : '') + '</div><div class="cc16-row cc16-plan-actions"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
-                'data-act="saveConfig">' + esc(S.saveSettings) + '</button><button type="button" class="cc16-btn cc16-btn--primary" ' +
-                'data-act="generate"' + (slots.length && sel.length && !this.busy ? '' : ' disabled') + '>' +
-                fa('wand-magic-sparkles') + ' ' + esc(slots.length === 1 ? S.generateOne : S.generate.replace('{$a}', slots.length)) + '</button></div>' +
-                (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) +
-                '</p>' : '<p class="cc16-small" style="margin-top:8px">' + esc(S.generateHelp) + '</p>') +
-                '<div id="cc16-admin-msg" aria-live="polite"></div></section></aside></div>';
+            var firstDraw = !this._pvShown;
+            this._pvShown = true;
+            var pct = total ? Math.round(covered / total * 100) : 100;
+            var tile = function(icon, tone, value, label, sub) {
+                return '<div class="cc16-pv-tile cc16-pv-' + tone + '"><span class="cc16-pv-ic">' + fa(icon) + '</span><div>' +
+                    '<b class="cc16-pv-val">' + value + '</b><span class="cc16-pv-lbl">' + esc(label) + '</span>' +
+                    (sub ? '<span class="cc16-pv-sub">' + esc(sub) + '</span>' : '') + '</div></div>';
+            };
+            var typeCount = {};
+            slots.forEach(function(sl) {
+                if (sl.type) {
+                    typeCount[sl.type] = (typeCount[sl.type] || 0) + 1;
+                }
+            });
+            var groups = [];
+            var gi = {};
+            slots.forEach(function(sl) {
+                var k = sl.code || sl.key || '';
+                if (!(k in gi)) {
+                    gi[k] = groups.length;
+                    groups.push({code: k, text: sl.text || '', items: []});
+                }
+                groups[gi[k]].items.push(sl);
+            });
+            h += '<section class="cc16-card cc16-pv' + (firstDraw ? ' cc16-pv--anim' : '') + '"><header><span class="cc16-step">4</span><div class="cc16-grow"><h2>' +
+                esc(S.planPreview) + '</h2><p>' + esc(place) + ' · ' + esc(S.passMark) + ' ' +
+                this.cfg.passmark + '%</p></div></header>' +
+                '<div class="cc16-pv-tiles">' +
+                tile('list-check', 'blue', slots.length, slots.length === 1 ? S.nQuestionsPlannedOne.replace(/^1\s*/, '') :
+                    S.nQuestionsPlanned.replace('{$a}', '').trim(), mins === 1 ? S.aboutMinutesOne : S.aboutMinutes.replace('{$a}', mins)) +
+                (perPc ? '<div class="cc16-pv-tile cc16-pv-' + (covered < total ? 'amber' : 'green') + '"><span class="cc16-pv-ring" ' +
+                    'style="--p:' + pct + '"><i>' + pct + '%</i></span><div><b class="cc16-pv-val">' + covered + ' / ' + total +
+                    '</b><span class="cc16-pv-lbl">' + esc(S.pcsCovered) + '</span></div></div>' : '') +
+                tile('coins', 'purple', cost.credits, S.costRow, cost.n ? S.costExtra.replace('{$a->n}', cost.n)
+                    .replace('{$a->c}', cost.credits) : S.costNote) +
+                tile('shapes', 'teal', Math.min(sel.length, slots.length), S.typesInUse, '') + '</div>' +
+                (perPc && covered < total ? '<div class="cc16-alert cc16-alert--warning">' + fa('triangle-exclamation') + '<div>' +
+                    esc(S.pcsUncovered.replace('{$a}', total - covered)) + '</div></div>' : '') +
+                '<div class="cc16-pv-types">' + Object.keys(typeCount).sort(function(a, b) {
+                    return typeCount[b] - typeCount[a];
+                }).map(function(t) {
+                    return '<span class="cc16-pv-type">' + fa(Q.icon(t)) + ' ' + esc(self.PS['type_' + t]) + '<b>' + typeCount[t] +
+                        '</b></span>';
+                }).join('') + '</div>' +
+                '<div class="cc16-lx-eyebrow cc16-pv-eyebrow">' + esc(S.firstQuestions) + '</div><div class="cc16-pv-groups">' +
+                groups.map(function(g, n) {
+                    return '<div class="cc16-pv-group" style="animation-delay:' + (200 + Math.min(n, 12) * 40) + 'ms"><div class="cc16-pv-ghead"><code>' +
+                        esc(perPc ? 'PC ' + g.code : self.unitLabel(false, g.code)) + '</code><span>' + g.items.length + '</span></div>' +
+                        (g.text ? '<p>' + esc(g.text) + '</p>' : '') + '<ol>' + g.items.map(function(sl) {
+                            return '<li>' + (sl.type ? fa(Q.icon(sl.type)) + ' ' + esc(self.PS['type_' + sl.type]) : '<em>' +
+                                esc(S.noTypeSelected) + '</em>') + '</li>';
+                        }).join('') + '</ol></div>';
+                }).join('') + '</div>' +
+                '<div class="cc16-pv-actions">' +
+                (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) + '</p>' :
+                    '<p class="cc16-small">' + esc(S.generateHelp) + '</p>') +
+                '<button type="button" class="cc16-btn cc16-btn--secondary" data-act="saveConfig">' + esc(S.saveSettings) + '</button>' +
+                '<button type="button" class="cc16-btn cc16-btn--primary" data-act="generate"' +
+                (slots.length && sel.length && !this.busy ? '' : ' disabled') + '>' + fa('wand-magic-sparkles') + ' ' +
+                esc(slots.length === 1 ? S.generateOne : S.generate.replace('{$a}', slots.length)) + '</button></div>' +
+                '<div id="cc16-admin-msg" aria-live="polite"></div></section></div>';
             return h;
         },
 
@@ -568,24 +609,36 @@ function(Ajax, Notification, Config, Q, CcState) {
 
         renderGlossary: function() {
             var S = this.S;
-            var h = '<section class="cc16-card"><header><div class="cc16-grow"><h2>' + esc(S.glossaryTitle) + '</h2><p>' +
-                esc(S.glossaryHelp) + '</p></div><span class="cc16-badge">' + esc(this.glossarycustom ? S.glossaryCustom :
-                S.glossaryFromCards) + '</span></header><div class="cc16-scroll-x"><table class="cc16-gtab"><thead><tr><th>' +
-                esc(S.term) + '</th><th>' + esc(S.expansion) + '</th><th>' + esc(S.definition) + '</th><th>' + esc(S.example) +
-                '</th><th></th></tr></thead><tbody>' + this.glossary.map(function(t, i) {
-                    return '<tr><td><input class="cc16-field" data-g="' + i + ':term" value="' + esc(t.term) + '" aria-label="' +
-                        esc(S.term) + '"></td><td><input class="cc16-field" data-g="' + i + ':expansion" value="' + esc(t.expansion) +
-                        '" aria-label="' + esc(S.expansion) + '"></td><td><textarea class="cc16-field" data-g="' + i + ':definition" ' +
-                        'aria-label="' + esc(S.definition) + '">' + esc(t.definition) + '</textarea></td><td><textarea class="cc16-field" ' +
-                        'data-g="' + i + ':example" aria-label="' + esc(S.example) + '">' + esc(t.example) + '</textarea></td><td>' +
-                        '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-btn--sm" data-gdel="' + i +
-                        '" aria-label="' + esc(S.delete) + '">' + fa('trash-can', 'regular') + '</button></td></tr>';
-                }).join('') + '</tbody></table></div><div class="cc16-row"><button type="button" class="cc16-btn cc16-btn--secondary" ' +
-                'data-act="addTerm">' + fa('plus') + ' ' + esc(S.addTerm) + '</button><button type="button" class="cc16-btn ' +
-                'cc16-btn--secondary" data-act="writeGlossary"' + (this.busy ? ' disabled' : '') + '>' + fa('wand-magic-sparkles') +
-                ' ' + esc(S.writeGlossary) + '</button>' + (this.glossarycustom ? '<button type="button" class="cc16-btn cc16-btn--ghost" ' +
-                'data-act="resetGlossary">' + esc(S.resetGlossary) + '</button>' : '') + '<span class="cc16-grow"></span>' +
-                '<button type="button" class="cc16-btn cc16-btn--primary" data-act="saveGlossary">' + esc(S.save) + '</button></div>' +
+            var tones = ['blue', 'green', 'purple', 'teal', 'orange', 'pink'];
+            // 16.4.37 (Jamie, 26 Dec 2026): one card per term instead of a four-column table of cramped boxes;
+            // definition and example grow to fit, so long ones are never cut off.
+            var glFirst = !this._glShown;
+            this._glShown = true;
+            var h = '<section class="cc16-card cc16-gl' + (glFirst ? ' cc16-gl--anim' : '') + '"><header><div class="cc16-grow"><h2>' + esc(S.glossaryTitle) + '</h2><p>' +
+                esc(S.glossaryHelp) + '</p></div><span class="cc16-gl-badge">' + fa(this.glossarycustom ? 'pen' : 'wand-magic-sparkles') +
+                ' ' + esc(this.glossarycustom ? S.glossaryCustom : S.glossaryFromCards) + '</span></header>' +
+                '<div class="cc16-gl-grid">' + this.glossary.map(function(t, i) {
+                    var ini = String(t.term || '?').trim().charAt(0).toUpperCase() || '?';
+                    return '<article class="cc16-gl-item cc16-gl-' + tones[i % tones.length] + '" style="animation-delay:' + Math.min(i, 16) * 30 + 'ms">' +
+                        '<div class="cc16-gl-head"><span class="cc16-gl-ini" aria-hidden="true">' + esc(ini) + '</span>' +
+                        '<label class="cc16-gl-f cc16-gl-term"><span>' + esc(S.term) + '</span><input class="cc16-field" data-g="' + i +
+                        ':term" value="' + esc(t.term) + '"></label><label class="cc16-gl-f"><span>' + esc(S.expansion) +
+                        '</span><input class="cc16-field" data-g="' + i + ':expansion" value="' + esc(t.expansion) + '"></label>' +
+                        '<button type="button" class="cc16-btn cc16-btn--ghost cc16-btn--icon cc16-btn--sm cc16-gl-del" data-gdel="' + i +
+                        '" aria-label="' + esc(S.delete + ': ' + (t.term || '')) + '">' + fa('trash-can', 'regular') + '</button></div>' +
+                        '<label class="cc16-gl-f"><span>' + esc(S.definition) + '</span><textarea class="cc16-field cc16-gl-auto" rows="2" ' +
+                        'data-g="' + i + ':definition">' + esc(t.definition) + '</textarea></label>' +
+                        '<label class="cc16-gl-f cc16-gl-ex"><span>' + fa('quote-left') + ' ' + esc(S.example) + '</span><textarea ' +
+                        'class="cc16-field cc16-gl-auto" rows="2" data-g="' + i + ':example">' + esc(t.example) + '</textarea></label>' +
+                        '</article>';
+                }).join('') + '<button type="button" class="cc16-gl-add" data-act="addTerm">' + fa('plus') + '<span>' +
+                esc(S.addTerm) + '</span></button></div>' +
+                '<div class="cc16-pv-actions"><button type="button" class="cc16-btn cc16-btn--secondary" data-act="writeGlossary"' +
+                (this.busy ? ' disabled' : '') + '>' + fa('wand-magic-sparkles') + ' ' + esc(S.writeGlossary) + '</button>' +
+                (this.glossarycustom ? '<button type="button" class="cc16-btn cc16-btn--ghost" data-act="resetGlossary">' +
+                esc(S.resetGlossary) + '</button>' : '') + '<span class="cc16-grow"></span>' +
+                '<button type="button" class="cc16-btn cc16-btn--primary" data-act="saveGlossary">' + fa('floppy-disk', 'regular') + ' ' +
+                esc(S.save) + '</button></div>' +
                 (this.busy ? '<p class="cc16-status" role="status">' + fa('spinner', 'solid fa-spin') + ' ' + esc(this.busy) + '</p>' : '') +
                 '<div id="cc16-admin-msg" aria-live="polite"></div></section>';
             return h;
@@ -1042,6 +1095,9 @@ function(Ajax, Notification, Config, Q, CcState) {
                 var p = t.getAttribute('data-g').split(':');
                 this.glossary[+p[0]][p[1]] = t.value;
                 this.dirtyGlossary = true;
+                if (t.tagName === 'TEXTAREA') {
+                    autosize(t);
+                }
             } else if (t.hasAttribute('data-qf')) {
                 var f = t.getAttribute('data-qf').split(':');
                 this.questions[+f[0]].question[f[1]] = t.value;
