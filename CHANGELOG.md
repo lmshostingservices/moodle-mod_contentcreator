@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.34 (2026-12-26)
+
+- Next on the last slide of a topic (or of a PC) always opens its Knowledge Check, also when it was done before; it opens showing the answers given. It used to skip a check already done and go straight to the next topic. The Next button says "Knowledge Check" there.
+- What you need to do: nothing.
+
 ## 16.4.33 (2026-12-26)
 
 - Back and Next with the voice paused: the new slide stays quiet until you press Play, and Play starts that slide's own voice (it could carry on the previous slide's voice, or start talking by itself).

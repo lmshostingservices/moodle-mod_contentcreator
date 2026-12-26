@@ -3759,7 +3759,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 reason = f.reason;
                 nextLabel = f.label;
                 // 16.4.0: on the last page a check covers (a PC's last page, or the topic's) Next says so.
-                if (f.kind === 'slide' && this.pendingCheckAfterCurrent()) {
+                if (f.kind === 'slide' && this.checkAfterCurrent()) {
                     nextLabel = S.knowledgeCheck;
                 }
             } else if (f.kind === 'start' || f.kind === 'repeat' || f.kind === 'actStart') {
@@ -4023,7 +4023,12 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 this.pauseVoiceoverForNavigation();
                 var tid = String(p.currentTopicId);
                 var wasLast = f.last;
-                var pcCheck = wasLast ? null : this.pendingCheckAfterCurrent();
+                // 16.4.33 (Jamie, 26 Dec 2026, "When I get to the final slide ... it opens up slide 1 of the next topic.
+                // So the knowledge checks are all getting ignored"): Next on the last page a check covers always opens
+                // that check, also when it was done before (it opens showing the answers given). It used to skip a
+                // check already done and carry on into the next topic.
+                var nextCk = this.checkAfterCurrent();
+                var pcCheck = wasLast ? null : nextCk;
                 this.markSeen();
                 var listening = this._wasListening;
                 if (listening) {
@@ -4050,13 +4055,21 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     // player5 has finished the topic and gone back to its topics page. A
                     // traditional player carries on: the topic's knowledge check, then the next topic.
                     window.setTimeout(function() {
-                        self.afterTopic(tid);
+                        if (nextCk && !self.afterScope(nextCk.checkId)) {
+                            self.openCheck(nextCk.checkId);
+                            return;
+                        }
+                        if (!nextCk) {
+                            self.afterTopic(tid);
+                        }
                     }, 30);
                 } else if (pcCheck) {
                     // 16.4.0: the last page of a PC inside the topic: its check opens over the next page,
                     // which is where the learner carries on once the check is done.
                     window.setTimeout(function() {
-                        self.afterScope(pcCheck.checkId);
+                        if (!self.afterScope(pcCheck.checkId)) {
+                            self.openCheck(pcCheck.checkId);
+                        }
                     }, 30);
                 }
                 return;
@@ -4195,6 +4208,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 return nx;
             }
             return null;
+        },
+
+        /**
+         * 16.4.33: the check that comes straight after the current page in the course order, done or not.
+         *
+         * @returns {Object|null}
+         */
+        checkAfterCurrent: function() {
+            var items = this.model ? this.model.items : this.items();
+            var cur = this.model ? this.model.cur : this.currentIndex(items);
+            var nx = items[cur + 1];
+            return nx && nx.kind === 'check' && nx.checkId !== '__final__' && this.checkQuestions(nx.checkId).length ? nx : null;
         },
 
         /** v16.0.3: the current screen has been gone over again. */
