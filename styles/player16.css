@@ -11734,24 +11734,13 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
     font-size: 14px;
 }
 
-/* Risk matrix: the question and the two scales on the left, the grid on the right. */
-@media (min-width: 900px) {
-    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        column-gap: 24px;
-        row-gap: 12px;
-        align-items: start;
-    }
-
-    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) .cc16-q-rm-wrap {
-        grid-column: 2;
-        grid-row: 1 / span 3;
-    }
-
-    .cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) > :not(.cc16-q-rm-wrap) {
-        grid-column: 1;
-    }
+/* Risk matrix. 16.4.46: the question body is about 600px wide, so the old side-by-side layout gave the grid
+   293px, narrower than the grid itself (340px): cells overflowed and "Medium"/"Extreme" were cut. The scales
+   now sit above the grid, which gets the full width (cells about 90px, column heads in full). */
+.cc16.cc16.cc16:not(.cc16--phone) .cc16-q-body:has(.cc16-q-rm-wrap) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
 }
 
 .cc16.cc16.cc16 .cc16-q-rm-seg {

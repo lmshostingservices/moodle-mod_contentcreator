@@ -1,7 +1,8 @@
 # Changelog
 
-## 16.4.46 (2026-12-26)
+## 16.4.47 (2026-12-26)
 
+- Risk matrix: the grid now sits under the two scales at full width, so every cell reads in full ("Medium" and "Extreme" were cut off).
 - Knowledge Check activities get more colour. Swipe cards have a theme-coloured edge, with Safe-type buttons, stamps and sorted answers in green and Unsafe-type in red. Category sort groups are green, red or a colour of their own (with two groups where one is negative, the other is green). Empty drop slots show in the theme colour. True / false buttons are green and red. Options, items to drag, flip cards, ordering numbers and matches carry the site's colour.
 - Select the word makes sense: it shows how many words to select and how many are selected, and after checking, a key explains the colours (right, not one of them, one of them you missed). New questions must say what to select and how many. A question that asks to "complete" an already complete sentence is flagged for review, and the automatic fix rewrites it.
 - The question writer is told that every prompt must say exactly what to do. Slider questions must ask for a number the content states, and typed gaps must have one clear answer.
