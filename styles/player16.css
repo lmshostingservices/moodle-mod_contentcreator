@@ -14376,3 +14376,41 @@ body.cc16-page .cc5-image-modal-close.cc5-image-modal-close:focus-visible {
 body:has(#cc16) #page.drawers.hasstickyfooter {
     margin-bottom: 0 !important;
 }
+
+/* 16.4.32 (Jamie, 26 Dec 2026, "much more wasted space on this slide's text cards"): a mistake card had 30px above
+   its heading (its own 14px plus 16px on the heading) and a 206px minimum height, so a short mistake left about 40px
+   empty at the bottom. It now has the same padding as the story cards and grows only with its text. */
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-mistake-half.cc5-mistake-half {
+    padding: 14px 22px 22px !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+}
+
+.cc16.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-mistake-half .cc5-mistake-header.cc5-mistake-header {
+    padding-block: 0 !important;
+    margin: 0 0 4px !important;
+}
+
+/* 16.4.32 (Jamie, 26 Dec 2026, "The voiceover says you are ready when you can read and apply, but the text just says
+   You Are Ready When You Can..."): the summary hid its own saved title and showed the generic label in its place,
+   while the voice read the title. The saved title is shown in full; the generic label only when there is no title. */
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-competency-summary-card > .cc5-unified-title.cc5-unified-title {
+    display: block !important;
+}
+
+.cc16.cc16.cc16.cc16 .cc5-slide-body.cc5-slide-body .cc5-competency-summary-card:has(> .cc5-unified-title) > .cc5-flow-badge {
+    display: none !important;
+}
+
+/* 16.4.32 (Jamie, 26 Dec 2026, "make sure all titles are written in full, no ..."): topic names in the menu and on the
+   welcome screen's topic cards were cut to two lines with an ellipsis. They now wrap in full. */
+.cc16.cc16.cc16.cc16 .cc16-m-t > b,
+.cc16.cc16.cc16.cc16 .cc16-wl-cardbtn .cc16-wl-title,
+.cc16.cc16.cc16.cc16 .cc16-wl-hero > .cc16-wl-h1 {
+    -webkit-line-clamp: unset !important;
+    line-clamp: none !important;
+    display: block !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+}

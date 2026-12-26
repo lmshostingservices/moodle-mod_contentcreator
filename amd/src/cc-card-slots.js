@@ -1423,7 +1423,7 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
         // through getLabel() in v13.94.3 - this one card type was missed, so every language
         // showed an English badge on competency-summary (VET/Workplace/PD card 6, and
         // General's Consolidate card). The key already exists in all 52 languages.
-        html += '<div class="cc5-flow-badge"><span class="cc5-flow-pill cc5-flow-pill-summary">' + flowPill('youAreReadyWhenYouCan', 'competency-summary') + (getRoute() === 'policy' ? '' : '\u2026') + '</span></div>';
+        html += '<div class="cc5-flow-badge"><span class="cc5-flow-pill cc5-flow-pill-summary">' + flowPill('youAreReadyWhenYouCan', 'competency-summary') + '</span></div>';
         // v11.02 FIX-COMP-TITLE-DOUBLE: Suppress the title if it essentially duplicates
         // the badge text (old prompts used "You Are Ready When You Can" as the
         // example, so ChatGPT copied it verbatim). Compared against the English forms

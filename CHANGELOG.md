@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.32 (2026-12-26)
+
+- Mistake cards: no extra space above the heading or at the bottom; they match the other text cards.
+- The last slide shows its own title in full ("You are ready when you can read and apply"), the same words the voice reads, instead of "You Are Ready When You Can...".
+- Topic names in the menu and on the welcome screen are written in full, no "...".
+- What you need to do: nothing.
+
 ## 16.4.31 (2026-12-26)
 
 - Mistake slides: each mistake now has a picture of its own, shown while that mistake is read, like the other text cards. Pictures for existing courses are drawn in the background at no cost; until a mistake's picture is ready, the slide's picture stays.
