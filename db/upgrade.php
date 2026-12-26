@@ -622,5 +622,23 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122534, 'contentcreator');
     }
 
+    if ($oldversion < 2026122615) {
+        // V16.4.44 (audit, 26 Dec 2026): 16.4.31 gave each mistake on a mistakes slide a picture of its own, but no course
+        // was queued for them, so existing courses kept one picture per mistakes slide (Harbourline: 0 of 8 mistakes
+        // cards had any while every other card type had all of its own). Queue every course that still needs pictures.
+        $rs = $DB->get_recordset('contentcreator', null, 'id', 'id, manifestjson');
+        foreach ($rs as $cc) {
+            if (empty($cc->manifestjson)) {
+                continue;
+            }
+            $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
+            if (is_array($manifest) && \mod_contentcreator\local\pictures::todo($manifest)) {
+                \mod_contentcreator\local\pictures::queue((int)$cc->id);
+            }
+        }
+        $rs->close();
+        upgrade_mod_savepoint(true, 2026122615, 'contentcreator');
+    }
+
     return true;
 }
