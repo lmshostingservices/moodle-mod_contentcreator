@@ -546,7 +546,9 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 var sce = this.scroller();
                 var soe = sce ? sce.scrollTop : (window.pageYOffset || 0);
                 var gte = Math.max(0, Math.round(this.root.getBoundingClientRect().top + soe - be.top));
-                this.root.style.setProperty('--cc16-frame-h', Math.max(520, Math.floor(be.bottom - be.top) - gte - 8) + 'px');
+                var barE = this.root.querySelector('.cc16-bar');
+                var barHe = (barE && barE.offsetHeight) || 56;
+                this.root.style.setProperty('--cc16-frame-h', Math.max(520, Math.floor(be.bottom - be.top) - gte - barHe) + 'px');
                 this.pinBar();
                 return;
             }
@@ -833,10 +835,11 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
             });
             bar.style.left = Math.round(r.left) + 'px';
             bar.style.width = Math.round(r.width) + 'px';
-            // 16.4.54: the bar stays on the frame. Pinned to the window's bottom it floated free of a frame that ends
-            // higher up (site owner view, scrolled: the slide stopped 36px above the bar). It is pinned to the window
-            // only while the frame runs past it.
-            foot = Math.max(foot, Math.round(window.innerHeight - r.bottom));
+            // 16.4.56: the bar sits directly under the frame. Pinned to the window's bottom it floated free of a frame
+            // that ends higher up (site owner view, scrolled: the slide stopped 36px above the bar). It is pinned to the
+            // window only while the frame runs past it.
+            var barH0 = bar.offsetHeight || 56;
+            foot = Math.max(foot, Math.round(window.innerHeight - r.bottom - barH0));
             bar.style.bottom = foot + 'px';
             // 16.4.0: the stage used to reserve the bar's full height (56px) at its foot whether or not the
             // pinned bar was over it. When the frame ends above the bar, as it does on most desktop pages, that

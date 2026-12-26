@@ -1,5 +1,9 @@
 # Changelog
 
+## 16.4.56 (2026-12-26)
+
+- The bottom bar sits directly under the slide again in normal view (16.4.55 put it over the bottom of the slide, leaving an empty strip below). In site owner view the slide and the bar together fit the window, with the bar attached under the slide.
+
 ## 16.4.55 (2026-12-26)
 
 - Site owner view (Moodle Edit mode on): the bottom bar stays attached to the slide. It was pinned to the bottom of the window, so when the page scrolled, or the frame ended higher up, a gap opened between the slide and the bar. It now sits at the frame's bottom and is pinned to the window only while the frame runs past it.
