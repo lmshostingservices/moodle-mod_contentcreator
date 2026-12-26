@@ -2277,8 +2277,26 @@ define(['mod_contentcreator/cc-state'], function(CcState) {
             ? String(section.title || section.heading || '').trim()
             : getLabel(_headKeys[cardType] || 'proseOverview');
         if (isSubtopic && !heading) {
-            // Never render a numbered card with no name - say which one is unnamed.
-            heading = getLabel('noContentYet');
+            // 16.4.57 (route test, 26 Dec 2026): Topics and Text cards saved without a title showed "This section has no
+            // content yet..." as the heading of every card, and in the menu, over full paragraphs. Name the card from
+            // its own content instead: its first key term, else the start of its first sentence. The empty-card message
+            // is kept for a card that really has nothing.
+            var kt = (section.keyTerms || [])[0];
+            var ktText = kt && (typeof kt === 'string' ? kt : (kt.term || kt.word || kt.title || ''));
+            var firstPara = (section.paragraphs || []).map(function(p) {
+                return typeof p === 'string' ? p : ((p && (p.text || p.content)) || '');
+            }).filter(Boolean)[0] || '';
+            var fsm = String(firstPara).match(/^[\s\S]*?[.!?](?=\s|$)/);
+            var firstSentence = fsm ? fsm[0] : String(firstPara);
+            if (firstSentence.length > 70) {
+                firstSentence = firstSentence.slice(0, 70).replace(/\s+\S*$/, '') + '\u2026';
+            }
+            heading = String(ktText || '').trim();
+            if (heading) {
+                heading = heading.charAt(0).toUpperCase() + heading.slice(1);
+            } else {
+                heading = firstSentence.trim() || String(section.topicTitle || '').trim() || getLabel('noContentYet');
+            }
         }
 
         var cls = 'cc5-card cc5-prose-card cc5-prose-' + tone

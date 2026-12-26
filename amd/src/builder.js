@@ -7078,12 +7078,20 @@ define([
      * @return {Object|null} The metadata, or null when nothing was entered.
      */
     const gatherPolicyMeta = () => {
-        const val = (id) => (document.getElementById(id)?.value || '').trim();
+        // 16.4.57 (route test, 26 Dec 2026): Generate runs on step 3, after step 2's fields have been replaced, so
+        // reading only the DOM there saved an empty title, owner, date and contact over what the author typed, and
+        // the player's policy strip showed the uploaded filename instead. A field that is no longer on the page keeps
+        // the value captured while it was.
+        const prev = policyMeta || {};
+        const val = (id, key) => {
+            const el = document.getElementById(id);
+            return el ? (el.value || '').trim() : String(prev[key] || '').trim();
+        };
         const meta = {
-            title: val('cc-policy-title'),
-            owner: val('cc-policy-owner'),
-            reviewed: val('cc-policy-reviewed'),
-            contact: val('cc-policy-contact'),
+            title: val('cc-policy-title', 'title'),
+            owner: val('cc-policy-owner', 'owner'),
+            reviewed: val('cc-policy-reviewed', 'reviewed'),
+            contact: val('cc-policy-contact', 'contact'),
             // The filename is the honest fallback for "which document is this?" when the
             // author did not type a title. It is recorded either way, because a title can
             // be edited later and the file it came from cannot.
@@ -10275,6 +10283,10 @@ define([
             storedContext = gatherContext();
             // v6.5.48: Also capture outcomes for University mode before DOM elements are replaced
             storedOutcomes = gatherOutcomes();
+            // 16.4.57: and the policy details, for the same reason.
+            if (selectedMode === 'policy') {
+                gatherPolicyMeta();
+            }
             currentStep = 3;
             topicPlan = null;
             kcCfgLoaded = false;

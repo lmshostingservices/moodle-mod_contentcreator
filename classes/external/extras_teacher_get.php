@@ -79,7 +79,10 @@ class extras_teacher_get extends external_api {
             // identical whether a teacher chose those values or the course simply predates the
             // activities feature. Lets the builder tell a genuine legacy course (never
             // configured) from one where a teacher deliberately left activities off.
-            'configured' => !empty($cc->kcconfig),
+            // 16.4.57 (route test, 26 Dec 2026): a course generated tonight with knowledge checks chosen in
+            // step 3 had 10 questions but no saved kcconfig, so the builder told the teacher it "was built
+            // before knowledge check activities were added". A course with questions has been configured.
+            'configured' => !empty($cc->kcconfig) || !empty($questions),
             // 16.4.0: the one ceiling for questions per row. The teacher page and the builder
             // read it from here, so no client ever carries its own copy of the number.
             'maxper' => store::MAXPER,

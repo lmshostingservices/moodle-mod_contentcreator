@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.57 (2026-12-26)
+
+Found by testing every route (Workplace, Policy & Compliance, University, General, Topics and Text) on live courses:
+- Topics and Text: a card saved without a title showed "This section has no content yet..." as its heading, and in the menu, over its full text. It is now named from its own content (its first key term, else the start of its first sentence).
+- Policy & Compliance: the policy title, owner, review date and contact typed on step 2 were lost when Generate ran on step 3, so the learner's policy strip showed the uploaded file name instead. They are now kept.
+- A course generated with knowledge checks chosen in step 3 no longer says it "was built before knowledge check activities were added" on the finished screen.
+
 ## 16.4.56 (2026-12-26)
 
 - The bottom bar sits directly under the slide again in normal view (16.4.55 put it over the bottom of the slide, leaving an empty strip below). In site owner view the slide and the bar together fit the window, with the bar attached under the slide.
