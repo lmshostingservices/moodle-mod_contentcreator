@@ -705,3 +705,11 @@ to the end of the standard release checklist above the version-bump/commit/push 
   - Any change to which cards need pictures (`pictures::todo`) needs an upgrade step that queues existing courses, or they never get them.
   - Test narration with a probe on `HTMLMediaElement.prototype.play` installed **before** the first Play: the clips are `new Audio()` objects, not page elements.
   - Use `window.CC5Player.manifest` to read course data (e.g. `partImages`) from the browser console.
+
+## 26 Dec 2026 (16.4.45 to 16.4.47): activity colour, Select the word, celebrations
+- Colour tokens for questions live in player16.css as `--q-good` (#357a32), `--q-bad` (#ca3120), `--q-edge`, `--q-tint`; brand colour always comes from `--cc16-strong` (the site's theme), never a fixed hex.
+- Swipe and category sort pick green/red from the label text (cc-questions.js, NEG/POS regex). Two groups where one is negative: the other is forced green (16.4.46). Otherwise groups get c0-c3 colours.
+- Select the word: the learner payload carries `pick` (how many to select, never which). quality.php blocks `selectvague` (prompt says complete/fill/missing/blank) and warns `selectcount` (no count in the prompt). Older courses keep their bad prompts until Fix flagged or regenerate.
+- Celebrations: `confetti(from, big)` in cc-player-shell.js; streak chip at 3 right first time; shower once per check when passed. Skipped in calm mode, reduced motion, or when celebrate is off.
+- Risk matrix: the question body is only about 600px wide, so the grid must sit under the scales at full width (side by side gave it 293px and cut "Medium"/"Extreme").
+- Testing types a course doesn't have: in the browser, swap `CC5Player.cc16Shell.extras.questions[0].question` for a learner-shaped payload (see question::for_learner) and call `openCheck` + `renderCheck`. Nothing is saved. Restore the original afterwards.
