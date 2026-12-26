@@ -273,6 +273,32 @@ if ($hassiteconfig && isset($settings)) {
         )
     );
 
+    // 16.4.50: what the background picture drawing last did for each activity, and why pictures may still be missing.
+    $picstatus = json_decode((string)get_config('mod_contentcreator', 'picturestatus'), true);
+    if (is_array($picstatus) && $picstatus) {
+        $names = $DB->get_records_list('contentcreator', 'id', array_keys($picstatus), '', 'id, name');
+        $lines = [];
+        foreach ($picstatus as $ccid => $st) {
+            $a = (object)[
+                'name' => format_string($names[$ccid]->name ?? ('#' . $ccid)),
+                'when' => userdate((int)($st['at'] ?? 0), get_string('strftimedatetimeshort', 'langconfig')),
+                'drawn' => (int)($st['drawn'] ?? 0),
+            ];
+            $line = get_string(!empty($st['done']) ? 'picstatusdone' : 'picstatusmore', 'mod_contentcreator', $a);
+            if (empty($st['done']) && !empty($st['error'])) {
+                $line .= ' ' . get_string('picstatuserror', 'mod_contentcreator', s($st['error']));
+            }
+            $lines[] = html_writer::tag('li', $line);
+        }
+        $settings->add(
+            new admin_setting_heading(
+                'mod_contentcreator/picstatusheading',
+                get_string('picstatus', 'mod_contentcreator'),
+                html_writer::tag('ul', implode('', $lines))
+            )
+        );
+    }
+
     // Focus requirement setting.
     $settings->add(
         new admin_setting_heading(

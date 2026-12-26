@@ -7,6 +7,7 @@
 - Fixed pictures sometimes not changing between text cards: when cards changed quickly, an earlier picture that finished loading late could stay on screen, and the correct picture was then skipped as already showing.
 - A text card that appears below the bottom of the slide is scrolled into view while the voice reads it (left alone if the learner has just scrolled), and the "Scroll for more" cue with a moving arrow shows again when there is more below.
 - Settings: Apply voiceover to all slides no longer counts slides that already play their narration (their slide clip is divided into text cards in the browser), so it no longer offers to charge for them; it shows only when a slide really has no narration.
+- Plugin settings: a new "Background picture drawing" section shows, for each activity, when pictures were last drawn in the background, how many, and the reason when some could not be drawn (this was only written to the cron log).
 - Plugin settings: the "Use the classic scrolling player" switch is removed. None of the Content Creator 16 features run in the classic layout. Nothing to do after upgrading.
 
 ## 16.4.49 (2026-12-26)

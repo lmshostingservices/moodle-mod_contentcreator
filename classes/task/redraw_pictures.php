@@ -30,6 +30,33 @@ class redraw_pictures extends \core\task\adhoc_task {
     /** @var int Seconds of work per run. */
     const BUDGET = 240;
 
+    /** @var int Pictures drawn in this run. */
+    protected $drawn = 0;
+
+    /** @var string The last reason a picture could not be drawn in this run. */
+    protected $lasterror = '';
+
+    /**
+     * 16.4.50: keep the outcome of each activity's latest run, so the plugin settings page can say why pictures are
+     * still missing (a failing run was only ever written to the cron log).
+     *
+     * @param int $ccid Activity instance id.
+     * @param bool|null $more Null when every picture is drawn; true when the run stopped on repeated failures.
+     * @param int $drawn Pictures drawn in this run.
+     * @param string $error The last reason a picture failed, or ''.
+     */
+    public static function record(int $ccid, ?bool $more, int $drawn, string $error): void {
+        $all = json_decode((string)get_config('mod_contentcreator', 'picturestatus'), true);
+        $all = is_array($all) ? $all : [];
+        $all[$ccid] = ['at' => time(), 'done' => $more === null, 'drawn' => $drawn,
+            'error' => \core_text::substr($error, 0, 200)];
+        // Newest 20 activities only.
+        uasort($all, function ($a, $b) {
+            return ($b['at'] ?? 0) <=> ($a['at'] ?? 0);
+        });
+        set_config('picturestatus', json_encode(array_slice($all, 0, 20, true)), 'mod_contentcreator');
+    }
+
     /**
      * Draw pictures until the budget is spent, then hand over to the next run.
      */
@@ -55,6 +82,7 @@ class redraw_pictures extends \core\task\adhoc_task {
         } finally {
             $lock->release();
         }
+        self::record($ccid, $more, $this->drawn, $this->lasterror);
         if ($more === null) {
             return;
         }
@@ -77,6 +105,8 @@ class redraw_pictures extends \core\task\adhoc_task {
         $start = time();
         $failed = 0;
         $drawn = 0;
+        $this->drawn = 0;
+        $this->lasterror = '';
         while (time() - $start < self::BUDGET) {
             $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
             $jobs = is_array($manifest) ? \mod_contentcreator\local\pictures::todo($manifest) : [];
@@ -88,8 +118,10 @@ class redraw_pictures extends \core\task\adhoc_task {
             $job = $jobs[min($failed, count($jobs) - 1)];
             if (\mod_contentcreator\local\pictures::draw($cc, $cm, $job)) {
                 $drawn++;
+                $this->drawn = $drawn;
                 $failed = 0;
             } else {
+                $this->lasterror = \mod_contentcreator\local\pictures::$lasterror;
                 mtrace("mod_contentcreator: activity {$cc->id}: picture not drawn: " .
                     \mod_contentcreator\local\pictures::$lasterror);
                 $failed++;
