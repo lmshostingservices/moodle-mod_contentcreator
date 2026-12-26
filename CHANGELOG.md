@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.51 (2026-12-26)
+
+- Fixed the background picture drawing stopping for good on courses whose text cards have an empty title (Casey College: every run failed with "slide has no title" and drew nothing, so most slides never got a picture for each text card). The slide's title is now used, as intended.
+- A picture that cannot be drawn is skipped for the rest of the run instead of being retried first every time, so one bad card no longer blocks every picture after it. Only the picture service itself failing (no key, no credits, no answer) pauses the run.
+
 ## 16.4.50 (2026-12-26)
 
 - Back is now a review: going back into the previous slide opens it on its last card with every text card already showing and its last picture on screen, instead of drawing it again and replaying it from the first text card. Next then walks forward through it the same way (and on to its activity, if it has one). Back within a slide still steps back one card at a time, also in review.

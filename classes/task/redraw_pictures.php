@@ -107,6 +107,7 @@ class redraw_pictures extends \core\task\adhoc_task {
         $drawn = 0;
         $this->drawn = 0;
         $this->lasterror = '';
+        $skip = [];
         while (time() - $start < self::BUDGET) {
             $manifest = json_decode(\mod_contentcreator\manifest_storage::decompress((string)$cc->manifestjson), true);
             $jobs = is_array($manifest) ? \mod_contentcreator\local\pictures::todo($manifest) : [];
@@ -114,17 +115,35 @@ class redraw_pictures extends \core\task\adhoc_task {
                 mtrace("mod_contentcreator: activity {$cc->id}: all pictures drawn ({$drawn} this run).");
                 return null;
             }
-            // A picture that keeps failing is skipped for this run, so one bad card never blocks the rest.
-            $job = $jobs[min($failed, count($jobs) - 1)];
+            // 16.4.51: a picture that fails is skipped for the rest of this run, so one bad card never blocks the rest
+            // (before, the same first three pictures were retried every run and nothing after them was ever drawn).
+            $job = null;
+            foreach ($jobs as $j) {
+                if (empty($skip[$j['t'] . '/' . $j['s'] . '/' . $j['k'] . '/' . $j['side'] . '/' . $j['part']])) {
+                    $job = $j;
+                    break;
+                }
+            }
+            if ($job === null) {
+                break;
+            }
             if (\mod_contentcreator\local\pictures::draw($cc, $cm, $job)) {
                 $drawn++;
                 $this->drawn = $drawn;
                 $failed = 0;
             } else {
                 $this->lasterror = \mod_contentcreator\local\pictures::$lasterror;
+                $skip[$job['t'] . '/' . $job['s'] . '/' . $job['k'] . '/' . $job['side'] . '/' . $job['part']] = true;
                 mtrace("mod_contentcreator: activity {$cc->id}: picture not drawn: " .
                     \mod_contentcreator\local\pictures::$lasterror);
-                $failed++;
+                // Only the service failing (no key, no credits, no answer) stops the run; a card that cannot be drawn
+                // (no words to draw from, removed, or chosen by the teacher) is just skipped.
+                if (
+                    strpos(\mod_contentcreator\local\pictures::$lasterror, 'slide ') !== 0 &&
+                        strpos(\mod_contentcreator\local\pictures::$lasterror, 'teacher ') !== 0
+                ) {
+                    $failed++;
+                }
                 if ($failed >= 3) {
                     break;
                 }
