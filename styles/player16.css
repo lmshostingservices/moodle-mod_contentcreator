@@ -16033,3 +16033,15 @@ body.cc16-page .cc5-pic-edit-prompt,
     gap: 12px;
     background: rgba(255, 255, 255, .85);
 }
+
+/* 16.4.58: the bar sits directly under the frame (16.4.56), so the left menu is carried down beside it by
+   --cc16-bar-below (set by pinBar()); otherwise an empty corner showed under the menu. Only while the bar is
+   below the frame: never in fullscreen or on phones. */
+.cc16.cc16.cc16--bar-below:not(.cc16--fullscreen):not(.cc16--phone) {
+    overflow: visible;
+}
+
+.cc16.cc16.cc16--bar-below:not(.cc16--fullscreen):not(.cc16--phone) .cc16-menu {
+    margin-bottom: calc(-1 * var(--cc16-bar-below, 0px));
+    box-shadow: -1px 0 0 var(--cc16-line), 0 1px 0 var(--cc16-line);
+}

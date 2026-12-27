@@ -56,11 +56,24 @@ final class picture_words_test extends \advanced_testcase {
     }
 
     /**
-     * Another industry is left exactly as it was: a mask on a mine site is protective equipment.
+     * Another industry gets only the camera rule: a mask on a mine site is protective equipment.
      */
     public function test_other_industry_unchanged(): void {
         $in = ['industry' => 'Mining', 'slideTitle' => 'Dust control', 'slideDescription' => 'Wear a P2 mask.',
             'requirements' => ''];
-        $this->assertSame($in, picture_words::apply($in));
+        $out = picture_words::apply($in);
+        $this->assertSame(picture_words::CAMERA_RULE, $out['requirements']);
+        $this->assertStringNotContainsString('skincare', $out['requirements']);
+    }
+
+    /**
+     * Every picture asks for props held naturally, with an over-the-shoulder view when a document matters.
+     */
+    public function test_camera_rule_always_sent(): void {
+        $p = picture_words::apply(['industry' => 'Transport', 'slideTitle' => 'Pre-start checklist',
+            'requirements' => ['Show the driver']]);
+        $this->assertSame('Show the driver', $p['requirements'][0]);
+        $this->assertStringContainsString('over the shoulder', $p['requirements'][1]);
+        $this->assertStringContainsString('never turned to face the camera', $p['requirements'][1]);
     }
 }

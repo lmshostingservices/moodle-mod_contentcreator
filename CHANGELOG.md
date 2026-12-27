@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.59 (2026-12-27)
+
+- The left menu now runs all the way down beside the bottom bar on the course page (site owner view, Edit mode and View as). Since 16.4.56 put the bar directly under the slide, the menu stopped short of it and left an empty corner. Fullscreen and phones are unchanged.
+- Pictures: every picture request now says that clipboards, forms, tablets and screens are held the way a real person holds them, never turned to face the camera. When what is on them matters, the shot is taken over the person's shoulder so it is seen at their reading angle. Applies to new pictures and redraws, in every industry.
+- What you need to do: nothing. Redraw any older picture you want to update.
+
 ## 16.4.58 (2026-12-27)
 
 - Tidied the release notes and code comments. Nothing changes in how the activity looks or works.

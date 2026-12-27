@@ -746,3 +746,5 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Policy meta: gatherPolicyMeta() must not overwrite values with '' when the step-2 inputs are no longer in the DOM; it also runs on the 2->3 step change.
 - extras_teacher_get 'configured' is true if kcconfig OR questions exist, otherwise new courses show the old-course KC prompt.
 - Release desk: pushing a newer version to main makes a stalled older candidate fail Resume with release-downgrade-rejected. Discard it and release the newer commit.
+- 16.4.58: when the pinned bar sits below the frame (16.4.56 behaviour), pinBar() sets .cc16--bar-below and --cc16-bar-below so the left menu extends down beside the bar (root overflow visible only in that state). Check the left-menu bottom matches the bar bottom in Edit mode, View as and normal view after any bar/fit change.
+- 16.4.59: picture_words::CAMERA_RULE goes with EVERY picture request (any industry): props face the person using them, never the lens; documents that matter are shot over the shoulder. Older pictures keep their old framing until redrawn.

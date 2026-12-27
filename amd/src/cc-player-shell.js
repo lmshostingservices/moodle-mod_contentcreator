@@ -817,6 +817,8 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 bar.style.left = '';
                 bar.style.width = '';
                 bar.style.bottom = '';
+                this.root.classList.remove('cc16--bar-below');
+                this.root.style.removeProperty('--cc16-bar-below');
                 return;
             }
             var stage = this.root.querySelector('.cc16-stage');
@@ -860,6 +862,18 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                 if (fh > 0) {
                     this.root.style.setProperty('--cc16-frame-h', Math.ceil(fh + short) + 'px');
                 }
+            }
+            // 16.4.58 (Jamie, 27 Dec 2026, screenshots on Casey and CB: an empty corner under the left menu): since
+            // 16.4.56 the bar sits under the frame rather than over its last 56px, so the menu, which ends with the
+            // frame, stopped short of the bar's bottom. Carry the menu down beside the bar by exactly that much.
+            var rootR = this.root.getBoundingClientRect();
+            var below = Math.round((barTop + barH) - rootR.bottom);
+            if (below > 0 && below <= barH + 8 && !this.root.classList.contains('cc16--phone')) {
+                this.root.classList.add('cc16--bar-below');
+                this.root.style.setProperty('--cc16-bar-below', below + 'px');
+            } else {
+                this.root.classList.remove('cc16--bar-below');
+                this.root.style.removeProperty('--cc16-bar-below');
             }
             if (this.barOver !== over) {
                 this.barOver = over;

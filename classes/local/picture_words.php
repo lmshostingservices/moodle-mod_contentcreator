@@ -29,6 +29,13 @@ namespace mod_contentcreator\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class picture_words {
+    /** Natural object orientation, sent with every picture request. */
+    const CAMERA_RULE = 'Camera and props: every object sits the way it naturally would for the person using it, never '
+        . 'turned to face the camera. A clipboard, form, document, tablet or screen faces the person holding or reading '
+        . 'it, at their own reading angle. When what is written on it matters to the scene, shoot from just behind and '
+        . 'over the shoulder of that person so we read it with them; otherwise let it face them even if we cannot read '
+        . 'it. Never show paper or a screen held up towards the lens.';
+
     /**
      * Each industry: a pattern that recognises it from the course's industry, unit or job fields, the words whose
      * meaning differs there, and a rule that applies whenever one of those words appears.
@@ -79,6 +86,9 @@ class picture_words {
         $said = implode(' ', array_map($flat, [$payload['slideTitle'] ?? '', $payload['slideDescription'] ?? '',
             $payload['scenarioContext'] ?? '', $payload['requirements'] ?? '']));
         $lines = [];
+        // 16.4.59 (Jamie, 27 Dec 2026): clipboards and forms were drawn turned towards the lens, which nobody does.
+        // This goes with every picture, in every industry.
+        $lines[] = self::CAMERA_RULE;
         foreach (self::table() as $industry) {
             if (!preg_match($industry['match'], $where)) {
                 continue;
