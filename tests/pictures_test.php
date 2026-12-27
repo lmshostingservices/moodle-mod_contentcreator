@@ -48,4 +48,37 @@ final class pictures_test extends \advanced_testcase {
         $manifest['topics'][0]['sections'][0]['title'] = '';
         $this->assertNull(pictures::request($manifest, ['t' => 0, 's' => 0, 'k' => 0, 'side' => '', 'part' => 0], 1));
     }
+
+    /**
+     * 16.4.62: only activities a teacher opened recently are redrawn, and only while the site setting is on.
+     *
+     * @covers \mod_contentcreator\local\pictures::active
+     */
+    public function test_redraw_only_for_recently_opened_activities(): void {
+        $this->resetAfterTest();
+        $this->assertTrue(pictures::enabled());
+        $this->assertFalse(pictures::active(42));
+        pictures::mark_teacher_open(42);
+        $this->assertTrue(pictures::active(42));
+        $this->assertFalse(pictures::active(43));
+        set_config('teacheropens', json_encode([42 => time() - 15 * DAYSECS]), 'mod_contentcreator');
+        $this->assertFalse(pictures::active(42));
+        set_config('bgpictures', 0, 'mod_contentcreator');
+        $this->assertFalse(pictures::enabled());
+    }
+
+    /**
+     * 16.4.62: queueing a dormant activity adds no task.
+     *
+     * @covers \mod_contentcreator\local\pictures::queue
+     */
+    public function test_queue_skips_dormant_activity(): void {
+        global $DB;
+        $this->resetAfterTest();
+        pictures::queue(77);
+        $this->assertEquals(0, $DB->count_records('task_adhoc', ['classname' => '\\mod_contentcreator\\task\\redraw_pictures']));
+        pictures::mark_teacher_open(77);
+        pictures::queue(77);
+        $this->assertEquals(1, $DB->count_records('task_adhoc', ['classname' => '\\mod_contentcreator\\task\\redraw_pictures']));
+    }
 }

@@ -169,6 +169,7 @@ class save_manifest extends external_api {
                 $DB->update_record('contentcreator', $record);
                 if (is_array($decoded)) {
                     // 16.4.12: any slide or text card still without its landscape picture is drawn in the background.
+                    \mod_contentcreator\local\pictures::mark_teacher_open((int)$cm->instance);
                     \mod_contentcreator\local\pictures::queue_if_needed((int)$cm->instance, $decoded);
                 }
                 return [

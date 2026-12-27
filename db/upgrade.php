@@ -646,5 +646,13 @@ function xmldb_contentcreator_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026122621, 'contentcreator');
     }
 
+    if ($oldversion < 2026122704) {
+        // V16.4.62 (Jamie, 27 Dec 2026, ~$500 of picture charges): earlier upgrades queued every activity on the site
+        // for a full picture redraw, dormant ones included. Clear that queue; an activity is queued again only when a
+        // teacher opens or saves it (see \mod_contentcreator\local\pictures::active()).
+        $DB->delete_records('task_adhoc', ['classname' => '\\mod_contentcreator\\task\\redraw_pictures']);
+        upgrade_mod_savepoint(true, 2026122704, 'contentcreator');
+    }
+
     return true;
 }

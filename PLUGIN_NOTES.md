@@ -753,3 +753,11 @@ to the end of the standard release checklist above the version-bump/commit/push 
 - Installing a release on a test site: after Install + Continue you MUST open /admin/index.php?cache=0&confirmrelease=1&confirmplugincheck=1 and finish the upgrade, or the files are new but the DB version (and the ?ver= on player16.css) stays old, so the browser keeps the old CSS. Check the Plugins page shows the new numeric version.
 - Picture vignette (27 Dec 2026): black round "porthole" on square card pictures came from the lms-labs.com server sending the client logo to OpenAI images/edits at 1024x1024. Proven by A/B (logo on 0.01 corner/centre, logo off 1.67). The server now requests 1024x1536 for logo+1:1 and crops the square. Prompt wording alone did NOT fix it. To audit a course: download every cc-images URL from the manifest and score corner vs centre luminance (<0.55 = vignette). The browser cannot read the pixels (CORS), so do it from the shell.
 - OpenAI sometimes rejects harmless pedicure/feet scenes as "sexual"; the server retries once with neutral clinical wording.
+
+
+## Background picture redraw cost (16.4.62, 27 Dec 2026)
+- Jamie saw ~$500 of OpenAI charges. lms-labs.com logs: 5,890 image requests 20-27 Dec (1,534 on 25 Dec, 3,039 on 26 Dec, 1,107 by 08:00 UTC on 27 Dec), 5,648 of them from moodle.cbplugins.com, 303 from Casey. Not a retry loop.
+- Cause: the upgrade steps for 16.4.12, 16.4.13, 16.4.16 and 16.4.44 queued EVERY activity on the site for a full background redraw (redraw_pictures adhoc task), dormant test courses included. CB had ~35 activities queued, ~100 pictures each. On a client site this would redraw every course they own, at LMS Labs' cost.
+- Fix: pictures::queue() and the task itself only work on activities a teacher opened or saved in the last 14 days (config 'teacheropens', ccid => time). New site setting 'bgpictures' (on by default) switches it off. The upgrade deletes the queued tasks.
+- Rule: never queue site-wide paid work in an upgrade step. Tie it to a teacher actually opening the activity.
+- A paid picture is still thrown away when the card's text changed while it was being drawn ('slide text changed while drawing'). That is rare, but worth tightening if the cost check shows it.

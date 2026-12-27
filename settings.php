@@ -273,6 +273,16 @@ if ($hassiteconfig && isset($settings)) {
         )
     );
 
+    // 16.4.62: switch for the background picture redraw (on by default; only courses a teacher opened recently).
+    $settings->add(
+        new admin_setting_configcheckbox(
+            'mod_contentcreator/bgpictures',
+            get_string('bgpictures', 'mod_contentcreator'),
+            get_string('bgpicturesdesc', 'mod_contentcreator'),
+            1
+        )
+    );
+
     // 16.4.50: what the background picture drawing last did for each activity, and why pictures may still be missing.
     $picstatus = json_decode((string)get_config('mod_contentcreator', 'picturestatus'), true);
     if (is_array($picstatus) && $picstatus) {

@@ -72,6 +72,17 @@ class redraw_pictures extends \core\task\adhoc_task {
         if (!$cm) {
             return;
         }
+        // 16.4.62 (Jamie, 27 Dec 2026, ~$500 of picture charges): only activities a teacher has opened in the last
+        // two weeks, and only while the site setting is on. A dormant course is left alone, not redrawn in full, and
+        // this run does not queue another; the next time a teacher opens the activity it is queued again.
+        if (!\mod_contentcreator\local\pictures::enabled()) {
+            mtrace("mod_contentcreator: activity {$ccid}: background pictures are switched off; stopping.");
+            return;
+        }
+        if (!\mod_contentcreator\local\pictures::active($ccid)) {
+            mtrace("mod_contentcreator: activity {$ccid}: no teacher has opened it recently; pictures left as they are.");
+            return;
+        }
         // One run per course at a time: a second run queued by a teacher's save simply ends here.
         $lock = \core\lock\lock_config::get_lock_factory('mod_contentcreator')->get_lock('redraw_' . $ccid, 0);
         if (!$lock) {

@@ -261,12 +261,58 @@ class pictures {
         return $incoming;
     }
 
+    /** @var int 16.4.62: the background redraw only works on activities a teacher opened within this many days. */
+    const ACTIVEDAYS = 14;
+
+    /**
+     * 16.4.62 (Jamie, 27 Dec 2026, ~$500 of picture charges): is the background redraw switched on for this site?
+     * On by default; an administrator can switch it off on the plugin settings page.
+     *
+     * @return bool
+     */
+    public static function enabled(): bool {
+        $v = get_config('mod_contentcreator', 'bgpictures');
+        return $v === false || $v === null || (string)$v !== '0';
+    }
+
+    /**
+     * 16.4.62: note that a teacher opened (or saved) this activity, so its pictures may be redrawn in the background.
+     * Before this, upgrades queued every activity on the site, so dormant courses nobody opens were redrawn in full.
+     *
+     * @param int $ccid
+     */
+    public static function mark_teacher_open(int $ccid): void {
+        $all = json_decode((string)get_config('mod_contentcreator', 'teacheropens'), true);
+        $all = is_array($all) ? $all : [];
+        $now = time();
+        if (!empty($all[$ccid]) && $now - (int)$all[$ccid] < HOURSECS) {
+            return;
+        }
+        $all[$ccid] = $now;
+        arsort($all);
+        set_config('teacheropens', json_encode(array_slice($all, 0, 300, true)), 'mod_contentcreator');
+    }
+
+    /**
+     * 16.4.62: has a teacher opened this activity recently enough for its pictures to be redrawn?
+     *
+     * @param int $ccid
+     * @return bool
+     */
+    public static function active(int $ccid): bool {
+        $all = json_decode((string)get_config('mod_contentcreator', 'teacheropens'), true);
+        return is_array($all) && !empty($all[$ccid]) && time() - (int)$all[$ccid] < self::ACTIVEDAYS * DAYSECS;
+    }
+
     /**
      * Queue the background redraw for one activity (once: a duplicate request is ignored).
      *
      * @param int $ccid The contentcreator instance id.
      */
     public static function queue(int $ccid): void {
+        if (!self::enabled() || !self::active($ccid)) {
+            return;
+        }
         $task = new \mod_contentcreator\task\redraw_pictures();
         $task->set_custom_data(['ccid' => $ccid]);
         \core\task\manager::queue_adhoc_task($task, true);

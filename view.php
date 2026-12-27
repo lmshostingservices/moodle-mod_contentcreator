@@ -84,6 +84,12 @@ $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/player5.css', ['
 $PAGE->requires->css(new moodle_url('/mod/contentcreator/styles/player16.css', ['ver' => $cssver]));
 
 $canmanage = has_capability('mod/contentcreator:manage', $context);
+if ($canmanage && !empty($contentcreator->manifestjson)) {
+    // 16.4.62: a teacher opening the activity is what lets its pictures be redrawn in the background (free to the
+    // teacher). Courses nobody opens are no longer redrawn.
+    \mod_contentcreator\local\pictures::mark_teacher_open((int)$contentcreator->id);
+    \mod_contentcreator\local\pictures::queue((int)$contentcreator->id);
+}
 
 // FIX-CC-NONEDITING-TEACHER (v13.91.4): "is this person course staff" is a different
 // question from "can this person author content", and only the second one is

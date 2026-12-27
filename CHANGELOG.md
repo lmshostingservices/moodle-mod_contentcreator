@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.62 (2026-12-27)
+
+- Background picture redraw: only courses a teacher has opened (or saved) in the last 14 days are redrawn now. Earlier upgrades queued every Content Creator activity on the site for a full redraw, including old courses nobody uses, which made thousands of pictures.
+- New setting, "Redraw pictures in the background" (on by default), switches background redrawing off completely.
+- The upgrade clears the existing redraw queue. A course is queued again the next time a teacher opens it.
+- What you need to do: nothing. Open a course as a teacher to have its pictures brought up to date.
+
 ## 16.4.61 (2026-12-27)
 
 - Tidied a code comment. Nothing changes in how the activity looks or works.
