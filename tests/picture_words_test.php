@@ -77,5 +77,7 @@ final class picture_words_test extends \advanced_testcase {
         $this->assertStringContainsString('never turned to face the camera', $p['requirements'][1]);
         $this->assertStringContainsString('No vignette', $p['requirements'][1]);
         $this->assertStringContainsString('same brightness right out to all four edges', $p['requirements'][1]);
+        $this->assertStringContainsString('Nobody wears a hard hat', $p['requirements'][1]);
+        $this->assertStringContainsString('never on the sides of a hard hat', $p['requirements'][1]);
     }
 }

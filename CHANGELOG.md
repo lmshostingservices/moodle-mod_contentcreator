@@ -1,5 +1,12 @@
 # Changelog
 
+## 16.4.63 (2026-12-27)
+
+- Pictures: protective gear now suits the place shown. Nobody wears a hard hat, safety glasses or ear muffs in an office, site office, meeting room, salon or vehicle cab. Before, some office scenes showed people in hard hats.
+- Pictures: a company logo only goes where a real company puts it: the left breast of a shirt, the centre front of a hard hat or cap, the front doors of a vehicle, or the sign over a front entrance. Never on the sides of a hard hat, on sleeves, backs or collars.
+- Sites using their own AI key get the same rule. Before, that prompt asked for helmets and high-visibility clothing on every worker.
+- What you need to do: nothing. Redraw any older picture that shows the old problems.
+
 ## 16.4.62 (2026-12-27)
 
 - Background picture redraw: only courses a teacher has opened (or saved) in the last 14 days are redrawn now. Earlier upgrades queued every Content Creator activity on the site for a full redraw, including old courses nobody uses, which made thousands of pictures.

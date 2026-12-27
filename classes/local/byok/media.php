@@ -736,10 +736,11 @@ class media extends engine {
                 $parts[] = 'Task Context: ' . $descsnippet . '.';
             }
             $parts[] = 'Depict a realistic workplace environment appropriate to the specified country and industry.';
-            $parts[] = 'Workers must wear country-appropriate, industry-standard uniforms and PPE such ' .
-                'as: safety helmets, gloves, eye and hearing protection, high-visibility clothing ' .
-                'where required, industry-appropriate footwear.';
-            $parts[] = 'PPE must be correctly worn and suitable for the task.';
+            // 16.4.63 (Jamie, 27 Dec 2026): hard hats were drawn on people at desks. PPE follows the place shown.
+            $parts[] = 'Workers wear country-appropriate, industry-standard uniforms, and PPE only where the ' .
+                'place shown needs it (helmets, gloves, eye and hearing protection, high-visibility clothing on an ' .
+                'active work area); nobody wears a hard hat or safety glasses in an office, meeting room or vehicle cab.';
+            $parts[] = 'Any PPE that is shown is correctly worn and suitable for the task.';
             $parts[] = 'Uniforms should be professional, clean, and generic with no real company logos.';
             if ($c['jobTitle'] !== '') {
                 $parts[] = 'Show a ' . $c['jobTitle'] . ' performing the task.';

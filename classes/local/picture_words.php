@@ -39,7 +39,15 @@ class picture_words {
         // prompt asked for natural light and no dramatic effects. Say what we want, positively, as well as what not.
         . 'Lighting and frame: a bright, evenly exposed photograph with full detail and the same brightness right out '
         . 'to all four edges and corners, like an ordinary rectangular photo. No vignette, no dark or black shading '
-        . 'around the edges, no round or tunnel framing, no spotlight effect, no film or lens effects.';
+        . 'around the edges, no round or tunnel framing, no spotlight effect, no film or lens effects. '
+        // 16.4.63 (Jamie, 27 Dec 2026): hard hats on people in an office. PPE follows the place, not the industry.
+        . 'PPE suits the exact place shown: hard hats, safety glasses, hearing protection, gloves and harnesses only '
+        . 'where that work is happening (an active site, workshop floor, plant, warehouse floor or road works). Nobody '
+        . 'wears a hard hat, safety glasses, ear muffs, gloves or a harness in an office, site office, meeting or '
+        . 'training room, lunch room, reception, salon, clinic or vehicle cab; a hard hat may rest on a desk or hook, '
+        . 'never on anyone\'s head indoors. If a company logo is shown at all, it is only where a real company puts '
+        . 'it (left breast of a shirt, centre front of a hard hat or cap, front doors of a vehicle, sign over a front '
+        . 'entrance); never on the sides of a hard hat, on sleeves, backs or collars.';
 
     /**
      * Each industry: a pattern that recognises it from the course's industry, unit or job fields, the words whose
