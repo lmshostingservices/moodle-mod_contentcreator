@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.61 (2026-12-27)
+
+- Tidied a code comment. Nothing changes in how the activity looks or works.
+- What you need to do: nothing.
+
 ## 16.4.60 (2026-12-27)
 
 - Pictures: every picture request now asks for a bright, evenly lit photo with the same brightness right out to the edges and corners. Some pictures came back with a dark round "tunnel" around the edges even when the request asked for natural light.

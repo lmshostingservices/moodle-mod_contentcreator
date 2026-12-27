@@ -863,7 +863,7 @@ define(['core/ajax', 'core/notification', 'mod_contentcreator/cc-questions', 'mo
                     this.root.style.setProperty('--cc16-frame-h', Math.ceil(fh + short) + 'px');
                 }
             }
-            // 16.4.58 (Jamie, 27 Dec 2026, screenshots on Casey and CB: an empty corner under the left menu): since
+            // 16.4.58 (27 Dec 2026: an empty corner showed under the left menu): since
             // 16.4.56 the bar sits under the frame rather than over its last 56px, so the menu, which ends with the
             // frame, stopped short of the bar's bottom. Carry the menu down beside the bar by exactly that much.
             var rootR = this.root.getBoundingClientRect();
