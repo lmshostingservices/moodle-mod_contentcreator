@@ -826,6 +826,17 @@ try {
             $callopts['headers'] = ['X-API-Key: ' . $apikey];
         }
 
+        // 16.4.60: the slide picture route sent none of the picture rules (industry word meanings, natural prop
+        // orientation, even lighting with no vignette) that the other picture routes add. Add them here too.
+        if ($endpointkey === 'generateslideimage') {
+            $flat = json_decode(json_encode($body), true);
+            if (is_array($flat)) {
+                $ctx = (isset($flat['context']) && is_array($flat['context'])) ? $flat['context'] : [];
+                $withrules = \mod_contentcreator\local\picture_words::apply(array_merge($ctx, $flat));
+                $body->requirements = $withrules['requirements'];
+            }
+        }
+
         // The client's logo goes with the slide picture request too (v16.3.0).
         if ($endpointkey === 'generateslideimage' && !$byokpicture) {
             $slidelogo = \mod_contentcreator\local\clientlogo::payload((int)$cm->id);

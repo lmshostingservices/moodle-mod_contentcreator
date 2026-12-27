@@ -34,7 +34,12 @@ class picture_words {
         . 'turned to face the camera. A clipboard, form, document, tablet or screen faces the person holding or reading '
         . 'it, at their own reading angle. When what is written on it matters to the scene, shoot from just behind and '
         . 'over the shoulder of that person so we read it with them; otherwise let it face them even if we cannot read '
-        . 'it. Never show paper or a screen held up towards the lens.';
+        . 'it. Never show paper or a screen held up towards the lens. '
+        // 16.4.60 (Jamie, 27 Dec 2026): pictures came back with a dark round "tunnel" around the edges even when the
+        // prompt asked for natural light and no dramatic effects. Say what we want, positively, as well as what not.
+        . 'Lighting and frame: a bright, evenly exposed photograph with full detail and the same brightness right out '
+        . 'to all four edges and corners, like an ordinary rectangular photo. No vignette, no dark or black shading '
+        . 'around the edges, no round or tunnel framing, no spotlight effect, no film or lens effects.';
 
     /**
      * Each industry: a pattern that recognises it from the course's industry, unit or job fields, the words whose

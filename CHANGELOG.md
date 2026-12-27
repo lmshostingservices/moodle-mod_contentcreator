@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.60 (2026-12-27)
+
+- Pictures: every picture request now asks for a bright, evenly lit photo with the same brightness right out to the edges and corners. Some pictures came back with a dark round "tunnel" around the edges even when the request asked for natural light.
+- Redrawing a slide's main picture now sends the same picture rules as every other picture (industry word meanings, props held naturally, even lighting). Before, that one route sent none of them.
+- What you need to do: nothing. Redraw any older picture with dark edges to update it.
+
 ## 16.4.59 (2026-12-27)
 
 - The left menu now runs all the way down beside the bottom bar on the course page (site owner view, Edit mode and View as). Since 16.4.56 put the bar directly under the slide, the menu stopped short of it and left an empty corner. Fullscreen and phones are unchanged.
