@@ -1,5 +1,10 @@
 # Changelog
 
+## 16.4.64 (2026-12-28)
+
+- Tidied the developer notes and code comments. Nothing changes in how the activity looks or works.
+- What you need to do: nothing.
+
 ## 16.4.63 (2026-12-27)
 
 - Pictures: protective gear now suits the place shown. Nobody wears a hard hat, safety glasses or ear muffs in an office, site office, meeting room, salon or vehicle cab. Before, some office scenes showed people in hard hats.

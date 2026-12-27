@@ -265,7 +265,7 @@ class pictures {
     const ACTIVEDAYS = 14;
 
     /**
-     * 16.4.62 (Jamie, 27 Dec 2026, ~$500 of picture charges): is the background redraw switched on for this site?
+     * 16.4.62 (Jamie, 27 Dec 2026, too many redraws): is the background redraw switched on for this site?
      * On by default; an administrator can switch it off on the plugin settings page.
      *
      * @return bool

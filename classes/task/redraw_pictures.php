@@ -72,7 +72,7 @@ class redraw_pictures extends \core\task\adhoc_task {
         if (!$cm) {
             return;
         }
-        // 16.4.62 (Jamie, 27 Dec 2026, ~$500 of picture charges): only activities a teacher has opened in the last
+        // 16.4.62 (Jamie, 27 Dec 2026, too many redraws): only activities a teacher has opened in the last
         // two weeks, and only while the site setting is on. A dormant course is left alone, not redrawn in full, and
         // this run does not queue another; the next time a teacher opens the activity it is queued again.
         if (!\mod_contentcreator\local\pictures::enabled()) {
