@@ -16045,3 +16045,29 @@ body.cc16-page .cc5-pic-edit-prompt,
     margin-bottom: calc(-1 * var(--cc16-bar-below, 0px));
     box-shadow: -1px 0 0 var(--cc16-line), 0 1px 0 var(--cc16-line);
 }
+
+/* 16.4.64 (Jamie, 28 Dec 2026, "on laptop view the activity question text was very big"): every question line in an
+   activity uses the same size as the Knowledge Check question (20px on 28px, MDS H5), scaled only by the learner's text
+   size. The activity title was 28px (about 31px on Large text). Sizes are px with !important at 0,7,0 and last in the
+   file, so a theme or site font plugin (rem or heading rules) can't enlarge them. */
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body .cc5-activity-title {
+    font-size: calc(20px * var(--cc16-text-scale, 1)) !important;
+    line-height: calc(28px * var(--cc16-text-scale, 1)) !important;
+    font-weight: 600 !important;
+}
+.cc16.cc16.cc16.cc16.cc16 .cc5-slide-body :is(.cc5-dp-question, .cc5-question-text, .cc5-prompt-question,
+    .cc5-docactivity-question, .cc5-reflection-question-text, .cc5-point-situation, .cc5-situation-text,
+    .cc5-q-text, .cc5-prompt-text, .cc5-response-text) {
+    font-size: calc(18px * var(--cc16-text-scale, 1)) !important;
+    line-height: calc(27px * var(--cc16-text-scale, 1)) !important;
+}
+.cc16.cc16.cc16.cc16.cc16.cc16--phone .cc5-slide-body .cc5-activity-title {
+    font-size: calc(18px * var(--cc16-text-scale, 1)) !important;
+    line-height: calc(26px * var(--cc16-text-scale, 1)) !important;
+}
+.cc16.cc16.cc16.cc16.cc16.cc16--phone .cc5-slide-body :is(.cc5-dp-question, .cc5-question-text, .cc5-prompt-question,
+    .cc5-docactivity-question, .cc5-reflection-question-text, .cc5-point-situation, .cc5-situation-text,
+    .cc5-q-text, .cc5-prompt-text, .cc5-response-text) {
+    font-size: calc(17px * var(--cc16-text-scale, 1)) !important;
+    line-height: calc(25px * var(--cc16-text-scale, 1)) !important;
+}

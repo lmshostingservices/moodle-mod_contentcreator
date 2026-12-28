@@ -1,5 +1,11 @@
 # Changelog
 
+## 16.4.65 (2026-12-28)
+
+- Activities: the question text is a comfortable reading size on laptops and desktops. The title above each activity question was 28px (about 31px on Large text). It now matches the Knowledge Check question at 20px. Question, situation and prompt lines inside activities are 18px.
+- These sizes are locked so a theme or site font plugin can't enlarge them. The learner's own text-size setting still scales them.
+- What you need to do: nothing.
+
 ## 16.4.64 (2026-12-28)
 
 - Tidied the developer notes and code comments. Nothing changes in how the activity looks or works.
